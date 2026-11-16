@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Commande;
+use App\Models\Review;
+use App\Notifications\NewReviewNotification;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ReviewController extends Controller
+{
+    public function index(): Response
+    {
+        $user = Auth::user();
+
+        $reviewableCommandes = Commande::where('client_id', $user->id)
+            ->whereIn('statut', ['terminee', 'completed', 'confirmee'])
+            ->with('prestataire.prestataireProfile')
+            ->latest()
+            ->get();
+
+        $reviews = Review::where('client_id', $user->id)
+            ->with('prestataire.prestataireProfile')
+            ->latest()
+            ->get();
+
+        return Inertia::render('Client/Avis', [
+            'reviewableCommandes' => $reviewableCommandes->map(function ($commande) {
+                return [
+                    'id' => $commande->id,
+                    'prestataire' => $commande->prestataire?->prestataireProfile?->nom_salon ?? $commande->prestataire?->name ?? 'Prestataire',
+                    'service' => $commande->nom_service ?? 'Service',
+                    'date' => $commande->date_rendez_vous?->format('d M Y H:i') ?? 'À planifier',
+                    'can_review' => ! Review::where('commande_id', $commande->id)->exists(),
+                ];
+            })->all(),
+            'reviews' => $reviews->map(function ($review) {
+                return [
+                    'id' => $review->id,
+                    'prestataire' => $review->prestataire?->prestataireProfile?->nom_salon ?? $review->prestataire?->name ?? 'Prestataire',
+                    'note' => $review->note,
+                    'commentaire' => $review->commentaire,
+                    'date' => $review->created_at?->format('d M Y H:i') ?? 'Aujourd\'hui',
+                ];
+            })->all(),
+        ]);
+    }
+
+    public function store(Request $request, Commande $commande): RedirectResponse
+    {
+        $user = Auth::user();
+
+        abort_unless($commande->client_id === $user->id, 403);
+
+        $request->validate([
+            'note' => ['required', 'integer', 'min:1', 'max:5'],
+            'commentaire' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $review = Review::updateOrCreate(
+            ['commande_id' => $commande->id],
+            [
+                'client_id' => $user->id,
+                'prestataire_id' => $commande->prestataire_id,
+                'note' => (int) $request->input('note'),
+                'commentaire' => $request->input('commentaire'),
+            ]
+        );
+
+        $commande->prestataire?->notify(new NewReviewNotification(
+            $user->name,
+            (int) $request->input('note'),
+            $request->input('commentaire') ?? 'Avis laissé par le client.'
+        ));
+
+        return redirect()->route('client.avis')->with('success', 'Votre avis a bien été publié.');
+    }
+}

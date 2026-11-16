@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Abonnement;
+use App\Support\CurrencyFormatter;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class SuperAdminAbonnementController extends Controller
+{
+    public function index(): Response
+    {
+        $query = Abonnement::query();
+
+        return Inertia::render('SuperAdmin/Abonnements', [
+            'summary' => [
+                'pending' => (clone $query)->where('statut', 'en_attente')->count(),
+                'active' => (clone $query)->where('statut', 'actif')->count(),
+                'monthly_revenue' => CurrencyFormatter::format(
+                    (clone $query)->where('statut', 'actif')->where('offre', '!=', 'free')
+                        ->where(fn ($active) => $active->whereNull('fin')->orWhere('fin', '>', now()))
+                        ->sum('montant')
+                ),
+            ],
+            'abonnements' => Abonnement::query()
+                ->with(['prestataire.prestataireProfile', 'validateur'])
+                ->latest()
+                ->limit(100)
+                ->get()
+                ->map(fn (Abonnement $abonnement) => [
+                    'id' => $abonnement->id,
+                    'prestataire' => $abonnement->prestataire?->prestataireProfile?->nom_salon
+                        ?? $abonnement->prestataire?->name
+                        ?? 'Compte supprimé',
+                    'email' => $abonnement->prestataire?->email,
+                    'offre' => config("abonnements.plans.{$abonnement->offre}.nom", $abonnement->offre),
+                    'montant' => CurrencyFormatter::format($abonnement->montant),
+                    'statut' => $abonnement->statut,
+                    'moyen_paiement' => str_replace('_', ' ', $abonnement->moyen_paiement ?? '—'),
+                    'reference' => $abonnement->reference_paiement ?? '—',
+                    'date' => $abonnement->created_at?->format('d/m/Y H:i'),
+                    'modifiable' => $abonnement->statut === 'en_attente',
+                ])
+                ->all(),
+        ]);
+    }
+
+    public function update(Request $request, Abonnement $abonnement): RedirectResponse
+    {
+        $validated = $request->validate([
+            'statut' => ['required', Rule::in(['actif', 'refuse'])],
+        ]);
+
+        DB::transaction(function () use ($abonnement, $validated): void {
+            $abonnement = Abonnement::query()->whereKey($abonnement->id)->lockForUpdate()->firstOrFail();
+            abort_unless($abonnement->statut === 'en_attente', 409);
+
+            if ($validated['statut'] === 'actif') {
+                Abonnement::query()
+                    ->where('prestataire_id', $abonnement->prestataire_id)
+                    ->where('statut', 'actif')
+                    ->update(['statut' => 'expire', 'fin' => now()]);
+            }
+
+            $startsAt = $validated['statut'] === 'actif' ? now() : null;
+            $endsAt = $startsAt && $abonnement->offre !== 'free' ? $startsAt->copy()->addMonth() : null;
+
+            $abonnement->update([
+                'statut' => $validated['statut'],
+                'valide_par' => Auth::id(),
+                'debut' => $startsAt,
+                'fin' => $endsAt,
+            ]);
+        });
+
+        return back()->with(
+            'success',
+            $validated['statut'] === 'actif'
+                ? 'L’abonnement est activé pour un mois.'
+                : 'La demande d’abonnement a été refusée.'
+        );
+    }
+}

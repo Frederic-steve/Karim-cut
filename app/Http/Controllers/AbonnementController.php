@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Abonnement;
+use App\Support\CurrencyFormatter;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class AbonnementController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $user = $request->user();
+        $plans = collect(config('abonnements.plans'))
+            ->map(fn (array $plan, string $key) => [
+                'code' => $key,
+                'nom' => $plan['nom'],
+                'prix' => $plan['prix'],
+                'prix_formate' => CurrencyFormatter::format($plan['prix']),
+                'periode' => $plan['periode'],
+                'avantages' => $plan['avantages'],
+            ])
+            ->values();
+
+        return Inertia::render('Prestataire/Abonnements', [
+            'plans' => $plans,
+            'current' => $this->formatSubscription(
+                $user->abonnements()
+                    ->where(fn ($query) => $query
+                        ->where('statut', 'en_attente')
+                        ->orWhere(fn ($active) => $active->where('statut', 'actif')
+                            ->where(fn ($period) => $period->whereNull('fin')->orWhere('fin', '>', now()))))
+                    ->latest()
+                    ->first()
+            ),
+            'history' => $user->abonnements()->latest()->limit(12)->get()
+                ->map(fn (Abonnement $abonnement) => $this->formatSubscription($abonnement))
+                ->all(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $plans = config('abonnements.plans');
+        $validated = $request->validate([
+            'offre' => ['required', 'string', Rule::in(array_keys($plans))],
+            'moyen_paiement' => ['required_unless:offre,free', 'nullable', 'string', Rule::in(['orange_money', 'mtn_momo', 'virement'])],
+            'reference_paiement' => ['required_unless:offre,free', 'nullable', 'string', 'max:120'],
+        ]);
+
+        $user = $request->user();
+        $offer = $validated['offre'];
+
+        return DB::transaction(function () use ($user, $offer, $plans, $validated): RedirectResponse {
+            $hasPending = $user->abonnements()->where('statut', 'en_attente')->exists();
+            $hasPaidActive = $user->abonnements()
+                ->where('statut', 'actif')
+                ->where('offre', '!=', 'free')
+                ->where(fn ($query) => $query->whereNull('fin')->orWhere('fin', '>', now()))
+                ->exists();
+            $hasActiveFree = $user->abonnements()
+                ->where('offre', 'free')
+                ->where('statut', 'actif')
+                ->exists();
+
+            if ($hasPending || $hasPaidActive || ($offer === 'free' && $hasActiveFree)) {
+                return back()->withErrors([
+                    'offre' => 'Une offre active ou une demande en attente existe déjà sur votre compte.',
+                ]);
+            }
+
+            $isFree = $offer === 'free';
+            $user->abonnements()->create([
+                'offre' => $offer,
+                'montant' => $plans[$offer]['prix'],
+                'statut' => $isFree ? 'actif' : 'en_attente',
+                'moyen_paiement' => $isFree ? null : $validated['moyen_paiement'],
+                'reference_paiement' => $isFree ? null : $validated['reference_paiement'],
+                'debut' => $isFree ? now() : null,
+            ]);
+
+            return back()->with(
+                'success',
+                $isFree
+                    ? 'Votre offre gratuite est activée.'
+                    : 'Votre demande est enregistrée et sera activée après vérification du paiement.'
+            );
+        });
+    }
+
+    private function formatSubscription(?Abonnement $abonnement): ?array
+    {
+        if (! $abonnement) {
+            return null;
+        }
+
+        $isExpired = $abonnement->statut === 'actif'
+            && $abonnement->fin !== null
+            && $abonnement->fin->isPast();
+
+        return [
+            'id' => $abonnement->id,
+            'offre' => $abonnement->offre,
+            'nom' => config("abonnements.plans.{$abonnement->offre}.nom", $abonnement->offre),
+            'montant' => CurrencyFormatter::format($abonnement->montant),
+            'statut' => $abonnement->statut,
+            'statut_label' => $isExpired ? 'Expiré' : match ($abonnement->statut) {
+                'actif' => 'Actif',
+                'en_attente' => 'En attente de validation',
+                'refuse' => 'Refusé',
+                'expire' => 'Expiré',
+                default => $abonnement->statut,
+            },
+            'reference' => $abonnement->reference_paiement,
+            'debut' => $abonnement->debut?->format('d/m/Y'),
+            'fin' => $abonnement->fin?->format('d/m/Y'),
+            'created_at' => $abonnement->created_at?->format('d/m/Y'),
+        ];
+    }
+}

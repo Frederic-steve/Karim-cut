@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Commande;
+use App\Models\Message;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class MessagerieController extends Controller
+{
+    public function clientIndex(): Response
+    {
+        return $this->inboxFor('client');
+    }
+
+    public function prestataireIndex(): Response
+    {
+        return $this->inboxFor('prestataire');
+    }
+
+    private function inboxFor(string $role): Response
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        abort_unless($user->role === $role, 403);
+        $relation = $role === 'client' ? $user->commandesClient() : $user->commandesPrestataire();
+
+        $conversations = $relation
+            ->whereHas('messages')
+            ->with(['client:id,name', 'prestataire.prestataireProfile', 'messages' => fn ($query) => $query->latest()->limit(1)])
+            ->withCount(['messages as unread_count' => fn ($query) => $query
+                ->where('user_id', '!=', $user->id)
+                ->whereNull('lu_le')])
+            ->latest('updated_at')
+            ->get()
+            ->map(function (Commande $commande) use ($role): array {
+                $lastMessage = $commande->messages->first();
+
+                return [
+                    'commande_id' => $commande->id,
+                    'interlocuteur' => $role === 'client'
+                        ? ($commande->prestataire?->prestataireProfile?->nom_salon ?? $commande->prestataire?->name ?? 'Prestataire')
+                        : ($commande->client?->name ?? 'Client'),
+                    'service' => $commande->nom_service,
+                    'date' => $lastMessage?->created_at?->format('d/m/Y H:i'),
+                    'dernier_message' => $lastMessage?->contenu,
+                    'non_lus' => $commande->unread_count,
+                    'url' => route($role . '.messagerie.show', $commande->id),
+                ];
+            })
+            ->all();
+
+        return Inertia::render('Messagerie/Index', [
+            'conversations' => $conversations,
+            'role' => $role,
+        ]);
+    }
+
+    public function show(Commande $commande): Response
+    {
+        $user = Auth::user();
+        abort_unless($user && in_array($user->id, [$commande->client_id, $commande->prestataire_id], true), 403);
+
+        $commande->messages()
+            ->where('user_id', '!=', $user->id)
+            ->whereNull('lu_le')
+            ->update(['lu_le' => now()]);
+
+        return Inertia::render('Messagerie/Show', [
+            'commande' => [
+                'id' => $commande->id,
+                'service' => $commande->nom_service,
+                'date' => $commande->date_rendez_vous?->format('d/m/Y H:i'),
+                'interlocuteur' => $user->id === $commande->client_id
+                    ? ($commande->prestataire?->prestataireProfile?->nom_salon ?? $commande->prestataire?->name ?? 'Prestataire')
+                    : ($commande->client?->name ?? 'Client'),
+                'isPrestataire' => $user->id === $commande->prestataire_id,
+            ],
+            'authUserId' => $user->id,
+            'messages' => $commande->messages()->with('auteur:id,name')->oldest()->get()->map(fn (Message $message) => [
+                'id' => $message->id,
+                'auteur_id' => $message->user_id,
+                'auteur' => $message->auteur?->name ?? 'Compte supprimé',
+                'contenu' => $message->contenu,
+                'date' => $message->created_at?->format('d/m/Y H:i'),
+                'lu' => $message->lu_le !== null,
+            ])->all(),
+        ]);
+    }
+
+    public function store(Request $request, Commande $commande): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user && in_array($user->id, [$commande->client_id, $commande->prestataire_id], true), 403);
+
+        $validated = $request->validate([
+            'contenu' => ['required', 'string', 'max:3000'],
+        ]);
+
+        $commande->messages()->create([
+            'user_id' => $user->id,
+            'contenu' => trim($validated['contenu']),
+        ]);
+
+        return back()->with('success', 'Votre message a été envoyé.');
+    }
+}

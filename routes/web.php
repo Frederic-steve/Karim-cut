@@ -1,0 +1,111 @@
+<?php
+
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AbonnementController;
+use App\Http\Controllers\ClientDashboardController;
+use App\Http\Controllers\MessagerieController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PaiementController;
+use App\Http\Controllers\PrestataireDashboardController;
+use App\Http\Controllers\PrestataireProfileController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SuperAdminDashboardController;
+use App\Http\Controllers\SuperAdminAbonnementController;
+use App\Http\Controllers\SuperAdminUserController;
+use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+Route::get('/', function () {
+    return Inertia::render('Home', [
+        'canLogin' => Route::has('login'),
+        'canRegister' => Route::has('register'),
+        'laravelVersion' => Application::VERSION,
+        'phpVersion' => PHP_VERSION,
+    ]);
+})->name('home');
+
+Route::get('/professionnels', [ClientDashboardController::class, 'recherche'])->name('client.recherche');
+Route::get('/professionnels/{prestataire}', [ClientDashboardController::class, 'showPrestataire'])->name('client.prestataire.show');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', function () {
+        $user = Auth::user();
+
+        if ($user?->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if ($user?->role === 'super_admin') {
+            return redirect()->route('super-admin.dashboard');
+        }
+
+        if ($user?->role === 'prestataire') {
+            return redirect()->route('prestataire.dashboard');
+        }
+
+        return redirect()->route('client.dashboard');
+    })->name('dashboard');
+});
+
+Route::middleware(['auth', 'role:client'])->prefix('client')->name('client.')->group(function () {
+    Route::get('/dashboard', [ClientDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/commandes', [ClientDashboardController::class, 'commandes'])->name('commandes');
+    Route::get('/paiements', [PaiementController::class, 'clientIndex'])->name('paiements');
+    Route::get('/avis', [ReviewController::class, 'index'])->name('avis');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/commandes/{commande}/avis', [ReviewController::class, 'store'])->name('commandes.avis.store');
+    Route::post('/commandes/{commande}/paiement', [PaiementController::class, 'store'])->name('commandes.paiement.store');
+    Route::get('/commandes/{commande}/messages', [MessagerieController::class, 'show'])->name('messagerie.show');
+    Route::post('/commandes/{commande}/messages', [MessagerieController::class, 'store'])->name('messagerie.store');
+    Route::get('/messagerie', [MessagerieController::class, 'clientIndex'])->name('messagerie');
+    Route::get('/prestataires/{prestataire}/reserver', [ClientDashboardController::class, 'createReservation'])->name('prestataire.reserver');
+    Route::post('/prestataires/{prestataire}/reserver', [ClientDashboardController::class, 'storeReservation'])->name('prestataire.reserver.store');
+});
+
+Route::middleware(['auth', 'role:prestataire'])->prefix('prestataire')->name('prestataire.')->group(function () {
+    Route::get('/dashboard', [PrestataireDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/profil', [PrestataireProfileController::class, 'edit'])->name('profil.edit');
+    Route::patch('/profil', [PrestataireProfileController::class, 'update'])->name('profil.update');
+    Route::get('/planning', [PrestataireDashboardController::class, 'planning'])->name('planning');
+    Route::patch('/planning', [PrestataireDashboardController::class, 'updatePlanning'])->name('planning.update');
+    Route::get('/services', [PrestataireDashboardController::class, 'services'])->name('services');
+    Route::post('/services', [PrestataireDashboardController::class, 'storeService'])->name('services.store');
+    Route::patch('/services/{service}', [PrestataireDashboardController::class, 'updateService'])->name('services.update');
+    Route::delete('/services/{service}', [PrestataireDashboardController::class, 'destroyService'])->name('services.destroy');
+    Route::get('/commandes', [PrestataireDashboardController::class, 'commandes'])->name('commandes');
+    Route::patch('/commandes/{commande}', [PrestataireDashboardController::class, 'updateCommande'])->name('commandes.update');
+    Route::get('/commandes/{commande}/messages', [MessagerieController::class, 'show'])->name('messagerie.show');
+    Route::post('/commandes/{commande}/messages', [MessagerieController::class, 'store'])->name('messagerie.store');
+    Route::get('/messagerie', [MessagerieController::class, 'prestataireIndex'])->name('messagerie');
+    Route::get('/paiements', [PaiementController::class, 'prestataireIndex'])->name('paiements');
+    Route::get('/abonnements', [AbonnementController::class, 'index'])->name('abonnements');
+    Route::post('/abonnements', [AbonnementController::class, 'store'])->name('abonnements.store');
+});
+
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/prestataires', [AdminDashboardController::class, 'prestataires'])->name('prestataires');
+    Route::get('/commandes', [AdminDashboardController::class, 'commandes'])->name('commandes');
+});
+
+Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('super-admin.')->group(function () {
+    Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
+    Route::patch('/professionnels/{prestataire}/validation', [SuperAdminDashboardController::class, 'updatePrestataireValidation'])->name('professionnels.validation');
+    Route::patch('/commission', [SuperAdminDashboardController::class, 'updateCommission'])->name('commission.update');
+    Route::get('/abonnements', [SuperAdminAbonnementController::class, 'index'])->name('abonnements');
+    Route::patch('/abonnements/{abonnement}', [SuperAdminAbonnementController::class, 'update'])->name('abonnements.update');
+    Route::get('/utilisateurs', [SuperAdminUserController::class, 'index'])->name('utilisateurs');
+    Route::patch('/utilisateurs/{user}/statut', [SuperAdminUserController::class, 'updateStatus'])->name('utilisateurs.statut');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__.'/auth.php';

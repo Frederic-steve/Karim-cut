@@ -1,0 +1,132 @@
+# Installation & déploiement — KARIM-CUT
+
+## 1. Prérequis
+
+| Outil | Version requise | Version vérifiée (16/11/2026) |
+|---|---|---|
+| PHP | ≥ 8.2 (extensions : `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `tokenizer`, `xml`, `ctype`, `json`) | 8.2.12 (ZTS, `C:\xampp\php`) |
+| Composer | ≥ 2.x | 2.10.3 |
+| Node.js | ≥ 20 | 22.21.0 |
+| npm | ≥ 10 | 10.9.4 |
+| MySQL / MariaDB | ≥ 8.0 / 10.4 | MariaDB 10.4.32 (XAMPP) |
+| XAMPP | ≥ 8.x | installé (PHP + MariaDB) |
+
+> ⚠️ PHP 8.2 est le minimum du projet (`composer.json` → `php: ^8.2`). Laravel 12 accepte PHP 8.2+.
+
+## 2. Installation locale (Windows + XAMPP)
+
+### 2.1 Démarrer XAMPP
+Lancer **Apache** et **MySQL** depuis le panneau XAMPP. Le port MySQL par défaut est `3306`.
+
+### 2.2 Variables d'environnement
+Copier `.env.example` vers `.env`, puis adapter :
+
+```dotenv
+APP_NAME="KARIM CUT"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost
+APP_LOCALE=fr
+APP_TIMEZONE=Africa/Douala
+APP_CURRENCY=XAF
+APP_CURRENCY_SYMBOL=FCFA
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=karim_cut_db
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+> ⚠️ `.env.example` propose `DB_CONNECTION=sqlite` alors que l'environnement de développement réel
+> utilise MySQL/XAMPP. **Aligner `.env.example` sur MySQL** (ou documenter les deux cas).
+> Les identifiants `root` / mot de passe vide sont les valeurs par défaut de XAMPP : développement uniquement.
+
+Créer la base :
+```sql
+CREATE DATABASE karim_cut_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+### 2.3 Dépendances
+```bash
+composer install
+npm install
+```
+
+### 2.4 Clé d'application et stockage
+```bash
+php artisan key:generate
+php artisan storage:link     # indispensable : les photos de salon sont servies depuis /storage
+```
+
+### 2.5 Base de données
+```bash
+php artisan migrate
+php artisan db:seed          # à vérifier : le seeder actuel ne crée qu'un seul utilisateur « client »
+```
+
+> ⚠️ **État actuel (16/11/2026)** : les migrations `160000`, `160100`, `160200`, `160300`, `160400`
+> sont **vides**. `php artisan migrate` échoue et `migrate:fresh` **détruirait** le schéma existant.
+> Ne pas lancer ces commandes tant que le chantier de restauration des migrations n'est pas terminé.
+> Voir `docs/PROGRESS.md`.
+
+### 2.6 Front
+```bash
+npm run dev      # Vite, rechargement à chaud
+npm run build    # build de production → public/build
+```
+
+### 2.7 Lancer l'application
+```bash
+php artisan serve          # http://127.0.0.1:8000
+# ou via Apache : pointer le DocumentRoot sur le dossier public/
+```
+Pour le développement complet (serveur + file d'attente + logs + Vite) :
+```bash
+composer dev
+```
+
+## 3. Tests
+
+```bash
+php artisan test                       # suite complète
+php artisan test --filter=ReviewFlowTest
+vendor/bin/pint --test                 # style de code (Laravel Pint)
+```
+
+- Les tests s'exécutent sur **SQLite `:memory:`** (`phpunit.xml`) et **ne touchent jamais** la base
+  de développement.
+- ⚠️ **État actuel** : 45 tests sur 47 échouent, la cause racine étant les migrations et modèles vides
+  (voir `docs/PROGRESS.md`). Après restauration, la suite doit être rejouée intégralement.
+
+## 4. Déploiement en production
+
+1. `composer install --no-dev --optimize-autoloader`
+2. `npm ci && npm run build`
+3. `.env` de production :
+   - `APP_ENV=production`, `APP_DEBUG=false`
+   - `APP_URL=https://…`, `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true`
+   - `TELESCOPE_ENABLED=false` (Telescope ne doit pas être exposé)
+   - identifiants MySQL dédiés (pas `root` sans mot de passe)
+4. `php artisan migrate --force` — **après sauvegarde** et vérification au `--pretend`.
+5. `php artisan config:cache && php artisan route:cache && php artisan view:cache`
+6. `php artisan storage:link`
+7. Le répertoire `storage/` et `bootstrap/cache/` doivent être accessibles en écriture par le serveur web.
+8. HTTPS obligatoire (Laravel trustworthy proxy si derrière un reverse proxy).
+
+### Sauvegarde de la base (obligatoire avant toute migration)
+```bash
+mysqldump -u root -p karim_cut_db > karim_cut_db_AAAA-MM-JJ.sql
+```
+
+## 5. Diagnostic
+
+| Symptôme | Cause probable | Vérification |
+|---|---|---|
+| `Error: Class "App\Models\Commande" not found` | modèle vide | `Get-ChildItem app\Models -File | ? Length -eq 0` |
+| `Class "AddRoleAndContactFieldsToUsersTable" not found` | migration vide | idem sur `database\migrations` |
+| 419 Token Mismatch | formulaire `<form>` natif sans `_token` | `resources/js/Pages/Client/Avis.vue` |
+| Images 404 | lien de stockage manquant | `php artisan storage:link` |
+| CSS sans styles | build CSS absent | `npm run build` |
+| 403 sur `/dashboard` | `users.role` non renseigné | `SELECT role, COUNT(*) FROM users GROUP BY role;` |
