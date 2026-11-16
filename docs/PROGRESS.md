@@ -26,7 +26,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Modèles | 10 fichiers, ✅ **plus aucun vide** (4 reconstitués) |
 | Tests | ✅ **47 tests / 230 assertions — tous verts** |
 | Build front | `npm run build` ✅ (vérifié le 16/11/2026) |
-| Git | ✅ dépôt initialisé le 16/11/2026 — branche `main`, commit `7ef918c` (203 fichiers) |
+| Git | ✅ dépôt initialisé le 16/11/2026 — branche `main`, commits `7ef918c` (état initial) et `ee357ab` (chantier 0) |
 | État de l'application | ✅ **fonctionnelle** (chantier 0 terminé) |
 
 ---
@@ -54,6 +54,8 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
         inchangée) ; `php artisan test` → **47/47 verts** ; modèles vérifiés sur la base réelle
         (agrégats : 2 utilisateurs, 1 profil, 1 service, 7 créneaux, 1 abonnement — données
         intactes)
+  - [x] **Commit du chantier 0** (`ee357ab`, 20 fichiers — code + documentation) ; le commit
+        initial `7ef918c` reste la sauvegarde de l'état d'origine.
 
 ### Constats de la 2ᵉ passe backend (intégrés à `SECURITY.md` et `FEATURES.md`)
 
@@ -218,7 +220,8 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
    vide, `flash.error`, erreurs 422, dossier `lang/fr`.
 4. **Chantier 5 — outillage** : dépôt distant (GitHub/GitLab), CI, seeders réalistes.
 
-> Le commit du chantier 0 doit être fait **avant** d'engager le chantier 1.
+> ✅ **Le commit du chantier 0 est fait** (`ee357ab`, 20 fichiers) : le chantier 1 peut être engagé
+> après validation du responsable.
 
 ---
 
