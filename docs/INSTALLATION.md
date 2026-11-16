@@ -97,8 +97,8 @@ vendor/bin/pint --test                 # style de code (Laravel Pint)
 
 - Les tests s'exécutent sur **SQLite `:memory:`** (`phpunit.xml`) et **ne touchent jamais** la base
   de développement.
-- ⚠️ **État actuel** : 45 tests sur 47 échouent, la cause racine étant les migrations et modèles vides
-  (voir `docs/PROGRESS.md`). Après restauration, la suite doit être rejouée intégralement.
+- ✅ **État actuel** : **47 tests / 230 assertions verts** (12 s), après restauration des 5 migrations
+  et des 4 modèles Eloquent qui étaient vides (chantier 0 du 16/11/2026, voir `docs/PROGRESS.md`).
 
 ## 4. Déploiement en production
 

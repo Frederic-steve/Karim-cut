@@ -17,19 +17,18 @@ Breeze / Laravel Fortify stack : inscription, connexion, déconnexion, réinitia
 confirmation de mot de passe, vérification de l'email.
 - Session en base (`SESSION_DRIVER=database`), `SESSION_ENCRYPT=false` (⚠️ à activer en production).
 - Limitation de débit sur la connexion (5 tentatives / minute, clé `email|ip`).
-- ⚠️ **La vérification d'email est inopérante** : le contrat `MustVerifyEmail` est commenté dans
-  `app/Models/User.php:5`, donc le middleware `verified` laisse passer tout le monde (spec §17).
+- ✅ **Vérification d'email active** : le contrat `MustVerifyEmail` a été rétabli sur `User`
+  (chantier 0 du 16/11/2026) — le middleware `verified` s'applique désormais réellement (spec §17).
 - ⚠️ Aucun `throttle` sur l'inscription.
 
 ## 2. Rôles et espaces (spec §18) ⚠️
 
 - 4 rôles : `client`, `prestataire`, `admin`, `super_admin` — stockés dans `users.role` (chaîne libre).
 - Middleware `role:<rôle>` + redirection `/dashboard` selon le rôle.
-- ⚠️ **Le champ `users.role` n'est pas dans le `$fillable` de `User`** → l'inscription ignore silencieusement
-  le rôle demandé (`RegisteredUserController`).
-- ⚠️ **Conséquence en chaîne** : `RegisteredUserController.php:53` teste `$user->role === 'prestataire'`,
-  ce qui est toujours faux → **le `PrestataireProfile` n'est jamais créé à l'inscription** → un
-  prestataire inscrit est invisible dans la recherche et a un tableau de bord vide.
+- ✅ **Le rôle demandé à l'inscription est bien enregistré** (`role` est dans le `$fillable` de `User`,
+  restauré au chantier 0 du 16/11/2026).
+- ✅ **Le `PrestataireProfile` est créé à l'inscription** pour un compte `prestataire` — vérifié par
+  `tests/Feature/MarketplaceUserFlowsTest.php`.
 - ⚠️ Le middleware `role` est « fail-open » (`?? 'client'`) : un rôle absent est traité comme `client`.
 - ⚠️ Aucun modèle `Policy` : les contrôles d'accès sont des vérifications inline (`abort_unless(...)`).
   Les contrôles existants ont été relus un par un et sont corrects.

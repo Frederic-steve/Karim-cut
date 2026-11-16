@@ -3,12 +3,19 @@
 > Schéma vérifié le 16/11/2026 sur la base de développement MySQL/MariaDB `karim_cut_db` (XAMPP, 127.0.0.1:3306).
 > Les tests utilisent une base SQLite `:memory:` isolée (`phpunit.xml`).
 
-## 0. Point bloquant — historique de migrations incomplet
+## 0. Historique de migrations — reconstitué le 16/11/2026 ✅
 
-**5 fichiers de migration sont vides (0 octet)** et 4 modèles Eloquent associés sont eux aussi vides.
-Le schéma ci-dessous a donc été reconstitué depuis le **schéma réel de la base**, pas depuis les migrations.
+**Constat initial :** 5 fichiers de migration étaient vides (0 octet) et 4 modèles Eloquent associés
+l'étaient aussi. Le schéma ci-dessous avait donc été reconstitué depuis le **schéma réel de la base**,
+et non depuis les migrations.
 
-| Fichier vide | Ce qu'il créait |
+**Chantier 0 :** les 5 migrations et les 4 modèles ont été écrits à partir de ce schéma. Les
+migrations recréent exactement le schéma en place (types, index, clés étrangères, valeurs par
+défaut) et les colonnes ajoutées par les migrations ultérieures restent hors de leur périmètre
+(`nom_service`, `lieu_prestation`, `adresse_rendez_vous`, `type_professionnel`, `ville`, `quartier`,
+`adresse_salon`, `telephone_salon`, `photos`, `actif`).
+
+| Fichier reconstitué | Ce qu'il crée |
 |---|---|
 | `database/migrations/2026_10_07_160000_add_role_and_contact_fields_to_users_table.php` | `users.phone`, `users.adresse`, `users.role` |
 | `database/migrations/2026_10_07_160100_create_prestataires_profiles_table.php` | table `prestataires_profiles` |
@@ -16,18 +23,19 @@ Le schéma ci-dessous a donc été reconstitué depuis le **schéma réel de la 
 | `database/migrations/2026_10_07_160300_create_commandes_table.php` | table `commandes` |
 | `database/migrations/2026_10_07_160400_create_settings_table.php` | table `settings` |
 
-| Modèle vide | Rôle |
+| Modèle reconstitué | Rôle |
 |---|---|
 | `app/Models/Commande.php` | réservations |
 | `app/Models/Service.php` | catalogue de prestations |
 | `app/Models/PrestataireProfile.php` | fiche salon / vitrine |
 | `app/Models/Setting.php` | réglages clé/valeur |
 
-Conséquences actuelles :
-- `php artisan migrate` échoue sur la 5ᵉ migration (`Error: Class "AddRoleAndContactFieldsToUsersTable" not found`).
-- Les tests échouent (45/45) : les tables ne sont jamais créées sur la base SQLite de test.
-- L'application lève une erreur fatale à l'exécution sur toute requête `Commande`, `Service`, `Setting` ou `PrestataireProfile`.
-- Un `migrate:fresh` **détruirait** le schéma de la base de développement, puisque les migrations ne le recréent plus.
+État vérifié après le chantier 0 :
+- `php artisan migrate:status` → **19 migrations « Ran »**, aucune en attente : les migrations
+  reconstituées ne rejouent rien sur la base de développement, qui reste **inchangée**.
+- `php artisan test` → **47 tests / 230 assertions verts** : le schéma se recrée désormais
+  correctement sur une base vierge (SQLite `:memory:`).
+- Données de développement intactes (contrôle par agrégats).
 
 > ⚠️ **Commandes destructives interdites sans accord explicite** : `migrate:fresh`, `migrate:reset`, `db:wipe`.
 

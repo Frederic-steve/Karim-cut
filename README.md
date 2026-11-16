@@ -8,19 +8,24 @@ paiements, avis, messagerie, abonnements professionnels et administration centra
 
 ---
 
-## ⚠️ État au 16/11/2026 — l'application ne démarre pas
+## ✅ État au 16/11/2026 — application restaurée
 
-Un audit du 16/11/2026 a mis en évidence que **9 fichiers source sont vides (0 octet)** :
+Un audit du 16/11/2026 avait mis en évidence que **9 fichiers source étaient vides (0 octet)** :
 
 - 5 migrations (`database/migrations/2026_10_07_1600{00,100,200,300,400}_*.php`)
 - 4 modèles Eloquent (`app/Models/{Commande,Service,PrestataireProfile,Setting}.php`)
 
-Conséquences : `php artisan migrate` échoue, **45 tests sur 47 échouent**, et toute requête métier
-lève `Error: Class "App\Models\Commande" not found`.
+Ces fichiers ont été **reconstitués à partir du schéma MySQL réel** de la base de développement
+(relevé en lecture seule) : l'application refonctionne et la suite de tests est **entièrement
+verte (47 tests / 230 assertions)**.
 
-Le schéma de la base de développement MySQL est intact et a été relevé intégralement ; la
-reconstitution des fichiers est planifiée dans [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md)
-(chantier 0). **Aucune commande destructrice (`migrate:fresh`, `db:wipe`) ne doit être lancée.**
+Aucune commande destructrice (`migrate:fresh`, `db:wipe`, `migrate:reset`) n'a été exécutée et
+**aucune donnée n'a été perdue** : les 19 migrations restent enregistrées comme appliquées sur
+`karim_cut_db`.
+
+Le détail des corrections est consigné dans [`docs/CHANGELOG.md`](docs/CHANGELOG.md) et
+[`docs/PROGRESS.md`](docs/PROGRESS.md) ; la suite du plan dans
+[`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md).
 
 ---
 

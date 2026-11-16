@@ -2,6 +2,51 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Chantier 0 : restauration de l'application (16/11/2026)
+
+L'application ne démarrait plus : 5 migrations et 4 modèles Eloquent étaient des fichiers vides
+(0 octet). Tous les fichiers ont été reconstitués à partir du **schéma MySQL réel** de la base de
+développement, relevé en lecture seule.
+
+### Restauré
+
+- **5 migrations** écrites : `users` (rôle + coordonnées), `prestataires_profiles`, `services`,
+  `commandes`, `settings` — chacune recréant exactement le schéma en place (types, index, clés
+  étrangères, valeurs par défaut).
+- **4 modèles** écrits : `Commande`, `Service`, `PrestataireProfile`, `Setting` (champs
+  assignables, casts, relations).
+- **Modèle `User` complété** : `$fillable` (`role`, `phone`, `adresse`), cast `actif`, 7 relations
+  (`prestataireProfile`, `services`, `commandesClient`, `commandesPrestataire`, `paiementsRecus`,
+  `abonnements`, `disponibilites`).
+
+### Corrections de fond associées
+
+- **`MustVerifyEmail` rétabli** sur `User` : le contrat était commenté, donc le middleware
+  `verified` laissait passer tout le monde et la vérification d'email de la spec §17 n'était jamais
+  appliquée. `ProfileController` testait déjà `instanceof MustVerifyEmail` : le code attendait ce
+  contrat.
+- **Valeurs par défaut du modèle alignées sur la base** (`$attributes` : `role` = `client`,
+  `actif` = `true`). Sans cela, `EnsureAccountIsActive` estimait inactif un compte dont l'attribut
+  n'était pas encore chargé en mémoire (comptes créés puis utilisés dans la même requête).
+- **Rôle enfin enregistré à l'inscription** : `role` était absent du `$fillable`, ce qui empêchait
+  la création du `PrestataireProfile` (bug en chaîne) — un prestataire inscrit était invisible dans
+  la recherche.
+
+### Tests
+
+- **47 tests / 230 assertions — tous verts** (12 s ; 280 s et 45 échecs avant le chantier).
+- 2 tests Breeze obsolètes adaptés au comportement réel de l'application (`AuthenticationTest`,
+  `RegistrationTest`) : ils attendaient le stock Breeze et étaient **déjà en échec avant la
+  troncature** ; le comportement attendu est lui-même vérifié par `MarketplaceUserFlowsTest`.
+
+### Base de données
+
+- **Aucune commande destructrice.** Les 19 migrations restent enregistrées comme appliquées sur
+  `karim_cut_db` (`migrate:status` → 19 « Ran ») : les migrations reconstituées ne rejouent rien.
+- Données de développement intactes (contrôle par agrégats après restauration).
+
+---
+
 ## [Non publié] — Audit et documentation (16/11/2026)
 
 ### Analyse
@@ -27,9 +72,21 @@ Format inspiré de Keep a Changelog. Les versions sont datées.
     d'enchaînement imposé (rôle → email → paiement → middleware → Policies → throttle).
   - `PROGRESS.md` — tableau des 12 constats de la 2ᵉ passe backend, fichiers modifiés, tests.
 
+### Outillage
+- Initialisation du **dépôt Git** (autorisation du responsable, 16/11/2026) : branche `main`,
+  commit initial `7ef918c` — 203 fichiers, 27 913 lignes. L'état de l'application est ainsi
+  sauvegardé avant toute modification. `.env` n'est pas versionné (`.gitignore`) ; seuls
+  `.env.example`, `vendor/` et `node_modules/` sont exclus.
+- Identité Git locale configurée sur ce dépôt : `fredericsteve13@gmail.com` (nom d'affichage
+  `Frederic Steve`, modifiable via `git config user.name` / `user.email`).
+- Contrôle avant commit : aucun `.env`, clé, `vendor/` ou `node_modules/` inclus (`.env` est ignoré
+  par `.gitignore` ; seuls `.env.example` et les fichiers de projet sont versionnés).
+- Aucun dépôt distant n'a été créé : la synchronisation vers GitHub/GitLab reste à faire.
+
 ### Aucune modification de code
-Aucun fichier applicatif n'a été modifié à ce stade : la phase d'audit est documentaire uniquement.
-Les corrections sont listées dans `docs/DEVELOPMENT_PLAN.md` et attendent la validation du responsable.
+À ce stade d'audit, aucun fichier applicatif n'a été modifié : la phase est documentaire
+uniquement. Les corrections sont listées dans `docs/DEVELOPMENT_PLAN.md` et attendent la
+validation du responsable.
 
 ## Historique antérieur (reconstitué d'après les dates des fichiers)
 

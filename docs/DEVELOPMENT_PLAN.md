@@ -5,11 +5,14 @@
 
 ---
 
-## Chantier 0 — Restaurer l'application (BLOQUANT)
+## Chantier 0 — Restaurer l'application (BLOQUANT) — ✅ TERMINÉ le 16/11/2026
 
-**Pourquoi :** l'application ne démarre pas. 4 modèles Eloquent et 5 migrations sont des fichiers
-vides (0 octet). Toute requête métier lève `Error: Class "App\Models\Commande" not found`, et
-45 tests sur 47 échouent. Aucun autre chantier n'est vérifiable tant que ce point n'est pas traité.
+**Pourquoi :** l'application ne démarrait pas. 4 modèles Eloquent et 5 migrations étaient des
+fichiers vides (0 octet). Toute requête métier levait `Error: Class "App\Models\Commande" not found`,
+et 45 tests sur 47 échouaient.
+
+**Résultat :** 9 fichiers reconstitués, `User` complété, `MustVerifyEmail` rétabli,
+**47 tests / 230 assertions verts** (12 s). Aucune commande destructive, aucune donnée modifiée.
 
 ### 0.1 Reconstituer les 5 migrations (à partir du schéma MySQL réel, déjà relevé)
 
@@ -28,34 +31,39 @@ Le schéma cible exact (colonnes, types, index, clés étrangères) est consign�
 `Commande`, `Service`, `PrestataireProfile`, `Setting` — sur le modèle de `Review` / `Message` /
 `Disponibilite` (fillable, casts, relations). Relations attendues :
 
-- `Commande` : `client()`, `prestataire()`, `messages()`, `paiement()`, `avis()`/`review()`
-- `Service` : `prestataire()`, `commandes()`
-- `PrestataireProfile` : `user()`, `photos` en cast `array`
+- `Commande` : `client()`, `prestataire()`, `messages()`, `paiement()`, `avis()`/`review()` ✅
+- `Service` : `prestataire()` ✅ — **pas de relation `commandes()`** : `commandes` ne référence pas
+  la prestation (seul `nom_service` est recopié en texte) ; une relation par clé étrangère serait
+  fausse. Relation à créer au chantier 2 avec `service_id`.
+- `PrestataireProfile` : `user()`, `services()`, `photos` en cast `array` ✅
 - `Setting` : `valueFor(string $key, mixed $default)` (utilisé par `PaiementController:94` et
-  `SuperAdminDashboardController:36`)
+  `SuperAdminDashboardController:36`) ✅
 
-### 0.3 Compléter le modèle `User`
+### 0.3 Compléter le modèle `User` ✅
 
 - `$fillable` : ajouter `role`, `phone`, `adresse` (sinon le rôle n'est jamais enregistré — cf. §1 sécurité).
 - `casts` : `actif` → boolean.
 - Relations manquantes (toutes appelées par le code existant) :
   `prestataireProfile()`, `services()`, `commandesClient()`, `commandesPrestataire()`,
   `paiementsRecus()`, `abonnements()`, `disponibilites()`.
+- `$attributes` : `role` = `client`, `actif` = `true` (alignement sur les valeurs par défaut des
+  colonnes ; sans cela `EnsureAccountIsActive` bloquait les comptes créés puis utilisés en mémoire).
 
-> Le contrat `MustVerifyEmail` reste **commenté** pendant le chantier 0 (il est traité en 1.4, avec la
-> migration des comptes existants) : le réactiver ici ferait échouer les tests sur les comptes
-> factory qui n'ont pas d'`email_verified_at`.
+> **Le contrat `MustVerifyEmail` a été rétabli pendant le chantier 0** (et non traité en 1.4) :
+> sans lui, les routes de vérification (`/verify-email`) et le middleware `verified` sont
+> inopérants, et 6 tests d'authentification ne peuvent pas passer. Les comptes factory sont déjà
+> vérifiés (`email_verified_at` renseigné) ; `unverified()` est fourni pour les tests dédiés.
 
-### 0.4 Vérification
+### 0.4 Vérification ✅
 
 ```bash
-php artisan migrate --pretend          # sur la base de dev
-php artisan migrate                    # base de dev
-php artisan test                      # 47 tests attendus verts
+php artisan migrate:status             # ✅ 19 migrations « Ran » — aucune en attente
+php artisan test                       # ✅ 47 tests / 230 assertions — tous verts (12 s)
 ```
 
-**Critère de fin :** `php artisan test` passe intégralement et une commande de démonstration
-(`Commande::count()`) ne lève plus d'exception.
+**Critère de fin :** atteint — `php artisan test` passe intégralement, et les modèles ont été
+vérifiés sur la base de développement réelle (agrégats : relations et casts opérationnels,
+données intactes).
 
 > ⚠️ Ne **jamais** exécuter `migrate:fresh` / `db:wipe` / `migrate:reset` sur `karim_cut_db`
 > sans accord explicite et sans `mysqldump` préalable.
@@ -170,13 +178,16 @@ Par ordre du « Priorité de développement » (spec §45) :
 ## Ordre d'exécution recommandé
 
 ```
-0. Restaurer l'application        ──►  application de nouveau fonctionnelle, tests verts
-1. Sécurité (1.3 rôle → 1.4 email → 1.1/1.2 paiement → 1.5 middleware → 1.7/1.8)
+0. Restaurer l'application  ✅ 16/11/2026 ──►  application fonctionnelle, 47 tests verts
+1. Sécurité (1.1/1.2 paiement → 1.5 middleware → 1.6 plafond → 1.7 Policies → 1.8 throttle)
                                     ──►  rôles et paiements fiables
 2. Fiabilité (2.1 conflits, 2.2 planning, 2.3 cycle de vie)  ──►  métier conforme aux spec §14-15
 3. Frontend (3.1, 3.2, 3.3, 3.4)  ──►  parcours utilisateur sans erreur visible
 4. Complétion métier              ──►  MVP 1 → 2 → 3
-5. Outillage (5.1 Git, 5.2 i18n)  ──►  continuité de travail
+5. Outillage (5.1 Git fait, 5.2 i18n)  ──►  continuité de travail
+
+> 1.3 et 1.4 sont **déjà résolus au chantier 0** (rôle dans le `$fillable`, `MustVerifyEmail`
+> rétabli) : ils ne sont plus à reprendre au chantier 1.
 ```
 
 Chaque étape doit se terminer par : `php artisan test` vert + `vendor/bin/pint` propre + mise à jour de

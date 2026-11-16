@@ -1,24 +1,25 @@
 # Sécurité — KARIM-CUT
 
-> Revue du 16/11/2026. Les éléments sont classés par gravité décroissante.
-> Aucune correction n'a été appliquée à ce jour (audit seul) — voir `docs/PROGRESS.md`.
+> Revue du 16/11/2026, complétée après le **chantier 0** (restauration de l'application).
+> Les éléments sont classés par gravité décroissante. Les correctifs appliqués sont signalés
+> par ✅ ; les autres restent à traiter — voir `docs/PROGRESS.md` et `docs/DEVELOPMENT_PLAN.md`.
 
-## 1. Constat principal : application non fonctionnelle
+## 1. Application fonctionnelle depuis le chantier 0
 
-Avant toute autre consideration de sécurité, l'application **ne démarre pas** :
-4 modèles Eloquent et 5 migrations sont des fichiers vides. Toute requête métier lève
-`Error: Class "App\Models\Commande" not found`. La surface d'attaque est aujourd'hui nulle parce que
-l'application ne rend aucun service métier ; elle le redeviendra dès la restauration des modèles.
+L'application ne démarrait pas (4 modèles Eloquent et 5 migrations vides → `Class "App\Models\Commande"
+not found`). **Les 9 fichiers ont été reconstitués** le 16/11/2026 à partir du schéma MySQL réel ;
+la suite de tests est verte (47/47). La surface d'attaque est de nouveau effective : les défauts
+ci-dessous sont donc à traiter en priorité.
 
 ## 2. Défauts d'authentification et d'autorisation
 
-### 2.1 Le rôle n'est pas enregistré à l'inscription — critique
+### 2.1 Le rôle n'est pas enregistré à l'inscription — ✅ CORRIGÉ
 `app/Http/Controllers/Auth/RegisteredUserController.php:46-51` crée l'utilisateur avec
 `User::create([... 'role' => $request->input('account_type') ...])`, mais
-`app/Models/User.php:21-25` déclare `$fillable = ['name', 'email', 'password']`.
-→ `role` est **silencieusement ignoré** : tous les comptes créés ont `role = null`.
-→ `RoleMiddleware` retombe alors sur `'client'` (`Auth::user()->role ?? 'client'`) : un prestataire
-inscrit se retrouve bloqué en client, et l'administrateur ne peut pas être créé par l'interface.
+`app/Models/User.php` ne déclarait `role` dans son `$fillable` → `role` était **silencieusement
+ignoré** et tous les comptes créés avaient `role = null`.
+**Corrigé au chantier 0** : `role`, `phone` et `adresse` sont dans le `$fillable`, et le modèle
+expose `role`/`actif` par défaut. Vérifié par `tests/Feature/MarketplaceUserFlowsTest.php`.
 
 ### 2.2 Aucune `Policy` — contrôle d'accès par vérification ad hoc
 Il n'existe **aucune** classe `Policy` dans `app/Policies/`. Les contrôles reposent sur des
@@ -48,17 +49,17 @@ rôle est `NULL` ou vide **passe** le contrôle `role:client`. Combiné au bug d
 (§2.1), tout compte créé par l'inscription est traité comme un client. Un rôle absent ou inconnu
 doit conduire à un 403, pas à un repli silencieux sur « client ».
 
-### 2.5 La vérification d'email est inopérante — critique
-`app/Models/User.php:5` : le contrat `MustVerifyEmail` est **commenté**
-(`// use Illuminate\Contracts\Auth\MustVerifyEmail;`). Or le middleware `verified` appliqué aux
-groupes de routes (`routes/web.php:33`) **laisse passer tout utilisateur** qui n'implémente pas ce
-contrat. Résultat : **la vérification d'email n'est jamais appliquée**, alors que la spec §17
-l'exige et que les routes de vérification existent. `ProfileController:22` renvoie d'ailleurs
-`mustVerifyEmail => false`.
-→ Décommenter `MustVerifyEmail` sur `User` et traiter les comptes existants (`email_verified_at`
-est déjà renseigné par la factory et par le seeder).
+### 2.5 La vérification d'email est inopérante — ✅ CORRIGÉ
+`app/Models/User.php` : le contrat `MustVerifyEmail` était **commenté**, donc le middleware
+`verified` appliqué aux groupes de routes (`routes/web.php:33`) **laissait passer tout utilisateur**
+qui n'implémente pas ce contrat. La vérification d'email de la spec §17 n'était jamais appliquée,
+alors que les routes de vérification existaient et que `ProfileController` testait déjà
+`instanceof MustVerifyEmail`.
+**Corrigé au chantier 0** : `User` implémente le contrat et utilise le trait `MustVerifyEmail`.
+Les comptes existants sont déjà vérifiés (`email_verified_at` renseigné par la factory et le
+seeder) ; les comptes créés par l'inscription devront désormais confirmer leur adresse.
 
-### 2.6 Le profil prestataire n'est jamais créé à l'inscription — critique
+### 2.6 Le profil prestataire n'est jamais créé à l'inscription — ✅ CORRIGÉ
 `app/Http/Controllers/Auth/RegisteredUserController.php:46-60` :
 ```php
 $user = User::create([... 'role' => $request->input('account_type') ...]);
@@ -66,10 +67,12 @@ if ($user->role === 'prestataire') {   // toujours false : 'role' a été ignor�
     PrestataireProfile::create([...]);
 }
 ```
-Double bug enchaîné : le rôle est perdu à la création (§2.1), donc le test est faux, donc **le
-`PrestataireProfile` n'est jamais créé**. Un prestataire inscrit se retrouve sans profil → il est
-**invisible dans la recherche** et son tableau de bord est vide. Il ne se rend compte du problème
-que s'il saisit manuellement son adresse et son téléphone.
+Double bug enchaîné : le rôle était perdu à la création (§2.1), donc le test était faux, donc **le
+`PrestataireProfile` n'était jamais créé**. Un prestataire inscrit se retrouvait sans profil →
+**invisible dans la recherche**, tableau de bord vide.
+**Corrigé au chantier 0** (conséquence directe du §2.1). Vérifié par
+`tests/Feature/MarketplaceUserFlowsTest.php` : le profil du prestataire est bien créé avec son
+`type_professionnel` et son `accepte_domicile`.
 
 ### 2.7 `EnsureAccountIsActive` dépend du schéma
 `app/Http/Middleware/EnsureAccountIsActive.php:15` teste `Schema::hasColumn('users', 'actif')` :
@@ -194,8 +197,9 @@ Ce n'est pas une faille (le CSRF protège correctement), mais deux fonctionnalit
 - `APP_DEBUG=true` dans `.env` local → ne jamais activer en production (fuite de stack traces,
   variables d'environnement).
 - `User::$hidden` contient `password` et `remember_token`. ✅
-- Les modèles `Commande`, `Service`, `PrestataireProfile`, `Setting` étant vides, la liste des attributs
-  masqués est à re-vérifier à leur restauration.
+- Modèles `Commande`, `Service`, `PrestataireProfile` et `Setting` reconstitués au chantier 0 :
+  aucun n'expose de donnée sensible en sérialisation (les relations exposent les utilisateurs
+  concernés, dont `password` et `remember_token` restent masqués au niveau `User`).
 
 ## 9. Gestion des erreurs et journalisation
 
@@ -217,24 +221,24 @@ Ce n'est pas une faille (le CSRF protège correctement), mais deux fonctionnalit
 
 ## 11. Points à traiter en priorité
 
-| # | Point | Gravité | Fichier |
-|---|---|---|---|
-| 1 | Modèles/migrations vides → application non fonctionnelle | **Bloquant** | `app/Models/*`, `database/migrations/*` |
-| 2 | Statut de paiement piloté par le navigateur | **Critique** | `PaiementController.php:108` |
-| 3 | `role` absent du `$fillable` → rôles non attribués | **Critique** | `app/Models/User.php:21` |
-| 4 | `PrestataireProfile` jamais créé à l'inscription (conséquence du #3) → prestataires invisibles dans la recherche | **Critique** | `RegisteredUserController.php:53` |
-| 5 | Vérification d'email inopérante (`MustVerifyEmail` commenté) alors que le middleware `verified` est appliqué | **Critique** | `app/Models/User.php:5` |
-| 6 | Middleware `role` fail-open (`?? 'client'`) | Élevée | `RoleMiddleware.php:21` |
-| 7 | Paiement existant réécrit silencieusement + statut de commande annulée écrasée en `confirmee` | Élevée | `PaiementController.php:99,113` |
-| 8 | `frais_deplacement` sans plafond → débordement numérique | Élevée | `ClientDashboardController.php:233` |
-| 9 | Pas de `Policy` → contrôles d'accès non systématiques (les contrôles existants sont corrects) | Élevée | `app/Policies/` (absent) |
-| 10 | Aucun `throttle` sur inscription / réservation / messagerie / paiement / avis | Élevée | `routes/web.php`, `routes/auth.php` |
-| 11 | `EnsureAccountIsActive` neutralisé si la colonne manque + 1 requête introspection par requête HTTP | Moyenne | `EnsureAccountIsActive.php:15` |
-| 12 | Listes non paginées (paiements, commandes, avis, notifications) | Moyenne | `PaiementController.php:19` |
-| 13 | `SESSION_ENCRYPT=false`, `SESSION_SECURE_COOKIE` absent, `APP_DEBUG=true` | Moyenne | `.env` |
-| 14 | Telescope actif par défaut ; debugbar exposé si `require-dev` installé | Moyenne | `.env` / `config/telescope.php` |
-| 15 | `config/inertia.php` non publié → `ssr.enabled=true` par défaut | Moyenne | `config/inertia.php` (absent) |
-| 16 | Absence d'en-têtes de sécurité HTTP et de CSP | Moyenne | `bootstrap/app.php` |
-| 17 | Type MIME des images non vérifié (pas de ré-encodeur) | Moyenne | `PrestataireProfileController.php:65` |
-| 18 | Rôles/statuts sans contrainte en base | Faible | migrations à restaurer |
-| 19 | `engine => null` sur MySQL (FK ignorées si MyISAM) | Faible | `config/database.php:61` |
+| # | Point | Gravité | Fichier | État |
+|---|---|---|---|---|
+| 1 | Modèles/migrations vides → application non fonctionnelle | **Bloquant** | `app/Models/*`, `database/migrations/*` | ✅ **corrigé (chantier 0)** |
+| 2 | Statut de paiement piloté par le navigateur | **Critique** | `PaiementController.php:108` | à traiter |
+| 3 | `role` absent du `$fillable` → rôles non attribués | **Critique** | `app/Models/User.php` | ✅ **corrigé (chantier 0)** |
+| 4 | `PrestataireProfile` jamais créé à l'inscription (conséquence du #3) | **Critique** | `RegisteredUserController.php:53` | ✅ **corrigé (chantier 0)** |
+| 5 | Vérification d'email inopérante (`MustVerifyEmail` commenté) | **Critique** | `app/Models/User.php` | ✅ **corrigé (chantier 0)** |
+| 6 | Middleware `role` fail-open (`?? 'client'`) | Élevée | `RoleMiddleware.php:21` | à traiter |
+| 7 | Paiement existant réécrit silencieusement + statut de commande annulée écrasée en `confirmee` | Élevée | `PaiementController.php:99,113` | à traiter |
+| 8 | `frais_deplacement` sans plafond → débordement numérique | Élevée | `ClientDashboardController.php:233` | à traiter |
+| 9 | Pas de `Policy` → contrôles d'accès non systématiques (les contrôles existants sont corrects) | Élevée | `app/Policies/` (absent) | à traiter |
+| 10 | Aucun `throttle` sur inscription / réservation / messagerie / paiement / avis | Élevée | `routes/web.php`, `routes/auth.php` | à traiter |
+| 11 | `EnsureAccountIsActive` : 1 requête introspection du schéma par requête HTTP | Moyenne | `EnsureAccountIsActive.php:15` | à traiter |
+| 12 | Listes non paginées (paiements, commandes, avis, notifications) | Moyenne | `PaiementController.php:19` | à traiter |
+| 13 | `SESSION_ENCRYPT=false`, `SESSION_SECURE_COOKIE` absent, `APP_DEBUG=true` | Moyenne | `.env` | à traiter |
+| 14 | Telescope actif par défaut ; debugbar exposé si `require-dev` installé | Moyenne | `.env` / `config/telescope.php` | à traiter |
+| 15 | `config/inertia.php` non publié → `ssr.enabled=true` par défaut | Moyenne | `config/inertia.php` (absent) | à traiter |
+| 16 | Absence d'en-têtes de sécurité HTTP et de CSP | Moyenne | `bootstrap/app.php` | à traiter |
+| 17 | Type MIME des images non vérifié (pas de ré-encodeur) | Moyenne | `PrestataireProfileController.php:65` | à traiter |
+| 18 | Rôles/statuts sans contrainte en base | Faible | migrations | à traiter |
+| 19 | `engine => null` sur MySQL (FK ignorées si MyISAM) | Faible | `config/database.php:61` | à traiter |
