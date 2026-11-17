@@ -23,7 +23,19 @@ const props = defineProps({
         default: 'left',
         validator: (value) => ['left', 'right'].includes(value),
     },
+    hideFrom: {
+        type: String,
+        default: 'lg',
+        validator: (value) => ['lg', 'xl', 'none'].includes(value),
+    },
 });
+
+// Les classes de masquage doivent etre statiques pour etre generees par Tailwind.
+const hideClasses = {
+    lg: 'lg:hidden',
+    xl: 'xl:hidden',
+    none: '',
+};
 
 const emit = defineEmits(['close']);
 
@@ -73,7 +85,7 @@ onBeforeUnmount(() => {
             leave-from-class="opacity-100"
             leave-to-class="opacity-0"
         >
-            <div v-if="open" class="fixed inset-0 z-modal lg:hidden" role="dialog" aria-modal="true">
+            <div v-if="open" class="fixed inset-0 z-modal" :class="hideClasses[props.hideFrom]" role="dialog" aria-modal="true">
                 <div class="absolute inset-0 bg-stone-950/45 backdrop-blur-sm" @click="close" />
 
                 <div

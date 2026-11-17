@@ -65,7 +65,11 @@ Laravel 12 (routes/web.php)
 - Icônes : `lucide-vue-next` (source unique pour toute l'interface).
 - Formatage monnaie centralisé : `resources/js/utils/currency.js` + `App\Support\CurrencyFormatter` (FCFA, 0 décimale, séparateur ` `). Les deux implémentations produisent un rendu **identique** (vérifié) ; `Intl.NumberFormat('fr-CM')` utilise l'espace fine insécable U+202F, elle est remplacée par une espace ordinaire côté client.
 - Formatage des notes centralisé : `resources/js/utils/note.js` (`noteNumerique()`, `noteAffichee()`).
+- Libellés de rôle centralisés : `resources/js/utils/role.js` (`roleLabel()`, `roleBadge()`, `roleHomeRoute()`).
 - Notifications éphémères : `resources/js/utils/toaster.js` (`pushToast()`, `dismissToast()`).
+- Props partagées par `HandleInertiaRequests` : `auth.user`, `flash.success` / `flash.error`, `errors`
+  (422) et **`notificationsSummary`** (`unread` + 5 dernières notifications réelles, table
+  `notifications`). La prop est présente pour tous les rôles, y compris les visiteurs (à 0).
 - Build : `npm run dev` (Vite) / `npm run build` → `public/build`.
 
 ### 4.1 Design System KARIM-CUT (v2)
@@ -98,7 +102,14 @@ animations pour les utilisateurs qui le demandent.
 | Données | `KcTable`, `KcPagination`, `KcRating`, `KcAvatar`, `KcBadge`, `KcProgress`, `KcSkeleton` |
 | Formulaires | `KcField`, `KcInput`, `KcSelect`, `KcTextarea`, `KcCheckbox`, `KcSwitch` |
 | Actions | `KcButton`, `KcDrawer`, `KcAlert`, `KcToast`, `KcToaster`, `KcLogo` |
+| Barre supérieure | `KcNotificationBell` (cloche + compteur de non-lus), `KcUserMenu` (avatar, rôle, profil, déconnexion) |
 | Retours globaux | `KcValidationErrors` (récapitulatif des erreurs 422) |
+
+**Barre supérieure** (`AuthenticatedLayout`, `PublicLayout`) : la navigation est **horizontale en haut**
+à partir de `xl`, la cloche de notifications et le menu profil sont **en haut à droite** sur toutes
+les tailles d'écran. En dessous de `xl`, la navigation passe dans le `KcDrawer` latéral
+(`hide-from="xl"`). La cloche et le menu profil se ferment au clic extérieur et à la touche `Échap`,
+et rendent le focus au bouton déclencheur.
 
 Règles d'usage :
 - Les notifications passent par **`KcToaster`**, monté une seule fois par layout

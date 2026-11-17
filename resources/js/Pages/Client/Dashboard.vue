@@ -136,7 +136,7 @@ function montantLabel(montant) {
                         <ReceiptText class="h-4 w-4" aria-hidden="true" />
                         Paiements
                     </KcButton>
-                    <KcButton :href="route('client.notifications')" variant="outline">
+                    <KcButton :href="route('notifications.index')" variant="outline">
                         <Bell class="h-4 w-4" aria-hidden="true" />
                         Notifications
                     </KcButton>
@@ -168,7 +168,7 @@ function montantLabel(montant) {
                                     <h2 class="text-lg font-black leading-tight text-stone-900">Notifications récentes</h2>
                                     <p class="mt-1 text-sm leading-6 text-stone-600">Les dernières infos de vos prestataires</p>
                                 </div>
-                                <KcButton :href="route('client.notifications')" variant="ghost" size="sm">
+                                <KcButton :href="route('notifications.index')" variant="ghost" size="sm">
                                     Voir tout
                                 </KcButton>
                             </div>

@@ -1,7 +1,9 @@
 <script setup>
 import KcButton from '@/Components/KcButton.vue';
 import KcLogo from '@/Components/KcLogo.vue';
+import KcNotificationBell from '@/Components/KcNotificationBell.vue';
 import KcToaster from '@/Components/KcToaster.vue';
+import KcUserMenu from '@/Components/KcUserMenu.vue';
 import KcValidationErrors from '@/Components/KcValidationErrors.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -9,7 +11,9 @@ import { ArrowUpRight } from 'lucide-vue-next';
 
 const page = usePage();
 
-const isLoggedIn = computed(() => Boolean(page.props.auth?.user));
+const user = computed(() => page.props.auth?.user ?? null);
+const role = computed(() => user.value?.role ?? 'client');
+const isLoggedIn = computed(() => Boolean(user.value));
 const isAnnuairePage = computed(() => (page.url ?? '').startsWith('/professionnels'));
 </script>
 
@@ -27,9 +31,13 @@ const isAnnuairePage = computed(() => (page.url ?? '').startsWith('/professionne
                     >
                         Professionnels
                     </Link>
-                    <KcButton v-if="isLoggedIn" variant="primary" size="md" :href="route('dashboard')">
-                        Mon espace
-                    </KcButton>
+                    <template v-if="isLoggedIn">
+                        <KcButton variant="primary" size="md" :href="route('dashboard')">
+                            Mon espace
+                        </KcButton>
+                        <KcNotificationBell />
+                        <KcUserMenu :user="user" :role="role" />
+                    </template>
                     <template v-else>
                         <Link
                             :href="route('login')"

@@ -132,16 +132,23 @@ confirmation de mot de passe, vérification de l'email.
 
 ## 11. Notifications (spec §16) ⚠️
 
-- Table `notifications` (morph), centre de notifications côté client, marquage comme lu.
-- ⚠️ **Le bouton « Marquer comme lu » ne fonctionne pas** : même défaut CSRF que les avis
-  (`Client/Notifications.vue:33-34` → 419).
-- ⚠️ **Le panneau de notifications du dashboard client reste vide** : `Client/Dashboard.vue` déclare
+- Table `notifications` (morph), centre de notifications, marquage comme lu.
+- ✅ **Le bouton « Marquer comme lu » fonctionne** : la soumission passe par `useForm()` /
+  `router.post()` (le `<form>` natif qui lisait `$page.props.csrf`, propriété jamais partagée,
+  provoquait un 419). Correction du 17/11/2026.
+- ✅ **Cloche de notifications en haut à droite** (17/11/2026) : compteur de non-lus et dernières
+  notifications réelles, alimentés par la prop partagée `notificationsSummary`. Le marquage « lu »
+  est possible en un clic depuis la cloche.
+- ✅ **Centre de notifications ouvert à tous les rôles** (17/11/2026) : la page
+  `Notifications/Index` et le marquage « lu » sont accessibles à tout utilisateur connecté
+  (routes `notifications.index` et `notifications.read`). Les routes `client.notifications` et
+  `client.notifications.read` restent enregistrées et fonctionnelles.
+- ⚠️ Le panneau de notifications du dashboard client reste vide : `Client/Dashboard.vue` déclare
   `defineProps({ stats, commandes, prestataires })` mais lit `props.notifications`, qui n'est donc
   jamais défini, alors que le contrôleur envoie bien la donnée (`ClientDashboardController.php:80`).
 - ⚠️ Une seule notification existe (`NewReviewNotification`). Manquent : confirmation de réservation,
   rappel de rendez-vous, annulation, nouveau message, paiement reçu, abonnement en cours d'expiration.
-- ⚠️ Pas de notifications côté prestataire ni Super Admin, pas de diffusion programmée, pas
-  d'intégration WhatsApp (spec §39).
+- ⚠️ Pas de diffusion programmée, pas d'intégration WhatsApp (spec §39).
 
 ## 12. Dashboards (spec §35, §36, §37) ⚠️
 
@@ -206,9 +213,12 @@ confirmation de mot de passe, vérification de l'email.
 
 ### Ce qui est en place
 
-- **Design System v2** : 26 composants `Kc*` dans `resources/js/Components/` et un jeu de tokens
+- **Design System v2** : 29 composants `Kc*` dans `resources/js/Components/` et un jeu de tokens
   Tailwind dédié (`kc-cream`, `kc-ink`, `kc-rose`, `kc-amber`, `kc-sand`, `kc-plum`, ombres, rayons,
   transitions, animations). Détail : `docs/ARCHITECTURE.md` §4.1.
+- **Barre supérieure** (17/11/2026) : navigation horizontale en haut à partir de `xl` (panneau
+  latéral en dessous), **cloche de notifications** et **menu profil** en haut à droite sur toutes
+  les tailles d'écran. La barre latérale a été supprimée.
 - **Mobile-first** : chaque tableau large existe en version `KcTable` (≥ `md`) **et** en version
   **carte** en dessous. Navigation mobile dans un `KcDrawer` latéral (fermeture `Échap`, focus restitué,
   défilement verrouillé).

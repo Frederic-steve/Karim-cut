@@ -27,7 +27,7 @@ class NotificationController extends Controller
             ];
         })->all();
 
-        return Inertia::render('Client/Notifications', [
+        return Inertia::render('Notifications/Index', [
             'notifications' => $notifications,
         ]);
     }

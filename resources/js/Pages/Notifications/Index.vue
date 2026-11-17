@@ -1,17 +1,24 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { Bell, BellOff, Check } from 'lucide-vue-next';
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import { roleHomeRoute, roleLabel } from '@/utils/role';
 
 const props = defineProps({
     notifications: Array,
 });
+
+const page = usePage();
+
+const role = computed(() => page.props.auth?.user?.role ?? 'client');
+const eyebrow = computed(() => roleLabel(role.value));
+const homeRoute = computed(() => roleHomeRoute(role.value));
 
 const errorMessage = ref(null);
 const confirmingRead = ref(null);
@@ -32,7 +39,7 @@ function formFor(notification) {
 function markAsRead(notification) {
     errorMessage.value = null;
 
-    formFor(notification).post(route('client.notifications.read', notification.id), {
+    formFor(notification).post(route('notifications.read', notification.id), {
         preserveState: true,
         preserveScroll: true,
         onSuccess: () => {
@@ -52,12 +59,12 @@ function markAsRead(notification) {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace client"
+                :eyebrow="eyebrow"
                 title="Centre de notifications"
-                subtitle="Les réponses de vos prestataires et l'état de vos demandes, au même endroit."
+                subtitle="Vos alertes et l'état de vos demandes, au même endroit."
             >
                 <template #actions>
-                    <KcButton :href="route('client.dashboard')" variant="outline">
+                    <KcButton :href="route(homeRoute)" variant="outline">
                         Retour
                     </KcButton>
                 </template>
@@ -153,7 +160,7 @@ function markAsRead(notification) {
                         <BellOff class="h-4 w-4" aria-hidden="true" />
                     </template>
                     <template #action>
-                        <KcButton :href="route('client.dashboard')" variant="primary" size="lg">
+                        <KcButton :href="route(homeRoute)" variant="primary" size="lg">
                             <Bell class="h-4 w-4" aria-hidden="true" />
                             Retour à mon espace
                         </KcButton>

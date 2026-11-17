@@ -2,6 +2,57 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Barre supérieure : navigation en haut, notifications et profil en haut à droite (17/11/2026)
+
+Demande du responsable : « la navigation et les notifications doivent être en haut, et le profil en
+haut à droite ». La barre latérale a été remplacée par une **barre supérieure** ; la cloche de
+notifications et le menu profil occupent désormais le **coin supérieur droit**, sur toutes les
+tailles d'écran. Aucune route n'a été supprimée, aucune donnée n'a été supprimée.
+
+### Ajouté
+
+- **`KcNotificationBell`** (`resources/js/Components/`) : cloche avec compteur de non-lus, panneau
+  déroulant listant les dernières notifications réelles, marquage « lu » en un clic, lien « Tout
+  voir », état vide dédié.
+- **`KcUserMenu`** (`resources/js/Components/`) : avatar cliquable → identité, e-mail, badge de rôle,
+  liens « Mon espace », « Mon profil » et « Déconnexion ».
+- **`resources/js/utils/role.js`** : libellés de rôle, badges et routes de départ centralisés
+  (`roleLabel()`, `roleBadge()`, `roleHomeRoute()`).
+- **Prop partagée `notificationsSummary`** (`HandleInertiaRequests`) : compteur de non-lus + 5
+  dernières notifications, calculés depuis la table `notifications`. Pour tous les rôles ; à zéro
+  pour les visiteurs.
+- **Routes `notifications.index` et `notifications.read`** : le centre de notifications et le
+  marquage « lu » sont accessibles à **tous les rôles connectés** (les routes `client.notifications`
+  et `client.notifications.read` restent enregistrées et fonctionnelles).
+- **`KcDrawer` accepte `hide-from`** (`lg` par défaut, `xl` ou `none`) : le panneau latéral peut
+  masquer la navigation jusqu'à `xl` sans dupliquer le composant.
+- **`tests/Feature/TopBarNotificationsTest.php`** : 5 tests couvrant la prop partagée, le compteur,
+  le marquage « lu », l'accès par rôle et le refus d'accès à un visiteur.
+
+### Modifié
+
+- **`AuthenticatedLayout`** : barre latérale supprimée au profit d'une barre supérieure — logo à
+  gauche, navigation horizontale à partir de `xl`, cloche et menu profil en haut à droite. En
+  dessous de `xl`, la navigation passe dans le `KcDrawer` (`hide-from="xl"`). Le profil et la
+  déconnexion ne sont plus dupliqués en pied de barre latérale.
+- **`PublicLayout`** : la cloche et le menu profil apparaissent également dans l'en-tête du site
+  public pour les visiteurs connectés.
+- **Page `Client/Notifications.vue` → `Notifications/Index.vue`** : la page n'est plus propre à
+  l'espace client — libellé d'espace, bouton « Retour » et état vide suivent le rôle de
+  l'utilisateur. Les liens du dashboard client pointent sur `notifications.index`.
+- **`NotificationController`** : rend désormais `Notifications/Index` (les deux routes, client et
+  générique, rendent la même page).
+
+### Vérifications
+
+- `npm run build` : ✅ build Vite réussi (1 min 27 s), **37/37 pages** présentes dans le manifeste.
+- `php artisan test` : ✅ **57 tests / 317 assertions — tous verts** (52 tests / 257 assertions
+  avant cette intervention, + 5 nouveaux tests).
+- `php artisan route:list --name=notifications` : ✅ 4 routes (`client.notifications`,
+  `client.notifications.read`, `notifications.index`, `notifications.read`).
+
+---
+
 ## [Non publié] — Refonte UI/UX complète et Design System v2 (17/11/2026)
 
 Refonte intégrale de l'interface publique et des quatre espaces authentifiés, sur un **Design

@@ -8,6 +8,43 @@
 ## Dernière intervention
 
 **Date : 17/11/2026**
+**Type :** **barre supérieure** — navigation en haut, **cloche de notifications** et **menu profil**
+en haut à droite (demande du responsable), + création d'un compte Super Admin de développement.
+**Portée :** 2 composants `Kc*` créés, 1 utilitaire front, 1 prop partagée, 2 routes ajoutées,
+2 layouts refondus, 1 page déplacée, 1 fichier de test (5 tests).
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.** Les modifications
+ne sont pas encore commitées.
+
+### Tâches terminées (barre supérieure)
+
+- [x] **Navigation en haut** — la barre latérale de l'espace connecté est remplacée par une barre
+      supérieure : logo à gauche, navigation horizontale à partir de `xl`, tiroir latéral en dessous
+      (`KcDrawer` gains la prop `hide-from`). Le profil et la déconnexion ne sont plus dupliqués.
+- [x] **Cloche de notifications en haut à droite** — `KcNotificationBell` : compteur de non-lus,
+      dernières notifications réelles, marquage « lu » en un clic, lien « Tout voir », état vide.
+- [x] **Menu profil en haut à droite** — `KcUserMenu` : avatar, nom, e-mail, badge de rôle,
+      « Mon espace », « Mon profil », « Déconnexion ».
+- [x] **Données réelles** — la cloche lit la prop partagée `notificationsSummary`
+      (`HandleInertiaRequests`) : compteur + 5 dernières notifications issues de la table
+      `notifications`. Aucun chiffre codé en dur.
+- [x] **Notifications ouvertes à tous les rôles** — routes `notifications.index` et
+      `notifications.read` pour tout utilisateur connecté ; la page `Client/Notifications.vue` a été
+      déplacée en `Notifications/Index.vue` et rendue sensible au rôle. Les routes
+      `client.notifications` et `client.notifications.read` restent enregistrées et fonctionnelles.
+- [x] **Accessibilité** — `aria-expanded` / `aria-haspopup` sur les déclencheurs, fermeture au clic
+      extérieur et à `Échap`, focus rendu au bouton, libellé vocal du compteur de notifications.
+- [x] **Compte Super Admin de développement** — `karimcut@gmail.com` créé sur la base de
+      développement (`role = super_admin`, `actif`, e-mail vérifié), connexion et accès
+      `/super-admin/*` vérifiés en exécution. Mot de passe faible : à changer. Détail plus bas.
+- [x] **Vérifications** — `npm run build` ✅ (1 min 27 s, 37/37 pages au manifeste) ;
+      `php artisan test` ✅ **57 tests / 317 assertions** (dont 5 nouveaux tests dédiés à la barre
+      supérieure).
+
+---
+
+## Intervention précédente — refonte UI/UX complète
+
+**Date : 17/11/2026**
 **Type :** **refonte UI/UX complète et premium** (mission « Refonte UI/UX complète et premium de
 KARIM-CUT ») — construction du Design System v2, remplacement des données de démonstration par des
 données réelles, unification des notifications, mobile-first sur toutes les surfaces.
@@ -66,10 +103,10 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Base de dev | MySQL/MariaDB 10.4.32 (XAMPP), base `karim_cut_db` |
 | Migrations | 19 fichiers, ✅ **plus aucune vide** (5 reconstituées) |
 | Modèles | 10 fichiers, ✅ **plus aucun vide** (4 reconstitués) |
-| Tests | ✅ **52 tests / 257 assertions — tous verts** (vérifié le 17/11/2026) |
-| Build front | `npm run build` ✅ (vérifié le 17/11/2026, 4 min 51 s) |
+| Tests | ✅ **57 tests / 317 assertions — tous verts** (vérifié le 17/11/2026) |
+| Build front | `npm run build` ✅ (vérifié le 17/11/2026, 1 min 27 s) |
 | Composants Vue | 80 fichiers `.vue`, ✅ **tous compilent** (80/80) |
-| Design System | ✅ **27 composants `Kc*`** + tokens Tailwind dédiés |
+| Design System | ✅ **29 composants `Kc*`** + tokens Tailwind dédiés |
 | Git | ✅ dépôt initialisé le 16/11/2026 — branche `main`, commits `7ef918c` (état initial) et `ee357ab` (chantier 0) |
 | État de l'application | ✅ **fonctionnelle** (chantier 0 terminé) + **refonte UI/UX livrée** |
 
@@ -153,6 +190,24 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 
 ## Fichiers modifiés lors de cette intervention
 
+### Barre supérieure + compte Super Admin (17/11/2026)
+
+| Fichier | Action |
+|---|---|
+| `resources/js/Components/KcNotificationBell.vue` | **créé** — cloche, compteur de non-lus, panneau déroulant, marquage « lu » en un clic |
+| `resources/js/Components/KcUserMenu.vue` | **créé** — avatar, identité, badge de rôle, « Mon espace », « Mon profil », « Déconnexion » |
+| `resources/js/utils/role.js` | **créé** — libellés, badges et routes de départ par rôle |
+| `resources/js/Layouts/AuthenticatedLayout.vue` | **refondu** — barre latérale supprimée, barre supérieure (navigation horizontale ≥ `xl`, tiroir en dessous), cloche + profil en haut à droite |
+| `resources/js/Layouts/PublicLayout.vue` | **modifié** — cloche et menu profil dans l'en-tête public pour les visiteurs connectés |
+| `resources/js/Components/KcDrawer.vue` | **modifié** — nouvelle prop `hide-from` (`lg` par défaut, `xl`, `none`) |
+| `resources/js/Pages/Client/Notifications.vue` → `resources/js/Pages/Notifications/Index.vue` | **déplacé** — page rendue sensible au rôle (libellé d'espace, bouton « Retour », état vide) |
+| `resources/js/Pages/Client/Dashboard.vue` | **modifié** — liens vers `notifications.index` |
+| `app/Http/Middleware/HandleInertiaRequests.php` | **modifié** — prop partagée `notificationsSummary` (non-lus + 5 dernières notifications) |
+| `app/Http/Controllers/NotificationController.php` | **modifié** — rend `Notifications/Index` |
+| `routes/web.php` | **modifié** — routes `notifications.index` et `notifications.read` (tous rôles connectés). **Aucune route supprimée.** |
+| `tests/Feature/TopBarNotificationsTest.php` | **créé** — 5 tests (prop partagée, compteur, marquage « lu », accès par rôle, refus visiteur) |
+| `docs/{ARCHITECTURE,CHANGELOG,FEATURES,PROGRESS}.md` | mis à jour |
+
 ### Refonte UI/UX — Design System v2 (17/11/2026)
 
 | Fichier | Action |
@@ -234,6 +289,9 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Recherche `props.csrf` / `v-html` / `window.confirm` | ✅ **0 occurrence** dans `resources/js` |
 | Recherche `role="log"` / `aria-live` | ✅ présents sur la messagerie (`Messagerie/Show.vue`) et les toasts |
 | `php artisan route:list` | ✅ 58 routes, aucune route ne cible une page inexistante |
+| `php artisan route:list --name=notifications` (17/11/2026) | ✅ 4 routes : `client.notifications`, `client.notifications.read`, `notifications.index`, `notifications.read` |
+| `npm run build` (17/11/2026, barre supérieure) | ✅ 1 min 27 s — manifeste complet, **37/37 pages** |
+| `php artisan test` (17/11/2026, barre supérieure) | ✅ **57 tests / 317 assertions** (52 + 5 nouveaux) |
 | `php artisan test` (16/11/2026, après chantier 0) | ✅ 47 tests / 230 assertions |
 | `php artisan test` (avant chantier 0) | ❌ 45 échecs / 2 succès — `Class "AddRoleAndContactFieldsToUsersTable" not found` |
 | `php artisan migrate:status` | ✅ 19 migrations « Ran » sur `karim_cut_db` — aucune en attente, base inchangée |
@@ -268,6 +326,10 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Un seul rendu de devise | `resources/js/utils/currency.js` calcule le même rendu que `App\Support\CurrencyFormatter` (vérifié sur 5 montants). |
 | Un seul utilitaire de note | `resources/js/utils/note.js` remplace 7 implémentations locales divergentes (l'une d'elles renvoyait `0` au lieu de `null` sur une note vide). |
 | Confirmations en page, jamais `window.confirm` | Un dialogue natif bloque le thread, n'est pas stylable et n'est pas announced par les lecteurs d'écran. Remplacé par un `KcAlert` de confirmation dans la page. |
+| Barre supérieure unique (navigation + cloche + profil) | Demande explicite du responsable : la navigation passe en haut et le profil en haut à droite. La barre latérale a été supprimée (elle dupliquait profil et déconnexion). |
+| Ne pas supprimer les routes `client.notifications*` | Règle « ne casse aucune route » : les routes client sont conservées et fonctionnelles, la route canonique devient `notifications.index`. |
+| Déplacer `Client/Notifications.vue` → `Notifications/Index.vue` | La page n'est plus propre à l'espace client (elle sert désormais tous les rôles). Déplacement de fichier (contenu conservé), pas de suppression. |
+| Notifications partagées via `HandleInertiaRequests` | La cloche a besoin du compteur et des dernières notifications sur **toutes** les pages : une prop partagée évite de dupliquer la logique dans chaque contrôleur. Données réelles issues de la table `notifications`. |
 
 ---
 
@@ -293,6 +355,31 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
    - bascule des e-mails en production (déploiement) — **interdit sans autorisation explicite**.
 
 > ✅ **Les commits sont sur `main`** (aucun dépôt distant configuré : rien n'a été poussé).
+
+---
+
+## Complément du 17/11/2026 — compte Super Admin de développement
+
+Un compte **Super Admin** a été créé à la demande du responsable, sur la base de développement
+`karim_cut_db` (MySQL / XAMPP) :
+
+- `id` = 5, `email` = `karimcut@gmail.com`, `role` = `super_admin`, `actif` = `true`,
+  `email_verified_at` renseigné (indispensable : le middleware `verified` s'applique désormais
+  réellement depuis le chantier 0).
+- Mot de passe défini par le responsable. **Aucune donnée n'a été supprimée** : le compte
+  n'existait pas auparavant, il a été créé (vérifié : aucun `super_admin` et aucun compte portant
+  cette adresse sur la base avant l'opération).
+- Vérification après écriture : `password_verify()` renvoie **valide** sur le hash stocké.
+
+> ⚠️ **Mot de passe faible** (mot court, tout en minuscules, facilement devinable) sur un compte à
+> privilèges maximaux. Il est conseillé de le changer dès la première connexion et de ne pas
+> l'utiliser ailleurs. Aucun mot de passe n'est consigné dans la documentation ni dans le dépôt
+> Git.
+
+Outillage réutilisable : `storage/app/kc_superadmin_creation.php` (hors dépôt Git, dans
+`storage/app/`) crée ou réinitialise un compte Super Admin. Le mot de passe est lu dans un
+**fichier temporaire supprimé immédiatement après lecture** — il n'est jamais écrit dans le code,
+ni dans l'historique du shell.
 
 ---
 
