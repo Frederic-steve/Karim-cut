@@ -1,8 +1,10 @@
 <script setup>
 import { computed } from 'vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
+import KcAlert from '@/Components/KcAlert.vue';
+import KcButton from '@/Components/KcButton.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { MailCheck, Send } from 'lucide-vue-next';
 
 const props = defineProps({
     status: {
@@ -23,38 +25,49 @@ const verificationLinkSent = computed(
 
 <template>
     <GuestLayout>
-        <Head title="Email Verification" />
+        <Head title="Vérification de l'adresse e-mail" />
 
-        <div class="mb-4 text-sm text-gray-600">
-            Thanks for signing up! Before getting started, could you verify your
-            email address by clicking on the link we just emailed to you? If you
-            didn't receive the email, we will gladly send you another.
+        <div class="auth-reveal">
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-rose-700">Vérification du compte</p>
+            <h2 class="mt-3 text-3xl font-black leading-tight text-stone-900 sm:text-4xl">Confirmez votre adresse e-mail.</h2>
+            <p class="mt-3 text-sm leading-6 text-stone-600">Merci pour votre inscription ! Avant de commencer, cliquez sur le lien que nous venons de vous envoyer pour vérifier votre adresse e-mail. Si vous ne l'avez pas reçu, nous vous en renvoyons un nouveau.</p>
         </div>
 
-        <div
-            class="mb-4 text-sm font-medium text-green-600"
-            v-if="verificationLinkSent"
+        <KcAlert v-if="verificationLinkSent" variant="success" title="Lien de vérification envoyé" class="mt-6">
+            Un nouveau lien de vérification a été envoyé à l'adresse e-mail fournie lors de l'inscription.
+        </KcAlert>
+
+        <KcAlert
+            v-if="Object.keys(form.errors).length"
+            variant="error"
+            title="Envoi impossible"
+            class="mt-6"
         >
-            A new verification link has been sent to the email address you
-            provided during registration.
-        </div>
+            <ul class="list-disc space-y-1 pl-4">
+                <li v-for="(message, field) in form.errors" :key="field">{{ message }}</li>
+            </ul>
+        </KcAlert>
 
-        <form @submit.prevent="submit">
-            <div class="mt-4 flex items-center justify-between">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Resend Verification Email
-                </PrimaryButton>
+        <form class="mt-8 space-y-5" @submit.prevent="submit">
+            <KcButton type="submit" variant="primary" size="lg" class="w-full" :loading="form.processing">
+                <Send class="h-4 w-4" aria-hidden="true" />
+                {{ form.processing ? 'Envoi en cours…' : 'Renvoyer le lien de vérification' }}
+            </KcButton>
 
+            <p class="flex items-center gap-2 text-xs text-stone-500">
+                <MailCheck class="h-4 w-4" aria-hidden="true" />
+                Pensez à vérifier vos courriers indésirables.
+            </p>
+
+            <div class="border-t border-stone-200 pt-5 text-center">
                 <Link
                     :href="route('logout')"
                     method="post"
                     as="button"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >Log Out</Link
+                    class="text-sm font-bold text-stone-600 underline decoration-stone-300 underline-offset-4 transition hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                 >
+                    Se déconnecter
+                </Link>
             </div>
         </form>
     </GuestLayout>

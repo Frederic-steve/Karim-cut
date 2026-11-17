@@ -1,6 +1,21 @@
+<script setup>
+defineProps({
+    type: {
+        type: String,
+        default: 'submit',
+    },
+    disabled: {
+        type: Boolean,
+        default: false,
+    },
+});
+</script>
+
 <template>
     <button
-        class="inline-flex items-center rounded-md border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900"
+        :type="type"
+        :disabled="disabled"
+        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-rose-600 to-amber-500 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-rose-900/10 transition hover:brightness-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30 disabled:pointer-events-none disabled:opacity-60"
     >
         <slot />
     </button>

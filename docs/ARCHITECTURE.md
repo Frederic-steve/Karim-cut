@@ -62,9 +62,72 @@ Laravel 12 (routes/web.php)
 - Inertia 2 + Vue 3, pages dans `resources/js/Pages/**` (≈ 40 pages).
 - Résolution des pages par glob (`resources/js/app.js`) : `resolvePageComponent('./Pages/${name}.vue', import.meta.glob('./Pages/**/*.vue'))`.
 - Layouts : `PublicLayout`, `GuestLayout`, `AuthenticatedLayout`.
-- Composants réutilisables dans `resources/js/Components` (Breeze) + `lucide-vue-next` pour les icônes.
-- Formatage monnaie centralisé : `resources/js/utils/currency.js` + `App\Support\CurrencyFormatter` (FCFA, 0 décimale, séparateur ` `).
+- Icônes : `lucide-vue-next` (source unique pour toute l'interface).
+- Formatage monnaie centralisé : `resources/js/utils/currency.js` + `App\Support\CurrencyFormatter` (FCFA, 0 décimale, séparateur ` `). Les deux implémentations produisent un rendu **identique** (vérifié) ; `Intl.NumberFormat('fr-CM')` utilise l'espace fine insécable U+202F, elle est remplacée par une espace ordinaire côté client.
+- Formatage des notes centralisé : `resources/js/utils/note.js` (`noteNumerique()`, `noteAffichee()`).
+- Notifications éphémères : `resources/js/utils/toaster.js` (`pushToast()`, `dismissToast()`).
 - Build : `npm run dev` (Vite) / `npm run build` → `public/build`.
+
+### 4.1 Design System KARIM-CUT (v2)
+
+L'interface est bâtie sur un **Design System** explicite plutôt que sur des styles page par page.
+Le socle est dans `tailwind.config.js` (tokens) + `resources/js/Components/Kc*.vue` (composants) ;
+`resources/css/app.css` porte les utilitaires transverses.
+
+**Tokens Tailwind** (`theme.extend`) :
+
+| Famille | Tokens |
+|---|---|
+| Couleurs | `kc-cream` (#fbfaf7, fond), `kc-ink` (#241d19, texte), `kc-rose` (accent), `kc-amber` (étoiles), `kc-sand` (bandes alternées), `kc-plum` |
+| Typographie | `font-display` (Fraunces, titres), `font-sans` (Figtree, interface), `tracking-eyebrow`, `tracking-label`, `text-2xs` |
+| Ombres | `shadow-xs`, `shadow-card`, `shadow-raised`, `shadow-floating`, `shadow-premium`, `shadow-brand` |
+| Rayons | `rounded-lg` (standard), `rounded-2xl`, `rounded-4xl` (mise en avant) |
+| Transitions | `duration-fast` (120 ms), `duration-base` (180 ms), `duration-slow` (280 ms), `ease-brand`, `ease-out` |
+| Z-index | `z-nav` (30), `z-dropdown` (50), `z-modal` (60), `z-toast` (70) |
+| Animations | `animate-fade-in`, `animate-fade-up`, `animate-fade-in-down`, `animate-scale-in`, `animate-slide-in-left` |
+
+**Utilitaires CSS** (`resources/css/app.css`) : `.kc-link`, `.kc-eyebrow`, `.kc-label`,
+`.kc-skeleton`, `.kc-skip-link` + une règle globale `prefers-reduced-motion` qui neutralise les
+animations pour les utilisateurs qui le demandent.
+
+**Composants** (`resources/js/Components/Kc*.vue`) :
+
+| Catégorie | Composants |
+|---|---|
+| Structure | `KcCard`, `KcPageHeader`, `KcStat`, `KcEmptyState`, `KcBreadcrumb`, `KcTabs`, `KcStepper` |
+| Données | `KcTable`, `KcPagination`, `KcRating`, `KcAvatar`, `KcBadge`, `KcProgress`, `KcSkeleton` |
+| Formulaires | `KcField`, `KcInput`, `KcSelect`, `KcTextarea`, `KcCheckbox`, `KcSwitch` |
+| Actions | `KcButton`, `KcDrawer`, `KcAlert`, `KcToast`, `KcToaster`, `KcLogo` |
+| Retours globaux | `KcValidationErrors` (récapitulatif des erreurs 422) |
+
+Règles d'usage :
+- Les notifications passent par **`KcToaster`**, monté une seule fois par layout
+  (`AuthenticatedLayout`, `PublicLayout`, `GuestLayout`). Il lit `flash.success` / `flash.error`
+  partagés par `HandleInertiaRequests`. Aucune page ne redéploie son propre bandeau flash.
+  Pour notifier depuis une page, on appelle `pushToast(variant, texte)`
+  (`resources/js/utils/toaster.js`) : l'état est partagé au niveau du module, la page n'a pas à
+  remonter jusqu'au `KcToaster`.
+- Les **erreurs de validation 422** sont affichées par `KcValidationErrors`, monté dans
+  `AuthenticatedLayout` et `PublicLayout` : elles ne peuvent plus être invisibles.
+- Les tableaux larges existent en **deux versions** : `KcTable` à partir de `md`, et une version
+  **carte** en dessous (`md:hidden` / `hidden md:block`) — le mobile n'est jamais une table compressée.
+- Les actions irréversibles passent par une **confirmation explicite** (état local + `KcAlert`),
+  jamais par `window.confirm`.
+- Les notes affichées proviennent de `App\Support\NoteAvis` ; le backend renvoie un format français
+  (« 4,9 ») → la conversion est centralisée dans `resources/js/utils/note.js`
+  (`noteNumerique()` / `noteAffichee()`), utilisée par `KcRating` et par les pages.
+
+### 4.2 Support applicatif
+
+| Classe | Rôle |
+|---|---|
+| `App\Support\Libelle` | Libellés français centralisés (statuts, moyens de paiement, types de professionnel, dates) |
+| `App\Support\NoteAvis` | Calcul des notes moyennes et du nombre d'avis à partir des avis réels |
+| `App\Support\PrestataireFiche` | Assemblage de la fiche publique d'un professionnel (note, avis, photo, prestations) |
+| `App\Support\CurrencyFormatter` | Formatage FCFA côté PHP |
+
+Ces classes ont été introduites avec la refonte UI (17/11/2026) pour **supprimer les valeurs codées
+en dur** (notes « 4,9 », statistiques « 147 prestataires ») qui figuraient dans les pages.
 
 ## 5. Base de données
 
@@ -79,8 +142,8 @@ Détail table par table : `docs/DATABASE.md`.
 
 1. **Double installation Tailwind** : `package.json` déclare `tailwindcss ^3.2.1` **et** `@tailwindcss/vite ^4.0.0`. Le projet n'utilise que la v3 (`resources/css/app.css` contient les directives `@tailwind base/components/utilities`, et `postcss.config.js` enregistre le plugin PostCSS `tailwindcss`). `@tailwindcss/vite` est installé mais **inutilisé**, et il embarque sa **propre copie de Tailwind v4** dans `node_modules/@tailwindcss/vite/node_modules/tailwindcss`. Risque : activation accidentelle du plugin v4 → CSS cassé. Correctif recommandé : retirer `@tailwindcss/vite` des dépendances (ou migrer proprement en v4 dans un chantier dédié).
 2. **Le `@vite()` de `resources/views/app.blade.php` liste en plus la page courante** (`resources/js/Pages/{$page['component']}.vue`) :|pages à la fois via le glob dynamique (chunk) et comme entrée Vite. Redondant, sans erreur constatée, mais source de doublons de chargement.
-3. **Données de démonstration codées en dur** dans `AdminDashboardController` (`147` prestataires, `640` commandes, `2 440 000 FCFA`) et `ClientDashboardController` (`Prestataires favoris = 08`) — ces valeurs ne proviennent pas de la base.
-4. **Pas de dépôt Git** : le projet n'est pas versionné (`.git` absent). Aucune sauvegarde ni historique n'existe en dehors de `vendor/` et `node_modules/`.
+3. ✅ **Corrigé le 17/11/2026 — les données de démonstration codées en dur ont été supprimées.** `AdminDashboardController` (`147` prestataires, `640` commandes, `2 440 000 FCFA`) et `ClientDashboardController` (`Prestataires favoris = 08`) affichaient des maquettes : ces valeurs sont désormais calculées depuis la base via `App\Support\Libelle`, `NoteAvis` et `PrestataireFiche`. Aucune page ne réintroduit de chiffre figé.
+4. ✅ **Corrigé le 16/11/2026 — le dépôt Git existe** : branche `main`, commits `7ef918c` (état initial), `ee357ab` (chantier 0) et le commit de refonte UI. Aucun dépôt distant n'est configuré : la synchronisation vers GitHub/GitLab reste à faire.
 5. `config/database.php` : `'engine' => null` pour MySQL → sur un serveur dont le moteur par défaut n'est pas InnoDB, les clés étrangères sont silencieusement ignorées.
 6. `config/database.php` : fallback `'database' => 'laravel'` et identifiants `root`/mot de passe vide codés en dur (acceptable en XAMPP local, à durcir en production).
 

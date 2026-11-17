@@ -7,6 +7,48 @@
 
 ## Dernière intervention
 
+**Date : 17/11/2026**
+**Type :** **refonte UI/UX complète et premium** (mission « Refonte UI/UX complète et premium de
+KARIM-CUT ») — construction du Design System v2, remplacement des données de démonstration par des
+données réelles, unification des notifications, mobile-first sur toutes les surfaces.
+**Portée :** 27 composants `Kc*` créés, 3 classes de support applicatif, 2 utilitaires front,
+1 contrôleur d'accueil, 1 dossier `lang/fr`, 34 pages reprises, 3 layouts refondus, 6 documentations
+mises à jour.
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route modifiée. Aucun flux métier
+touché.** Le commit est sur `main` (aucun dépôt distant configuré : rien n'a été poussé).
+
+### Tâches terminées (refonte UI/UX)
+
+- [x] **Analyse du code existant** — 80 composants Vue, 41 pages, 3 layouts, 58 routes, 10 modèles.
+- [x] **Design System v2** — 27 composants `Kc*` + tokens Tailwind dédiés (couleurs `kc.*`, ombres,
+      rayons, typographie `display`, transitions, animations, `zIndex`).
+- [x] **Données de démonstration supprimées** — accueil, tableaux de bord admin / super-admin,
+      recherche, fiche publique prestataire, paiements, abonnements : tous alimentés par des
+      agrégats réels (`HomeController`, `App\Support\NoteAvis`, `App\Support\Libelle`,
+      `App\Support\PrestataireFiche`).
+- [x] **Notifications unifiées** — un `KcToaster` par layout au lieu d'une quinzaine de blocs de
+      messages dupliqués ; `pushToast()` (`resources/js/utils/toaster.js`) pour notifier depuis
+      n'importe quelle page.
+- [x] **Erreurs de validation visibles partout** — `KcValidationErrors` global (bandeau 422) dans
+      les layouts `Authenticated` et `Public` + `onError` sur chaque mutation.
+- [x] **Responsive mobile-first** — chaque tableau large existe en version **cartes** (`< md`) et
+      version **tableau** (`≥ md`) ; navigation mobile par tiroir ; formulaires et tableaux de bord
+      repensés.
+- [x] **États d'interface** — états vides (`KcEmptyState`), chargement (`KcSkeleton`, `KcButton
+      loading`), confirmations explicites en page (jamais `window.confirm`).
+- [x] **Accessibilité** — `aria-label` sur les boutons icônes seuls, `aria-current="page"`,
+      `role="log"` + `aria-live="polite"` sur la messagerie, `aria-expanded`/`aria-controls` sur le
+      menu mobile, `v-html` = 0 occurrence, `props.csrf` = 0 occurrence.
+- [x] **Internationalisation** — dossier `lang/fr` (4 fichiers), pages `Auth/*`, `Profile/*` et
+      `AuthenticatedLayout` en français, format de devise unifié (`1 234 567 FCFA` côté client
+      **et** côté serveur), notes affichées « 4,9 ».
+- [x] **Chantier 3 du plan de développement** — 13 items sur 15 corrigés (3.7 / 3.8 / 3.15
+      restants, voir `docs/DEVELOPMENT_PLAN.md`).
+
+---
+
+## Intervention précédente
+
 **Date : 16/11/2026**
 **Type :** audit complet (Phases 1 à 3) + documentation (Phase 7) + **chantier 0 : restauration
 de l'application** (autorisation du responsable).
@@ -24,10 +66,12 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Base de dev | MySQL/MariaDB 10.4.32 (XAMPP), base `karim_cut_db` |
 | Migrations | 19 fichiers, ✅ **plus aucune vide** (5 reconstituées) |
 | Modèles | 10 fichiers, ✅ **plus aucun vide** (4 reconstitués) |
-| Tests | ✅ **47 tests / 230 assertions — tous verts** |
-| Build front | `npm run build` ✅ (vérifié le 16/11/2026) |
+| Tests | ✅ **52 tests / 257 assertions — tous verts** (vérifié le 17/11/2026) |
+| Build front | `npm run build` ✅ (vérifié le 17/11/2026, 4 min 51 s) |
+| Composants Vue | 80 fichiers `.vue`, ✅ **tous compilent** (80/80) |
+| Design System | ✅ **27 composants `Kc*`** + tokens Tailwind dédiés |
 | Git | ✅ dépôt initialisé le 16/11/2026 — branche `main`, commits `7ef918c` (état initial) et `ee357ab` (chantier 0) |
-| État de l'application | ✅ **fonctionnelle** (chantier 0 terminé) |
+| État de l'application | ✅ **fonctionnelle** (chantier 0 terminé) + **refonte UI/UX livrée** |
 
 ---
 
@@ -81,7 +125,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 
 ## Tâches en cours
 
-- *(aucune — en attente de la validation du plan de reprise)*
+- *(aucune)*
 
 ## Tâches à faire (par ordre)
 
@@ -95,31 +139,40 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
    1.3 et 1.4 sont **déjà corrigés au chantier 0**)
 3. **Chantier 2 — fiabilité** (2.1 conflits de réservation, 2.2 lecture du planning,
    2.3 cycle de vie de la commande, 2.5 commission figée, 2.9 expiration des abonnements)
-4. **Chantier 3 — frontend** (3.1 formulaires 419, 3.2 notifications vides, 3.3/3.4 messages d'erreur,
-   3.5 traductions françaises)
+4. **Chantier 3 — frontend** — ✅ **traité le 17/11/2026** : 13 items sur 15 corrigés
+   (3.1 formulaires 419, 3.2 notifications, 3.3/3.4 messages d'erreur, 3.5 traductions,
+   3.9 devise, 3.10 polling, 3.11 `createObjectURL`, 3.12 navigation, 3.13 accessibilité,
+   3.14 données de maquette). Restent **3.7** (pages mortes — proposition de suppression en
+   attente d'accord), **3.8** (entrées Vite par page) et **3.15** (dépendance `@tailwindcss/vite`).
 5. **Chantier 4 — complétion métier** (employés, favoris, catégories, promotions, portefeuille, …)
-6. **Chantier 5 — outillage** (5.1 `git init` + premier commit, 5.2 dossier `lang/fr`)
+6. **Chantier 5 — outillage** (5.1 `git init` ✅ fait · 5.2 dossier `lang/fr` ✅ fait ·
+   5.3 désinstallation de `@tailwindcss/vite` · 5.4 nettoyage des dépendances · 5.6 seeders ·
+   5.7 tests manquants · 5.8 CI)
 
 ---
 
 ## Fichiers modifiés lors de cette intervention
 
+### Refonte UI/UX — Design System v2 (17/11/2026)
+
 | Fichier | Action |
 |---|---|
-| `README.md` | réécrit (contenu Laravel par défaut remplacé) |
-| `docs/README.md` | créé |
-| `docs/ARCHITECTURE.md` | créé |
-| `docs/DATABASE.md` | créé |
-| `docs/FEATURES.md` | créé |
-| `docs/SECURITY.md` | créé |
-| `docs/INSTALLATION.md` | créé |
-| `docs/DEVELOPMENT_PLAN.md` | créé |
-| `docs/CHANGELOG.md` | créé |
-| `docs/PROGRESS.md` | créé |
-| `docs/FEATURES.md` | mis à jour (2ᵉ passe backend : réservation, paiements, cycle de vie, abonnements) |
-| `docs/SECURITY.md` | mis à jour (2ᵉ passe backend : §2.4 à §2.10, §3 paiements, table de priorités à 19 lignes) |
-| `docs/DEVELOPMENT_PLAN.md` | mis à jour (chantiers 1 et 2 détaillés, ordre d'enchaînement des correctifs) |
-| dépôt Git | créé (`.git/`) — branche `main`, commit initial `7ef918c` |
+| `resources/js/Components/Kc*.vue` (27 fichiers) | **créés** — boutons, champs, selects, textareas, cartes, tableaux, badges, pagination, tiroirs, onglets, toasts, squelettes, états vides, statistiques, en-têtes de page, fil d'Ariane, logos, alertes, note sur 5, avatar, progression, stepper, switch, checkbox, validation d'erreurs |
+| `resources/js/utils/toaster.js` | **créé** — file d'attente de notifications partagée (`pushToast` / `dismissToast`) |
+| `resources/js/utils/note.js` | **créé** — normalisation des notes serveur (« 4,9 » → `4.9`) + affichage français |
+| `resources/js/utils/currency.js` | **corrigé** — séparateur de milliers aligné sur `CurrencyFormatter.php` (espace ordinaire) |
+| `app/Support/NoteAvis.php` | **créé** — moyennes réelles et formatage français des notes |
+| `app/Support/Libelle.php` | **créé** — libellés et badges français (statuts, types, paiements, dates) |
+| `app/Support/PrestataireFiche.php` | **créé** — note moyenne + 10 derniers avis d'une fiche publique |
+| `app/Http/Controllers/HomeController.php` | **créé** — page d'accueil alimentée par la base (stats, catégories, villes, prestataires, prestations, témoignages) |
+| `resources/js/Layouts/{Authenticated,Guest,Public}Layout.vue` | refondus (navigation par rôle, tiroir mobile, toaster, bandeau d'erreurs, logo) |
+| `resources/js/Pages/**` (34 pages) | refondues — Design System, responsive mobile-first, états vides/chargement, confirmations, accessibilité |
+| `resources/js/app.js` | corrigé — barre de progression Inertia à la couleur de la marque |
+| `tailwind.config.js` | tokens `kc.*`, ombres, rayons, typographie, transitions, animations, `zIndex` |
+| `resources/css/app.css` | utilitaires `.kc-link`, `.kc-eyebrow`, `.kc-label`, `.kc-skeleton`, `.kc-skip-link`, respect de `prefers-reduced-motion` |
+| `lang/fr/{auth,pagination,passwords,validation}.php` | **créés** — messages serveur en français |
+| `app/Http/Controllers/{AdminDashboard,ClientDashboard,Paiement,PrestataireProfile,SuperAdminDashboard}Controller.php` | corrigés — données réelles au lieu de valeurs codées en dur |
+| `docs/{ARCHITECTURE,CHANGELOG,FEATURES,PROGRESS,DEVELOPMENT_PLAN,SECURITY}.md` | mis à jour |
 
 ### Chantier 0 — code applicatif
 
@@ -174,17 +227,23 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 
 | Commande | Résultat |
 |---|---|
-| `php artisan test` | ✅ **47 tests / 230 assertions — tous verts** (durée très variable selon la charge : 12 s observés sur machine peu chargée, 492 s sur machine saturée) |
+| `php artisan test` (17/11/2026, après refonte) | ✅ **52 tests / 257 assertions — tous verts** (50,67 s sur machine peu chargée ; 404 s sur machine saturée) |
+| `npm run build` (17/11/2026) | ✅ succès — 4 min 51 s, manifeste complet (une entrée par page) |
+| Compilation des 80 SFC (`check-sfc`) | ✅ **80/80 OK**, 0 erreur |
+| Comparaison du rendu de devise JS ↔ PHP | ✅ identique sur 5 montants (`0`, `1 234`, `1 234 567`, `999 999 999`, `501`) |
+| Recherche `props.csrf` / `v-html` / `window.confirm` | ✅ **0 occurrence** dans `resources/js` |
+| Recherche `role="log"` / `aria-live` | ✅ présents sur la messagerie (`Messagerie/Show.vue`) et les toasts |
+| `php artisan route:list` | ✅ 58 routes, aucune route ne cible une page inexistante |
+| `php artisan test` (16/11/2026, après chantier 0) | ✅ 47 tests / 230 assertions |
 | `php artisan test` (avant chantier 0) | ❌ 45 échecs / 2 succès — `Class "AddRoleAndContactFieldsToUsersTable" not found` |
 | `php artisan migrate:status` | ✅ 19 migrations « Ran » sur `karim_cut_db` — aucune en attente, base inchangée |
 | `php -l` sur les 10 fichiers reconstitués | ✅ aucune erreur de syntaxe |
 | Vérification des modèles sur la base réelle (agrégats) | ✅ relations et casts opérationnels ; données intactes |
-| `php artisan route:list` | ✅ 58 routes, aucune route ne cible une page inexistante |
 | `php artisan about` | ✅ Laravel 12.69.3, PHP 8.2.12, DB `mysql` |
-| `npm run build` | ✅ succès (vérifié par l'audit frontend) |
 | `composer outdated` / `npm outdated` | ✅ exécutés (résultats dans `docs/DEVELOPMENT_PLAN.md` §5.5) |
 | Test de connectivité MySQL (`karim_cut_db`) | ✅ MariaDB 10.4.32 joignable |
 | `composer.json` / `package.json` | ⚠️ `@tailwindcss/vite` installé mais inutilisé (copie Tailwind v4 imbriquée) |
+| `karimcut:verifier-email` | ⚠️ **commande existante mais jamais exécutée** : la délivrabilité réelle des e-mails n'est pas vérifiée |
 
 ---
 
@@ -203,12 +262,18 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Conserver la redirection de connexion vers le dashboard du rôle | Comportement réel de l'application, vérifié par `MarketplaceUserFlowsTest` ; la redirection vers `/dashboard` (test Breeze) a été abandonnée. |
 | Adapter les 2 tests Breeze obsolètes plutôt que l'inverse | Ces tests n'ont jamais pu passer (formulaire d'inscription sans `account_type`) et contredisaient un comportement applicatif explicite. |
 | Ne pas créer de relation `commandes` sur `Service` | `commandes` ne référence pas la prestation (seul `nom_service` est recopié en texte) : une relation par clé étrangère serait fausse. Relation à créer au chantier 2 avec `service_id`. |
+| Ne pas supprimer `Pages/Welcome.vue` ni `Pages/Dashboard.vue` | Règle 2 du prompt maître : aucune suppression sans justification **et** accord. Ces deux pages ne sont ciblées par aucune route ; leur suppression est **proposée**, pas effectuée. |
+| Ne pas remplacer une fonctionnalité métier par un élément fictif | Les fonctions du cahier des charges sans backend (favoris, employés, catégories, réclamations, rapports, portefeuille, paiement Mobile Money) **n'ont pas été maquettées** : elles appartiennent au chantier 4. |
+| Un seul point d'affichage pour les messages serveur | `KcToaster` (flash) + `KcValidationErrors` (422) dans les layouts : les blocs dupliqués page par page ont été supprimés. |
+| Un seul rendu de devise | `resources/js/utils/currency.js` calcule le même rendu que `App\Support\CurrencyFormatter` (vérifié sur 5 montants). |
+| Un seul utilitaire de note | `resources/js/utils/note.js` remplace 7 implémentations locales divergentes (l'une d'elles renvoyait `0` au lieu de `null` sur une note vide). |
+| Confirmations en page, jamais `window.confirm` | Un dialogue natif bloque le thread, n'est pas stylable et n'est pas announced par les lecteurs d'écran. Remplacé par un `KcAlert` de confirmation dans la page. |
 
 ---
 
 ## Prochaines actions prioritaires
 
-**Chantier 0 terminé — suite en attente de validation :**
+**Chantier 3 (frontend) traité le 17/11/2026 — suite en attente de validation :**
 
 1. **Chantier 1 — sécurité**, dans l'ordre : 1.3 (rôle déjà rétabli au chantier 0, reste à
    vérifier) → 1.1/1.2 (statut de paiement serveur, interdiction de réécrire un paiement, ne pas
@@ -216,12 +281,18 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
    1.7 (`Policy`) → 1.8 (`throttle`).
 2. **Chantier 2 — fiabilité** : détection de conflits de réservation, lecture du planning au
    moment de réserver, cycle de vie complet de la commande, commission figée sur la commande.
-3. **Chantier 3 — frontend** : formulaires 419 (avis, notifications), panneau de notifications
-   vide, `flash.error`, erreurs 422, dossier `lang/fr`.
-4. **Chantier 5 — outillage** : dépôt distant (GitHub/GitLab), CI, seeders réalistes.
+3. **Chantier 4 — complétion métier** : employés du salon (MVP 1), favoris, catégories, promotions,
+   portefeuille et retraits, multi-salons, fidélité, géolocalisation, WhatsApp, analytics.
+4. **Chantier 5 — outillage** : dépôt distant (GitHub/GitLab), CI, seeders réalistes, désinstallation
+   de `@tailwindcss/vite`.
+5. **Points à valider avec le responsable** :
+   - suppression des 12 composants Breeze redondants + `Pages/Welcome.vue` + `Pages/Dashboard.vue` ;
+   - exécution de `php artisan config:clear` puis de `karimcut:verifier-email` pour vérifier la
+     délivrabilité réelle des e-mails (les clés SMTP sont présentes dans `.env`, elles n'ont pas
+     été lues ni reproduites ici) ;
+   - bascule des e-mails en production (déploiement) — **interdit sans autorisation explicite**.
 
-> ✅ **Le commit du chantier 0 est fait** (`ee357ab`, 20 fichiers) : le chantier 1 peut être engagé
-> après validation du responsable.
+> ✅ **Les commits sont sur `main`** (aucun dépôt distant configuré : rien n'a été poussé).
 
 ---
 

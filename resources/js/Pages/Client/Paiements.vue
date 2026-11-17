@@ -1,10 +1,84 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
+import { Banknote, CalendarClock, ReceiptText } from 'lucide-vue-next';
+import { formatCurrency } from '@/utils/currency';
+import KcBadge from '@/Components/KcBadge.vue';
+import KcBreadcrumb from '@/Components/KcBreadcrumb.vue';
+import KcButton from '@/Components/KcButton.vue';
+import KcEmptyState from '@/Components/KcEmptyState.vue';
+import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcTable from '@/Components/KcTable.vue';
 
 const props = defineProps({
     paiements: Array,
 });
+
+const STATUT_LABELS = {
+    paye: 'Payé',
+    payee: 'Payée',
+    'payé': 'Payé',
+    'payée': 'Payée',
+    en_attente: 'En attente',
+    en_cours: 'En cours',
+    termine: 'Terminé',
+    terminee: 'Terminée',
+    echec: 'Échec',
+    failed: 'Échec',
+    rembourse: 'Remboursé',
+    remboursee: 'Remboursée',
+    annule: 'Annulé',
+    annulee: 'Annulée',
+};
+
+const STATUT_VARIANTS = {
+    paye: 'emerald',
+    payee: 'emerald',
+    'payé': 'emerald',
+    'payée': 'emerald',
+    en_attente: 'amber',
+    en_cours: 'rose',
+    termine: 'emerald',
+    terminee: 'emerald',
+    echec: 'rose',
+    failed: 'rose',
+    rembourse: 'stone',
+    remboursee: 'stone',
+    annule: 'stone',
+    annulee: 'stone',
+};
+
+function statutLabel(statut) {
+    return STATUT_LABELS[statut] ?? statut;
+}
+
+function statutVariant(statut) {
+    return STATUT_VARIANTS[statut] ?? 'neutral';
+}
+
+/**
+ * Le backend renvoie deja un montant formate ("12 000 FCFA").
+ * On le normalise avec l'utilitaire de devise pour garder un affichage homogene.
+ */
+function montantLabel(montant) {
+    if (montant === null || montant === undefined || montant === '') {
+        return '—';
+    }
+
+    if (typeof montant === 'number') {
+        return formatCurrency(montant);
+    }
+
+    const chiffres = String(montant).replace(/[^\d,.-]/g, '').replace(/\s/g, '').replace(',', '.');
+
+    if (chiffres === '') {
+        return '—';
+    }
+
+    const valeur = Number(chiffres);
+
+    return Number.isFinite(valeur) ? formatCurrency(valeur) : String(montant);
+}
 </script>
 
 <template>
@@ -12,29 +86,138 @@ const props = defineProps({
 
     <AuthenticatedLayout>
         <template #header>
-            <div class="flex items-center justify-between gap-3">
-                <h2 class="text-xl font-semibold leading-tight text-stone-900">Mes paiements</h2>
-                <Link :href="route('client.dashboard')" class="rounded-full border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700">Retour</Link>
-            </div>
+            <KcPageHeader
+                eyebrow="Espace client"
+                title="Mes paiements"
+                subtitle="Le détail de chaque règlement : montant, commission plateforme et moyen de paiement."
+            >
+                <template #actions>
+                    <KcButton :href="route('client.dashboard')" variant="outline">
+                        Retour
+                    </KcButton>
+                </template>
+
+                <KcBreadcrumb
+                    class="mt-4"
+                    :items="[
+                        { label: 'Mon espace', href: route('client.dashboard') },
+                        { label: 'Mes paiements' },
+                    ]"
+                />
+            </KcPageHeader>
         </template>
 
-        <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-            <div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-                <div v-if="props.paiements && props.paiements.length" class="space-y-4">
-                    <div v-for="paiement in props.paiements" :key="paiement.id" class="flex flex-col gap-3 rounded-2xl border border-stone-200 p-4 md:flex-row md:items-center md:justify-between">
-                        <div>
-                            <p class="font-bold text-stone-900">{{ paiement.prestataire }}</p>
-                            <p class="text-sm text-stone-500">{{ paiement.service }} • {{ paiement.date }}</p>
-                            <p class="mt-2 text-xs uppercase tracking-[0.18em] text-stone-500">{{ paiement.moyen }}</p>
-                        </div>
-                        <div class="text-left md:text-right">
-                            <p class="font-bold text-stone-900">{{ paiement.montant }}</p>
-                            <p class="text-sm text-emerald-600">Commission: {{ paiement.commission }}</p>
-                            <span class="mt-2 inline-flex rounded-full bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-700">{{ paiement.statut }}</span>
-                        </div>
+        <div class="min-h-screen bg-kc-cream">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <div v-if="props.paiements && props.paiements.length">
+                    <!-- Version tableau : à partir de md -->
+                    <div class="hidden md:block">
+                        <KcTable caption="Liste de vos paiements">
+                            <template #head>
+                                <tr>
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                        Professionnel
+                                    </th>
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                        Prestation
+                                    </th>
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                        Date
+                                    </th>
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                        Moyen
+                                    </th>
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                        Statut
+                                    </th>
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                        Montant
+                                    </th>
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                        Commission
+                                    </th>
+                                </tr>
+                            </template>
+
+                            <tr v-for="paiement in props.paiements" :key="paiement.id">
+                                <td class="px-4 py-4 text-sm font-bold text-stone-900">
+                                    {{ paiement.prestataire }}
+                                </td>
+                                <td class="px-4 py-4 text-sm leading-6 text-stone-600">
+                                    {{ paiement.service }}
+                                </td>
+                                <td class="px-4 py-4 text-sm text-stone-500">
+                                    {{ paiement.date }}
+                                </td>
+                                <td class="px-4 py-4 text-sm text-stone-600">
+                                    {{ paiement.moyen }}
+                                </td>
+                                <td class="px-4 py-4">
+                                    <KcBadge :variant="statutVariant(paiement.statut)" dot>
+                                        {{ statutLabel(paiement.statut) }}
+                                    </KcBadge>
+                                </td>
+                                <td class="px-4 py-4 text-sm font-black text-stone-900">
+                                    {{ montantLabel(paiement.montant) }}
+                                </td>
+                                <td class="px-4 py-4 text-sm text-stone-600">
+                                    {{ montantLabel(paiement.commission) }}
+                                </td>
+                            </tr>
+                        </KcTable>
+                    </div>
+
+                    <!-- Version carte : mobile -->
+                    <div class="space-y-4 md:hidden">
+                        <article
+                            v-for="paiement in props.paiements"
+                            :key="paiement.id"
+                            class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                        >
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h2 class="text-base font-black text-stone-900">{{ paiement.prestataire }}</h2>
+                                <KcBadge :variant="statutVariant(paiement.statut)" dot>
+                                    {{ statutLabel(paiement.statut) }}
+                                </KcBadge>
+                            </div>
+
+                            <p class="mt-2 inline-flex items-center gap-1.5 text-sm text-stone-500">
+                                <CalendarClock class="h-4 w-4" aria-hidden="true" />
+                                {{ paiement.service }} • {{ paiement.date }}
+                            </p>
+
+                            <p class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                <Banknote class="h-4 w-4" aria-hidden="true" />
+                                {{ paiement.moyen }}
+                            </p>
+
+                            <p class="mt-3 inline-flex items-center gap-2 text-lg font-black text-stone-900">
+                                <ReceiptText class="h-4 w-4 text-stone-500" aria-hidden="true" />
+                                {{ montantLabel(paiement.montant) }}
+                            </p>
+
+                            <p class="mt-1 text-xs uppercase tracking-[0.12em] text-stone-500">
+                                Commission plateforme : {{ montantLabel(paiement.commission) }}
+                            </p>
+                        </article>
                     </div>
                 </div>
-                <p v-else class="text-sm text-stone-500">Aucun paiement enregistré pour le moment.</p>
+
+                <KcEmptyState
+                    v-else
+                    title="Aucun paiement"
+                    description="Aucun paiement n'est enregistré pour le moment. Vos règlements apparaîtront ici après chaque prestation."
+                >
+                    <template #icon>
+                        <Banknote class="h-4 w-4" aria-hidden="true" />
+                    </template>
+                    <template #action>
+                        <KcButton :href="route('client.commandes')" variant="primary" size="lg">
+                            <ReceiptText class="h-4 w-4" aria-hidden="true" />
+                            Voir mes commandes
+                        </KcButton>
+                    </template>
+                </KcEmptyState>
             </div>
         </div>
     </AuthenticatedLayout>

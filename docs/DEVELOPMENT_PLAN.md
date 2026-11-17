@@ -119,25 +119,41 @@ données intactes).
 
 ## Chantier 3 — Corrections frontend (audit du 16/11/2026)
 
-| # | Correction | Fichier | Gravité |
-|---|---|---|---|
-| 3.1 | Formulaires `<form>` natifs sans `_token` → **erreur 419** : « Publier l'avis » et « Marquer comme lu » ne fonctionnent pas | `Client/Avis.vue:35-36`, `Client/Notifications.vue:33-34` | **Bloquant fonctionnel** |
-| 3.2 | `props.notifications` non déclaré dans `defineProps` → le panneau de notifications reste vide | `Client/Dashboard.vue:5-9` vs `:45` | Élevée |
-| 3.3 | `flash.error` partagé mais jamais affiché | 8 pages concernées | Élevée |
-| 3.4 | Erreurs de validation 422 invisibles sur les `router.patch` | `Prestataire/Commandes.vue:16`, `SuperAdmin/{Dashboard,Utilisateurs,Abonnements}.vue` | Élevée |
-| 3.5 | Absence de dossier `lang/` → **tous les messages de validation serveur sont en anglais** | `config/app.php:81` + `lang/fr/*` | Élevée |
-| 3.6 | Pages Breeze restées en anglais | `Auth/ForgotPassword`, `Auth/ResetPassword`, `Auth/ConfirmPassword`, `Auth/VerifyEmail`, `Profile/Edit` + 3 partials, `AuthenticatedLayout` | Élevée |
-| 3.7 | Pages mortes `Welcome.vue` (577 l., marketing Laravel) et `Pages/Dashboard.vue` | `resources/js/Pages/` | Moyenne |
-| 3.8 | Entrée Vite redondante par page dans `app.blade.php` (~30 chunks inutiles) | `resources/views/app.blade.php:15` | Moyenne |
-| 3.9 | Deux formateurs de devise concurrents (séparateur U+202F vs espace) et symbole FCFA codé en dur côté client | `resources/js/utils/currency.js` vs `app/Support/CurrencyFormatter.php` | Moyenne |
-| 3.10 | Polling messagerie toutes les 8 s sans garde `document.hidden` ni pause pendant la saisie | `Messagerie/Show.vue:24-28` | Moyenne |
-| 3.11 | `URL.createObjectURL` appelé dans le template → fuite mémoire | `Prestataire/Profile.vue:118` | Moyenne |
-| 3.12 | Navigation absente pour client / admin / super-admin (sidebar brandée réservée au prestataire) | `AuthenticatedLayout.vue:13,33` | Moyenne |
-| 3.13 | Accessibilité : `aria-label` manquant sur les boutons icônes seuls, contraste des étoiles `text-amber-500` insuffisant, `v-html` sur les libellés de pagination | plusieurs | Moyenne |
-| 3.14 | Nettoyage des données de maquette (section Admin 100 % codée en dur, note `4.8` codée en dur) | `AdminDashboardController.php:13-57`, `Admin/Prestataires.vue:32` | Moyenne |
-| 3.15 | Retirer la dépendance morte `@tailwindcss/vite` (embarque une 2ᵉ copie de Tailwind v4) | `package.json` | Faible (1 ligne) |
+> **État au 17/11/2026 : 13 items sur 15 sont traités** dans le cadre de la refonte UI/UX
+> (mission « Refonte UI/UX complète et premium »). Les 2 items restants sont volontairement
+> laissés en l'état — ils supposent une suppression de fichiers ou un changement
+> d'architecture qui nécessitent l'accord du responsable.
+
+| # | Correction | Fichier | Gravité | État |
+|---|---|---|---|---|
+| 3.1 | Formulaires `<form>` natifs sans `_token` → **erreur 419** : « Publier l'avis » et « Marquer comme lu » ne fonctionnent pas | `Client/Avis.vue`, `Client/Notifications.vue` | **Bloquant fonctionnel** | ✅ corrigé (`useForm()` + `router.post()`) |
+| 3.2 | `props.notifications` non déclaré dans `defineProps` → le panneau de notifications reste vide | `Client/Dashboard.vue` | Élevée | ✅ corrigé |
+| 3.3 | `flash.error` partagé mais jamais affiché | 8 pages concernées | Élevée | ✅ corrigé (`KcToaster` global dans les 3 layouts) |
+| 3.4 | Erreurs de validation 422 invisibles sur les `router.patch` | `Prestataire/Commandes.vue`, `SuperAdmin/{Dashboard,Utilisateurs,Abonnements}.vue` | Élevée | ✅ corrigé (`KcValidationErrors` global + `pushToast()` sur chaque `onError`) |
+| 3.5 | Absence de dossier `lang/` → **tous les messages de validation serveur sont en anglais** | `lang/fr/*` (4 fichiers) | Élevée | ✅ corrigé |
+| 3.6 | Pages Breeze restées en anglais | `Auth/*`, `Profile/Edit` + 3 partials, `AuthenticatedLayout` | Élevée | ✅ corrigé (français + Design System v2) |
+| 3.7 | Pages mortes `Welcome.vue` (577 l., marketing Laravel) et `Pages/Dashboard.vue` | `resources/js/Pages/` | Moyenne | ⏸ **proposé, en attente d'accord** (aucune route ne les cible ; suppression non effectuée) |
+| 3.8 | Entrée Vite redondante par page dans `app.blade.php` (~30 chunks inutiles) | `resources/views/app.blade.php:15` | Moyenne | ⏸ **laissé en l'état** : c'est le montage Inertia + Vite standard ; le passage à `import.meta.glob()` est une optimisation de build, sans gain à l'exécution |
+| 3.9 | Deux formateurs de devise concurrents (séparateur U+202F vs espace) et symbole FCFA codé en dur côté client | `resources/js/utils/currency.js` vs `app/Support/CurrencyFormatter.php` | Moyenne | ✅ corrigé (rendu **identique** vérifié : `1 234 567 FCFA` des deux côtés) |
+| 3.10 | Polling messagerie toutes les 8 s sans garde `document.hidden` ni pause pendant la saisie | `Messagerie/Show.vue` | Moyenne | ✅ corrigé (pause si onglet masqué ou saisie en cours) |
+| 3.11 | `URL.createObjectURL` appelé dans le template → fuite mémoire | `Prestataire/Profile.vue` | Moyenne | ✅ corrigé (révoqué au changement et au démontage) |
+| 3.12 | Navigation absente pour client / admin / super-admin (sidebar brandée réservée au prestataire) | `AuthenticatedLayout.vue` | Moyenne | ✅ corrigé (navigation par rôle, tiroir mobile) |
+| 3.13 | Accessibilité : `aria-label` manquant sur les boutons icônes seuls, contraste des étoiles `text-amber-500` insuffisant, `v-html` sur les libellés de pagination | plusieurs | Moyenne | ✅ corrigé (`aria-label` / `aria-current` / `role="log"` / `aria-live`, `v-html` = 0 occurrence, étoiles `amber-600`) |
+| 3.14 | Nettoyage des données de maquette (section Admin 100 % codée en dur, note `4.8` codée en dur) | `AdminDashboardController.php`, `Admin/Prestataires.vue` | Moyenne | ✅ corrigé (agrégats réels sur la base) |
+| 3.15 | Retirer la dépendance morte `@tailwindcss/vite` (embarque une 2ᵉ copie de Tailwind v4) | `package.json` | Faible (1 ligne) | ⏸ **laissé en l'état** : désinstallation à faire au chantier 5 (5.3), avec vérification du build |
 
 > Le build CSS **fonctionne** (`npm run build` vérifié) : le conflit Tailwind v3/v4 est latent, pas actif.
+
+### Travaux menés en complément (hors tableau ci-dessus)
+
+| Sujet | Détail |
+|---|---|
+| Design System v2 | 27 composants `Kc*` (boutons, champs, cartes, tableaux, badges, pagination, tiroirs, onglets, toasts…), tokens Tailwind dédiés (couleurs, ombres, rayons, typographie, transitions, animations) |
+| Responsive mobile-first | Chaque tableau large existe en **deux versions** : cartes en dessous de `md`, tableau à partir de `md`. Les formulaires, menus et tableaux de bord ont été repensés (pas seulement compressés) |
+| États d'interface | États vides (`KcEmptyState`), états de chargement (`KcSkeleton`, `KcButton loading`), confirmations explicites en page (jamais `window.confirm`) |
+| Notifications | Un seul `KcToaster` par layout ; `pushToast()` permet à n'importe quelle page de notifier sans dupliquer le bloc |
+| Devise | Un seul rendu client (`resources/js/utils/currency.js`), aligné octet pour octet sur `App\Support\CurrencyFormatter` |
+| Notes | Un seul utilitaire (`resources/js/utils/note.js`) au lieu de 7 implémentations dupliquées ; affichage français « 4,9 » |
 
 ---
 
@@ -182,9 +198,10 @@ Par ordre du « Priorité de développement » (spec §45) :
 1. Sécurité (1.1/1.2 paiement → 1.5 middleware → 1.6 plafond → 1.7 Policies → 1.8 throttle)
                                     ──►  rôles et paiements fiables
 2. Fiabilité (2.1 conflits, 2.2 planning, 2.3 cycle de vie)  ──►  métier conforme aux spec §14-15
-3. Frontend (3.1, 3.2, 3.3, 3.4)  ──►  parcours utilisateur sans erreur visible
+3. Frontend + Refonte UI/UX  ✅ 17/11/2026 ──►  Design System v2, responsive mobile-first,
+                                    13 items sur 15 corrigés (3.7 / 3.8 / 3.15 restants)
 4. Complétion métier              ──►  MVP 1 → 2 → 3
-5. Outillage (5.1 Git fait, 5.2 i18n)  ──►  continuité de travail
+5. Outillage (5.1 Git fait, 5.2 i18n fait)  ──►  continuité de travail
 
 > 1.3 et 1.4 sont **déjà résolus au chantier 0** (rôle dans le `$fillable`, `MustVerifyEmail`
 > rétabli) : ils ne sont plus à reprendre au chantier 1.

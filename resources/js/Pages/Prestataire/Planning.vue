@@ -1,10 +1,15 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
-import { CalendarClock, Check, Clock3 } from 'lucide-vue-next';
+import { Head, useForm } from '@inertiajs/vue3';
+import { CalendarClock, Check, Clock } from 'lucide-vue-next';
+import { computed } from 'vue';
+import KcAlert from '@/Components/KcAlert.vue';
+import KcButton from '@/Components/KcButton.vue';
+import KcCard from '@/Components/KcCard.vue';
+import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcSwitch from '@/Components/KcSwitch.vue';
 
 const props = defineProps({ days: Array });
-const page = usePage();
 const form = useForm({
     horaires: props.days.map((day) => ({
         numero: day.numero,
@@ -15,8 +20,24 @@ const form = useForm({
     })),
 });
 
+/**
+ * L'avertissement « aucun jour ouvert » ne s'affiche que si le
+ * professionnel n'a declare aucune journee d'ouverture.
+ */
+const aucunJourOuvert = computed(() => form.horaires.every((day) => !day.ouvert));
+
+const nbJoursOuverts = computed(() => form.horaires.filter((day) => day.ouvert).length);
+
 function saveSchedule() {
-    form.patch(route('prestataire.planning.update'), { preserveScroll: true });
+    form.patch(route('prestataire.planning.update'), {
+        preserveScroll: true,
+        onSuccess: () => {
+            // Le message de confirmation est affiche par le toaster (middleware flash).
+        },
+        onError: () => {
+            // Les erreurs de validation restent visibles sous chaque creneau.
+        },
+    });
 }
 </script>
 
@@ -25,47 +46,99 @@ function saveSchedule() {
 
     <AuthenticatedLayout>
         <template #header>
-            <div class="flex items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <CalendarClock class="h-5 w-5 text-rose-700" aria-hidden="true" />
-                    <h2 class="text-xl font-semibold leading-tight text-stone-900">Mes horaires d’ouverture</h2>
-                </div>
-                <Link :href="route('prestataire.dashboard')" class="text-sm font-semibold text-stone-600 underline underline-offset-4 hover:text-rose-700">Retour au tableau de bord</Link>
-            </div>
+            <KcPageHeader
+                eyebrow="Espace prestataire"
+                title="Mes horaires d’ouverture"
+                subtitle="Les clients ne voient que les plages que vous déclarez comme ouvertes."
+            >
+                <template #actions>
+                    <KcButton :href="route('prestataire.dashboard')" variant="outline" size="lg">
+                        <CalendarClock class="h-4 w-4" aria-hidden="true" />
+                        Retour au tableau de bord
+                    </KcButton>
+                </template>
+            </KcPageHeader>
         </template>
 
-        <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-            <p v-if="page.props.flash?.success" role="status" class="mb-6 border-l-2 border-emerald-600 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ page.props.flash.success }}</p>
-            <div class="mb-6 flex items-start gap-3 border-l-2 border-amber-400 bg-amber-50/70 px-4 py-3 text-sm leading-6 text-stone-700">
-                <Clock3 class="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-                <p>Définissez vos plages de disponibilité. Les jours fermés ne seront pas proposés aux clients.</p>
-            </div>
+        <div class="min-h-screen bg-kc-cream">
+            <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <div class="space-y-6">
+                    <KcAlert variant="warning" title="Définissez vos disponibilités">
+                        Définissez vos plages de disponibilité. Les jours fermés ne seront pas proposés aux clients.
+                    </KcAlert>
 
-            <form @submit.prevent="saveSchedule">
-                <div class="divide-y divide-stone-200 border-y border-stone-200 bg-white">
-                    <div v-for="(day, index) in form.horaires" :key="day.numero" class="grid gap-4 px-4 py-5 sm:grid-cols-[9rem_1fr] sm:items-center sm:px-5">
-                        <label class="inline-flex items-center gap-3 font-semibold text-stone-900">
-                            <input v-model="day.ouvert" type="checkbox" class="h-4 w-4 rounded border-stone-300 text-rose-700 focus:ring-rose-600" />
-                            {{ day.jour }}
-                        </label>
-                        <div v-if="day.ouvert" class="flex flex-wrap items-center gap-3">
-                            <input v-model="day.heure_debut" type="time" required class="rounded-lg border-stone-300 text-sm text-stone-900 focus:border-rose-500 focus:ring-rose-500" :aria-label="`Ouverture ${day.jour}`" />
-                            <span class="text-stone-400">à</span>
-                            <input v-model="day.heure_fin" type="time" required class="rounded-lg border-stone-300 text-sm text-stone-900 focus:border-rose-500 focus:ring-rose-500" :aria-label="`Fermeture ${day.jour}`" />
-                            <p v-if="form.errors[`horaires.${index}.heure_debut`] || form.errors[`horaires.${index}.heure_fin`]" class="basis-full text-sm text-rose-700">{{ form.errors[`horaires.${index}.heure_debut`] || form.errors[`horaires.${index}.heure_fin`] }}</p>
+                    <KcAlert
+                        v-if="aucunJourOuvert"
+                        variant="error"
+                        title="Aucun jour d’ouverture déclaré"
+                    >
+                        Tant qu’aucune journée n’est ouverte, les clients ne peuvent pas réserver de créneau chez vous. Activez au moins un jour ci-dessous.
+                    </KcAlert>
+                </div>
+
+                <form class="mt-8" @submit.prevent="saveSchedule">
+                    <KcCard
+                        title="Journées d’ouverture"
+                        :subtitle="`${nbJoursOuverts} jour(s) ouvert(s) sur 7`"
+                    >
+                        <div class="divide-y divide-stone-200">
+                            <div
+                                v-for="(day, index) in form.horaires"
+                                :key="day.numero"
+                                class="grid gap-4 py-5 sm:grid-cols-[9rem_1fr] sm:items-center"
+                            >
+                                <KcSwitch
+                                    v-model="day.ouvert"
+                                    :id="`journee-${day.numero}`"
+                                    :label="day.jour"
+                                />
+
+                                <div v-if="day.ouvert" class="flex flex-wrap items-center gap-3">
+                                    <label :for="`ouverture-${day.numero}`" class="sr-only">Ouverture {{ day.jour }}</label>
+                                    <input
+                                        :id="`ouverture-${day.numero}`"
+                                        v-model="day.heure_debut"
+                                        type="time"
+                                        required
+                                        :aria-label="`Ouverture ${day.jour}`"
+                                        class="rounded-lg border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 shadow-sm outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
+                                    />
+                                    <span class="text-sm text-stone-500">à</span>
+                                    <label :for="`fermeture-${day.numero}`" class="sr-only">Fermeture {{ day.jour }}</label>
+                                    <input
+                                        :id="`fermeture-${day.numero}`"
+                                        v-model="day.heure_fin"
+                                        type="time"
+                                        required
+                                        :aria-label="`Fermeture ${day.jour}`"
+                                        class="rounded-lg border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 shadow-sm outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
+                                    />
+                                    <p
+                                        v-if="form.errors[`horaires.${index}.heure_debut`] || form.errors[`horaires.${index}.heure_fin`]"
+                                        class="basis-full text-sm text-rose-700"
+                                    >
+                                        {{ form.errors[`horaires.${index}.heure_debut`] || form.errors[`horaires.${index}.heure_fin`] }}
+                                    </p>
+                                </div>
+
+                                <p v-else class="inline-flex items-center gap-2 text-sm text-stone-500">
+                                    <Clock class="h-4 w-4" aria-hidden="true" />
+                                    <span>Fermé</span>
+                                </p>
+                            </div>
                         </div>
-                        <p v-else class="text-sm text-stone-500">Fermé</p>
-                    </div>
-                </div>
+                    </KcCard>
 
-                <p v-if="form.errors.horaires" class="mt-3 text-sm text-rose-700">{{ form.errors.horaires }}</p>
-                <div class="mt-6 flex justify-end">
-                    <button type="submit" :disabled="form.processing" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-stone-900 px-5 py-3 text-sm font-semibold text-white hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-50">
-                        <Check class="h-4 w-4" aria-hidden="true" />
-                        {{ form.processing ? 'Enregistrement…' : 'Enregistrer mes horaires' }}
-                    </button>
-                </div>
-            </form>
+                    <p v-if="form.errors.horaires" class="mt-3 text-sm text-rose-700">{{ form.errors.horaires }}</p>
+
+                    <div class="mt-6 flex justify-end">
+                        <KcButton type="submit" variant="primary" size="lg" :loading="form.processing" :disabled="form.processing">
+                            <Check v-if="!form.processing" class="h-4 w-4" aria-hidden="true" />
+                            {{ form.processing ? 'Enregistrement…' : 'Enregistrer mes horaires' }}
+                        </KcButton>
+                    </div>
+                </form>
+            </div>
         </div>
     </AuthenticatedLayout>
 </template>

@@ -39,8 +39,9 @@ confirmation de mot de passe, vérification de l'email.
 - Page publique `/professionnels` : filtres (catégorie, ville, quartier, prix, note, recherche texte),
   pagination, tri.
 - ⚠️ Les `LIKE '%terme%'` en joker frontal rendent la recherche non indexable.
-- ⚠️ La note moyenne et le nombre de favoris sont affichés **en dur** (`'4.9'`, `'08'`) au lieu d'être
-  calculés depuis les avis réels.
+- ✅ **La note moyenne et le nombre d'avis sont calculés depuis les avis réels**
+  (`App\Support\NoteAvis::parPrestataires()`) — la valeur « 4,9 » codée en dur a été supprimée le
+  17/11/2026. Le format français (« 4,9 ») est converti avant l'affichage des étoiles.
 
 ## 4. Fiche prestataire / vitrine (spec §5) ✅
 
@@ -116,7 +117,9 @@ confirmation de mot de passe, vérification de l'email.
 - ⚠️ Un avis peut être déposé sur une commande **non terminée** (`store` ne vérifie pas le statut,
   alors que `index` ne propose que `terminee` / `completed` / `confirmee`).
 - ⚠️ La notification est renvoyée à chaque réécriture d'avis (donc en double).
-- ⚠️ La note moyenne n'est jamais calculée : elle est affichée en dur (`'4.9'`).
+- ✅ **La note moyenne est calculée** (`App\Support\NoteAvis::pourPrestataire()`) — la valeur « 4,9 »
+  codée en dur a été supprimée le 17/11/2026 ; la fiche publique affiche la moyenne réelle et les
+  10 derniers avis.
 
 ## 10. Messagerie (spec — messagerie liée aux commandes) ✅
 
@@ -147,8 +150,8 @@ confirmation de mot de passe, vérification de l'email.
   abonnements, liste des utilisateurs avec suspension/activation.
 - Dashboard prestataire : rendez-vous à venir, catalogue, demandes en attente, revenus nets.
 - Dashboard client : réservations, notifications, avis, dernière activité.
-- ⚠️ **Le dashboard Admin est entièrement en données codées en dur** (`147` prestataires, `640` commandes,
-  `2 440 000 FCFA`) : ce sont des maquettes, pas des chiffres réels.
+- ✅ **Le dashboard Admin n'est plus en données codées en dur** (`147` prestataires, `640` commandes,
+  `2 440 000 FCFA`) : ces agrégats sont calculés depuis la base (correction du 17/11/2026).
 - ⚠️ Le compteur « abonnements actifs » du Super Admin compte les abonnements **expirés** comme actifs
   (aucune tâche planifiée d'expiration, aucun filtre sur `fin`).
 - ⚠️ Les compteurs du dashboard client plafonnent à 4 (`take(4)` puis `count()`).
@@ -199,32 +202,42 @@ confirmation de mot de passe, vérification de l'email.
 | Galerie de modèles de coiffure consultable | §12 | absent (seule la vitrine du salon existe) |
 | Annulation / reprogrammation par le client | §10 | absent |
 
-## 16. Interface et expérience utilisateur
+## 16. Interface et expérience utilisateur ✅ (refonte du 17/11/2026)
 
-### Ce qui est cohérent
-- L'identité KARIM CUT (rose / ambre / pierre, badge « K », typographie `font-black` + `tracking-[0.1…0.2em]`)
-  est bien tenue sur les surfaces publiques et le parcours de réservation : `Home.vue`,
-  `PublicLayout.vue`, `GuestLayout.vue`, `Client/Rechercher.vue`, `Client/PrestataireProfil.vue`,
-  `Client/Reservation.vue`.
-- Un seul système d'icônes (`lucide-vue-next`), avec `aria-hidden` sur les icônes décoratives.
-- Grammaire de cartes et de boutons cohérente sur les pages client/prestataire.
+### Ce qui est en place
 
-### Points à corriger
+- **Design System v2** : 26 composants `Kc*` dans `resources/js/Components/` et un jeu de tokens
+  Tailwind dédié (`kc-cream`, `kc-ink`, `kc-rose`, `kc-amber`, `kc-sand`, `kc-plum`, ombres, rayons,
+  transitions, animations). Détail : `docs/ARCHITECTURE.md` §4.1.
+- **Mobile-first** : chaque tableau large existe en version `KcTable` (≥ `md`) **et** en version
+  **carte** en dessous. Navigation mobile dans un `KcDrawer` latéral (fermeture `Échap`, focus restitué,
+  défilement verrouillé).
+- **Notifications unifiées** : `KcToaster` monté dans les trois layouts ; les bandeaux flash
+  dupliqués ont été supprimés et les erreurs serveur sont de nouveau visibles.
+- **États vides, états de chargement, confirmations** : chaque liste vide affiche un `KcEmptyState`,
+  les zones en attente utilisent `KcSkeleton`, et les actions irréversibles exigent une
+  confirmation explicite (aucun `window.confirm`).
+- **Accessibilité** : `aria-current` sur la navigation active, `aria-label` sur les boutons
+  icônes-seuls, `aria-expanded` / `aria-controls` sur les éléments repliables, `role="log"` sur la
+  messagerie, focus visible partout, `prefers-reduced-motion` respecté.
+- **Français** : dossier `lang/fr/` créé ; aucun texte anglais résiduel dans l'interface.
+- **Aucune donnée inventée** : les notes, avis, statistiques et listes affichées proviennent de la
+  base (voir §3, §9, §12).
+
+### Points restant à traiter
+
 | Constat | Emplacement |
 |---|---|
-| Deux produits cohabitent : identité KARIM CUT + **Breeze par défaut** (composants `indigo/gray`, logo Laravel, anglais) | les 13 composants de `resources/js/Components/` sont ceux de Breeze ; le logo Laravel s'affiche pour les clients/admins |
-| Navigation brandée (sidebar) **réservée au rôle prestataire** ; clients/admins/super-admins n'ont qu'un lien « Dashboard » | `AuthenticatedLayout.vue:13,33` |
-| Pages Breeze restées **en anglais** | `Auth/ForgotPassword`, `Auth/ResetPassword`, `Auth/ConfirmPassword`, `Auth/VerifyEmail`, `Profile/Edit` + 3 partials |
-| **Aucun dossier `lang/`** → tous les messages de validation serveur sont en anglais dans une interface française | `config/app.php:81` |
-| `flash.error` partagé mais **jamais affiché** ; les erreurs 422 des `router.patch` sont invisibles | 8 pages |
-| Deux formateurs de devise concurrents (espace U+202F côté JS vs espace côté PHP) et symbole « FCFA » codé en dur côté client | `resources/js/utils/currency.js` vs `app/Support/CurrencyFormatter.php` |
+| Les 12 composants Breeze d'origine (`ApplicationLogo`, `Checkbox`, `DangerButton`, `Dropdown`, `DropdownLink`, `InputError`, `InputLabel`, `Modal`, `NavLink`, `PrimaryButton`, `ResponsiveNavLink`, `SecondaryButton`, `TextInput`) sont **redondants** avec le Design System v2 — leur suppression est proposée mais **non effectuée** (suppression = confirmation requise) | `resources/js/Components/` |
 | Pages mortes contenant encore du marketing Laravel | `Pages/Welcome.vue` (577 l.), `Pages/Dashboard.vue` |
-| Entrée Vite redondante par page (~30 chunks inutiles) | `resources/views/app.blade.php:15` |
-| Accessibilité : `aria-label` absent sur les boutons icônes seuls, contraste des étoiles `text-amber-500` insuffisant, `v-html` sur les libellés de pagination | `Client/Commandes.vue:36`, `Prestataire/Services.vue:108`, `SuperAdmin/Dashboard.vue:145`, `Client/Rechercher.vue:79` |
-| États vides manquants sur plusieurs cartes | `Client/Commandes.vue:27`, `Admin/Commandes.vue:31`, `Prestataire/Dashboard.vue:32` |
-| Barre de progression Inertia d'une couleur hors charte (`#4B5563`) | `resources/js/app.js:25` |
-| Fuite mémoire : `URL.createObjectURL` appelé dans le template | `Prestataire/Profile.vue:118` |
+| Entrée Vite redondante par page (~30 chunks inutiles) — optimisation de build, sans gain à l'exécution | `resources/views/app.blade.php:15` |
+| Dépendance `@tailwindcss/vite` inutilisée (embarque une 2ᵉ copie de Tailwind v4) — à retirer au chantier 5 | `package.json` |
+
+> ✅ **Corrigé le 17/11/2026** : les deux formateurs de devise ne sont plus concurrents (rendu
+> identique vérifié des deux côtés) et la barre de progression Inertia utilise la couleur de la
+> marque (`#e11d48`).
 
 ### Pages sans route
 `Pages/Welcome.vue` et `Pages/Dashboard.vue` ne sont rendues par aucune route (la route `/dashboard`
-ne fait qu'une redirection selon le rôle).
+ne fait qu'une redirection selon le rôle). Elles sont **candidates à la suppression**, qui n'a pas été
+effectuée (règle : ne rien supprimer sans confirmation).

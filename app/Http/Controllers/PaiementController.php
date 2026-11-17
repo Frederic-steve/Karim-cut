@@ -6,6 +6,7 @@ use App\Models\Commande;
 use App\Models\Paiement;
 use App\Models\Setting;
 use App\Support\CurrencyFormatter;
+use App\Support\Libelle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +23,7 @@ class PaiementController extends Controller
             ->get();
 
         return Inertia::render('Client/Paiements', [
-            'paiements' => $paiements->isNotEmpty() ? $paiements->map(function ($paiement) {
+            'paiements' => $paiements->map(function ($paiement) {
                 return [
                     'id' => $paiement->id,
                     'prestataire' => $paiement->prestataire?->prestataireProfile?->nom_salon ?? $paiement->prestataire?->name ?? 'Prestataire',
@@ -30,21 +31,10 @@ class PaiementController extends Controller
                     'montant' => CurrencyFormatter::format($paiement->montant),
                     'commission' => CurrencyFormatter::format($paiement->commission),
                     'statut' => $paiement->statut,
-                    'moyen' => $paiement->moyen_paiement,
-                    'date' => $paiement->created_at?->format('d M Y H:i') ?? 'Aujourd\'hui',
+                    'moyen' => Libelle::moyenPaiement($paiement->moyen_paiement),
+                    'date' => Libelle::dateHeure($paiement->created_at),
                 ];
-            })->all() : [
-                [
-                    'id' => 'demo-1',
-                    'prestataire' => 'KARIM CUT Bonamoussadi',
-                    'service' => 'Coupe classique',
-                    'montant' => CurrencyFormatter::format(12000),
-                    'commission' => CurrencyFormatter::format(600),
-                    'statut' => 'payé',
-                    'moyen' => 'mobile_money',
-                    'date' => '07 Oct 2026',
-                ],
-            ],
+            })->all(),
         ]);
     }
 
@@ -57,11 +47,11 @@ class PaiementController extends Controller
 
         return Inertia::render('Prestataire/Paiements', [
             'stats' => [
-                ['label' => 'Revenus', 'value' => CurrencyFormatter::format($paiements->sum('montant_net'))],
+                ['label' => 'Revenus encaissés', 'value' => CurrencyFormatter::format($paiements->where('statut', 'payé')->sum('montant_net'))],
                 ['label' => 'Paiements', 'value' => (string) $paiements->count()],
-                ['label' => 'Commission', 'value' => CurrencyFormatter::format($paiements->sum('commission'))],
+                ['label' => 'Commission plateforme', 'value' => CurrencyFormatter::format($paiements->sum('commission'))],
             ],
-            'paiements' => $paiements->isNotEmpty() ? $paiements->map(function ($paiement) {
+            'paiements' => $paiements->map(function ($paiement) {
                 return [
                     'id' => $paiement->id,
                     'client' => $paiement->client?->name ?? 'Client',
@@ -69,19 +59,10 @@ class PaiementController extends Controller
                     'montant' => CurrencyFormatter::format($paiement->montant),
                     'net' => CurrencyFormatter::format($paiement->montant_net),
                     'statut' => $paiement->statut,
-                    'date' => $paiement->created_at?->format('d M Y H:i') ?? 'Aujourd\'hui',
+                    'moyen' => Libelle::moyenPaiement($paiement->moyen_paiement),
+                    'date' => Libelle::dateHeure($paiement->created_at),
                 ];
-            })->all() : [
-                [
-                    'id' => 'demo-p1',
-                    'client' => 'Amina B.',
-                    'service' => 'Braids premium',
-                    'montant' => CurrencyFormatter::format(10000),
-                    'net' => CurrencyFormatter::format(9500),
-                    'statut' => 'payé',
-                    'date' => '07 Oct 2026',
-                ],
-            ],
+            })->all(),
         ]);
     }
 

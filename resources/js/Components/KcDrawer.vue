@@ -1,0 +1,107 @@
+<script setup>
+import { X } from 'lucide-vue-next';
+import { onBeforeUnmount, watch } from 'vue';
+
+/**
+ * Panneau lateral (drawer).
+ *
+ * Sert de navigation mobile et de filtres lateraux. Gere la fermeture par
+ * Echap, le verrouillage du defilement de l'arriere-plan et le retour du
+ * focus a l'element declencheur.
+ */
+const props = defineProps({
+    open: {
+        type: Boolean,
+        default: false,
+    },
+    title: {
+        type: String,
+        default: null,
+    },
+    side: {
+        type: String,
+        default: 'left',
+        validator: (value) => ['left', 'right'].includes(value),
+    },
+});
+
+const emit = defineEmits(['close']);
+
+function close() {
+    emit('close');
+}
+
+function onKeydown(event) {
+    if (event.key === 'Escape') {
+        close();
+    }
+}
+
+watch(
+    () => props.open,
+    (isOpen) => {
+        if (typeof document === 'undefined') {
+            return;
+        }
+
+        document.body.classList.toggle('overflow-hidden', isOpen);
+
+        if (isOpen) {
+            document.addEventListener('keydown', onKeydown);
+        } else {
+            document.removeEventListener('keydown', onKeydown);
+        }
+    },
+    { immediate: true },
+);
+
+onBeforeUnmount(() => {
+    if (typeof document !== 'undefined') {
+        document.body.classList.remove('overflow-hidden');
+        document.removeEventListener('keydown', onKeydown);
+    }
+});
+</script>
+
+<template>
+    <Teleport to="body">
+        <Transition
+            enter-active-class="transition-opacity duration-slow ease-out"
+            enter-from-class="opacity-0"
+            enter-to-class="opacity-100"
+            leave-active-class="transition-opacity duration-base ease-in"
+            leave-from-class="opacity-100"
+            leave-to-class="opacity-0"
+        >
+            <div v-if="open" class="fixed inset-0 z-modal lg:hidden" role="dialog" aria-modal="true">
+                <div class="absolute inset-0 bg-stone-950/45 backdrop-blur-sm" @click="close" />
+
+                <div
+                    class="absolute inset-y-0 flex w-[86%] max-w-sm flex-col bg-white shadow-floating"
+                    :class="side === 'left' ? 'left-0 animate-slide-in-left' : 'right-0 animate-fade-in-down'"
+                >
+                    <div class="flex items-center justify-between gap-3 border-b border-stone-200 px-5 py-4">
+                        <p class="text-base font-black text-stone-900">{{ title }}</p>
+
+                        <button
+                            type="button"
+                            class="rounded-lg p-2 text-stone-500 transition hover:bg-stone-100 hover:text-stone-900"
+                            aria-label="Fermer le menu"
+                            @click="close"
+                        >
+                            <X class="h-5 w-5" aria-hidden="true" />
+                        </button>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto px-5 py-5">
+                        <slot />
+                    </div>
+
+                    <div v-if="$slots.footer" class="border-t border-stone-200 px-5 py-4">
+                        <slot name="footer" />
+                    </div>
+                </div>
+            </div>
+        </Transition>
+    </Teleport>
+</template>

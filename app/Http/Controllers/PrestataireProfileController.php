@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\PrestataireProfile;
 use App\Models\User;
+use App\Support\PrestataireFiche;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -41,6 +41,28 @@ class PrestataireProfileController extends Controller
                 ])->all(),
                 'statut_validation' => $profile->statut_validation,
             ],
+        ]);
+    }
+
+    /**
+     * Apercu prive de la fiche publique.
+     *
+     * La fiche publique (/professionnels/{id}) reste reservee aux professionnels
+     * valides (404 sinon) : cet apercu permet au prestataire de voir ce que les
+     * clients decouvriront, sans contourner la validation par le Super Admin.
+     */
+    public function apercu(Request $request): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $user->prestataireProfile()->firstOrCreate([], [
+            'nom_salon' => $user->name,
+            'statut_validation' => 'en_attente',
+        ]);
+
+        return Inertia::render('Prestataire/Apercu', [
+            'prestataire' => PrestataireFiche::payload($user->fresh()),
+            'statut_validation' => $user->prestataireProfile?->statut_validation ?? 'en_attente',
         ]);
     }
 

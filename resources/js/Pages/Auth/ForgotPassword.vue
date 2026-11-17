@@ -1,10 +1,11 @@
 <script setup>
 import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
+import KcAlert from '@/Components/KcAlert.vue';
+import KcButton from '@/Components/KcButton.vue';
+import KcInput from '@/Components/KcInput.vue';
 import { Head, useForm } from '@inertiajs/vue3';
+import { KeyRound, Mail, Send } from 'lucide-vue-next';
+import { onMounted } from 'vue';
 
 defineProps({
     status: {
@@ -19,50 +20,63 @@ const form = useForm({
 const submit = () => {
     form.post(route('password.email'));
 };
+
+onMounted(() => {
+    document.getElementById('email')?.focus();
+});
 </script>
 
 <template>
     <GuestLayout>
-        <Head title="Forgot Password" />
+        <Head title="Mot de passe oublié" />
 
-        <div class="mb-4 text-sm text-gray-600">
-            Forgot your password? No problem. Just let us know your email
-            address and we will email you a password reset link that will allow
-            you to choose a new one.
+        <div class="auth-reveal">
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-rose-700">Récupération du compte</p>
+            <h2 class="mt-3 text-3xl font-black leading-tight text-stone-900 sm:text-4xl">Mot de passe oublié ?</h2>
+            <p class="mt-3 text-sm leading-6 text-stone-600">Indiquez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
         </div>
 
-        <div
-            v-if="status"
-            class="mb-4 text-sm font-medium text-green-600"
-        >
+        <KcAlert v-if="status" variant="success" title="E-mail envoyé" class="mt-6">
             {{ status }}
-        </div>
+        </KcAlert>
 
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="email" value="Email" />
+        <KcAlert
+            v-if="Object.keys(form.errors).length"
+            variant="error"
+            title="Envoi impossible"
+            class="mt-6"
+        >
+            <ul class="list-disc space-y-1 pl-4">
+                <li v-for="(message, field) in form.errors" :key="field">{{ message }}</li>
+            </ul>
+        </KcAlert>
 
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    v-model="form.email"
-                    required
-                    autofocus
-                    autocomplete="username"
-                />
+        <form class="mt-8 space-y-5" @submit.prevent="submit">
+            <KcInput
+                id="email"
+                v-model="form.email"
+                type="email"
+                name="email"
+                label="Adresse e-mail"
+                placeholder="vous@exemple.com"
+                autocomplete="username"
+                required
+                :error="form.errors.email"
+            >
+                <template #icon>
+                    <Mail class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                </template>
+            </KcInput>
 
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
+            <KcButton type="submit" variant="primary" size="lg" class="w-full" :loading="form.processing">
+                <Send class="h-4 w-4" aria-hidden="true" />
+                {{ form.processing ? 'Envoi en cours…' : 'Envoyer le lien de réinitialisation' }}
+            </KcButton>
 
-            <div class="mt-4 flex items-center justify-end">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Email Password Reset Link
-                </PrimaryButton>
-            </div>
+            <p class="flex items-center justify-center gap-2 text-xs text-stone-500">
+                <KeyRound class="h-4 w-4" aria-hidden="true" />
+                Le lien est valable quelques minutes seulement.
+            </p>
         </form>
     </GuestLayout>
 </template>

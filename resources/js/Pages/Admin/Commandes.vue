@@ -1,11 +1,57 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
+import { CalendarClock, ClipboardList, LayoutDashboard } from 'lucide-vue-next';
+import { formatCurrency } from '@/utils/currency';
+import KcBadge from '@/Components/KcBadge.vue';
+import KcButton from '@/Components/KcButton.vue';
+import KcEmptyState from '@/Components/KcEmptyState.vue';
+import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcStat from '@/Components/KcStat.vue';
+import KcTable from '@/Components/KcTable.vue';
 
 const props = defineProps({
     summary: Array,
     commandes: Array,
 });
+
+const STATUT_VARIANTS = {
+    'validé': 'emerald',
+    'validée': 'emerald',
+    'en attente': 'amber',
+    'confirmée': 'rose',
+    'terminée': 'emerald',
+    'annulée': 'stone',
+    'refusé': 'rose',
+};
+
+function statutVariant(statut) {
+    return STATUT_VARIANTS[String(statut ?? '').trim().toLowerCase()] ?? 'neutral';
+}
+
+/**
+ * Le backend renvoie deja un montant formate ("12 000 FCFA") :
+ * on le normalise avec l'utilitaire de devise pour un affichage homogene.
+ */
+function montantLabel(montant) {
+    if (montant === null || montant === undefined || montant === '') {
+        return '—';
+    }
+
+    if (typeof montant === 'number') {
+        return formatCurrency(montant);
+    }
+
+    const chiffres = String(montant).replace(/[^\d,.-]/g, '').replace(/\s/g, '').replace(',', '.');
+
+    if (chiffres === '') {
+        return '—';
+    }
+
+    const valeur = Number(chiffres);
+
+    return Number.isFinite(valeur) ? formatCurrency(valeur) : String(montant);
+}
 </script>
 
 <template>
@@ -13,33 +59,131 @@ const props = defineProps({
 
     <AuthenticatedLayout>
         <template #header>
-            <div class="flex items-center justify-between gap-3">
-                <h2 class="text-xl font-semibold leading-tight text-stone-900">Commandes</h2>
-                <Link :href="route('admin.dashboard')" class="rounded-full border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700">Retour</Link>
-            </div>
+            <KcPageHeader
+                eyebrow="Espace administration"
+                title="Commandes"
+                subtitle="Suivez toutes les réservations clients, leurs prestataires et leur état d'avancement."
+            >
+                <template #actions>
+                    <KcButton variant="outline" :href="route('admin.dashboard')">
+                        <LayoutDashboard class="h-4 w-4" aria-hidden="true" />
+                        Retour au tableau de bord
+                    </KcButton>
+                </template>
+            </KcPageHeader>
         </template>
 
-        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-            <div class="grid gap-4 md:grid-cols-3">
-                <div v-for="item in props.summary" :key="item.label" class="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
-                    <p class="text-sm uppercase tracking-[0.22em] text-stone-500">{{ item.label }}</p>
-                    <p class="mt-3 text-2xl font-black text-stone-900">{{ item.value }}</p>
-                </div>
-            </div>
+        <div class="min-h-screen bg-kc-cream">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <section class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-label="Indicateurs des commandes">
+                    <KcStat
+                        v-for="item in props.summary"
+                        :key="item.label"
+                        :label="item.label"
+                        :value="item.value"
+                        tone="brand"
+                    >
+                        <template #icon>
+                            <CalendarClock class="h-4 w-4" aria-hidden="true" />
+                        </template>
+                    </KcStat>
+                </section>
 
-            <div class="mt-8 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-                <div class="space-y-4">
-                    <div v-for="commande in props.commandes" :key="commande.id" class="flex flex-col gap-2 rounded-2xl border border-stone-200 p-4 md:flex-row md:items-center md:justify-between">
-                        <div>
-                            <p class="font-bold text-stone-900">{{ commande.id }} • {{ commande.client }}</p>
-                            <p class="text-sm text-stone-500">{{ commande.service }} • {{ commande.prestataire }}</p>
+                <section class="mt-10" aria-label="Liste des commandes">
+                    <template v-if="props.commandes && props.commandes.length">
+                        <!-- Version tableau : à partir de md -->
+                        <div class="hidden md:block">
+                            <KcTable caption="Commandes enregistrées">
+                                <template #head>
+                                    <tr>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Référence</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Client</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestation</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestataire</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Date</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Montant</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
+                                    </tr>
+                                </template>
+
+                                <tr
+                                    v-for="commande in props.commandes"
+                                    :key="commande.id"
+                                    class="align-top transition hover:bg-stone-50"
+                                >
+                                    <td class="px-4 py-4">
+                                        <span class="text-sm font-black text-stone-900">#{{ commande.id }}</span>
+                                    </td>
+                                    <td class="px-4 py-4 text-sm font-bold text-stone-900">{{ commande.client }}</td>
+                                    <td class="px-4 py-4 text-sm leading-6 text-stone-600">{{ commande.service }}</td>
+                                    <td class="px-4 py-4 text-sm leading-6 text-stone-600">{{ commande.prestataire }}</td>
+                                    <td class="px-4 py-4 text-sm text-stone-500">{{ commande.date }}</td>
+                                    <td class="px-4 py-4 text-sm font-black text-stone-900">{{ montantLabel(commande.montant) }}</td>
+                                    <td class="px-4 py-4">
+                                        <KcBadge :variant="statutVariant(commande.statut)" dot>
+                                            {{ commande.statut }}
+                                        </KcBadge>
+                                    </td>
+                                </tr>
+                            </KcTable>
                         </div>
-                        <div class="flex items-center gap-4">
-                            <span class="text-sm text-stone-500">{{ commande.date }}</span>
-                            <span class="rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-700">{{ commande.statut }}</span>
+
+                        <!-- Version carte : mobile -->
+                        <div class="space-y-4 md:hidden">
+                            <article
+                                v-for="commande in props.commandes"
+                                :key="commande.id"
+                                class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                            >
+                                <div class="flex flex-wrap items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-base font-black text-stone-900">{{ commande.client }}</p>
+                                        <p class="mt-1 text-xs text-stone-500">Commande #{{ commande.id }}</p>
+                                    </div>
+
+                                    <KcBadge :variant="statutVariant(commande.statut)" dot>
+                                        {{ commande.statut }}
+                                    </KcBadge>
+                                </div>
+
+                                <dl class="mt-4 space-y-2 text-sm leading-6">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <dt class="kc-label">Prestation</dt>
+                                        <dd class="text-right text-stone-700">{{ commande.service }}</dd>
+                                    </div>
+                                    <div class="flex items-start justify-between gap-3">
+                                        <dt class="kc-label">Prestataire</dt>
+                                        <dd class="text-right text-stone-700">{{ commande.prestataire }}</dd>
+                                    </div>
+                                    <div class="flex items-start justify-between gap-3">
+                                        <dt class="kc-label">Date</dt>
+                                        <dd class="text-right text-stone-500">{{ commande.date }}</dd>
+                                    </div>
+                                    <div class="flex items-start justify-between gap-3">
+                                        <dt class="kc-label">Montant</dt>
+                                        <dd class="text-right font-black text-stone-900">{{ montantLabel(commande.montant) }}</dd>
+                                    </div>
+                                </dl>
+                            </article>
                         </div>
-                    </div>
-                </div>
+                    </template>
+
+                    <KcEmptyState
+                        v-else
+                        title="Aucune commande"
+                        description="Les réservations clients apparaîtront ici dès la première commande enregistrée."
+                    >
+                        <template #icon>
+                            <ClipboardList class="h-4 w-4" aria-hidden="true" />
+                        </template>
+                        <template #action>
+                            <KcButton :href="route('admin.dashboard')" variant="primary" size="lg">
+                                <LayoutDashboard class="h-4 w-4" aria-hidden="true" />
+                                Retour au tableau de bord
+                            </KcButton>
+                        </template>
+                    </KcEmptyState>
+                </section>
             </div>
         </div>
     </AuthenticatedLayout>

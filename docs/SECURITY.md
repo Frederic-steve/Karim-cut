@@ -151,27 +151,26 @@ avec paramètres liés. ✅
 Le middleware `VerifyCsrfToken` de Laravel est actif (groupe `web` par défaut). Les requêtes Inertia
 passent par `axios` avec le jeton XSRF. ✅
 
-⚠️ **Deux formulaires HTML natifs contournent Inertia et n'envoient pas de jeton valide** :
-- `resources/js/Pages/Client/Avis.vue:35-36`
-- `resources/js/Pages/Client/Notifications.vue:33-34`
+✅ **Corrigé le 17/11/2026** — les deux formulaires HTML natifs qui contournaient Inertia et
+n'envoyaient pas de jeton valide ont été supprimés :
+- `resources/js/Pages/Client/Avis.vue` → soumission via `useForm()` / `router.post()`
+- `resources/js/Pages/Client/Notifications.vue` → idem
 
-Les deux lisent `$page.props.csrf`, propriété **jamais partagée** par
-`app/Http/Middleware/HandleInertiaRequests.php:30-42` (qui ne partage que `auth` et `flash`) →
-le champ `_token` est vide → **réponse 419 Token Mismatch**.
-Ce n'est pas une faille (le CSRF protège correctement), mais deux fonctionnalités sont
-**cassees** : « Publier l'avis » et « Marquer comme lu ». Correctif : passer par `useForm()` /
-`router.post()`, ou partager `csrf` dans `HandleInertiaRequests`.
+Les deux lisaient `$page.props.csrf`, propriété **jamais partagée** par
+`app/Http/Middleware/HandleInertiaRequests.php` (qui ne partage que `auth` et `flash`) →
+le champ `_token` était vide → **réponse 419 Token Mismatch**. Les deux fonctionnalités
+(« Publier l'avis », « Marquer comme lu ») étaient cassées.
 
 À vérifier en production : `SESSION_SECURE_COOKIE=true` + HTTPS.
 
 ## 6. XSS
 
 - Inertia sérialise les props en JSON avec échappement ; Blade échappe par défaut (`{{ }}`).
-- Deux usages de `v-html` existent : `Client/Rechercher.vue:79` et `SuperAdmin/Utilisateurs.vue:101`.
-  Ils rendent les libellés de pagination fournis par Laravel → **non exploitables aujourd'hui**,
-  mais c'est un point d'injection HTML non assaini : à remplacer par un rendu texte.
+- ✅ **Corrigé le 17/11/2026** — les deux usages de `v-html` (`Client/Rechercher.vue`,
+  `SuperAdmin/Utilisateurs.vue`) ont été supprimés et remplacés par un rendu texte. Vérification :
+  **0 occurrence** de `v-html` dans `resources/js`.
 - Les commentaires d'avis et la bio sont stockés en clair et restitués en JSON : à afficher sans
-  `v-html` (ce qui est déjà le cas).
+  `v-html` (ce qui est le cas).
 
 ## 7. Téléversements de fichiers
 

@@ -1,10 +1,11 @@
 <script setup>
 import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
+import KcAlert from '@/Components/KcAlert.vue';
+import KcButton from '@/Components/KcButton.vue';
+import KcInput from '@/Components/KcInput.vue';
 import { Head, useForm } from '@inertiajs/vue3';
+import { LockKeyhole, ShieldCheck } from 'lucide-vue-next';
+import { onMounted } from 'vue';
 
 const form = useForm({
     password: '',
@@ -15,41 +16,53 @@ const submit = () => {
         onFinish: () => form.reset(),
     });
 };
+
+onMounted(() => {
+    document.getElementById('password')?.focus();
+});
 </script>
 
 <template>
     <GuestLayout>
-        <Head title="Confirm Password" />
+        <Head title="Confirmation du mot de passe" />
 
-        <div class="mb-4 text-sm text-gray-600">
-            This is a secure area of the application. Please confirm your
-            password before continuing.
+        <div class="auth-reveal">
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-rose-700">Zone sécurisée</p>
+            <h2 class="mt-3 text-3xl font-black leading-tight text-stone-900 sm:text-4xl">Confirmez votre mot de passe.</h2>
+            <p class="mt-3 text-sm leading-6 text-stone-600">Cette partie de l'application est protégée. Merci de confirmer votre mot de passe pour continuer.</p>
         </div>
 
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="password" value="Password" />
-                <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password"
-                    required
-                    autocomplete="current-password"
-                    autofocus
-                />
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
+        <KcAlert
+            v-if="Object.keys(form.errors).length"
+            variant="error"
+            title="Confirmation impossible"
+            class="mt-6"
+        >
+            <ul class="list-disc space-y-1 pl-4">
+                <li v-for="(message, field) in form.errors" :key="field">{{ message }}</li>
+            </ul>
+        </KcAlert>
 
-            <div class="mt-4 flex justify-end">
-                <PrimaryButton
-                    class="ms-4"
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Confirm
-                </PrimaryButton>
-            </div>
+        <form class="mt-8 space-y-5" @submit.prevent="submit">
+            <KcInput
+                id="password"
+                v-model="form.password"
+                type="password"
+                name="password"
+                label="Mot de passe"
+                autocomplete="current-password"
+                required
+                :error="form.errors.password"
+            >
+                <template #icon>
+                    <LockKeyhole class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                </template>
+            </KcInput>
+
+            <KcButton type="submit" variant="primary" size="lg" class="w-full" :loading="form.processing">
+                <ShieldCheck class="h-4 w-4" aria-hidden="true" />
+                {{ form.processing ? 'Confirmation…' : 'Confirmer' }}
+            </KcButton>
         </form>
     </GuestLayout>
 </template>

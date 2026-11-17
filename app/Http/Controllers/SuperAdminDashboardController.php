@@ -7,7 +7,9 @@ use App\Models\Commande;
 use App\Models\PrestataireProfile;
 use App\Models\Setting;
 use App\Models\User;
+use App\Notifications\PrestataireValidationNotification;
 use App\Support\CurrencyFormatter;
+use App\Support\Libelle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -49,8 +51,8 @@ class SuperAdminDashboardController extends Controller
                         ?? 'Prestataire supprimé',
                     'montant' => CurrencyFormatter::format($paiement->montant),
                     'commission' => CurrencyFormatter::format($paiement->commission),
-                    'moyen' => str_replace('_', ' ', $paiement->moyen_paiement),
-                    'date' => $paiement->created_at?->format('d/m/Y H:i'),
+                    'moyen' => Libelle::moyenPaiement($paiement->moyen_paiement),
+                    'date' => Libelle::dateHeure($paiement->created_at),
                 ])
                 ->all(),
             'pendingProviders' => PrestataireProfile::query()
@@ -63,8 +65,9 @@ class SuperAdminDashboardController extends Controller
                     'id' => $profile->user_id,
                     'nom' => $profile->nom_salon ?: $profile->user?->name,
                     'email' => $profile->user?->email,
-                    'ville' => $profile->user?->adresse,
-                    'metier' => $profile->type_professionnel,
+                    'ville' => $profile->ville ?: $profile->user?->adresse,
+                    'metier' => Libelle::typeProfessionnel($profile->type_professionnel),
+                    'metier_brut' => $profile->type_professionnel,
                 ])
                 ->all(),
             'recentBookings' => Commande::query()
@@ -79,10 +82,11 @@ class SuperAdminDashboardController extends Controller
                         ?? $commande->prestataire?->name
                         ?? 'Prestataire supprimé',
                     'service' => $commande->nom_service,
-                    'date' => $commande->date_rendez_vous?->format('d/m/Y H:i'),
-                    'lieu' => $commande->lieu_prestation ?? 'salon',
+                    'date' => Libelle::dateHeure($commande->date_rendez_vous),
+                    'lieu' => $commande->lieu_prestation === 'domicile' ? 'Domicile' : 'Salon',
                     'montant' => CurrencyFormatter::format($commande->montant_total),
                     'statut' => $commande->statut,
+                    'statut_libelle' => Libelle::statutCommande($commande->statut),
                 ])
                 ->all(),
         ]);
@@ -100,6 +104,8 @@ class SuperAdminDashboardController extends Controller
         abort_unless($profile->statut_validation === 'en_attente', 409);
 
         $profile->update(['statut_validation' => $validated['statut_validation']]);
+
+        $prestataire->notify(new PrestataireValidationNotification($validated['statut_validation'] === 'valide'));
 
         return back()->with('success', $validated['statut_validation'] === 'valide'
             ? 'Le profil professionnel a été validé.'

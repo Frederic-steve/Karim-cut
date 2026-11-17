@@ -2,6 +2,12 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { ArrowUpRight, MessageCircle } from 'lucide-vue-next';
+import { computed } from 'vue';
+import KcBadge from '@/Components/KcBadge.vue';
+import KcButton from '@/Components/KcButton.vue';
+import KcCard from '@/Components/KcCard.vue';
+import KcEmptyState from '@/Components/KcEmptyState.vue';
+import KcPageHeader from '@/Components/KcPageHeader.vue';
 
 const props = defineProps({
     conversations: Array,
@@ -9,6 +15,8 @@ const props = defineProps({
 });
 
 const backRoute = props.role === 'prestataire' ? 'prestataire.dashboard' : 'client.dashboard';
+const commandesRoute = props.role === 'prestataire' ? 'prestataire.commandes' : 'client.commandes';
+const listeConversations = computed(() => props.conversations || []);
 </script>
 
 <template>
@@ -16,29 +24,77 @@ const backRoute = props.role === 'prestataire' ? 'prestataire.dashboard' : 'clie
 
     <AuthenticatedLayout>
         <template #header>
-            <div class="flex items-center justify-between gap-4">
-                <div class="flex items-center gap-3"><MessageCircle class="h-5 w-5 text-rose-700" aria-hidden="true" /><h2 class="text-xl font-semibold leading-tight text-stone-900">Messagerie</h2></div>
-                <Link :href="route(backRoute)" class="text-sm font-semibold text-stone-600 underline underline-offset-4 hover:text-rose-700">Retour au tableau de bord</Link>
-            </div>
+            <KcPageHeader
+                eyebrow="Échanges privés"
+                title="Messagerie"
+                subtitle="Échanges privés liés à vos réservations avec votre interlocuteur."
+            >
+                <template #actions>
+                    <KcButton :href="route(backRoute)" variant="outline">
+                        Retour au tableau de bord
+                    </KcButton>
+                </template>
+            </KcPageHeader>
         </template>
 
-        <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-            <p class="mb-5 text-sm text-stone-600">Échanges privés liés à vos réservations.</p>
-            <div v-if="props.conversations.length" class="divide-y divide-stone-200 border-y border-stone-200 bg-white">
-                <Link v-for="conversation in props.conversations" :key="conversation.commande_id" :href="conversation.url" class="flex items-center justify-between gap-4 px-4 py-5 transition hover:bg-stone-50 sm:px-5">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-2"><p class="font-bold text-stone-900">{{ conversation.interlocuteur }}</p><span v-if="conversation.non_lus" class="rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white">{{ conversation.non_lus }} non lu(s)</span></div>
-                        <p class="mt-1 text-xs text-stone-500">Commande #{{ conversation.commande_id }} · {{ conversation.service }}<span v-if="conversation.date"> · {{ conversation.date }}</span></p>
-                        <p class="mt-2 truncate text-sm text-stone-600">{{ conversation.dernier_message }}</p>
-                    </div>
-                    <ArrowUpRight class="h-5 w-5 shrink-0 text-stone-400" aria-hidden="true" />
-                </Link>
-            </div>
-            <div v-else class="border-y border-stone-200 bg-white px-6 py-14 text-center">
-                <MessageCircle class="mx-auto h-8 w-8 text-stone-300" aria-hidden="true" />
-                <p class="mt-3 font-semibold text-stone-800">Aucune conversation pour le moment</p>
-                <p class="mt-1 text-sm text-stone-500">La messagerie est disponible à partir d’une réservation.</p>
-                <Link :href="route(props.role === 'prestataire' ? 'prestataire.commandes' : 'client.commandes')" class="mt-5 inline-flex text-sm font-semibold text-rose-800 underline underline-offset-4">Voir mes réservations</Link>
+        <div class="min-h-screen bg-kc-cream">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <p class="text-xs font-bold uppercase tracking-[0.19em] text-rose-700">
+                    Vos conversations
+                </p>
+
+                <div
+                    v-if="listeConversations.length"
+                    class="mt-6 space-y-4"
+                >
+                    <KcCard
+                        v-for="conversation in listeConversations"
+                        :key="conversation.commande_id"
+                        :padded="false"
+                    >
+                        <Link
+                            :href="conversation.url"
+                            class="flex items-center justify-between gap-4 px-5 py-5 transition hover:bg-stone-50 sm:px-6"
+                        >
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p class="text-base font-black leading-tight text-stone-900">
+                                        {{ conversation.interlocuteur }}
+                                    </p>
+                                    <KcBadge
+                                        v-if="conversation.non_lus"
+                                        variant="rose"
+                                        dot
+                                    >
+                                        {{ conversation.non_lus }} non lus
+                                    </KcBadge>
+                                </div>
+                                <p class="mt-2 text-xs text-stone-500">
+                                    Commande #{{ conversation.commande_id }} · {{ conversation.service }}<span v-if="conversation.date"> · {{ conversation.date }}</span>
+                                </p>
+                                <p class="mt-3 truncate text-sm leading-6 text-stone-600">
+                                    {{ conversation.dernier_message }}
+                                </p>
+                            </div>
+                            <ArrowUpRight class="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
+                        </Link>
+                    </KcCard>
+                </div>
+
+                <KcEmptyState
+                    v-else
+                    title="Aucune conversation pour le moment"
+                    description="La messagerie est disponible à partir d'une réservation."
+                >
+                    <template #icon>
+                        <MessageCircle class="h-4 w-4" aria-hidden="true" />
+                    </template>
+                    <template #action>
+                        <KcButton :href="route(commandesRoute)" variant="primary" size="lg">
+                            Voir mes réservations
+                        </KcButton>
+                    </template>
+                </KcEmptyState>
             </div>
         </div>
     </AuthenticatedLayout>

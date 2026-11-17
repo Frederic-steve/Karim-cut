@@ -9,13 +9,14 @@ const props = defineProps({
     },
     active: {
         type: Boolean,
+        default: false,
     },
 });
 
 const classes = computed(() =>
     props.active
-        ? 'block w-full ps-3 pe-4 py-2 border-l-4 border-indigo-400 text-start text-base font-medium text-indigo-700 bg-indigo-50 focus:outline-none focus:text-indigo-800 focus:bg-indigo-100 focus:border-indigo-700 transition duration-150 ease-in-out'
-        : 'block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:border-gray-300 focus:outline-none focus:text-gray-800 focus:bg-gray-50 focus:border-gray-300 transition duration-150 ease-in-out',
+        ? 'block w-full border-l-4 border-rose-600 bg-rose-50 px-4 py-2.5 text-start text-sm font-bold text-rose-700 transition duration-150 ease-out focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20'
+        : 'block w-full border-l-4 border-transparent px-4 py-2.5 text-start text-sm font-semibold text-stone-600 transition duration-150 ease-out hover:border-stone-200 hover:bg-stone-50 hover:text-stone-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20',
 );
 </script>
 

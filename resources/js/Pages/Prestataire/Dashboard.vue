@@ -1,56 +1,201 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
+import { BarChart3, CalendarClock, ClipboardList, Scissors, Wallet } from 'lucide-vue-next';
+import { computed } from 'vue';
+import KcBadge from '@/Components/KcBadge.vue';
+import KcButton from '@/Components/KcButton.vue';
+import KcCard from '@/Components/KcCard.vue';
+import KcEmptyState from '@/Components/KcEmptyState.vue';
+import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcStat from '@/Components/KcStat.vue';
+import KcTable from '@/Components/KcTable.vue';
 
 const props = defineProps({
     stats: Array,
     upcoming: Array,
     services: Array,
 });
+
+const statistiques = computed(() => props.stats ?? []);
+const rendezVous = computed(() => props.upcoming ?? []);
+const prestations = computed(() => props.services ?? []);
+
+/**
+ * Icone d'illustration associee a une statistique (decorative).
+ */
+function statIcon(label) {
+    const texte = String(label ?? '').toLowerCase();
+
+    if (texte.includes('rendez-vous') || texte.includes('rendez')) {
+        return CalendarClock;
+    }
+
+    if (texte.includes('prestation')) {
+        return Scissors;
+    }
+
+    if (texte.includes('demande')) {
+        return ClipboardList;
+    }
+
+    if (texte.includes('revenu') || texte.includes('paiement')) {
+        return Wallet;
+    }
+
+    return BarChart3;
+}
+
+function statutVariant(statut) {
+    const texte = String(statut ?? '').toLowerCase();
+
+    if (texte.includes('confirm')) {
+        return 'emerald';
+    }
+
+    if (texte.includes('attente')) {
+        return 'amber';
+    }
+
+    return 'neutral';
+}
 </script>
 
 <template>
-    <Head title="Prestataire Dashboard" />
+    <Head title="Tableau de bord prestataire" />
 
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="text-xl font-semibold leading-tight text-stone-900">Espace prestataire</h2>
+            <KcPageHeader
+                eyebrow="Espace prestataire"
+                title="Tableau de bord"
+                subtitle="Suivez vos rendez-vous, vos prestations actives et l’activité de votre salon."
+            >
+                <template #actions>
+                    <KcButton :href="route('prestataire.services')" variant="primary" size="lg">
+                        <Scissors class="h-4 w-4" aria-hidden="true" />
+                        Mes prestations
+                    </KcButton>
+                    <KcButton :href="route('prestataire.planning')" variant="outline" size="lg">
+                        <CalendarClock class="h-4 w-4" aria-hidden="true" />
+                        Mon planning
+                    </KcButton>
+                </template>
+            </KcPageHeader>
         </template>
 
-        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-            <div class="grid gap-6 md:grid-cols-3">
-                <div v-for="item in props.stats" :key="item.label" class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-                    <p class="text-sm uppercase tracking-[0.22em] text-stone-500">{{ item.label }}</p>
-                    <p class="mt-4 text-3xl font-black text-stone-900">{{ item.value }}</p>
-                    <p class="mt-2 text-sm text-stone-500">{{ item.trend }}</p>
-                </div>
-            </div>
-
-            <div class="mt-10 grid gap-6 lg:grid-cols-2">
-                <div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-                    <h3 class="text-lg font-bold text-stone-900">Prochains rendez-vous</h3>
-                    <div class="mt-5 space-y-4">
-                        <div v-for="appointment in props.upcoming" :key="appointment.client + appointment.heure" class="flex items-center justify-between rounded-2xl border border-stone-200 p-3">
-                            <div>
-                                <p class="font-semibold text-stone-900">{{ appointment.client }}</p>
-                                <p class="text-sm text-stone-500">{{ appointment.service }} • {{ appointment.heure }}</p>
-                            </div>
-                            <span class="rounded-full bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-700">{{ appointment.statut }}</span>
-                        </div>
-                    </div>
+        <div class="min-h-screen bg-kc-cream">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    <KcStat
+                        v-for="item in statistiques"
+                        :key="item.label"
+                        :label="item.label"
+                        :value="item.value"
+                        :hint="item.trend ?? null"
+                        tone="brand"
+                    >
+                        <template #icon>
+                            <component :is="statIcon(item.label)" class="h-4 w-4" aria-hidden="true" />
+                        </template>
+                    </KcStat>
                 </div>
 
-                <div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-                    <h3 class="text-lg font-bold text-stone-900">Prestations actives</h3>
-                    <div class="mt-5 space-y-4">
-                        <div v-for="service in props.services" :key="service.nom" class="flex items-center justify-between rounded-2xl border border-stone-200 p-3">
-                            <div>
-                                <p class="font-semibold text-stone-900">{{ service.nom }}</p>
-                                <p class="text-sm text-stone-500">{{ service.type }}</p>
+                <div class="mt-10 grid gap-6 lg:grid-cols-2">
+                    <KcCard title="Prochains rendez-vous" subtitle="Vos prochains rendez-vous clients">
+                        <template v-if="rendezVous.length">
+                            <!-- Version tableau : à partir de md -->
+                            <div class="hidden md:block">
+                                <KcTable dense caption="Prochains rendez-vous">
+                                    <template #head>
+                                        <tr>
+                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Client</th>
+                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestation</th>
+                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Rendez-vous</th>
+                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
+                                        </tr>
+                                    </template>
+
+                                    <tr v-for="rdv in rendezVous" :key="rdv.id" class="align-top">
+                                        <td class="px-4 py-4 text-sm font-bold text-stone-900">{{ rdv.client }}</td>
+                                        <td class="px-4 py-4 text-sm leading-6 text-stone-600">{{ rdv.service }}</td>
+                                        <td class="px-4 py-4 text-sm text-stone-700">{{ rdv.heure ?? '—' }}</td>
+                                        <td class="px-4 py-4">
+                                            <KcBadge :variant="statutVariant(rdv.statut)" dot>
+                                                {{ rdv.statut ?? '—' }}
+                                            </KcBadge>
+                                        </td>
+                                    </tr>
+                                </KcTable>
                             </div>
-                            <span class="font-bold text-stone-900">{{ service.prix }}</span>
-                        </div>
-                    </div>
+
+                            <!-- Version carte : mobile -->
+                            <div class="space-y-3 md:hidden">
+                                <article
+                                    v-for="rdv in rendezVous"
+                                    :key="rdv.id"
+                                    class="rounded-lg border border-stone-200 bg-white p-4"
+                                >
+                                    <div class="flex flex-wrap items-start justify-between gap-3">
+                                        <p class="text-sm font-bold text-stone-900">{{ rdv.client }}</p>
+                                        <KcBadge :variant="statutVariant(rdv.statut)" dot>
+                                            {{ rdv.statut ?? '—' }}
+                                        </KcBadge>
+                                    </div>
+                                    <p class="mt-1 text-sm leading-6 text-stone-500">{{ rdv.service }}</p>
+                                    <p class="mt-1 text-sm text-stone-600">{{ rdv.heure ?? '—' }}</p>
+                                </article>
+                            </div>
+                        </template>
+
+                        <KcEmptyState
+                            v-else
+                            title="Aucun rendez-vous à venir"
+                            description="Dès qu’un client réservera une prestation, le rendez-vous apparaîtra ici."
+                        >
+                            <template #icon>
+                                <CalendarClock class="h-4 w-4" aria-hidden="true" />
+                            </template>
+                            <template #action>
+                                <KcButton :href="route('prestataire.planning')" variant="primary">
+                                    <CalendarClock class="h-4 w-4" aria-hidden="true" />
+                                    Ouvrir mon planning
+                                </KcButton>
+                            </template>
+                        </KcEmptyState>
+                    </KcCard>
+
+                    <KcCard title="Prestations actives" subtitle="Les services proposés aux clients">
+                        <ul v-if="prestations.length" class="space-y-3">
+                            <li
+                                v-for="service in prestations"
+                                :key="service.nom"
+                                class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 p-4"
+                            >
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-stone-900">{{ service.nom }}</p>
+                                    <p class="mt-1 text-sm leading-6 text-stone-500">{{ service.type }}</p>
+                                </div>
+                                <span class="text-sm font-black text-stone-900">{{ service.prix }}</span>
+                            </li>
+                        </ul>
+
+                        <KcEmptyState
+                            v-else
+                            title="Aucune prestation"
+                            description="Ajoutez vos prestations pour qu’elles soient proposées aux clients."
+                        >
+                            <template #icon>
+                                <Scissors class="h-4 w-4" aria-hidden="true" />
+                            </template>
+                            <template #action>
+                                <KcButton :href="route('prestataire.services')" variant="primary">
+                                    <Scissors class="h-4 w-4" aria-hidden="true" />
+                                    Ajouter une prestation
+                                </KcButton>
+                            </template>
+                        </KcEmptyState>
+                    </KcCard>
                 </div>
             </div>
         </div>

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AbonnementController;
 use App\Http\Controllers\ClientDashboardController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MessagerieController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaiementController;
@@ -13,19 +14,10 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdminAbonnementController;
 use App\Http\Controllers\SuperAdminUserController;
-use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Home', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
-})->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 Route::get('/professionnels', [ClientDashboardController::class, 'recherche'])->name('client.recherche');
 Route::get('/professionnels/{prestataire}', [ClientDashboardController::class, 'showPrestataire'])->name('client.prestataire.show');
@@ -69,6 +61,7 @@ Route::middleware(['auth', 'role:client'])->prefix('client')->name('client.')->g
 Route::middleware(['auth', 'role:prestataire'])->prefix('prestataire')->name('prestataire.')->group(function () {
     Route::get('/dashboard', [PrestataireDashboardController::class, 'index'])->name('dashboard');
     Route::get('/profil', [PrestataireProfileController::class, 'edit'])->name('profil.edit');
+    Route::get('/profil/apercu', [PrestataireProfileController::class, 'apercu'])->name('profil.apercu');
     Route::patch('/profil', [PrestataireProfileController::class, 'update'])->name('profil.update');
     Route::get('/planning', [PrestataireDashboardController::class, 'planning'])->name('planning');
     Route::patch('/planning', [PrestataireDashboardController::class, 'updatePlanning'])->name('planning.update');

@@ -97,7 +97,7 @@ const maxWidthClass = computed(() => {
                     @click="close"
                 >
                     <div
-                        class="absolute inset-0 bg-gray-500 opacity-75"
+                        class="absolute inset-0 bg-stone-950/70 backdrop-blur-sm"
                     />
                 </div>
             </Transition>
@@ -112,9 +112,16 @@ const maxWidthClass = computed(() => {
             >
                 <div
                     v-show="show"
-                    class="mb-6 transform overflow-hidden rounded-lg bg-white shadow-xl transition-all sm:mx-auto sm:w-full"
+                    class="mb-6 transform overflow-hidden rounded-lg border border-stone-200 bg-white shadow-premium transition-all sm:mx-auto sm:w-full"
                     :class="maxWidthClass"
                 >
+                    <div
+                        v-if="$slots.header"
+                        class="border-b border-stone-200 px-5 py-4 sm:px-6"
+                    >
+                        <slot name="header" />
+                    </div>
+
                     <slot v-if="showSlot" />
                 </div>
             </Transition>

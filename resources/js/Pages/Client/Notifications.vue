@@ -1,10 +1,49 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
+import { Bell, BellOff, Check } from 'lucide-vue-next';
+import { reactive, ref } from 'vue';
+import KcAlert from '@/Components/KcAlert.vue';
+import KcBadge from '@/Components/KcBadge.vue';
+import KcButton from '@/Components/KcButton.vue';
+import KcEmptyState from '@/Components/KcEmptyState.vue';
+import KcPageHeader from '@/Components/KcPageHeader.vue';
 
 const props = defineProps({
     notifications: Array,
 });
+
+const errorMessage = ref(null);
+const confirmingRead = ref(null);
+const readForms = reactive({});
+
+(props.notifications ?? []).forEach((notification) => {
+    readForms[notification.id] = useForm({});
+});
+
+function formFor(notification) {
+    if (!readForms[notification.id]) {
+        readForms[notification.id] = useForm({});
+    }
+
+    return readForms[notification.id];
+}
+
+function markAsRead(notification) {
+    errorMessage.value = null;
+
+    formFor(notification).post(route('client.notifications.read', notification.id), {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            errorMessage.value = null;
+            confirmingRead.value = null;
+        },
+        onError: () => {
+            errorMessage.value = "La notification n'a pas pu être marquée comme lue. Réessayez dans un instant.";
+        },
+    });
+}
 </script>
 
 <template>
@@ -12,31 +51,114 @@ const props = defineProps({
 
     <AuthenticatedLayout>
         <template #header>
-            <div class="flex items-center justify-between gap-3">
-                <h2 class="text-xl font-semibold leading-tight text-stone-900">Centre de notifications</h2>
-                <Link :href="route('client.dashboard')" class="rounded-full border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700">Retour</Link>
-            </div>
+            <KcPageHeader
+                eyebrow="Espace client"
+                title="Centre de notifications"
+                subtitle="Les réponses de vos prestataires et l'état de vos demandes, au même endroit."
+            >
+                <template #actions>
+                    <KcButton :href="route('client.dashboard')" variant="outline">
+                        Retour
+                    </KcButton>
+                </template>
+            </KcPageHeader>
         </template>
 
-        <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-            <div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+        <div class="min-h-screen bg-kc-cream">
+            <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <KcAlert
+                    v-if="errorMessage"
+                    variant="error"
+                    title="Action impossible"
+                    class="mb-6"
+                >
+                    {{ errorMessage }}
+                </KcAlert>
+
                 <div v-if="props.notifications && props.notifications.length" class="space-y-4">
-                    <div v-for="notification in props.notifications" :key="notification.id" class="rounded-2xl border border-stone-200 p-4">
-                        <div class="flex items-center justify-between gap-3">
-                            <div>
-                                <p class="font-semibold text-stone-900">{{ notification.title }}</p>
-                                <p class="mt-1 text-sm text-stone-600">{{ notification.message }}</p>
+                    <article
+                        v-for="notification in props.notifications"
+                        :key="notification.id"
+                        class="rounded-lg border bg-white p-5 shadow-sm transition sm:p-6"
+                        :class="notification.read ? 'border-stone-200' : 'border-rose-200'"
+                    >
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <h2 class="text-sm font-black text-stone-900">{{ notification.title }}</h2>
+                                <p class="mt-1 text-sm leading-6 text-stone-600">{{ notification.message }}</p>
                             </div>
-                            <span v-if="!notification.read" class="rounded-full bg-rose-100 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-rose-700">Nouveau</span>
+                            <KcBadge v-if="!notification.read" variant="rose" dot>
+                                Nouveau
+                            </KcBadge>
+                            <KcBadge v-else variant="stone" dot>
+                                Lu
+                            </KcBadge>
                         </div>
-                        <p class="mt-2 text-xs text-stone-500">{{ notification.created_at }}</p>
-                        <form v-if="!notification.read" :action="route('client.notifications.read', notification.id)" method="post" class="mt-3">
-                            <input type="hidden" name="_token" :value="$page.props.csrf ?? ''" />
-                            <button type="submit" class="text-sm font-medium text-stone-700">Marquer comme lu</button>
-                        </form>
-                    </div>
+
+                        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
+                            <p class="text-xs text-stone-500">{{ notification.created_at }}</p>
+
+                            <KcButton
+                                v-if="!notification.read && confirmingRead !== notification.id"
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                @click="confirmingRead = notification.id"
+                            >
+                                <Check class="h-4 w-4" aria-hidden="true" />
+                                Marquer comme lu
+                            </KcButton>
+                        </div>
+
+                        <KcAlert
+                            v-if="!notification.read && confirmingRead === notification.id"
+                            variant="warning"
+                            title="Confirmer l'action ?"
+                            class="mt-4"
+                        >
+                            <p>
+                                Une notification marquée comme lue ne peut plus être signalée comme nouvelle.
+                            </p>
+                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                                <KcButton
+                                    type="button"
+                                    variant="danger"
+                                    size="sm"
+                                    :loading="formFor(notification).processing"
+                                    :disabled="formFor(notification).processing"
+                                    @click="markAsRead(notification)"
+                                >
+                                    Confirmer
+                                </KcButton>
+                                <KcButton
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    :disabled="formFor(notification).processing"
+                                    @click="confirmingRead = null"
+                                >
+                                    Annuler
+                                </KcButton>
+                            </div>
+                        </KcAlert>
+                    </article>
                 </div>
-                <p v-else class="text-sm text-stone-500">Aucune notification à afficher.</p>
+
+                <KcEmptyState
+                    v-else
+                    title="Aucune notification"
+                    description="Vous n'avez aucune notification à afficher pour le moment."
+                >
+                    <template #icon>
+                        <BellOff class="h-4 w-4" aria-hidden="true" />
+                    </template>
+                    <template #action>
+                        <KcButton :href="route('client.dashboard')" variant="primary" size="lg">
+                            <Bell class="h-4 w-4" aria-hidden="true" />
+                            Retour à mon espace
+                        </KcButton>
+                    </template>
+                </KcEmptyState>
             </div>
         </div>
     </AuthenticatedLayout>

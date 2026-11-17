@@ -1,10 +1,11 @@
 <script setup>
 import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
+import KcAlert from '@/Components/KcAlert.vue';
+import KcButton from '@/Components/KcButton.vue';
+import KcInput from '@/Components/KcInput.vue';
 import { Head, useForm } from '@inertiajs/vue3';
+import { KeyRound, LockKeyhole, Mail } from 'lucide-vue-next';
+import { onMounted } from 'vue';
 
 const props = defineProps({
     email: {
@@ -29,73 +30,82 @@ const submit = () => {
         onFinish: () => form.reset('password', 'password_confirmation'),
     });
 };
+
+onMounted(() => {
+    document.getElementById('email')?.focus();
+});
 </script>
 
 <template>
     <GuestLayout>
-        <Head title="Reset Password" />
+        <Head title="Nouveau mot de passe" />
 
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="email" value="Email" />
+        <div class="auth-reveal">
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-rose-700">Sécurité du compte</p>
+            <h2 class="mt-3 text-3xl font-black leading-tight text-stone-900 sm:text-4xl">Choisissez un nouveau mot de passe.</h2>
+            <p class="mt-3 text-sm leading-6 text-stone-600">Un mot de passe long et unique protège votre compte et vos rendez-vous.</p>
+        </div>
 
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    v-model="form.email"
-                    required
-                    autofocus
-                    autocomplete="username"
-                />
+        <KcAlert
+            v-if="Object.keys(form.errors).length"
+            variant="error"
+            title="Réinitialisation impossible"
+            class="mt-6"
+        >
+            <ul class="list-disc space-y-1 pl-4">
+                <li v-for="(message, field) in form.errors" :key="field">{{ message }}</li>
+            </ul>
+        </KcAlert>
 
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
+        <form class="mt-8 space-y-5" @submit.prevent="submit">
+            <KcInput
+                id="email"
+                v-model="form.email"
+                type="email"
+                name="email"
+                label="Adresse e-mail"
+                autocomplete="username"
+                required
+                :error="form.errors.email"
+            >
+                <template #icon>
+                    <Mail class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                </template>
+            </KcInput>
 
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
+            <KcInput
+                id="password"
+                v-model="form.password"
+                type="password"
+                name="password"
+                label="Nouveau mot de passe"
+                autocomplete="new-password"
+                required
+                :error="form.errors.password"
+            >
+                <template #icon>
+                    <LockKeyhole class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                </template>
+            </KcInput>
 
-                <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password"
-                    required
-                    autocomplete="new-password"
-                />
+            <KcInput
+                id="password_confirmation"
+                v-model="form.password_confirmation"
+                type="password"
+                name="password_confirmation"
+                label="Confirmer le mot de passe"
+                autocomplete="new-password"
+                required
+                :error="form.errors.password_confirmation"
+            >
+                <template #icon>
+                    <KeyRound class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                </template>
+            </KcInput>
 
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel
-                    for="password_confirmation"
-                    value="Confirm Password"
-                />
-
-                <TextInput
-                    id="password_confirmation"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password_confirmation"
-                    required
-                    autocomplete="new-password"
-                />
-
-                <InputError
-                    class="mt-2"
-                    :message="form.errors.password_confirmation"
-                />
-            </div>
-
-            <div class="mt-4 flex items-center justify-end">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Reset Password
-                </PrimaryButton>
-            </div>
+            <KcButton type="submit" variant="primary" size="lg" class="w-full" :loading="form.processing">
+                {{ form.processing ? 'Enregistrement…' : 'Réinitialiser le mot de passe' }}
+            </KcButton>
         </form>
     </GuestLayout>
 </template>

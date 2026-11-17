@@ -3,7 +3,7 @@
 return [
     'plans' => [
         'free' => [
-            'nom' => 'Free',
+            'nom' => 'Découverte',
             'prix' => 0,
             'periode' => 'sans limite',
             'avantages' => [
@@ -13,7 +13,7 @@ return [
             ],
         ],
         'basic' => [
-            'nom' => 'Basic',
+            'nom' => 'Essentiel',
             'prix' => 5000,
             'periode' => 'mois',
             'avantages' => [

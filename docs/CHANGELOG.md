@@ -2,6 +2,107 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Refonte UI/UX complète et Design System v2 (17/11/2026)
+
+Refonte intégrale de l'interface publique et des quatre espaces authentifiés, sur un **Design
+System explicite** (tokens Tailwind + composants `Kc*`). Aucune fonctionnalité métier n'a été
+supprimée, aucune route modifiée, aucune donnée supprimée.
+
+### Ajouté — Design System v2
+
+- **Tokens Tailwind** (`tailwind.config.js`) : palette `kc-cream` / `kc-ink` / `kc-rose` / `kc-amber`
+  / `kc-sand` / `kc-plum`, typographie `font-display` (Fraunces) + `font-sans` (Figtree), ombres
+  (`xs` → `premium`), rayons (`4xl`), durées d'animation (`fast` / `base` / `slow`), easings
+  (`brand`, `out`), `tracking-eyebrow` / `tracking-label`, `text-2xs`, z-index nommés
+  (`nav`, `dropdown`, `modal`, `toast`) et 6 keyframes d'animation.
+- **Utilitaires CSS** (`resources/css/app.css`) : `.kc-link`, `.kc-eyebrow`, `.kc-label`,
+  `.kc-skeleton`, `.kc-skip-link`, plus une règle globale `prefers-reduced-motion`.
+- **27 composants** dans `resources/js/Components/` :
+  `KcAlert`, `KcAvatar`, `KcBadge`, `KcBreadcrumb`, `KcButton`, `KcCard`, `KcCheckbox`, `KcDrawer`,
+  `KcEmptyState`, `KcField`, `KcInput`, `KcLogo`, `KcPageHeader`, `KcPagination`, `KcProgress`,
+  `KcRating`, `KcSelect`, `KcSkeleton`, `KcStat`, `KcStepper`, `KcSwitch`, `KcTable`, `KcTabs`,
+  `KcTextarea`, `KcToast`, `KcToaster`, `KcValidationErrors`.
+- **Support applicatif** : `App\Support\Libelle` (libellés français centralisés),
+  `App\Support\NoteAvis` (notes moyennes réelles), `App\Support\PrestataireFiche` (fiche publique).
+- **Utilitaires front partagés** : `resources/js/utils/toaster.js` (file d'attente de
+  notifications, `pushToast()`) et `resources/js/utils/note.js` (normalisation des notes).
+
+### Corrigé — données de démonstration supprimées
+
+Les valeurs inventées ont été retirées et remplacées par des agrégats réels :
+
+| Avant (codé en dur) | Après |
+|---|---|
+| Accueil : « 147 prestataires », « 2 440 000 FCFA », témoignages fictifs | `HomeController` : statistiques, catégories, villes, professionnels et témoignages calculés depuis la base |
+| Recherche : note « 4,9 » | `NoteAvis::parPrestataires()` : moyenne et nombre d'avis réels |
+| Dashboard admin : 147 / 640 / 2 440 000 FCFA | agrégats réels via `Libelle` |
+| Dashboard super admin : dates et moyens de paiement en clair | `Libelle::dateHeure()` / `Libelle::moyenPaiement()` |
+| Dashboard client : « 08 prestataires favoris » | `PrestataireFiche` (note + avis réels) |
+| Profil public : pas de note ni d'avis | note moyenne et 10 derniers avis réels |
+| `routes/web.php` : fuite de `laravelVersion` / `phpVersion` sur l'accueil | closure remplacée par `HomeController` |
+
+- Les **pages de paiement** (client et prestataire) ne contiennent plus de lignes de démonstration.
+- Les plans d'abonnement sont nommés en français : « Découverte », « Essentiel », « Pro », « Premium »
+  (`config/abonnements.php`).
+
+### Corrigé — notifications et accessibilité
+
+- **Notifications unifiées** : `KcToaster` est monté une seule fois dans `AuthenticatedLayout`,
+  `PublicLayout` et `GuestLayout`. Les ~16 bandeaux flash dupliqués (constante `flashError` /
+  `flashSuccess` + bloc `KcAlert` par page) ont été supprimés — les erreurs serveur ne sont plus
+  perdues.
+- **Navigation mobile** refaite : l'ancienne liste déroulante Breeze est remplacée par un `KcDrawer`
+  latéral (fermeture par `Échap`, verrouillage du défilement, retour du focus), avec la navigation,
+  le profil, le badge de rôle et la déconnexion.
+- **Entrée « Notifications »** ajoutée à la navigation client (elle manquait).
+- Lien « Voir le profil public » du prestataire : bascule correctement vers l'aperçu privé lorsque la
+  fiche n'est pas encore validée (auparavant : lien 404).
+- Tables larges : version `KcTable` à partir de `md` **et** version **carte** en dessous — le mobile
+  n'est plus une table compressée.
+- Actions irréversibles (refuser, valider, supprimer, désactiver) : **confirmation explicite** en
+  page, plus aucun `window.confirm`.
+- `role="log"` et `aria-live="polite"` sur la liste des messages de la messagerie.
+- **Erreurs de validation 422 visibles partout** : nouveau composant `KcValidationErrors`, monté
+  dans `AuthenticatedLayout` et `PublicLayout`, qui récapitule les erreurs renvoyées par le serveur.
+  Les `onError` des mutations (`SuperAdmin/{Dashboard,Utilisateurs,Abonnements}`,
+  `Prestataire/{Commandes,Services}`, `Messagerie/Show`) déclenchent en plus un toast contextualisé.
+- **Polling de la messagerie** : le rafraîchissement automatique (8 s) est suspendu si l'onglet est
+  masqué ou si l'utilisateur est en train de saisir — le message en cours de rédaction n'est plus
+  effacé par un rechargement.
+- **Bouton d'envoi de la messagerie** : état de chargement visible (spinner) au lieu d'un bouton
+  simplement désactivé.
+
+### Corrigé — internationalisation
+
+- Dossier **`lang/fr/`** créé (`validation`, `auth`, `passwords`, `pagination`) : les messages de
+  validation serveur s'affichent en français au lieu de l'anglais.
+- Aucun mot anglais résiduel dans l'interface (hors noms de marque et noms de plans).
+- **Devise** : `resources/js/utils/currency.js` produit désormais le même rendu que
+  `App\Support\CurrencyFormatter` (séparateur de milliers = espace ordinaire, et non l'espace fine
+  insécable U+202F de `Intl.NumberFormat('fr-CM')`). Rendu vérifié identique des deux côtés sur
+  `0`, `1 234`, `1 234 567`, `999 999 999` et `501`.
+- **Notes** : un seul utilitaire (`resources/js/utils/note.js`) remplace 7 implémentations locales
+  divergentes — dont une qui renvoyait `0` au lieu de `null` pour une note vide. L'affichage est
+  désormais à la française (« 4,9 ») et non plus au format anglo-saxon (« 4.9 »).
+
+### Corrigé — accessibilité et contraste
+
+- Étoiles de notation : `fill-amber-500 text-amber-600` (le trait est désormais à 3,3:1 sur fond
+  blanc, contre 1,9:1 auparavant).
+- `aria-label` sur les boutons icônes seuls, `aria-current="page"` sur la navigation active,
+  `aria-expanded` / `aria-controls` sur le menu mobile, `role="log"` + `aria-live` sur la
+  messagerie.
+
+### Vérifications
+
+- Compilation SFC : **80/80 fichiers `.vue` compilent**, 0 erreur.
+- `npm run build` : build Vite complet réussi (4 min 51 s), manifeste contenant une entrée par page.
+- `php artisan test` : **52 tests / 257 assertions — tous verts**.
+- Recherche dans `resources/js` : `props.csrf` = 0 occurrence, `v-html` = 0 occurrence,
+  `window.confirm` = 0 occurrence.
+
+---
+
 ## [Non publié] — Chantier 0 : restauration de l'application (16/11/2026)
 
 L'application ne démarrait plus : 5 migrations et 4 modèles Eloquent étaient des fichiers vides

@@ -1,7 +1,20 @@
 <script setup>
 import PublicLayout from '@/Layouts/PublicLayout.vue';
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import KcBadge from '@/Components/KcBadge.vue';
+import KcButton from '@/Components/KcButton.vue';
+import KcCard from '@/Components/KcCard.vue';
+import KcEmptyState from '@/Components/KcEmptyState.vue';
+import KcInput from '@/Components/KcInput.vue';
+import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcPagination from '@/Components/KcPagination.vue';
+import KcRating from '@/Components/KcRating.vue';
+import KcSelect from '@/Components/KcSelect.vue';
+import KcTable from '@/Components/KcTable.vue';
+import { Head, useForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import { formatCurrency } from '@/utils/currency';
+import { MapPin, RotateCcw, Search } from 'lucide-vue-next';
+import { noteNumerique } from '@/utils/note';
 
 const props = defineProps({
     prestataires: Object,
@@ -10,12 +23,99 @@ const props = defineProps({
 
 const form = useForm({ ...props.filters });
 
+const errorMessages = {
+    q: 'La recherche ne doit pas dépasser 100 caractères.',
+    ville: 'Le nom de la ville ne doit pas dépasser 100 caractères.',
+    lieu: 'Le lieu sélectionné est invalide.',
+    prix_max: 'Le budget maximum doit être un nombre entier positif.',
+};
+
+const results = computed(() => props.prestataires?.data ?? []);
+const hasResults = computed(() => results.value.length > 0);
+
+const resultCount = computed(() => Number(props.prestataires?.total ?? 0));
+
+const resultLabel = computed(() =>
+    resultCount.value > 1
+        ? `${resultCount.value} professionnels trouvés`
+        : `${resultCount.value} professionnel trouvé`,
+);
+
+const lieuOptions = [
+    { value: '', label: 'Salon ou domicile' },
+    { value: 'salon', label: 'En salon' },
+    { value: 'domicile', label: 'À domicile' },
+];
+
+/**
+ * Filtres actifs, transmis a la pagination pour conserver le contexte.
+ */
+const activeFilters = computed(() => ({
+    q: props.filters?.q ?? '',
+    ville: props.filters?.ville ?? '',
+    lieu: props.filters?.lieu ?? '',
+    prix_max: props.filters?.prix_max ?? '',
+}));
+
 function search() {
     form.get(route('client.recherche'), { preserveState: true, preserveScroll: true });
 }
 
-function followPage(url) {
-    if (url) router.visit(url, { preserveScroll: true });
+function resetFilters() {
+    form.q = '';
+    form.ville = '';
+    form.lieu = '';
+    form.prix_max = '';
+
+    search();
+}
+
+function fieldError(field) {
+    if (!form.errors[field]) {
+        return '';
+    }
+
+    return errorMessages[field] ?? form.errors[field];
+}
+
+/**
+ * La note arrive du backend au format francais (« 4,9 ») :
+ * on la convertit en nombre pour l'affichage en etoiles.
+ */
+
+function noteDe(prestataire) {
+    return noteNumerique(prestataire?.note);
+}
+
+function specialite(prestataire) {
+    return prestataire?.type_professionnel || 'Professionnel beauté';
+}
+
+function services(prestataire) {
+    return prestataire?.services ?? [];
+}
+
+/**
+ * Nombre de prestations listees dans la colonne « Prestations ».
+ */
+function servicesAffiches(prestataire) {
+    return services(prestataire).slice(0, 2);
+}
+
+function servicesRestants(prestataire) {
+    return Math.max(0, services(prestataire).length - servicesAffiches(prestataire).length);
+}
+
+function startingPrice(prestataire) {
+    const prices = services(prestataire)
+        .map((service) => Number(service.prix))
+        .filter((prix) => Number.isFinite(prix));
+
+    if (!prices.length) {
+        return null;
+    }
+
+    return formatCurrency(Math.min(...prices));
 }
 </script>
 
@@ -23,61 +123,262 @@ function followPage(url) {
     <Head title="Recherche" />
 
     <PublicLayout>
-        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-            <div class="mb-8 flex flex-col justify-between gap-3 border-b border-stone-200 pb-6 sm:flex-row sm:items-end">
-                <div><p class="text-xs font-bold uppercase tracking-[0.18em] text-rose-700">Annuaire professionnel</p><h1 class="mt-2 text-3xl font-black text-stone-900">Trouver un coiffeur ou une coiffeuse</h1><p class="mt-2 text-sm text-stone-600">Consultez librement les profils, services et prix en FCFA.</p></div>
-                <Link :href="route('home')" class="text-sm font-semibold text-stone-600 underline underline-offset-4 hover:text-rose-700">Retour à l’accueil</Link>
-            </div>
-            <form class="grid gap-4 border-b border-stone-200 bg-white p-5 sm:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr_auto]" @submit.prevent="search">
-                <label class="block text-sm font-semibold text-stone-700">Service ou professionnel
-                    <input v-model="form.q" type="search" placeholder="Barbier, tresses…" class="mt-2 block w-full rounded-lg border-stone-300 text-sm font-normal focus:border-rose-500 focus:ring-rose-500" />
-                </label>
-                <label class="block text-sm font-semibold text-stone-700">Ville / quartier
-                    <input v-model="form.ville" type="search" placeholder="Douala, Bonamoussadi…" class="mt-2 block w-full rounded-lg border-stone-300 text-sm font-normal focus:border-rose-500 focus:ring-rose-500" />
-                </label>
-                <label class="block text-sm font-semibold text-stone-700">Lieu
-                    <select v-model="form.lieu" class="mt-2 block w-full rounded-lg border-stone-300 text-sm font-normal focus:border-rose-500 focus:ring-rose-500">
-                        <option value="">Tous les lieux</option>
-                        <option value="salon">En salon</option>
-                        <option value="domicile">À domicile</option>
-                    </select>
-                </label>
-                <label class="block text-sm font-semibold text-stone-700">Budget max. (FCFA)
-                    <input v-model="form.prix_max" type="number" min="0" step="500" placeholder="Sans limite" class="mt-2 block w-full rounded-lg border-stone-300 text-sm font-normal focus:border-rose-500 focus:ring-rose-500" />
-                </label>
-                <button type="submit" class="self-end rounded-lg bg-stone-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:opacity-60" :disabled="form.processing">Rechercher</button>
+        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+            <KcPageHeader
+                eyebrow="Annuaire professionnel"
+                title="Trouver un coiffeur ou une coiffeuse"
+                subtitle="Consultez librement les profils, services et prix en FCFA."
+            >
+                <template #actions>
+                    <KcButton variant="outline" size="md" :href="route('home')">
+                        Retour à l’accueil
+                    </KcButton>
+                </template>
+            </KcPageHeader>
+
+            <form
+                class="mt-8 grid gap-4 rounded-lg border border-stone-200 bg-white p-5 shadow-card sm:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr_auto]"
+                @submit.prevent="search"
+            >
+                <KcInput
+                    v-model="form.q"
+                    type="search"
+                    name="q"
+                    label="Service ou professionnel"
+                    placeholder="Barbier, tresses…"
+                    :error="fieldError('q')"
+                />
+
+                <KcInput
+                    v-model="form.ville"
+                    type="search"
+                    name="ville"
+                    label="Ville / quartier"
+                    placeholder="Douala, Bonamoussadi…"
+                    :error="fieldError('ville')"
+                >
+                    <template #icon>
+                        <MapPin class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                    </template>
+                </KcInput>
+
+                <KcSelect
+                    v-model="form.lieu"
+                    name="lieu"
+                    label="Lieu"
+                    :options="lieuOptions"
+                    :error="fieldError('lieu')"
+                />
+
+                <KcInput
+                    v-model="form.prix_max"
+                    type="number"
+                    name="prix_max"
+                    label="Budget max. (FCFA)"
+                    placeholder="Sans limite"
+                    :error="fieldError('prix_max')"
+                />
+
+                <KcButton type="submit" variant="primary" size="lg" class="self-end" :loading="form.processing">
+                    <Search class="h-4 w-4" aria-hidden="true" />
+                    Rechercher
+                </KcButton>
             </form>
 
-            <p class="mt-7 text-sm text-stone-500">{{ props.prestataires.total }} professionnel(s) trouvé(s)</p>
-            <div v-if="props.prestataires.data.length" class="mt-4 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                <div v-for="prestataire in props.prestataires.data" :key="prestataire.id" class="flex flex-col border border-stone-200 bg-white p-5 shadow-sm">
-                    <div v-if="prestataire.photo_vitrine" class="mb-4 aspect-[16/9] overflow-hidden bg-stone-100">
-                        <img :src="prestataire.photo_vitrine" :alt="`Salon ${prestataire.nom}`" loading="lazy" class="h-full w-full object-cover" />
+            <div class="mt-10 flex flex-wrap items-center justify-between gap-3">
+                <p class="kc-label">
+                    {{ resultLabel }}
+                </p>
+
+                <KcButton
+                    v-if="hasResults"
+                    variant="ghost"
+                    size="sm"
+                    :disabled="form.processing"
+                    @click="resetFilters"
+                >
+                    <RotateCcw class="h-4 w-4" aria-hidden="true" />
+                    Réinitialiser les filtres
+                </KcButton>
+            </div>
+
+            <!-- Version mobile : une carte par professionnel. -->
+            <div v-if="hasResults" class="mt-5 grid gap-4 md:hidden">
+                <KcCard v-for="prestataire in results" :key="prestataire.id" :padded="false">
+                    <div v-if="prestataire.photo_vitrine" class="aspect-[16/9] overflow-hidden bg-stone-100">
+                        <img
+                            :src="prestataire.photo_vitrine"
+                            :alt="`Salon ${prestataire.nom}`"
+                            loading="lazy"
+                            class="h-full w-full object-cover"
+                        />
                     </div>
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-lg font-bold text-stone-900">{{ prestataire.nom }}</p>
-                            <p class="text-sm capitalize text-stone-500">{{ prestataire.type_professionnel || 'Professionnel beauté' }} · {{ prestataire.ville }}</p>
+
+                    <div class="p-5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <h2 class="font-display text-lg font-black leading-tight text-stone-900">
+                                    {{ prestataire.nom }}
+                                </h2>
+                                <p class="mt-1 text-sm capitalize text-stone-500">
+                                    {{ specialite(prestataire) }} · {{ prestataire.ville }}
+                                </p>
+                            </div>
+
+                            <div class="shrink-0">
+                                <KcRating
+                                    v-if="noteDe(prestataire) !== null"
+                                    :note="noteDe(prestataire)"
+                                    :count="prestataire.nombre_avis ?? null"
+                                    size="sm"
+                                />
+                                <span v-else class="text-sm text-stone-500">Aucun avis</span>
+                            </div>
                         </div>
-                        <span class="text-sm font-medium text-amber-500">★ {{ prestataire.note }}</span>
+
+                        <p class="mt-3 line-clamp-3 text-sm leading-6 text-stone-600">
+                            {{ prestataire.bio }}
+                        </p>
+
+                        <div v-if="services(prestataire).length" class="mt-4 flex flex-wrap gap-2">
+                            <KcBadge
+                                v-for="service in services(prestataire)"
+                                :key="service.id"
+                                variant="neutral"
+                            >
+                                {{ service.nom }}
+                            </KcBadge>
+                        </div>
+
+                        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
+                            <span class="text-sm font-bold text-stone-900">
+                                <template v-if="startingPrice(prestataire)">
+                                    À partir de {{ startingPrice(prestataire) }}
+                                </template>
+                                <template v-else>Services sur devis</template>
+                            </span>
+
+                            <KcButton
+                                variant="primary"
+                                size="sm"
+                                :href="route('client.prestataire.show', prestataire.id)"
+                            >
+                                Voir les services
+                            </KcButton>
+                        </div>
                     </div>
-                    <p class="mt-3 text-sm leading-6 text-stone-600">{{ prestataire.bio }}</p>
-                    <div class="mt-4 flex flex-wrap gap-2">
-                        <span v-for="service in prestataire.services" :key="service.nom" class="rounded-full bg-stone-100 px-2 py-1 text-xs text-stone-600">{{ service.nom }}</span>
-                    </div>
-                    <div class="mt-5 flex items-center justify-between">
-                        <span class="text-sm font-bold text-stone-900">À partir de {{ formatCurrency(Math.min(...prestataire.services.map((service) => service.prix))) }}</span>
-                        <Link :href="route('client.prestataire.show', prestataire.id)" class="rounded-lg bg-rose-600 px-3 py-2 text-sm font-semibold text-white hover:bg-rose-700">Voir les services</Link>
-                    </div>
-                </div>
+                </KcCard>
             </div>
-            <div v-else class="mt-4 border border-dashed border-stone-300 bg-white px-6 py-12 text-center">
-                <p class="font-semibold text-stone-800">Aucun professionnel ne correspond à ces critères.</p>
-                <p class="mt-1 text-sm text-stone-500">Essayez une autre ville, un autre lieu ou un budget différent.</p>
+
+            <!-- Version tablette et plus : tableau complet. -->
+            <div v-if="hasResults" class="mt-5 hidden md:block">
+                <KcTable caption="Liste des professionnels correspondant à votre recherche">
+                    <template #head>
+                        <tr>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Professionnel</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Ville</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Spécialité</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Note</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestations</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Tarifs</th>
+                            <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-stone-500">Action</th>
+                        </tr>
+                    </template>
+
+                    <tr v-for="prestataire in results" :key="prestataire.id" class="align-top">
+                        <td class="px-4 py-4">
+                            <div class="flex items-center gap-3">
+                                <img
+                                    v-if="prestataire.photo_vitrine"
+                                    :src="prestataire.photo_vitrine"
+                                    :alt="`Salon ${prestataire.nom}`"
+                                    loading="lazy"
+                                    class="h-12 w-12 shrink-0 rounded-lg object-cover"
+                                />
+                                <div class="min-w-0">
+                                    <p class="font-black leading-tight text-stone-900">{{ prestataire.nom }}</p>
+                                    <p class="mt-1 line-clamp-2 max-w-xs text-xs leading-5 text-stone-500">
+                                        {{ prestataire.bio }}
+                                    </p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-4 py-4 text-sm capitalize text-stone-700">{{ prestataire.ville }}</td>
+                        <td class="px-4 py-4 text-sm text-stone-700">{{ specialite(prestataire) }}</td>
+                        <td class="px-4 py-4">
+                            <KcRating
+                                v-if="noteDe(prestataire) !== null"
+                                :note="noteDe(prestataire)"
+                                :count="prestataire.nombre_avis ?? null"
+                                size="sm"
+                            />
+                            <span v-else class="text-sm text-stone-500">Aucun avis</span>
+                        </td>
+                        <td class="px-4 py-4">
+                            <div v-if="services(prestataire).length" class="flex flex-wrap gap-1.5">
+                                <KcBadge
+                                    v-for="service in servicesAffiches(prestataire)"
+                                    :key="service.id"
+                                    variant="neutral"
+                                >
+                                    {{ service.nom }}
+                                </KcBadge>
+                                <span
+                                    v-if="servicesRestants(prestataire) > 0"
+                                    class="inline-flex items-center rounded-full bg-stone-100 px-2.5 py-1 text-2xs font-bold text-stone-600"
+                                >
+                                    +{{ servicesRestants(prestataire) }}
+                                </span>
+                            </div>
+                            <span v-else class="text-sm text-stone-500">Services sur devis</span>
+                        </td>
+                        <td class="px-4 py-4 text-sm font-bold text-stone-900">
+                            <template v-if="startingPrice(prestataire)">
+                                À partir de {{ startingPrice(prestataire) }}
+                            </template>
+                            <template v-else>—</template>
+                        </td>
+                        <td class="px-4 py-4 text-right">
+                            <KcButton
+                                variant="outline"
+                                size="sm"
+                                :href="route('client.prestataire.show', prestataire.id)"
+                            >
+                                Voir les services
+                            </KcButton>
+                        </td>
+                    </tr>
+                </KcTable>
             </div>
-            <nav v-if="props.prestataires.links.length > 3" class="mt-8 flex flex-wrap justify-center gap-2" aria-label="Pagination des résultats">
-                <button v-for="link in props.prestataires.links" :key="link.label" type="button" :disabled="!link.url" class="min-h-10 border px-3 text-sm" :class="link.active ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-300 bg-white text-stone-700 disabled:opacity-40'" @click="followPage(link.url)" v-html="link.label"></button>
-            </nav>
+
+            <div v-else class="mt-5">
+                <KcEmptyState
+                    title="Aucun professionnel ne correspond à ces critères."
+                    description="Essayez une autre ville, un autre lieu ou un budget différent."
+                >
+                    <template #icon>
+                        <Search class="h-4 w-4" aria-hidden="true" />
+                    </template>
+                    <template #action>
+                        <KcButton
+                            variant="outline"
+                            size="md"
+                            :disabled="form.processing"
+                            @click="resetFilters"
+                        >
+                            <RotateCcw class="h-4 w-4" aria-hidden="true" />
+                            Réinitialiser les filtres
+                        </KcButton>
+                    </template>
+                </KcEmptyState>
+            </div>
+
+            <KcPagination
+                v-if="hasResults"
+                class="mt-10"
+                :paginator="props.prestataires"
+                :params="activeFilters"
+            />
         </div>
     </PublicLayout>
 </template>

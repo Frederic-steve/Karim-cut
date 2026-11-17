@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Commande;
 use App\Models\User;
 use App\Support\CurrencyFormatter;
+use App\Support\Libelle;
+use App\Support\NoteAvis;
+use App\Support\PrestataireFiche;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,12 +29,22 @@ class ClientDashboardController extends Controller
             ->take(4)
             ->get();
 
+        // Les statistiques portent sur l'ensemble des reservations du client,
+        // pas sur la liste tronquee affichee en page.
+        $totalCommandes = Commande::where('client_id', $user->id)->count();
+        $totalPrestataires = Commande::where('client_id', $user->id)
+            ->distinct()
+            ->count('prestataire_id');
+        $totalNotifications = $user->notifications()->count();
+
         $prestataires = User::where('role', 'prestataire')
             ->whereHas('prestataireProfile', fn ($query) => $query->where('statut_validation', 'valide'))
             ->with(['prestataireProfile', 'services'])
             ->latest()
             ->take(6)
             ->get();
+
+        $notes = NoteAvis::parPrestataires($prestataires->pluck('id')->all());
 
         $notifications = $user->notifications()->latest()->take(3)->get()->map(function ($notification) {
             $data = $notification->data ?? [];
@@ -41,33 +54,39 @@ class ClientDashboardController extends Controller
                 'title' => $data['title'] ?? 'Notification',
                 'message' => $data['message'] ?? '',
                 'type' => $data['type'] ?? 'info',
-                'created_at' => $notification->created_at?->format('d M Y H:i'),
+                'created_at' => Libelle::dateHeure($notification->created_at),
             ];
         })->all();
 
         return Inertia::render('Client/Dashboard', [
             'stats' => [
-                ['label' => 'Réservations', 'value' => (string) $commandes->count()],
-                ['label' => 'Prestataires favoris', 'value' => '08'],
-                ['label' => 'Notifications', 'value' => (string) count($notifications)],
+                ['label' => 'Réservations', 'value' => (string) $totalCommandes],
+                ['label' => 'Professionnels rencontrés', 'value' => (string) $totalPrestataires],
+                ['label' => 'Notifications', 'value' => (string) $totalNotifications],
             ],
             'commandes' => $commandes->map(function ($commande) {
                 return [
                     'id' => $commande->id,
                     'prestataire' => $commande->prestataire?->prestataireProfile?->nom_salon ?? $commande->prestataire?->name ?? 'Prestataire',
                     'service' => $commande->nom_service ?? 'Service',
-                    'date' => $commande->date_rendez_vous?->format('d M Y H:i') ?? 'À planifier',
+                    'date' => Libelle::dateHeure($commande->date_rendez_vous),
                     'statut' => $commande->statut,
+                    'statut_libelle' => Libelle::statutCommande($commande->statut),
                     'montant' => CurrencyFormatter::format($commande->montant_total),
                 ];
             })->all(),
-            'prestataires' => $prestataires->map(function ($prestataire) {
+            'prestataires' => $prestataires->map(function ($prestataire) use ($notes) {
+                $note = $notes->get((string) $prestataire->id) ?? ['note' => null, 'nombre' => 0];
+
                 return [
                     'id' => $prestataire->id,
                     'nom' => $prestataire->prestataireProfile?->nom_salon ?? $prestataire->name,
                     'ville' => $prestataire->prestataireProfile?->ville ?? $prestataire->adresse ?? 'Douala',
+                    'quartier' => $prestataire->prestataireProfile?->quartier,
+                    'type' => Libelle::typeProfessionnel($prestataire->prestataireProfile?->type_professionnel),
                     'photo_vitrine' => $this->photoUrl($prestataire->prestataireProfile?->photo_vitrine),
-                    'note' => '4.9',
+                    'note' => $note['note'],
+                    'nombre_avis' => $note['nombre'],
                     'services' => $prestataire->services->take(3)->map(function ($service) {
                         return ['nom' => $service->nom_service, 'prix' => (float) $service->prix];
                     })->all(),
@@ -132,6 +151,9 @@ class ClientDashboardController extends Controller
             ->paginate(12)
             ->withQueryString();
 
+        // Les notes affichees dans les resultats proviennent des avis reels.
+        $notes = NoteAvis::parPrestataires($prestataires->getCollection()->pluck('id')->all());
+
         return Inertia::render('Client/Rechercher', [
             'filters' => [
                 'q' => $filters['q'] ?? '',
@@ -139,7 +161,9 @@ class ClientDashboardController extends Controller
                 'lieu' => $filters['lieu'] ?? '',
                 'prix_max' => $filters['prix_max'] ?? '',
             ],
-            'prestataires' => $prestataires->through(function ($prestataire) {
+            'prestataires' => $prestataires->through(function ($prestataire) use ($notes) {
+                $note = $notes->get((string) $prestataire->id) ?? ['note' => null, 'nombre' => 0];
+
                 return [
                     'id' => $prestataire->id,
                     'nom' => $prestataire->prestataireProfile?->nom_salon ?? $prestataire->name,
@@ -148,7 +172,8 @@ class ClientDashboardController extends Controller
                     'bio' => $prestataire->prestataireProfile?->bio ?? 'Professionnel certifié pour la beauté et le style.',
                     'type_professionnel' => $prestataire->prestataireProfile?->type_professionnel,
                     'photo_vitrine' => $this->photoUrl($prestataire->prestataireProfile?->photo_vitrine),
-                    'note' => '4.9',
+                    'note' => $note['note'],
+                    'nombre_avis' => $note['nombre'],
                     'services' => $prestataire->services->map(fn ($service) => [
                         'id' => $service->id,
                         'nom' => $service->nom_service,
@@ -167,34 +192,7 @@ class ClientDashboardController extends Controller
         }
 
         return Inertia::render('Client/PrestataireProfil', [
-            'prestataire' => [
-                'id' => $prestataire->id,
-                'nom' => $prestataire->prestataireProfile?->nom_salon ?? $prestataire->name,
-                'type_professionnel' => $prestataire->prestataireProfile?->type_professionnel,
-                'ville' => $prestataire->prestataireProfile?->ville ?? $prestataire->adresse ?? 'Douala',
-                'quartier' => $prestataire->prestataireProfile?->quartier,
-                'adresse_salon' => $prestataire->prestataireProfile?->adresse_salon,
-                'telephone_salon' => $prestataire->prestataireProfile?->telephone_salon ?? $prestataire->phone,
-                'accepte_domicile' => (bool) $prestataire->prestataireProfile?->accepte_domicile,
-                'photo_vitrine' => $this->photoUrl($prestataire->prestataireProfile?->photo_vitrine),
-                'photos' => collect($prestataire->prestataireProfile?->photos ?? [])
-                    ->map(fn (string $path) => $this->photoUrl($path))
-                    ->filter()
-                    ->values()
-                    ->all(),
-                'bio' => $prestataire->prestataireProfile?->bio ?? 'Salon de beauté et coiffure premium.',
-                'note' => '4.9',
-                'services' => $prestataire->services->map(function ($service) {
-                    return [
-                        'id' => $service->id,
-                        'nom' => $service->nom_service,
-                        'description' => $service->description ?? 'Prestation premium proposée par le professionnel.',
-                        'prix' => (float) $service->prix,
-                        'duree' => $service->duree_minutes . ' min',
-                        'type' => $service->type_service,
-                    ];
-                })->all(),
-            ],
+            'prestataire' => PrestataireFiche::payload($prestataire),
         ]);
     }
 
@@ -208,7 +206,9 @@ class ClientDashboardController extends Controller
             'prestataire' => [
                 'id' => $prestataire->id,
                 'nom' => $prestataire->prestataireProfile?->nom_salon ?? $prestataire->name,
-                'ville' => $prestataire->adresse ?? 'Douala',
+                'ville' => $prestataire->prestataireProfile?->ville ?? $prestataire->adresse ?? 'Douala',
+                'quartier' => $prestataire->prestataireProfile?->quartier,
+                'accepte_domicile' => (bool) $prestataire->prestataireProfile?->accepte_domicile,
             ],
             'services' => $prestataire->services->map(function ($service) {
                 return [
@@ -240,7 +240,9 @@ class ClientDashboardController extends Controller
             return back()->withErrors(['adresse_rendez_vous' => 'Indiquez l’adresse du rendez-vous à domicile.'])->withInput();
         }
         if ($service->type_service === 'domicile' && ! $prestataire->prestataireProfile?->accepte_domicile) {
-            abort(422, 'Ce prestataire ne propose pas de rendez-vous à domicile.');
+            return back()
+                ->withErrors(['service_id' => 'Ce professionnel ne propose pas de rendez-vous à domicile.'])
+                ->withInput();
         }
         $montant = (int) round((float) $service->prix);
         $frais = (int) ($validated['frais_deplacement'] ?? 0);
@@ -275,8 +277,9 @@ class ClientDashboardController extends Controller
                     'id' => $commande->id,
                     'prestataire' => $commande->prestataire?->prestataireProfile?->nom_salon ?? $commande->prestataire?->name ?? 'Prestataire',
                     'service' => $commande->nom_service ?? 'Service',
-                    'date' => $commande->date_rendez_vous?->format('d M Y H:i') ?? 'À planifier',
+                    'date' => Libelle::dateHeure($commande->date_rendez_vous),
                     'statut' => $commande->statut,
+                    'statut_libelle' => Libelle::statutCommande($commande->statut),
                     'montant' => CurrencyFormatter::format($commande->montant_total),
                 ];
             })->all(),

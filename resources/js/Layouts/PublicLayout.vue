@@ -1,33 +1,82 @@
 <script setup>
+import KcButton from '@/Components/KcButton.vue';
+import KcLogo from '@/Components/KcLogo.vue';
+import KcToaster from '@/Components/KcToaster.vue';
+import KcValidationErrors from '@/Components/KcValidationErrors.vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { ArrowUpRight } from 'lucide-vue-next';
 
 const page = usePage();
+
+const isLoggedIn = computed(() => Boolean(page.props.auth?.user));
+const isAnnuairePage = computed(() => (page.url ?? '').startsWith('/professionnels'));
 </script>
 
 <template>
-    <div class="min-h-screen bg-[#fbfaf7] text-stone-900">
-        <header class="border-b border-stone-200 bg-white">
-            <div class="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-                <Link :href="route('home')" class="inline-flex items-center gap-3 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 via-rose-400 to-fuchsia-500 text-base font-black text-white">K</span>
-                    <span><span class="block text-sm font-black tracking-[0.12em]">KARIM CUT</span><span class="mt-0.5 block text-[9px] uppercase tracking-[0.18em] text-stone-500">Coiffure · barbier · beauté</span></span>
-                </Link>
-                <nav class="flex flex-wrap items-center gap-2 sm:gap-4" aria-label="Navigation principale">
-                    <Link :href="route('client.recherche')" class="px-2 py-2 text-sm font-medium text-stone-600 hover:text-rose-700">Professionnels</Link>
-                    <Link v-if="page.props.auth?.user" :href="route('dashboard')" class="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700">Mon espace</Link>
+    <div class="flex min-h-screen flex-col bg-kc-cream text-stone-900">
+        <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur-sm">
+            <div class="mx-auto flex min-h-[72px] max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+                <KcLogo :href="route('home')" subtitle="Coiffure · barbier · beauté" />
+
+                <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2" aria-label="Navigation principale">
+                    <Link
+                        :href="route('client.recherche')"
+                        :aria-current="isAnnuairePage ? 'page' : undefined"
+                        class="rounded-lg px-2 py-2 text-sm font-semibold text-stone-600 transition hover:bg-stone-100 hover:text-rose-700"
+                    >
+                        Professionnels
+                    </Link>
+                    <KcButton v-if="isLoggedIn" variant="primary" size="md" :href="route('dashboard')">
+                        Mon espace
+                    </KcButton>
                     <template v-else>
-                        <Link :href="route('login')" class="px-2 py-2 text-sm font-medium text-stone-700 hover:text-rose-700">Connexion</Link>
-                        <Link :href="route('register')" class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700">Créer un compte</Link>
+                        <Link
+                            :href="route('login')"
+                            class="rounded-lg px-2 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-100 hover:text-rose-700"
+                        >
+                            Connexion
+                        </Link>
+                        <KcButton variant="primary" size="md" :href="route('register')">
+                            Créer un compte
+                        </KcButton>
                     </template>
                 </nav>
             </div>
         </header>
-        <main><slot /></main>
-        <footer class="border-t border-stone-200 bg-white">
-            <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-                <span>© {{ new Date().getFullYear() }} KARIM CUT · Cameroun</span>
-                <div class="flex gap-4"><Link :href="route('home')" class="hover:text-rose-700">Accueil</Link><Link :href="route('client.recherche')" class="hover:text-rose-700">Trouver un professionnel</Link></div>
+
+        <main class="flex-1">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <KcValidationErrors />
+            </div>
+            <slot />
+        </main>
+
+        <footer class="border-t border-stone-200 bg-stone-950 text-stone-300">
+            <div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8">
+                <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
+                    <KcLogo :href="route('home')" inverted subtitle="Coiffure · barbier · beauté" />
+
+                    <nav class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold" aria-label="Liens de pied de page">
+                        <Link :href="route('home')" class="transition hover:text-amber-200">Accueil</Link>
+                        <Link
+                            :href="route('client.recherche')"
+                            :aria-current="isAnnuairePage ? 'page' : undefined"
+                            class="inline-flex items-center gap-1.5 transition hover:text-amber-200"
+                        >
+                            Trouver un professionnel
+                            <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                    </nav>
+                </div>
+
+                <div class="flex flex-col gap-2 border-t border-white/10 pt-5 text-xs text-stone-400 sm:flex-row sm:items-center sm:justify-between">
+                    <span>© {{ new Date().getFullYear() }} KARIM CUT · Cameroun</span>
+                    <span class="uppercase tracking-[0.18em]">Beauté · Style · Confiance</span>
+                </div>
             </div>
         </footer>
+
+        <KcToaster />
     </div>
 </template>

@@ -1,47 +1,232 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
+import { Banknote, CalendarClock, Percent, ReceiptText, Wallet } from 'lucide-vue-next';
+import { computed } from 'vue';
+import { formatCurrency } from '@/utils/currency';
+import KcBadge from '@/Components/KcBadge.vue';
+import KcButton from '@/Components/KcButton.vue';
+import KcCard from '@/Components/KcCard.vue';
+import KcEmptyState from '@/Components/KcEmptyState.vue';
+import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcStat from '@/Components/KcStat.vue';
+import KcTable from '@/Components/KcTable.vue';
 
 const props = defineProps({
     stats: Array,
     paiements: Array,
 });
+
+const statistiques = computed(() => props.stats ?? []);
+const reglements = computed(() => props.paiements ?? []);
+
+const STATUT_LABELS = {
+    paye: 'Payé',
+    payee: 'Payée',
+    'payé': 'Payé',
+    'payée': 'Payée',
+    en_attente: 'En attente',
+    en_cours: 'En cours',
+    termine: 'Terminé',
+    terminee: 'Terminée',
+    echec: 'Échec',
+    failed: 'Échec',
+    rembourse: 'Remboursé',
+    remboursee: 'Remboursée',
+    annule: 'Annulé',
+    annulee: 'Annulée',
+};
+
+const STATUT_VARIANTS = {
+    paye: 'emerald',
+    payee: 'emerald',
+    'payé': 'emerald',
+    'payée': 'emerald',
+    en_attente: 'amber',
+    en_cours: 'rose',
+    termine: 'emerald',
+    terminee: 'emerald',
+    echec: 'rose',
+    failed: 'rose',
+    rembourse: 'stone',
+    remboursee: 'stone',
+    annule: 'stone',
+    annulee: 'stone',
+};
+
+function statutLabel(statut) {
+    return STATUT_LABELS[statut] ?? statut;
+}
+
+function statutVariant(statut) {
+    return STATUT_VARIANTS[statut] ?? 'neutral';
+}
+
+/**
+ * Icone d'illustration associee a une statistique (decorative).
+ */
+function statIcon(label) {
+    const texte = String(label ?? '').toLowerCase();
+
+    if (texte.includes('commission')) {
+        return Percent;
+    }
+
+    if (texte.includes('revenu') || texte.includes('net')) {
+        return Wallet;
+    }
+
+    return ReceiptText;
+}
+
+/**
+ * Le backend renvoie deja un montant formate ("12 000 FCFA").
+ * On le normalise avec l'utilitaire de devise pour garder un affichage homogene.
+ */
+function montantLabel(montant) {
+    if (montant === null || montant === undefined || montant === '') {
+        return '—';
+    }
+
+    if (typeof montant === 'number') {
+        return formatCurrency(montant);
+    }
+
+    const chiffres = String(montant).replace(/[^\d,.-]/g, '').replace(/\s/g, '').replace(',', '.');
+
+    if (chiffres === '') {
+        return '—';
+    }
+
+    const valeur = Number(chiffres);
+
+    return Number.isFinite(valeur) ? formatCurrency(valeur) : String(montant);
+}
 </script>
 
 <template>
-    <Head title="Paiements" />
+    <Head title="Paiements et revenus" />
 
     <AuthenticatedLayout>
         <template #header>
-            <div class="flex items-center justify-between gap-3">
-                <h2 class="text-xl font-semibold leading-tight text-stone-900">Paiements et revenus</h2>
-                <Link :href="route('prestataire.dashboard')" class="rounded-full border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700">Retour</Link>
-            </div>
+            <KcPageHeader
+                eyebrow="Espace prestataire"
+                title="Paiements et revenus"
+                subtitle="Consultez vos encaissements et le montant net reversé après commission."
+            >
+                <template #actions>
+                    <KcButton :href="route('prestataire.dashboard')" variant="outline" size="lg">
+                        Retour au tableau de bord
+                    </KcButton>
+                </template>
+            </KcPageHeader>
         </template>
 
-        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-            <div class="grid gap-6 md:grid-cols-3">
-                <div v-for="item in props.stats" :key="item.label" class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-                    <p class="text-sm uppercase tracking-[0.22em] text-stone-500">{{ item.label }}</p>
-                    <p class="mt-4 text-3xl font-black text-stone-900">{{ item.value }}</p>
+        <div class="min-h-screen bg-kc-cream">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    <KcStat
+                        v-for="item in statistiques"
+                        :key="item.label"
+                        :label="item.label"
+                        :value="item.value"
+                        tone="brand"
+                    >
+                        <template #icon>
+                            <component :is="statIcon(item.label)" class="h-4 w-4" aria-hidden="true" />
+                        </template>
+                    </KcStat>
                 </div>
-            </div>
 
-            <div class="mt-10 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-                <div v-if="props.paiements && props.paiements.length" class="space-y-4">
-                    <div v-for="paiement in props.paiements" :key="paiement.id" class="flex flex-col gap-3 rounded-2xl border border-stone-200 p-4 md:flex-row md:items-center md:justify-between">
-                        <div>
-                            <p class="font-bold text-stone-900">{{ paiement.client }}</p>
-                            <p class="text-sm text-stone-500">{{ paiement.service }} • {{ paiement.date }}</p>
+                <KcCard title="Historique des paiements" subtitle="Chaque règlement encaissé sur vos prestations" class="mt-10">
+                    <template v-if="reglements.length">
+                        <!-- Version tableau : à partir de md -->
+                        <div class="hidden md:block">
+                            <KcTable caption="Historique de vos encaissements">
+                                <template #head>
+                                    <tr>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Client</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestation</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Date</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Moyen</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Montant</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Net</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
+                                    </tr>
+                                </template>
+
+                                <tr v-for="paiement in reglements" :key="paiement.id" class="align-top">
+                                    <td class="px-4 py-4 text-sm font-bold text-stone-900">{{ paiement.client }}</td>
+                                    <td class="px-4 py-4 text-sm leading-6 text-stone-600">{{ paiement.service }}</td>
+                                    <td class="px-4 py-4 text-sm text-stone-500">{{ paiement.date }}</td>
+                                    <td class="px-4 py-4 text-sm text-stone-600">{{ paiement.moyen }}</td>
+                                    <td class="px-4 py-4 text-sm font-black text-stone-900">{{ montantLabel(paiement.montant) }}</td>
+                                    <td class="px-4 py-4 text-sm font-bold text-emerald-700">{{ montantLabel(paiement.net) }}</td>
+                                    <td class="px-4 py-4">
+                                        <KcBadge :variant="statutVariant(paiement.statut)" dot>
+                                            {{ statutLabel(paiement.statut) }}
+                                        </KcBadge>
+                                    </td>
+                                </tr>
+                            </KcTable>
                         </div>
-                        <div class="text-left md:text-right">
-                            <p class="font-bold text-stone-900">Montant: {{ paiement.montant }}</p>
-                            <p class="text-sm text-emerald-600">Net: {{ paiement.net }}</p>
-                            <span class="mt-2 inline-flex rounded-full bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-700">{{ paiement.statut }}</span>
+
+                        <!-- Version carte : mobile -->
+                        <div class="space-y-4 md:hidden">
+                            <article
+                                v-for="paiement in reglements"
+                                :key="paiement.id"
+                                class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                            >
+                                <div class="flex flex-wrap items-start justify-between gap-3">
+                                    <p class="text-base font-black text-stone-900">{{ paiement.client }}</p>
+                                    <KcBadge :variant="statutVariant(paiement.statut)" dot>
+                                        {{ statutLabel(paiement.statut) }}
+                                    </KcBadge>
+                                </div>
+
+                                <p class="mt-2 text-sm leading-6 text-stone-600">{{ paiement.service }}</p>
+
+                                <p class="mt-2 inline-flex items-center gap-1.5 text-sm text-stone-500">
+                                    <CalendarClock class="h-4 w-4" aria-hidden="true" />
+                                    {{ paiement.date }}
+                                </p>
+
+                                <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-label text-stone-500">
+                                    <Banknote class="h-4 w-4" aria-hidden="true" />
+                                    {{ paiement.moyen }}
+                                </p>
+
+                                <p class="mt-3 text-lg font-black text-stone-900">
+                                    {{ montantLabel(paiement.montant) }}
+                                </p>
+
+                                <p class="mt-1 text-sm text-emerald-700">
+                                    Net : {{ montantLabel(paiement.net) }}
+                                </p>
+                            </article>
                         </div>
-                    </div>
+                    </template>
+
+                    <KcEmptyState
+                        v-else
+                        title="Aucun paiement"
+                        description="Aucun paiement reçu pour le moment. Vos règlements s’afficheront ici après chaque prestation encaissée."
+                    >
+                        <template #icon>
+                            <Banknote class="h-4 w-4" aria-hidden="true" />
+                        </template>
+                    </KcEmptyState>
+                </KcCard>
+
+                <div class="mt-8 flex items-center gap-3 rounded-lg border border-stone-200 bg-white p-5 shadow-sm">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-700">
+                        <ReceiptText class="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <p class="text-sm leading-6 text-stone-600">
+                        Besoin d’un détail sur un règlement ? Contactez l’équipe KARIM CUT depuis votre messagerie.
+                    </p>
                 </div>
-                <p v-else class="text-sm text-stone-500">Aucun paiement reçu pour le moment.</p>
             </div>
         </div>
     </AuthenticatedLayout>

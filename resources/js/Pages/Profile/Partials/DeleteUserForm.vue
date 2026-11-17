@@ -1,15 +1,13 @@
 <script setup>
-import DangerButton from '@/Components/DangerButton.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
 import Modal from '@/Components/Modal.vue';
-import SecondaryButton from '@/Components/SecondaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
+import KcAlert from '@/Components/KcAlert.vue';
+import KcButton from '@/Components/KcButton.vue';
+import KcInput from '@/Components/KcInput.vue';
 import { useForm } from '@inertiajs/vue3';
 import { nextTick, ref } from 'vue';
+import { LockKeyhole, TriangleAlert } from 'lucide-vue-next';
 
 const confirmingUserDeletion = ref(false);
-const passwordInput = ref(null);
 
 const form = useForm({
     password: '',
@@ -18,14 +16,14 @@ const form = useForm({
 const confirmUserDeletion = () => {
     confirmingUserDeletion.value = true;
 
-    nextTick(() => passwordInput.value.focus());
+    nextTick(() => document.getElementById('delete_password')?.focus());
 };
 
 const deleteUser = () => {
     form.delete(route('profile.destroy'), {
         preserveScroll: true,
         onSuccess: () => closeModal(),
-        onError: () => passwordInput.value.focus(),
+        onError: () => document.getElementById('delete_password')?.focus(),
         onFinish: () => form.reset(),
     });
 };
@@ -41,67 +39,60 @@ const closeModal = () => {
 <template>
     <section class="space-y-6">
         <header>
-            <h2 class="text-lg font-medium text-gray-900">
-                Delete Account
-            </h2>
-
-            <p class="mt-1 text-sm text-gray-600">
-                Once your account is deleted, all of its resources and data will
-                be permanently deleted. Before deleting your account, please
-                download any data or information that you wish to retain.
-            </p>
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-rose-700">Zone sensible</p>
+            <h2 class="mt-2 text-xl font-black leading-tight text-stone-900">Supprimer le compte</h2>
+            <p class="mt-2 text-sm leading-6 text-stone-600">Une fois votre compte supprimé, toutes vos ressources et vos données seront définitivement effacées. Avant cela, téléchargez les informations que vous souhaitez conserver.</p>
         </header>
 
-        <DangerButton @click="confirmUserDeletion">Delete Account</DangerButton>
+        <KcAlert variant="error" title="Action irréversible">
+            Cette suppression est définitive : vos rendez-vous, vos messages et votre profil seront perdus.
+        </KcAlert>
 
-        <Modal :show="confirmingUserDeletion" @close="closeModal">
-            <div class="p-6">
-                <h2
-                    class="text-lg font-medium text-gray-900"
-                >
-                    Are you sure you want to delete your account?
-                </h2>
+        <KcButton variant="danger" @click="confirmUserDeletion">
+            <TriangleAlert class="h-4 w-4" aria-hidden="true" />
+            Supprimer mon compte
+        </KcButton>
 
-                <p class="mt-1 text-sm text-gray-600">
-                    Once your account is deleted, all of its resources and data
-                    will be permanently deleted. Please enter your password to
-                    confirm you would like to permanently delete your account.
+        <Modal :show="confirmingUserDeletion" @close="closeModal" max-width="md">
+            <template #header>
+                <div class="flex items-start gap-3">
+                    <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+                    <h2 class="text-lg font-black leading-tight text-stone-900">
+                        Voulez-vous vraiment supprimer votre compte ?
+                    </h2>
+                </div>
+            </template>
+
+            <div class="px-5 pb-6 sm:px-6">
+                <p class="text-sm leading-6 text-stone-600">
+                    Une fois votre compte supprimé, toutes ses ressources et données seront définitivement effacées. Saisissez votre mot de passe pour confirmer la suppression définitive de votre compte.
                 </p>
 
-                <div class="mt-6">
-                    <InputLabel
-                        for="password"
-                        value="Password"
-                        class="sr-only"
-                    />
-
-                    <TextInput
-                        id="password"
-                        ref="passwordInput"
+                <form class="mt-6" @submit.prevent="deleteUser">
+                    <KcInput
+                        id="delete_password"
                         v-model="form.password"
                         type="password"
-                        class="mt-1 block w-3/4"
-                        placeholder="Password"
-                        @keyup.enter="deleteUser"
-                    />
-
-                    <InputError :message="form.errors.password" class="mt-2" />
-                </div>
-
-                <div class="mt-6 flex justify-end">
-                    <SecondaryButton @click="closeModal">
-                        Cancel
-                    </SecondaryButton>
-
-                    <DangerButton
-                        class="ms-3"
-                        :class="{ 'opacity-25': form.processing }"
-                        :disabled="form.processing"
-                        @click="deleteUser"
+                        name="password"
+                        label="Mot de passe"
+                        placeholder="Votre mot de passe"
+                        autocomplete="current-password"
+                        :error="form.errors.password"
                     >
-                        Delete Account
-                    </DangerButton>
-                </div>
+                        <template #icon>
+                            <LockKeyhole class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                        </template>
+                    </KcInput>
+                    <div class="mt-6 flex flex-wrap justify-end gap-3">
+                        <KcButton variant="outline" @click="closeModal">
+                            Annuler
+                        </KcButton>
+
+                        <KcButton type="submit" variant="danger" :loading="form.processing">
+                            {{ form.processing ? 'Suppression…' : 'Supprimer le compte' }}
+                        </KcButton>
+                    </div>
+                </form>
             </div>
         </Modal>
     </section>
