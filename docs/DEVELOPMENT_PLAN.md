@@ -250,15 +250,22 @@ les trois migrations du chantier sont **additives** (colonnes, index, contrainte
 | 3.4 | Erreurs de validation 422 invisibles sur les `router.patch` | `Prestataire/Commandes.vue`, `SuperAdmin/{Dashboard,Utilisateurs,Abonnements}.vue` | Élevée | ✅ corrigé (`KcValidationErrors` global + `pushToast()` sur chaque `onError`) |
 | 3.5 | Absence de dossier `lang/` → **tous les messages de validation serveur sont en anglais** | `lang/fr/*` (4 fichiers) | Élevée | ✅ corrigé |
 | 3.6 | Pages Breeze restées en anglais | `Auth/*`, `Profile/Edit` + 3 partials, `AuthenticatedLayout` | Élevée | ✅ corrigé (français + Design System v2) |
-| 3.7 | Pages mortes `Welcome.vue` (577 l., marketing Laravel) et `Pages/Dashboard.vue` | `resources/js/Pages/` | Moyenne | ⏸ **proposé, en attente d'accord** (aucune route ne les cible ; suppression non effectuée) |
-| 3.8 | Entrée Vite redondante par page dans `app.blade.php` (~30 chunks inutiles) | `resources/views/app.blade.php:15` | Moyenne | ⏸ **laissé en l'état** : c'est le montage Inertia + Vite standard ; le passage à `import.meta.glob()` est une optimisation de build, sans gain à l'exécution |
+| 3.7 | Pages mortes `Welcome.vue` (577 l., marketing Laravel) et `Pages/Dashboard.vue` | `resources/js/Pages/` | Moyenne | ✅ corrigé (18/11/2026 — supprimées après accord explicite ; aucune route ne les cible) |
+| 3.8 | Entrée Vite redondante par page dans `app.blade.php` (~30 chunks inutiles) | `resources/views/app.blade.php:15` | Moyenne | ✅ corrigé (18/11/2026 — `@vite(['resources/js/app.js'])` seul ; la résolution des pages se fait par `import.meta.glob()`, le build Vite passe) |
 | 3.9 | Deux formateurs de devise concurrents (séparateur U+202F vs espace) et symbole FCFA codé en dur côté client | `resources/js/utils/currency.js` vs `app/Support/CurrencyFormatter.php` | Moyenne | ✅ corrigé (rendu **identique** vérifié : `1 234 567 FCFA` des deux côtés) |
 | 3.10 | Polling messagerie toutes les 8 s sans garde `document.hidden` ni pause pendant la saisie | `Messagerie/Show.vue` | Moyenne | ✅ corrigé (pause si onglet masqué ou saisie en cours) |
 | 3.11 | `URL.createObjectURL` appelé dans le template → fuite mémoire | `Prestataire/Profile.vue` | Moyenne | ✅ corrigé (révoqué au changement et au démontage) |
 | 3.12 | Navigation absente pour client / admin / super-admin (sidebar brandée réservée au prestataire) | `AuthenticatedLayout.vue` | Moyenne | ✅ corrigé (navigation par rôle, tiroir mobile) |
 | 3.13 | Accessibilité : `aria-label` manquant sur les boutons icônes seuls, contraste des étoiles `text-amber-500` insuffisant, `v-html` sur les libellés de pagination | plusieurs | Moyenne | ✅ corrigé (`aria-label` / `aria-current` / `role="log"` / `aria-live`, `v-html` = 0 occurrence, étoiles `amber-600`) |
 | 3.14 | Nettoyage des données de maquette (section Admin 100 % codée en dur, note `4.8` codée en dur) | `AdminDashboardController.php`, `Admin/Prestataires.vue` | Moyenne | ✅ corrigé (agrégats réels sur la base) |
-| 3.15 | Retirer la dépendance morte `@tailwindcss/vite` (embarque une 2ᵉ copie de Tailwind v4) | `package.json` | Faible (1 ligne) | ⏸ **laissé en l'état** : désinstallation à faire au chantier 5 (5.3), avec vérification du build |
+| 3.15 | Retirer la dépendance morte `@tailwindcss/vite` (embarque une 2ᵉ copie de Tailwind v4) | `package.json` | Faible (1 ligne) | ✅ corrigé (18/11/2026 — `npm uninstall @tailwindcss/vite` ; `npm run build` vérifié) |
+
+> Les 12 composants Breeze restés en anglais (`ApplicationLogo`, `Checkbox`, `DangerButton`,
+> `Dropdown`, `DropdownLink`, `InputError`, `InputLabel`, `NavLink`, `PrimaryButton`,
+> `ResponsiveNavLink`, `SecondaryButton`, `TextInput`) ont également été supprimés le 18/11/2026 :
+> aucun n'était importé, le Design System v2 (`Kc*`) les remplace. **Les 3 partials de
+> `Profile/` et `Components/Modal.vue` sont conservés** — ils sont importés par `Profile/Edit.vue`
+> et `DeleteUserForm.vue`.
 
 > Le build CSS **fonctionne** (`npm run build` vérifié) : le conflit Tailwind v3/v4 est latent, pas actif.
 
@@ -300,8 +307,8 @@ Par ordre du « Priorité de développement » (spec §45) :
 |---|---|---|
 | 5.1 | **Initialiser un dépôt Git** | Le projet n'est pas versionné : aucune sauvegarde, aucun historique. `.gitignore` est déjà correct (`.env`, `vendor`, `node_modules`, `public/build` ignorés). Premier commit à faire **avant** toute modification de code. |
 | 5.2 | Ajouter les dépendances manquantes | `laravel/lang` (ou `lang/fr` à la main) pour les messages en français. |
-| 5.3 | Supprimer la double installation Tailwind | `npm uninstall @tailwindcss/vite`. |
-| 5.4 | Nettoyer les dépendances obsolètes | `laravel/pint` → appliquer le formatage ; `pestphp/pest` installé mais non utilisé (tests en PHPUnit) : décider de l'adopter ou le retirer. |
+| 5.3 | Supprimer la double installation Tailwind | ✅ `npm uninstall @tailwindcss/vite` (18/11/2026) — build CSS revérifié. |
+| 5.4 | Nettoyer les dépendances obsolètes | ✅ **Pint appliqué** le 18/11/2026 (70 fichiers remis aux normes, `pint --test` propre). **Pest : décision prise** — la suite reste en **PHPUnit** (95 tests / 528 assertions) ; `pestphp/pest` est **conservé mais inerte** (pas de `tests/Pest.php`, aucune extension Pest dans `phpunit.xml`). Son retrait est possible mais **impossible dans cet environnement** (Packagist et GitHub injoignables) ; il sera fait à la première occasion avec un accès réseau. |
 | 5.5 | Mises à jour disponibles | Patch sans risque : `laravel/framework` 12.72.0, `phpunit` 11.5.58, `telescope` 5.28.0, `debugbar` 4.4.5. **Majeures à traiter à part** : Inertia 3.x, Vite 8.x, Tailwind 4.x, `laravel/tinker` 3.x. |
 | 5.6 | Seeders de démonstration réalistes | Un compte par rôle, `updateOrCreate` (idempotent), données de démonstration cohérentes. |
 | 5.7 | Couverture de tests manquante | `MessageFactory`, `DisponibiliteFactory`, tests de conflits de réservation, tests de paiement sécurisé, tests de rôle. |
@@ -316,8 +323,8 @@ Par ordre du « Priorité de développement » (spec §45) :
 1. Sécurité (1.1/1.2 paiement → 1.5 middleware → 1.6 plafond → 1.7 Policies → 1.8 throttle)
    ✅ 18/11/2026  ──►  rôles et paiements fiables, 78 tests verts
 2. Fiabilité (2.1 conflits, 2.2 planning, 2.3 cycle de vie)  ──►  métier conforme aux spec §14-15
-3. Frontend + Refonte UI/UX  ✅ 17/11/2026 ──►  Design System v2, responsive mobile-first,
-                                    13 items sur 15 corrigés (3.7 / 3.8 / 3.15 restants)
+3. Frontend + Refonte UI/UX  ✅ 18/11/2026 ──►  Design System v2, responsive mobile-first,
+                                    15 items sur 15 corrigés (3.7 / 3.8 / 3.15 corrigés le 18/11)
 4. Complétion métier              ──►  MVP 1 → 2 → 3
 5. Outillage (5.1 Git fait, 5.2 i18n fait)  ──►  continuité de travail
 

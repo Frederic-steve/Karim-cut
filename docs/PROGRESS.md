@@ -8,6 +8,62 @@
 ## Dernière intervention
 
 **Date : 18/11/2026**
+**Type :** **Ménage, formatage et corrections front** — fin du chantier 3 (items 3.7, 3.8, 3.15),
+items 5.3 et 5.4 du plan, et correction de la **page d'accueil blanche**.
+**Portée :** 14 fichiers Vue supprimés (code mort), 70 fichiers remis aux normes Laravel Pint,
+1 vue corrigée, 1 entrée Vite consolidée, 1 dépendance npm retirée, 5 documents mis à jour.
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.**
+**Accord explicite du responsable obtenu** pour la suppression du code mort et pour le chantier 4.
+
+### Diagnostic et correction de la page d'accueil blanche
+
+- **Symptôme** : la page d'accueil s'affichait entièrement vide (`#app` sans contenu), alors que
+  le back-end répondait 200 et que les routes Inertia étaient correctes.
+- **Cause racine** (capturée via Chrome headless, console) : le serveur de développement Vite
+  écoutait sur l'adresse IPv6 `[::1:5173]`, et les navigateurs **rejettent** une adresse IPv6
+  littérale comme source de CSP (« contains an invalid source »). Les scripts de Vite étaient donc
+  bloqués : `script-src` ne couvrait que `localhost:5173`.
+- **Correction** : `vite.config.js` force `server.host = '127.0.0.1'` ; `SecurityHeaders` déduit
+  désormais les origines autorisées du fichier `public/hot` et **écarte toute origine non
+  conforme**. Test de non-régression : `SecurityHardeningTest::test_the_csp_allows_the_vite_development_server`.
+- **Vérification** : rendu complet de 4 pages en Chrome headless, aucune violation de CSP.
+
+### Tâches terminées (ménage, formatage, corrections front)
+
+- [x] **3.7 — Pages mortes supprimées** — `resources/js/Pages/Welcome.vue` (577 l., marketing
+      Laravel) et `resources/js/Pages/Dashboard.vue`. Aucune route ne les cible.
+- [x] **12 composants Breeze supprimés** — `ApplicationLogo`, `Checkbox`, `DangerButton`,
+      `Dropdown`, `DropdownLink`, `InputError`, `InputLabel`, `NavLink`, `PrimaryButton`,
+      `ResponsiveNavLink`, `SecondaryButton`, `TextInput` : aucun n'était importé, le Design
+      System v2 (`Kc*`) les remplace.
+- [x] **Suppression annulée après vérification** — `Components/Modal.vue` et les 3 partials de
+      `Pages/Profile/Partials/` **sont importés** (`Profile/Edit.vue` → `DeleteUserForm.vue` →
+      `Modal.vue`). Leur suppression avait cassé le build Vite ; ils ont été restaurés depuis HEAD.
+- [x] **3.8 — Entrée Vite unique** — `resources/views/app.blade.php` ne déclare plus que
+      `@vite(['resources/js/app.js'])` ; la résolution des pages se fait par
+      `import.meta.glob('./Pages/**/*.vue')`.
+- [x] **3.15 / 5.3 — `@tailwindcss/vite` retiré** — il embarquait une **seconde copie de
+      Tailwind v4** dans `node_modules`. `npm run build` revérifié ✅.
+- [x] **5.4 — Formatage Laravel Pint** — 70 fichiers remis aux normes ; `vendor/bin/pint --test`
+      ne signale **plus rien**. Modifications **purement cosmétiques** (imports, espaces, accolades,
+      fins de ligne LF conformes à `.gitattributes`). Aucun changement de comportement.
+- [x] **5.4 — Décision sur Pest** — la suite reste en **PHPUnit** (95 tests / 528 assertions) ;
+      `pestphp/pest` est **conservé mais inerte** (pas de `tests/Pest.php`, aucune extension Pest
+      dans `phpunit.xml`). Son retrait a été tenté mais **Packagist et GitHub sont injoignables
+      depuis cet environnement** : la commande échoue sans modifier le dépôt.
+- [x] **Encodage de `Home.vue`** — l'apostrophe de « Ce qu'en disent » était doublement encodée
+      (`C3 A2 C2 80 C2 99`) et s'affichait de travers.
+
+### Vérifications
+
+`php artisan test` ✅ **95 tests / 528 assertions** (155 s) · `npm run build` ✅ ·
+`vendor/bin/pint --test` ✅ · `docs/` contient exactement les 9 fichiers exigés ✅
+
+---
+
+## Intervention précédente — Chantier 2 : fiabilité fonctionnelle
+
+**Date : 18/11/2026**
 **Type :** **Chantier 2 — Fiabilité fonctionnelle** (demande du responsable : « passer au chantier 2 »),
 corrections 2.1 à 2.14 de `docs/DEVELOPMENT_PLAN.md`.
 **Portée :** 3 classes de support créées, 1 commande console créée, 2 migrations créées,
@@ -261,12 +317,13 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Base de dev | MySQL/MariaDB 10.4.32 (XAMPP), base `karim_cut_db` |
 | Migrations | 22 fichiers, ✅ **plus aucune vide** (5 reconstituées) |
 | Modèles | 10 fichiers, ✅ **plus aucun vide** (4 reconstitués) |
-| Tests | ✅ **94 tests / 524 assertions — tous verts** (vérifié le 18/11/2026) |
+| Tests | ✅ **95 tests / 528 assertions — tous verts** (vérifié le 18/11/2026) |
 | Build front | `npm run build` ✅ (vérifié le 18/11/2026) |
-| Composants Vue | 80 fichiers `.vue`, ✅ **tous compilent** (80/80) |
+| Formatage | ✅ `vendor/bin/pint --test` **propre** (70 fichiers remis aux normes le 18/11/2026) |
+| Composants Vue | 68 fichiers `.vue`, ✅ **tous compilent** (82 avant ménage, 14 fichiers morts supprimés le 18/11/2026) |
 | Design System | ✅ **29 composants `Kc*`** + tokens Tailwind dédiés |
-| Git | ✅ dépôt initialisé le 16/11/2026 — branche `main`, commits `7ef918c` (état initial), `ee357ab` (chantier 0), `90fdfb7` (Design System v2), `efcf22b` (barre supérieure), `57a3adf` (notifications croisées), `b85229b` + `f7381b2` (chantier 1), `81d58a4` (chantier 2) |
-| État de l'application | ✅ **fonctionnelle** (chantier 0 terminé) + **refonte UI/UX livrée** + **chantier 1 (sécurité) terminé** + **chantier 2 (fiabilité) terminé** |
+| Git | ✅ dépôt initialisé le 16/11/2026 — branche `main`, commits `7ef918c` (état initial), `ee357ab` (chantier 0), `90fdfb7` (Design System v2), `efcf22b` (barre supérieure), `57a3adf` (notifications croisées), `b85229b` + `f7381b2` (chantier 1), `81d58a4` (chantier 2), `498e9be` (page d'accueil blanche) |
+| État de l'application | ✅ **fonctionnelle** (chantier 0 terminé) + **refonte UI/UX livrée** + **chantier 1 (sécurité) terminé** + **chantier 2 (fiabilité) terminé** + **chantier 3 (frontend) terminé** |
 
 ---
 
@@ -320,7 +377,8 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 
 ## Tâches en cours
 
-- *(aucune)*
+- **Chantier 4 — complétion métier, vague 1** : employés du salon (§8, *MVP 1*) et favoris (§33,
+  *MVP 2*).
 
 ## Tâches à faire (par ordre)
 
@@ -338,19 +396,41 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
    2.8 pagination → 2.9 expiration automatique des abonnements → 2.10 quotas par offre →
    2.11 un seul paiement par commande → 2.12/2.13 index et contraintes → 2.14 compteurs exacts.
    **94 tests verts.**
-4. **Chantier 3 — frontend** — ✅ **traité le 17/11/2026** : 13 items sur 15 corrigés
+4. **Chantier 3 — frontend** — ✅ **terminé le 18/11/2026** : **15 items sur 15 corrigés**
    (3.1 formulaires 419, 3.2 notifications, 3.3/3.4 messages d'erreur, 3.5 traductions,
+   3.6 pages Breeze traduites, 3.7 pages mortes supprimées, 3.8 entrée Vite unique,
    3.9 devise, 3.10 polling, 3.11 `createObjectURL`, 3.12 navigation, 3.13 accessibilité,
-   3.14 données de maquette). Restent **3.7** (pages mortes — proposition de suppression en
-   attente d'accord), **3.8** (entrées Vite par page) et **3.15** (dépendance `@tailwindcss/vite`).
-5. **Chantier 4 — complétion métier** (employés, favoris, catégories, promotions, portefeuille, …)
+   3.14 données de maquette, 3.15 `@tailwindcss/vite` retiré).
+5. **Chantier 4 — complétion métier** — 🔄 **en cours** (autorisé par le responsable le 18/11/2026) :
+   employés du salon (MVP 1) → favoris (MVP 2) → catégories et variantes → promotions →
+   portefeuille et retraits → multi-salons → fidélité → géolocalisation → WhatsApp → analytics.
 6. **Chantier 5 — outillage** (5.1 `git init` ✅ fait · 5.2 dossier `lang/fr` ✅ fait ·
-   5.3 désinstallation de `@tailwindcss/vite` · 5.4 nettoyage des dépendances · 5.6 seeders ·
-   5.7 tests manquants · 5.8 CI)
+   5.3 désinstallation de `@tailwindcss/vite` ✅ fait · 5.4 nettoyage des dépendances ✅ fait
+   (Pint appliqué ; Pest conservé, sans réseau) · 5.6 seeders · 5.7 tests manquants · 5.8 CI)
 
 ---
 
 ## Fichiers modifiés lors de cette intervention
+
+### Ménage, formatage et corrections front (18/11/2026)
+
+| Fichier | Action |
+|---|---|
+| `resources/js/Components/{ApplicationLogo,Checkbox,DangerButton,Dropdown,DropdownLink,InputError,InputLabel,NavLink,PrimaryButton,ResponsiveNavLink,SecondaryButton,TextInput}.vue` | **supprimé** (code mort Breeze, aucun import) |
+| `resources/js/Pages/Welcome.vue`, `resources/js/Pages/Dashboard.vue` | **supprimé** (pages mortes, aucune route) |
+| `resources/views/app.blade.php` | modifié — `@vite(['resources/js/app.js'])` seul (3.8) |
+| `package.json`, `package-lock.json` | modifié — `@tailwindcss/vite` retiré (3.15 / 5.3) |
+| `app/Http/Middleware/SecurityHeaders.php` | modifié — origines CSP déduites de `public/hot`, origine IPv6 écartée |
+| `vite.config.js` | modifié — `server.host = '127.0.0.1'` |
+| `resources/js/Pages/Home.vue` | modifié — apostrophe de « Ce qu'en disent » (doublement encodée) |
+| `tests/Feature/SecurityHardeningTest.php` | modifié — test de non-régression CSP |
+| 70 fichiers PHP (`app/`, `bootstrap/`, `config/`, `database/`, `lang/`, `routes/`, `tests/`) | formatés (Pint 5.4) — **cosmetique uniquement** |
+| `docs/{PROGRESS,CHANGELOG,ARCHITECTURE,DEVELOPMENT_PLAN}.md` | mis à jour |
+
+> ⚠️ **Suppression annulée** : `resources/js/Components/Modal.vue` et les 3 partials de
+> `resources/js/Pages/Profile/Partials/` ont été **supprimés puis restaurés** depuis HEAD — ils
+> sont importés par `Profile/Edit.vue` et `DeleteUserForm.vue`, et leur suppression cassait
+> `npm run build`. **Ils sont conservés.**
 
 ### Chantier 2 — fiabilité fonctionnelle (18/11/2026)
 
@@ -511,6 +591,25 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 
 ## Problèmes rencontrés
 
+**Ajouts du 18/11/2026 (ménage, formatage, page d'accueil blanche) :**
+
+- **Page d'accueil blanche** — le serveur Vite écoutait sur `[::1]` et les navigateurs **rejettent**
+  une adresse IPv6 littérale comme source de CSP : les scripts étaient bloqués. Diagnostiqué en
+  capturant la console de Chrome headless, corrigé par `server.host = '127.0.0.1'` + CSP déduite de
+  `public/hot`. **Piège à retenir** : une CSP « correcte » sur le papier peut être rejetée par le
+  navigateur.
+- **Détection de code mort trop permissive** — le filtre de recherche utilisé pour lister les
+  imports orphelins **excluait aussi les lignes d'import** elles-mêmes : `Profile/Edit.vue` et
+  `DeleteUserForm.vue` semblaient donc orphelins. `npm run build` a échoué ; les fichiers ont été
+  **restaurés** depuis HEAD. → vérifier par un **build** réel, pas seulement par une recherche de
+  références.
+- **Suppression des 12 composants Breeze** — le premier essai a supprimé au passage les 3 partials
+  de `Profile/` et `Modal.vue`, qui sont **importés** : restaurés depuis HEAD.
+- **Retrait de `pestphp/pest` impossible** — `composer remove` échoue sur des downloads
+  ("Permission denied" puis blocage réseau) : Packagist et GitHub sont injoignables depuis cet
+  environnement. Le dépôt a été **restauré** (`composer.lock` via `git checkout HEAD --`) et la
+  décision « PHPUnit » est documentée à la place.
+
 1. **9 fichiers source vides** (5 migrations + 4 modèles) → cause racine de la non-fonctionnalité.
    Cause de la troncation inconnue (dates 15/10 et 09/11). Aucune sauvegarde disponible.
 2. **La suite de tests durait ~280 s** : la quasi-totalité des tests meurent sur l'erreur de
@@ -553,6 +652,12 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | `php artisan test` (18/11/2026, chantier 1) | ✅ **78 tests / 463 assertions — tous verts** (65 + 13 nouveaux) |
 | `php artisan test --filter=ReservationReliabilityTest` (18/11/2026) | ✅ 16 tests / 60 assertions — tous verts |
 | `php artisan test` (18/11/2026, chantier 2) | ✅ **94 tests / 524 assertions — tous verts** (78 + 16 nouveaux, 57 s) |
+| `npm run build` (18/11/2026, après suppression des 12 composants Breeze) | ✅ succès — 2 min 10 s (le premier essai avait échoué sur `Profile/Partials/DeleteUserForm.vue` : les 3 partials et `Modal.vue` ont été **restaurés**) |
+| `vendor/bin/pint --test` (18/11/2026, avant) | ⚠️ 70 fichiers signalés |
+| `vendor/bin/pint` puis `vendor/bin/pint --test` (18/11/2026) | ✅ **propre** — plus aucun fichier signalé |
+| `php artisan test` (18/11/2026, après Pint) | ✅ **95 tests / 528 assertions — tous verts** (155 s) |
+| Rendu headless Chrome (18/11/2026) | ✅ page d'accueil et 3 autres pages rendues, **0 violation de CSP** dans la console |
+| `composer remove pestphp/pest` (18/11/2026) | ⚠️ **échec** — Packagist et GitHub injoignables depuis cet environnement ; `composer.json` / `composer.lock` / `vendor/` **restés intacts** (le `composer.lock` modifié par la tentative a été restauré par `git checkout HEAD -- composer.lock`) |
 | `npm run build` (18/11/2026, chantier 2) | ✅ succès — manifeste complet |
 | `php artisan migrate` (18/11/2026, chantier 2) | ✅ 3 migrations **additives** appliquées sur `karim_cut_db` — aucune donnée supprimée ni modifiée |
 | Vérification du schéma après migration (`information_schema`) | ✅ 20 index présents + 4 contraintes `CHECK` + 3 nouvelles colonnes |
@@ -631,25 +736,38 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Expiration des abonnements par tâche planifiée **et** par filtre à la lecture | La tâche passe les abonnements en « expiré » ; en plus, les compteurs excluent les abonnements échus même si la tâche n'a pas encore tourné (pas de fenêtre d'erreur visible). |
 | Quotas dans `config/abonnements.php` | Les limites des offres sont une donnée de configuration, pas une constante : elles sont modifiables sans toucher au code. |
 | Statistiques calculées par requête, pas sur la page affichée | Les statistiques du professionnel portaient sur une collection tronquée à 5 éléments : elles doivent porter sur l'ensemble des paiements. |
+| Serveur Vite forcé sur `127.0.0.1` (IPv4) | Les navigateurs **rejettent** une adresse IPv6 littérale (`http://[::1]:5173`) comme source de CSP : les scripts étaient bloqués et la page d'accueil s'affichait en blanc. La CSP déduit désormais les origines de `public/hot` et écarte toute origine non conforme. |
+| Entrée Vite unique (`@vite(['resources/js/app.js'])`) | La page courante n'a pas à être déclarée comme entrée : le glob `import.meta.glob()` de `app.js` suffit à résoudre les pages Inertia. Un chunk redondant par page en moins. |
+| Suppression des 14 fichiers Vue morts, **après** vérification des imports | Le code mort gêne la maintenance ; mais un composant apparemment inutilisé peut être importé par un autre (`Modal.vue` ← `DeleteUserForm.vue` ← `Profile/Edit.vue`). La suppression n'a été validée qu'**après** `npm run build` vert. |
+| `KcSkeleton` et `KcTabs` conservés malgré leur absence d'usage | Ce sont des composants du **Design System** documenté (`docs/ARCHITECTURE.md` §4.1) : le design system est une bibliothèque, pas seulement un ensemble de composants utilisés. |
+| Formatage Pint appliqué à **tout** le dépôt (70 fichiers) | Le code n'avait jamais été formaté ; Pint est la norme Laravel. Les modifications sont purement cosmétiques et le build et les tests ont été rejoués après. |
+| Pest conservé (inerte) faute d'accès réseau | La décision « PHPUnit » est prise et documentée ; `pestphp/pest` reste installé tant que Packagist est injoignable. Il ne charge aucun test (`tests/Pest.php` absent, aucune extension Pest dans `phpunit.xml`). |
 
 ---
 
 ## Prochaines actions prioritaires
 
-**Chantiers 0, 1, 2 et 3 (frontend) traités — suite en attente de validation :**
+**Chantiers 0, 1, 2 et 3 traités. Chantier 4 (complétion métier) autorisé par le responsable — en
+cours :**
 
-1. **Chantier 4 — complétion métier** : employés du salon (MVP 1), favoris, catégories, promotions,
-   portefeuille et retraits, multi-salons, fidélité, géolocalisation, WhatsApp, analytics.
-2. **Chantier 5 — outillage** : dépôt distant (GitHub/GitLab), CI, seeders réalistes, désinstallation
-   de `@tailwindcss/vite`, application de `vendor/bin/pint` sur l'ensemble du dépôt (le code
-   existant n'a jamais été formaté : ~90 fichiers sont signalés).
-3. **Points à valider avec le responsable** :
-   - suppression des 12 composants Breeze redondants + `Pages/Welcome.vue` + `Pages/Dashboard.vue` ;
+1. **Chantier 4 — complétion métier**, dans l'ordre du « Priorité de développement » de la spec :
+   1) **employés du salon** (§8 — *MVP 1, seul maillon manquant*) ;
+   2) **favoris** (§33 — *MVP 2*) ;
+   3) catégories et variantes de prestations (§6, §7) ;
+   4) promotions et codes promo (§26) ;
+   5) portefeuille, retraits et journal des transactions (§29, §30, §31) ;
+   6) multi-salons (§27) ;
+   7) fidélité (§25) ;
+   8) géolocalisation et recherche par distance (§40) ;
+   9) notifications WhatsApp (§39) ;
+   10) analytics avancés (§42).
+2. **Chantier 5 — outillage** : dépôt distant (GitHub/GitLab), CI (5.8), seeders réalistes (5.6),
+   couverture de tests manquante (5.7), retrait de `pestphp/pest` (bloqué par l'absence de réseau),
+   mises à jour de patch sans risque (5.5).
+3. **Points restant à valider avec le responsable** :
    - exécution de `php artisan config:clear` puis de `karimcut:verifier-email` pour vérifier la
      délivrabilité réelle des e-mails (les clés SMTP sont présentes dans `.env`, elles n'ont pas
      été lues ni reproduites ici) ;
-   - items **3.8** (entrées Vite par page) et **3.15** (dépendance `@tailwindcss/vite`) ;
-   - application de `vendor/bin/pint` à l'ensemble du dépôt ;
    - bascule des e-mails en production (déploiement) — **interdit sans autorisation explicite**.
 
 > ✅ **Les commits sont sur `main`** (aucun dépôt distant configuré : rien n'a été poussé).

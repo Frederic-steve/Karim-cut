@@ -2,6 +2,52 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Ménage, formatage et corrections front (18/11/2026)
+
+Quatrième intervention : fin du chantier 3 (items 3.7, 3.8, 3.15), items 5.3 et 5.4 du plan, et
+correction de la page d'accueil blanche. **95 tests / 528 assertions verts**, `npm run build`
+vérifié, `vendor/bin/pint --test` propre. Aucune donnée supprimée, aucune commande destructive,
+aucune route retirée.
+
+### Corrigé
+
+- **Page d'accueil blanche** (`498e9be`) : le serveur de développement Vite écoutait sur l'adresse
+  IPv6 `[::1]`, et les navigateurs **rejettent** une adresse IPv6 littérale comme source de CSP :
+  les scripts étaient donc bloqués et la page remained vide. `vite.config.js` force désormais
+  `server.host = '127.0.0.1'`, et `SecurityHeaders` déduit les origines autorisées du fichier
+  `public/hot` en écartant toute origine non conforme. Test de non-régression ajouté
+  (`SecurityHardeningTest::test_the_csp_allows_the_vite_development_server`).
+- **Encodage de `resources/js/Pages/Home.vue`** : la apostrophe de « Ce qu'en disent » était
+  doublement encodée (`C3 A2 C2 80 C2 99`) et s'affichait de travers.
+- **Page d'accueil et pages publiques vérifiées** en Chrome headless : rendu complet, aucune
+  violation de CSP dans la console.
+
+### Supprimé (code mort, accord explicite du responsable)
+
+- **12 composants Breeze** jamais importés : `ApplicationLogo`, `Checkbox`, `DangerButton`,
+  `Dropdown`, `DropdownLink`, `InputError`, `InputLabel`, `NavLink`, `PrimaryButton`,
+  `ResponsiveNavLink`, `SecondaryButton`, `TextInput`.
+- **2 pages mortes** : `resources/js/Pages/Welcome.vue` (marketing Laravel) et
+  `resources/js/Pages/Dashboard.vue` — aucune route ne les cible.
+- **La dépendance morte `@tailwindcss/vite`** (item 3.15 / 5.3) : elle embarquait une **seconde
+  copie de Tailwind v4** dans `node_modules`. Le projet n'utilise que la v3. Build CSS revérifié.
+
+### Conservé (suppression annulée après vérification)
+
+- `resources/js/Components/Modal.vue` et les 3 partials de `resources/js/Pages/Profile/Partials/`
+  : ils **sont** importés (`Profile/Edit.vue` → `DeleteUserForm.vue` → `Modal.vue`). Leur suppression
+  avait cassé le build Vite et a été annulée.
+
+### Modifié
+
+- **`resources/views/app.blade.php`** (item 3.8) : `@vite(['resources/js/app.js'])` seul. La
+  déclaration de la page courante comme entrée Vite supplémentaire est retirée — la résolution se
+  fait par `import.meta.glob('./Pages/**/*.vue')`.
+- **Formatage Laravel Pint** (item 5.4) : 70 fichiers remis aux normes (`vendor/bin/pint --test`
+  ne signale plus rien). Les modifications sont **purement cosmétiques** (imports ordonnés et
+  qualifiés, espaces, positions des accolades, fins de ligne en LF conformément à
+  `.gitattributes`). Aucun changement de comportement.
+
 ## [Non publié] — Chantier 2 : fiabilité fonctionnelle (18/11/2026)
 
 Chantier 2 du plan de développement (corrections 2.1 à 2.14). Les 14 points sont implémentés et

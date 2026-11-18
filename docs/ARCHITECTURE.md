@@ -53,7 +53,7 @@ Laravel 12 (routes/web.php)
 | Node | v22.21.0 / npm 10.9.4 | — |
 | Composer | 2.10.3 | — |
 | PHPUnit | 11.5.56 | — |
-| Pest | 3.8.7 (installé, **non utilisé** : les tests sont en PHPUnit) | — |
+| Pest | 3.8.7 (installé, **inerte** : la suite de tests est en **PHPUnit** — pas de `tests/Pest.php`, aucune extension Pest dans `phpunit.xml`) | — |
 
 ## 3. Organisation des espaces (rôles)
 
@@ -96,6 +96,12 @@ Laravel 12 (routes/web.php)
   message, dans les deux sens), `PaymentRecordedNotification` (→ professionnel),
   `NewReviewNotification` et `PrestataireValidationNotification`.
 - Build : `npm run dev` (Vite) / `npm run build` → `public/build`.
+- Les **12 composants Breeze** restés en anglais (`ApplicationLogo`, `Checkbox`, `DangerButton`,
+  `Dropdown`, `DropdownLink`, `InputError`, `InputLabel`, `NavLink`, `PrimaryButton`,
+  `ResponsiveNavLink`, `SecondaryButton`, `TextInput`) ont été **supprimés le 18/11/2026** : aucun
+  n'était importé, le Design System v2 (`Kc*`) les remplace. `Components/Modal.vue` et les 3
+  partials de `Pages/Profile/Partials/` sont **conservés** (importés par `Profile/Edit.vue` et
+  `DeleteUserForm.vue`).
 
 ### 4.1 Design System KARIM-CUT (v2)
 
@@ -197,8 +203,17 @@ Détail table par table : `docs/DATABASE.md`.
 
 ## 6. Points d'attention techniques
 
-1. **Double installation Tailwind** : `package.json` déclare `tailwindcss ^3.2.1` **et** `@tailwindcss/vite ^4.0.0`. Le projet n'utilise que la v3 (`resources/css/app.css` contient les directives `@tailwind base/components/utilities`, et `postcss.config.js` enregistre le plugin PostCSS `tailwindcss`). `@tailwindcss/vite` est installé mais **inutilisé**, et il embarque sa **propre copie de Tailwind v4** dans `node_modules/@tailwindcss/vite/node_modules/tailwindcss`. Risque : activation accidentelle du plugin v4 → CSS cassé. Correctif recommandé : retirer `@tailwindcss/vite` des dépendances (ou migrer proprement en v4 dans un chantier dédié).
-2. **Le `@vite()` de `resources/views/app.blade.php` liste en plus la page courante** (`resources/js/Pages/{$page['component']}.vue`) :|pages à la fois via le glob dynamique (chunk) et comme entrée Vite. Redondant, sans erreur constatée, mais source de doublons de chargement.
+1. ✅ **Corrigé le 18/11/2026 — double installation Tailwind supprimée.** `@tailwindcss/vite`
+   (qui embarquait sa **propre copie de Tailwind v4** dans
+   `node_modules/@tailwindcss/vite/node_modules/tailwindcss`) a été retiré par
+   `npm uninstall @tailwindcss/vite`. Le projet n'utilise que la **v3** (`resources/css/app.css`
+   contient les directives `@tailwind base/components/utilities`, et `postcss.config.js` enregistre
+   le plugin PostCSS `tailwindcss`). Le build CSS a été revérifié après désinstallation.
+   Une migration vers Tailwind v4 reste un chantier distinct et non trivial.
+2. ✅ **Corrigé le 18/11/2026 — entrée Vite unique.** `resources/views/app.blade.php` ne déclare
+   plus que `@vite(['resources/js/app.js'])`. La résolution des pages Inertia se fait par le glob
+   `import.meta.glob('./Pages/**/*.vue')` de `resources/js/app.js` : la page courante n'est plus
+   déclarée comme entrée Vite supplémentaire, ce qui supprimait un chunk redondant par page.
 3. ✅ **Corrigé le 17/11/2026 — les données de démonstration codées en dur ont été supprimées.** `AdminDashboardController` (`147` prestataires, `640` commandes, `2 440 000 FCFA`) et `ClientDashboardController` (`Prestataires favoris = 08`) affichaient des maquettes : ces valeurs sont désormais calculées depuis la base via `App\Support\Libelle`, `NoteAvis` et `PrestataireFiche`. Aucune page ne réintroduit de chiffre figé.
 4. ✅ **Corrigé le 16/11/2026 — le dépôt Git existe** : branche `main`, commits `7ef918c` (état initial), `ee357ab` (chantier 0), `90fdfb7` (Design System v2), `efcf22b` (barre supérieure), `57a3adf` (notifications croisées), `b85229b` (chantier 1 — sécurité) et `81d58a4` (chantier 2 — fiabilité). Aucun dépôt distant n'est configuré : la synchronisation vers GitHub/GitLab reste à faire.
 5. ✅ **Corrigé le 18/11/2026 (chantier 1)** — `config/database.php` : `'engine' => 'InnoDB'` est désormais forcé sur MySQL et MariaDB (les verrous de ligne et les transactions n'ont de sens qu'avec un moteur transactionnel) et le fallback `DB_DATABASE` pointe sur `karim_cut_db`.
