@@ -265,7 +265,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Build front | `npm run build` ✅ (vérifié le 18/11/2026) |
 | Composants Vue | 80 fichiers `.vue`, ✅ **tous compilent** (80/80) |
 | Design System | ✅ **29 composants `Kc*`** + tokens Tailwind dédiés |
-| Git | ✅ dépôt initialisé le 16/11/2026 — branche `main`, commits `7ef918c` (état initial), `ee357ab` (chantier 0), `90fdfb7` (Design System v2), `efcf22b` (barre supérieure), `57a3adf` (notifications croisées), `b85229b` + `f7381b2` (chantier 1) |
+| Git | ✅ dépôt initialisé le 16/11/2026 — branche `main`, commits `7ef918c` (état initial), `ee357ab` (chantier 0), `90fdfb7` (Design System v2), `efcf22b` (barre supérieure), `57a3adf` (notifications croisées), `b85229b` + `f7381b2` (chantier 1), `81d58a4` (chantier 2) |
 | État de l'application | ✅ **fonctionnelle** (chantier 0 terminé) + **refonte UI/UX livrée** + **chantier 1 (sécurité) terminé** + **chantier 2 (fiabilité) terminé** |
 
 ---
