@@ -19,7 +19,9 @@ confirmation de mot de passe, vérification de l'email.
 - Limitation de débit sur la connexion (5 tentatives / minute, clé `email|ip`).
 - ✅ **Vérification d'email active** : le contrat `MustVerifyEmail` a été rétabli sur `User`
   (chantier 0 du 16/11/2026) — le middleware `verified` s'applique désormais réellement (spec §17).
-- ⚠️ Aucun `throttle` sur l'inscription.
+- ✅ **Corrigé le 18/11/2026 (chantier 1)** — un `throttle:5,1` s'applique à l'inscription (et à la
+  connexion), comme aux autres endpoints sensibles (réservation, avis et paiement `10,1`, messagerie
+  `20,1`, abonnements `5,1`).
 
 ## 2. Rôles et espaces (spec §18) ⚠️
 
@@ -29,9 +31,11 @@ confirmation de mot de passe, vérification de l'email.
   restauré au chantier 0 du 16/11/2026).
 - ✅ **Le `PrestataireProfile` est créé à l'inscription** pour un compte `prestataire` — vérifié par
   `tests/Feature/MarketplaceUserFlowsTest.php`.
-- ⚠️ Le middleware `role` est « fail-open » (`?? 'client'`) : un rôle absent est traité comme `client`.
-- ⚠️ Aucun modèle `Policy` : les contrôles d'accès sont des vérifications inline (`abort_unless(...)`).
-  Les contrôles existants ont été relus un par un et sont corrects.
+- ✅ **Corrigé le 18/11/2026 (chantier 1)** — le middleware `role` est désormais « fail-closed » : un
+  rôle absent ou inconnu de `User::ROLES` est refusé (403) au lieu d'être traité comme `client`.
+- ✅ **Corrigé le 18/11/2026 (chantier 1)** — 4 `Policy` créées (`CommandePolicy`, `PaiementPolicy`,
+  `MessagePolicy`, `ReviewPolicy`) ; les contrôles d'accès sont centralisés par modèle et les
+  contrôleurs délèguent via `$this->authorize(...)`.
 - ⚠️ Le rôle `admin` (ADMIN_SALON de la spec §18) est un **stub sans aucune fonctionnalité réelle**.
 
 ## 3. Recherche de professionnels (spec §11) ⚠️
@@ -50,6 +54,9 @@ confirmation de mot de passe, vérification de l'email.
   ville, quartier, adresse, acceptation des déplacements à domicile).
 - Galerie : couverture + jusqu'à 8 photos, validation `image|mimes:jpg,jpeg,png,webp|max:5120`,
   stockage sur le disque `public` (`storage/prestataires/{id}/…`), suppression des fichiers orphelins.
+- ✅ **Corrigé le 18/11/2026 (chantier 1)** — le **type MIME réel** des images est vérifié en plus de la
+  validation Laravel : `verifierImages()` contrôle le MIME déclaré *et* la signature réelle du
+  fichier (`getimagesize()`), et refuse tout fichier qui n'est pas un JPEG, PNG ou WebP valide.
 - Statut de validation `en_attente` / `valide` — piloté par le Super Admin.
 - ⚠️ Pas de traçabilité de la validation (pas de `validé_par` / `validé_le`).
 
@@ -72,6 +79,9 @@ confirmation de mot de passe, vérification de l'email.
 
 - Parcours client : recherche → fiche → formulaire (lieu de prestation, adresse, frais de
   déplacement) → création de commande.
+- ✅ **Corrigé le 18/11/2026 (chantier 1)** — les frais de déplacement sont **plafonnés** à
+  1 000 000 FCFA et le `montant_total` est **recalculé côté serveur** (`montant + frais`) : la valeur
+  envoyée par le navigateur est ignorée.
 - Le prestataire peut confirmer ou refuser une demande (`en_attente` → `confirmee` / `annulee`),
   avec une garde de concurrence correcte (`abort_unless($commande->statut === 'en_attente', 409)`).
 - ⚠️ **Aucune détection de conflit de créneau** (§14) : aucun contrôle de chevauchement avec les
@@ -93,15 +103,20 @@ confirmation de mot de passe, vérification de l'email.
 
 - Enregistrement d'un paiement sur une commande (moyen, référence), calcul de la commission plateforme
   et du montant net, mise à jour du statut de la commande en `confirmee`.
-- Moyens prévus au code : `cash`, `mobile_money`, `transfert` (spec §20 : MTN MoMo, Orange Money, virement).
-- ⚠️ **Le statut et la référence du paiement sont pris directement dans la requête** (aucune validation) :
-  un client peut déclarer un paiement « payé » sans effectuer de paiement.
-- ⚠️ **Un paiement existant est réécrit silencieusement** (`updateOrCreate`) : montant, commission,
-  statut et référence sont modifiables par un simple second POST.
-- ⚠️ **Le statut de la commande est écrasé sans vérifier la transition** : une commande annulée par
-  le prestataire peut repasser « confirmée » parce qu'un paiement a été enregistré.
+- Moyens prévus au code : `cash`, `mobile_money`, `orange_money`, `mtn_momo`, `especes`, `virement`,
+  `carte` (spec §20 : MTN MoMo, Orange Money, virement).
+- ✅ **Corrigé le 18/11/2026 (chantier 1)** — le statut, la référence et les montants sont produits par
+  le serveur ; le navigateur ne transmet plus que le moyen de paiement, validé contre une whitelist
+  (`Paiement::MOYENS_PAIEMENT`). Un client ne peut plus déclarer un paiement « payé » sans
+  effectuer de paiement.
+- ✅ **Corrigé le 18/11/2026 (chantier 1)** — un paiement existant n'est **plus réécrit** : le second
+  enregistrement est refusé avec un message explicite, et l'écriture est encadrée par une
+  transaction et un verrou de ligne sur la commande.
+- ✅ **Corrigé le 18/11/2026 (chantier 1)** — le statut de la commande n'est plus écrasé sans
+  vérifier la transition : une commande annulée n'est pas payable (`Commande::peutEtrePayee()`), et
+  les transitions autorisées sont formalisées dans `Commande::TRANSITIONS`.
 - ⚠️ La commission est recalculée à chaque paiement depuis le taux global courant → un changement de
-  taux réécrit l'historique financier.
+  taux réécrit l'historique financier. **Chantier 2** (figer la commission sur la commande).
 - ⚠️ Pas d'intégration réelle à un PSP (Mobile Money / Stripe) : l'enregistrement est déclaratif.
 - ⚠️ Pas de portefeuille, pas de retrait, pas de journal des opérations (spec §29, §30, §31).
 

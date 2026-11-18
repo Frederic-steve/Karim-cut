@@ -12,6 +12,7 @@ Navigateur (SPA Vue 3)
 Laravel 12 (routes/web.php)
         │
         ├─ Middleware : auth → verified → role:<rôle> → EnsureAccountIsActive
+        │     + SecurityHeaders (groupe `web` : en-têtes HTTP + CSP)
         │
         ├─ Contrôleurs (app/Http/Controllers)
         │     ClientDashboardController, PrestataireDashboardController,
@@ -20,11 +21,14 @@ Laravel 12 (routes/web.php)
         │     AdminDashboardController, SuperAdminDashboardController,
         │     SuperAdminAbonnementController, SuperAdminUserController
         │
+        ├─ Policies (app/Policies) — discovered automatiquement par Laravel
+        │     CommandePolicy, PaiementPolicy, MessagePolicy, ReviewPolicy
+        │
         ├─ Modèles Eloquent (app/Models)
         │     User, Commande, Service, PrestataireProfile, Paiement, Review,
         │     Message, Disponibilite, Abonnement, Setting
         │
-        └─ MySQL / MariaDB 10.4 (XAMPP) — base `karim_cut_db`
+        └─ MySQL / MariaDB 10.4 (XAMPP) — base `karim_cut_db` (moteur InnoDB)
 ```
 
 ## 2. Stack technique (versions vérifiées le 16/11/2026)
@@ -55,7 +59,12 @@ Laravel 12 (routes/web.php)
 
 - La redirection après connexion est faite par la route `/dashboard` (`routes/web.php:34`), qui aiguille selon `Auth::user()->role`.
 - Le rôle est stocké dans `users.role` (chaîne libre : `client`, `prestataire`, `admin`, `super_admin`).
+- Le middleware `role:<rôle>` est **fail-closed** : un rôle absent ou inconnu de `User::ROLES` est refusé (403).
 - `EnsureAccountIsActive` déconnecte les comptes suspendus (`users.actif = 0`).
+- `SecurityHeaders` (groupe `web`) ajoute les en-têtes de sécurité HTTP et la politique CSP.
+- Les règles d'accès sont portées par les **Policies** (`app/Policies`), discoverables automatiquement
+  par Laravel ; `Controller` utilise `AuthorizesRequests` et les contrôleurs délèguent via
+  `$this->authorize(...)`.
 
 ## 4. Frontend
 
@@ -162,9 +171,10 @@ Détail table par table : `docs/DATABASE.md`.
 1. **Double installation Tailwind** : `package.json` déclare `tailwindcss ^3.2.1` **et** `@tailwindcss/vite ^4.0.0`. Le projet n'utilise que la v3 (`resources/css/app.css` contient les directives `@tailwind base/components/utilities`, et `postcss.config.js` enregistre le plugin PostCSS `tailwindcss`). `@tailwindcss/vite` est installé mais **inutilisé**, et il embarque sa **propre copie de Tailwind v4** dans `node_modules/@tailwindcss/vite/node_modules/tailwindcss`. Risque : activation accidentelle du plugin v4 → CSS cassé. Correctif recommandé : retirer `@tailwindcss/vite` des dépendances (ou migrer proprement en v4 dans un chantier dédié).
 2. **Le `@vite()` de `resources/views/app.blade.php` liste en plus la page courante** (`resources/js/Pages/{$page['component']}.vue`) :|pages à la fois via le glob dynamique (chunk) et comme entrée Vite. Redondant, sans erreur constatée, mais source de doublons de chargement.
 3. ✅ **Corrigé le 17/11/2026 — les données de démonstration codées en dur ont été supprimées.** `AdminDashboardController` (`147` prestataires, `640` commandes, `2 440 000 FCFA`) et `ClientDashboardController` (`Prestataires favoris = 08`) affichaient des maquettes : ces valeurs sont désormais calculées depuis la base via `App\Support\Libelle`, `NoteAvis` et `PrestataireFiche`. Aucune page ne réintroduit de chiffre figé.
-4. ✅ **Corrigé le 16/11/2026 — le dépôt Git existe** : branche `main`, commits `7ef918c` (état initial), `ee357ab` (chantier 0) et le commit de refonte UI. Aucun dépôt distant n'est configuré : la synchronisation vers GitHub/GitLab reste à faire.
-5. `config/database.php` : `'engine' => null` pour MySQL → sur un serveur dont le moteur par défaut n'est pas InnoDB, les clés étrangères sont silencieusement ignorées.
-6. `config/database.php` : fallback `'database' => 'laravel'` et identifiants `root`/mot de passe vide codés en dur (acceptable en XAMPP local, à durcir en production).
+4. ✅ **Corrigé le 16/11/2026 — le dépôt Git existe** : branche `main`, commits `7ef918c` (état initial), `ee357ab` (chantier 0), `90fdfb7` (Design System v2), `efcf22b` (barre supérieure), `57a3adf` (notifications croisées) et `b85229b` (chantier 1 — sécurité). Aucun dépôt distant n'est configuré : la synchronisation vers GitHub/GitLab reste à faire.
+5. ✅ **Corrigé le 18/11/2026 (chantier 1)** — `config/database.php` : `'engine' => 'InnoDB'` est désormais forcé sur MySQL et MariaDB (les verrous de ligne et les transactions n'ont de sens qu'avec un moteur transactionnel) et le fallback `DB_DATABASE` pointe sur `karim_cut_db`.
+6. `config/database.php` : identifiants `root` / mot de passe vide codés en dur en fallback (acceptable en XAMPP local, **à durcir en production**).
+7. ✅ **Corrigé le 18/11/2026 (chantier 1)** — `config/inertia.php` est publié **en complet** (le fichier de l'application remplace la config du paquet) avec `ssr.enabled => false` : le SSR ne tente plus un POST vers `127.0.0.1:13714`.
 
 ## 7. Modèle de données simplifié
 
