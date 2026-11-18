@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Support\PrestataireFiche;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -15,6 +16,17 @@ use Inertia\Response;
 
 class PrestataireProfileController extends Controller
 {
+    /**
+     * Types MIME acceptes pour les images televersees.
+     *
+     * @var list<string>
+     */
+    public const MIME_IMAGES = [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+    ];
+
     public function edit(Request $request): Response
     {
         /** @var User $user */
@@ -92,6 +104,10 @@ class PrestataireProfileController extends Controller
             'supprimer_photos.*' => ['string', 'max:500'],
         ]);
 
+        // Controle du type MIME reel des images : la regle de validation
+        // porte sur l'extension devinee, ce controle porte sur le contenu.
+        $this->verifierImages($request);
+
         $gallery = $profile->photos ?? [];
         $removedGallery = $validated['supprimer_photos'] ?? [];
         if (array_diff($removedGallery, $gallery)) {
@@ -152,6 +168,36 @@ class PrestataireProfileController extends Controller
         }
 
         return back()->with('success', 'La fiche de votre salon a été mise à jour.');
+    }
+
+    /**
+     * Verifie le type MIME reel des images televersees.
+     *
+     * Le fichier doit presenter un type MIME de la liste blanche et etre une
+     * image reellement decodable : un fichier renomme (par exemple un script
+     * PHP) est refuse.
+     */
+    private function verifierImages(Request $request): void
+    {
+        $fichiers = array_filter(array_merge(
+            [$request->file('photo_vitrine')],
+            (array) $request->file('photos', [])
+        ));
+
+        foreach ($fichiers as $fichier) {
+            if (! $fichier instanceof UploadedFile) {
+                continue;
+            }
+
+            $mime = (string) $fichier->getMimeType();
+            $dimensions = @getimagesize($fichier->getRealPath());
+
+            if (! in_array($mime, self::MIME_IMAGES, true) || $dimensions === false) {
+                throw ValidationException::withMessages([
+                    'photo_vitrine' => 'Le fichier envoyé n’est pas une image valide (JPEG, PNG ou WebP uniquement).',
+                ]);
+            }
+        }
     }
 
     private function photoUrl(?string $path): ?string

@@ -11,6 +11,9 @@ use App\Support\Libelle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -48,7 +51,7 @@ class PaiementController extends Controller
 
         return Inertia::render('Prestataire/Paiements', [
             'stats' => [
-                ['label' => 'Revenus encaissés', 'value' => CurrencyFormatter::format($paiements->where('statut', 'payé')->sum('montant_net'))],
+                ['label' => 'Revenus encaissés', 'value' => CurrencyFormatter::format($paiements->where('statut', Paiement::STATUT_PAYE)->sum('montant_net'))],
                 ['label' => 'Paiements', 'value' => (string) $paiements->count()],
                 ['label' => 'Commission plateforme', 'value' => CurrencyFormatter::format($paiements->sum('commission'))],
             ],
@@ -69,43 +72,75 @@ class PaiementController extends Controller
 
     public function store(Request $request, Commande $commande): RedirectResponse
     {
-        $user = Auth::user();
+        // Seul un participant de la commande peut enregistrer un paiement, et
+        // seulement si la commande est payable et sans paiement deja pose.
+        $this->authorize('create', [Paiement::class, $commande]);
 
-        abort_unless($commande->client_id === $user->id || $commande->prestataire_id === $user->id, 403);
+        // Seul le moyen de paiement vient du navigateur, et uniquement s'il
+        // appartient a la liste blanche serveur.
+        $validated = $request->validate([
+            'moyen_paiement' => ['nullable', Rule::in(Paiement::MOYENS_PAIEMENT)],
+        ]);
 
-        $commission = (float) Setting::valueFor('commission_plateforme', 5);
-        $montant = (int) round((float) ($commande->montant_total ?? 0));
-        $commissionMontant = (int) round($montant * ($commission / 100));
-        $montantNet = $montant - $commissionMontant;
+        $moyen = $validated['moyen_paiement'] ?? 'mobile_money';
 
-        $paiement = Paiement::updateOrCreate(
-            ['commande_id' => $commande->id],
-            [
+        return DB::transaction(function () use ($commande, $moyen) {
+            // La commande est relue sous verrou : deux enregistrements de
+            // paiement simultanes ne peuvent pas creer deux lignes.
+            $commande = Commande::whereKey($commande->getKey())->lockForUpdate()->firstOrFail();
+
+            if (! $commande->peutEtrePayee()) {
+                return back()->with('error', 'Cette commande est annulée : aucun paiement ne peut être enregistré.');
+            }
+
+            // Un paiement existant n'est jamais reecrit (ni son montant, ni
+            // son statut, ni sa reference).
+            if ($commande->paiement()->exists()) {
+                return back()->with('error', 'Un paiement est déjà enregistré pour cette commande.');
+            }
+
+            $commission = (float) Setting::valueFor('commission_plateforme', 5);
+            $montant = (int) round((float) ($commande->montant_total ?? 0));
+            $commissionMontant = (int) round($montant * ($commission / 100));
+            $montantNet = $montant - $commissionMontant;
+
+            Paiement::create([
+                'commande_id' => $commande->id,
                 'client_id' => $commande->client_id,
                 'prestataire_id' => $commande->prestataire_id,
                 'montant' => $montant,
                 'commission' => $commissionMontant,
                 'montant_net' => $montantNet,
-                'moyen_paiement' => $request->input('moyen_paiement', 'mobile_money'),
-                'statut' => $request->input('statut', 'payé'),
-                'reference' => $request->input('reference', 'KC-' . $commande->id),
-            ]
-        );
+                'moyen_paiement' => $moyen,
+                // Le statut est decide par le serveur, jamais par le navigateur.
+                'statut' => Paiement::STATUT_PAYE,
+                // La reference est generee par le serveur.
+                'reference' => $this->genererReference($commande),
+            ]);
 
-        $commande->update(['statut' => 'confirmee']);
+            // La commande passe en « confirmee » si elle etait encore en
+            // attente : un statut deja avance (terminee) n'est pas ecrase.
+            if ($commande->statut === 'en_attente') {
+                $commande->update(['statut' => 'confirmee']);
+            }
 
-        // Le professionnel est prévenu du paiement. On ne notifie qu'a la
-        // premiere ecriture : une reecriture du paiement ne doit pas generer
-        // une nouvelle notification.
-        if ($paiement->wasRecentlyCreated) {
+            // Le professionnel est prévenu du paiement.
             $commande->prestataire?->notify(new PaymentRecordedNotification(
                 clientName: (string) ($commande->client?->name ?? 'Un client'),
                 service: (string) $commande->nom_service,
                 montant: CurrencyFormatter::format((float) $montant),
                 url: route('prestataire.paiements'),
             ));
-        }
 
-        return redirect()->back()->with('success', 'Le paiement a bien été enregistré pour la commande #' . $commande->id . '.');
+            return back()->with('success', 'Le paiement a bien été enregistré pour la commande #'.$commande->id.'.');
+        });
+    }
+
+    /**
+     * Reference de paiement generee par le serveur.
+     */
+    private function genererReference(Commande $commande): string
+    {
+        return 'KC-'.str_pad((string) $commande->id, 6, '0', STR_PAD_LEFT).'-'.strtoupper(Str::random(8));
     }
 }

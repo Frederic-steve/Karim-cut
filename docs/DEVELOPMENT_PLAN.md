@@ -70,29 +70,73 @@ données intactes).
 
 ---
 
-## Chantier 1 — Sécurité et corrections de fond
+## Chantier 1 — Sécurité et corrections de fond — ✅ TERMINÉ le 18/11/2026
 
-| # | Correction | Fichiers | Priorité |
-|---|---|---|---|
-| 1.1 | **Le statut d'un paiement ne doit jamais venir du navigateur** ; whitelist serveur de `moyen_paiement`, référence générée par le serveur, statut « payé » positionné par un flux validé | `PaiementController.php:99-111` | **Critique** |
-| 1.2 | **Ne plus réécrire un paiement existant** (`updateOrCreate` → refus si paiement déjà enregistré) et **ne pas écraser le statut d'une commande annulée** ; transaction + verrou + vérification de la transition | `PaiementController.php:99,113` | **Critique** |
-| 1.3 | **Restaurer le rôle à l'inscription** : `role` dans le `$fillable` de `User` (sinon `PrestataireProfile` n'est jamais créé et le prestataire est invisible dans la recherche) | `app/Models/User.php:21`, `RegisteredUserController.php:46-60` | **Critique** |
-| 1.4 | **Rétablir la vérification d'email** : décommenter `MustVerifyEmail` sur `User` (le middleware `verified` est donc aujourd'hui inopérant) ; enchaîner sur 1.3 | `app/Models/User.php:5` | **Critique** |
-| 1.5 | **Rendre le middleware `role` fail-closed** : un rôle absent ou inconnu ⇒ 403, pas de repli silencieux sur `client` | `app/Http/Middleware/RoleMiddleware.php:21` | Élevée |
-| 1.6 | Plafonner `frais_deplacement` (`max:1000000`) et recalculer `montant_total` côté serveur | `ClientDashboardController.php:233-250` | Élevée |
-| 1.7 | Introduire des `Policy` (`CommandePolicy`, `PaiementPolicy`, `MessagePolicy`, `ReviewPolicy`) et remplacer les vérifications ad hoc | `app/Policies/` (créer) | Élevée |
-| 1.8 | **Ajouter un `throttle`** sur inscription, réservation, messagerie, avis, paiement, abonnement | `routes/web.php`, `routes/auth.php` | Élevée |
-| 1.9 | Vérifier le type MIME réel des images téléversées | `PrestataireProfileController.php:65-101` | Moyenne |
-| 1.10 | Forcer `'engine' => 'InnoDB'` dans la config MySQL ; aligner le fallback `DB_DATABASE` | `config/database.php:52-61` | Moyenne |
-| 1.11 | Supprimer la dépendance au schéma de `EnsureAccountIsActive` (1 introspection MySQL par requête HTTP) | `EnsureAccountIsActive.php:15` | Moyenne |
-| 1.12 | Publier `config/inertia.php` avec `ssr.enabled => false` (le SSR tente un POST vers `127.0.0.1:13714` dès qu'un bundle SSR existe) | `config/inertia.php` (créer) | Moyenne |
-| 1.13 | En-têtes de sécurité HTTP (HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`) + politique CSP | `bootstrap/app.php` | Moyenne |
-| 1.14 | `SESSION_ENCRYPT=true`, `SESSION_SECURE_COOKIE=true`, `APP_DEBUG=false`, `TELESCOPE_ENABLED=false` en production | `.env.example` | Moyenne |
-| 1.15 | Gestionnaire d'exceptions personnalisé (page d'erreur sans trace en production) | `bootstrap/app.php` | Faible |
+**Résultat :** les 15 corrections sont implémentées et couvertes par
+`tests/Feature/SecurityHardeningTest.php` (13 tests) et les tests existants.
+**78 tests / 463 assertions verts** (49 s). Aucune commande destructive, aucune donnée supprimée.
+
+| # | Correction | Fichiers | Priorité | Statut |
+|---|---|---|---|---|
+| 1.1 | **Le statut d'un paiement ne doit jamais venir du navigateur** ; whitelist serveur de `moyen_paiement`, référence générée par le serveur, statut « payé » positionné par un flux validé | `PaiementController.php` | **Critique** | ✅ |
+| 1.2 | **Ne plus réécrire un paiement existant** (`updateOrCreate` → refus si paiement déjà enregistré) et **ne pas écraser le statut d'une commande annulée** ; transaction + verrou + vérification de la transition | `PaiementController.php`, `Commande.php` | **Critique** | ✅ |
+| 1.3 | **Restaurer le rôle à l'inscription** : `role` dans le `$fillable` de `User` (sinon `PrestataireProfile` n'est jamais créé et le prestataire est invisible dans la recherche) | `app/Models/User.php`, `RegisteredUserController.php` | **Critique** | ✅ (chantier 0) |
+| 1.4 | **Rétablir la vérification d'email** : décommenter `MustVerifyEmail` sur `User` (le middleware `verified` est donc aujourd'hui inopérant) ; enchaîner sur 1.3 | `app/Models/User.php` | **Critique** | ✅ (chantier 0) |
+| 1.5 | **Rendre le middleware `role` fail-closed** : un rôle absent ou inconnu ⇒ 403, pas de repli silencieux sur `client` | `app/Http/Middleware/RoleMiddleware.php` | Élevée | ✅ |
+| 1.6 | Plafonner `frais_deplacement` (`max:1000000`) et recalculer `montant_total` côté serveur | `ClientDashboardController.php` | Élevée | ✅ |
+| 1.7 | Introduire des `Policy` (`CommandePolicy`, `PaiementPolicy`, `MessagePolicy`, `ReviewPolicy`) et remplacer les vérifications ad hoc | `app/Policies/`, `app/Http/Controllers/Controller.php` | Élevée | ✅ |
+| 1.8 | **Ajouter un `throttle`** sur inscription, réservation, messagerie, avis, paiement, abonnement | `routes/web.php`, `routes/auth.php` | Élevée | ✅ |
+| 1.9 | Vérifier le type MIME réel des images téléversées | `PrestataireProfileController.php` | Moyenne | ✅ |
+| 1.10 | Forcer `'engine' => 'InnoDB'` dans la config MySQL ; aligner le fallback `DB_DATABASE` | `config/database.php` | Moyenne | ✅ |
+| 1.11 | Supprimer la dépendance au schéma de `EnsureAccountIsActive` (1 introspection MySQL par requête HTTP) | `EnsureAccountIsActive.php` | Moyenne | ✅ |
+| 1.12 | Publier `config/inertia.php` avec `ssr.enabled => false` (le SSR tente un POST vers `127.0.0.1:13714` dès qu'un bundle SSR existe) | `config/inertia.php` (créé) | Moyenne | ✅ |
+| 1.13 | En-têtes de sécurité HTTP (HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`) + politique CSP | `app/Http/Middleware/SecurityHeaders.php`, `bootstrap/app.php` | Moyenne | ✅ |
+| 1.14 | `SESSION_ENCRYPT=true`, `SESSION_SECURE_COOKIE=true`, `APP_DEBUG=false`, `TELESCOPE_ENABLED=false` en production | `config/session.php`, `.env.example` | Moyenne | ✅ |
+| 1.15 | Gestionnaire d'exceptions personnalisé (page d'erreur sans trace en production) | `bootstrap/app.php`, `resources/views/errors/generic.blade.php` | Faible | ✅ |
 
 > Ordre d'enchaînement imposé : **1.3 → 1.4** (créer le profil prestataire exige d'abord un rôle
 > correctement enregistré), et **1.1 → 1.2** (le statut serveur ne sert que si le paiement ne peut
 > plus être réécrit).
+
+### Détails d'implémentation notables
+
+- **1.1 / 1.2 — Paiements.** `PaiementController::store()` n'accepte plus que `moyen_paiement`
+  (whitelist `Paiement::MOYENS_PAIEMENT`). Le `statut` (`Paiement::STATUT_PAYE`), la `reference`
+  (`KC-######-XXXXXXXX`) et les montants sont produits par le serveur. L'écriture est encadrée par une
+  transaction et un `lockForUpdate()` sur la commande ; un paiement déjà présent n'est jamais
+  réécrit (message d'erreur explicite), et une commande `annulee` n'est pas payable
+  (`Commande::peutEtrePayee()`).
+- **1.2 — Transitions.** `Commande::TRANSITIONS` formalise les changements de statut autorisés
+  (`en_attente → confirmee|annulee`, `confirmee → terminee|annulee`) ; `transitionAutorisee()` est
+  contrôlé par `PrestataireDashboardController::updateCommande()` (409 si la demande a déjà été
+  traitée).
+- **1.5 — Fail-closed.** `RoleMiddleware` refuse (403) tout rôle absent ou absent de `User::ROLES`,
+  au lieu de retomber silencieusement sur `client`.
+- **1.6 — Frais.** `ClientDashboardController::FRAIS_DEPLACEMENT_MAX = 1 000 000` ; le
+  `montant_total` est recalculé côté serveur (`montant + frais`), la valeur envoyée par le
+  navigateur est ignorée.
+- **1.7 — Policies.** `Controller` utilise désormais `AuthorizesRequests`. `PaiementController`,
+  `MessagerieController`, `ReviewController` et `PrestataireDashboardController` délèguent à
+  `PaiementPolicy`, `MessagePolicy`, `ReviewPolicy` et `CommandePolicy`.
+- **1.8 — Throttles.** Inscription et connexion `5,1` ; réservation, avis et paiement `10,1` ;
+  messagerie (client et prestataire) `20,1` ; abonnements `5,1`.
+- **1.9 — Images.** `PrestataireProfileController::verifierImages()` contrôle à la fois le type MIME
+  déclaré et la signature réelle du fichier (`getimagesize()`) : JPEG, PNG ou WebP uniquement.
+- **1.13 — En-têtes.** `SecurityHeaders` (middleware du groupe `web`) pose `X-Content-Type-Options`,
+  `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` et une CSP. La CSP est construite
+  **conditionnellement** (les directives en double sont ignorées par les navigateurs) : en local,
+  `script-src` et `connect-src` autorisent le serveur de développement Vite. HSTS n'est posé que sur
+  une connexion TLS.
+- **1.14 — Sessions.** `SESSION_ENCRYPT` et `SESSION_SECURE_COOKIE` valent `true` en production et
+  `null`/`false` ailleurs (le cookie `secure` ne casserait pas le développement en HTTP local).
+- **1.15 — Erreurs.** Hors environnement `local`, une exception non gérée est journalisée puis
+  servie sous forme de page générique sans trace d'exécution (`errors/generic.blade.php`), ou en
+  JSON si l'appelant attend du JSON. Les exceptions HTTP, de validation, d'authentification et
+  d'autorisation restent traitées nativement par Laravel.
+
+> ⚠️ **Pint n'est pas appliqué sur l'ensemble du dépôt** : `vendor/bin/pint --test` signale le code
+> existant (fins de ligne, concaténation) sur ~90 fichiers. Le dépôt n'a jamais été Pint-clean ;
+> la mise en forme existante a été conservée plutôt que de reformater tout le code d'un coup.
 
 ---
 
@@ -196,7 +240,7 @@ Par ordre du « Priorité de développement » (spec §45) :
 ```
 0. Restaurer l'application  ✅ 16/11/2026 ──►  application fonctionnelle, 47 tests verts
 1. Sécurité (1.1/1.2 paiement → 1.5 middleware → 1.6 plafond → 1.7 Policies → 1.8 throttle)
-                                    ──►  rôles et paiements fiables
+   ✅ 18/11/2026  ──►  rôles et paiements fiables, 78 tests verts
 2. Fiabilité (2.1 conflits, 2.2 planning, 2.3 cycle de vie)  ──►  métier conforme aux spec §14-15
 3. Frontend + Refonte UI/UX  ✅ 17/11/2026 ──►  Design System v2, responsive mobile-first,
                                     13 items sur 15 corrigés (3.7 / 3.8 / 3.15 restants)

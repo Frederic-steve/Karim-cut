@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +19,13 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
-        $userRole = Auth::user()->role ?? 'client';
+        $userRole = Auth::user()->role ?? null;
+
+        // Fail-closed : un compte sans role, ou avec un role inconnu, est
+        // refuse. Aucun repli silencieux sur « client ».
+        if (! is_string($userRole) || ! in_array($userRole, User::ROLES, true)) {
+            abort(403, 'Compte sans rôle valide.');
+        }
 
         if (empty($roles) || ! in_array($userRole, $roles, true)) {
             abort(403, 'Accès interdit pour ce rôle.');

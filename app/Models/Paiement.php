@@ -13,6 +13,37 @@ class Paiement extends Model
 
     protected $table = 'paiements';
 
+    /**
+     * Moyens de paiement acceptes.
+     *
+     * Liste blanche appliquee cote serveur : le navigateur ne peut pas
+     * enregistrer un moyen de paiement arbitraire.
+     *
+     * @var list<string>
+     */
+    public const MOYENS_PAIEMENT = [
+        'mobile_money',
+        'orange_money',
+        'mtn_momo',
+        'cash',
+        'especes',
+        'virement',
+        'carte',
+    ];
+
+    /**
+     * Statut d'un paiement encaisse.
+     *
+     * Positionne par le serveur uniquement : le navigateur ne declare jamais
+     * lui-meme l'etat d'un paiement.
+     */
+    public const STATUT_PAYE = 'payé';
+
+    /**
+     * Statut d'un paiement enregistre mais non encaisse.
+     */
+    public const STATUT_EN_ATTENTE = 'en_attente';
+
     protected $fillable = [
         'commande_id',
         'client_id',

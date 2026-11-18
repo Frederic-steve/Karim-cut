@@ -54,7 +54,8 @@ class ReviewController extends Controller
     {
         $user = Auth::user();
 
-        abort_unless($commande->client_id === $user->id, 403);
+        // Seul le client de la commande peut laisser un avis.
+        $this->authorize('create', [Review::class, $commande]);
 
         $request->validate([
             'note' => ['required', 'integer', 'min:1', 'max:5'],

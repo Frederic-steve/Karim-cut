@@ -65,7 +65,9 @@ class MessagerieController extends Controller
     public function show(Commande $commande): Response
     {
         $user = Auth::user();
-        abort_unless($user && in_array($user->id, [$commande->client_id, $commande->prestataire_id], true), 403);
+
+        // La conversation est reservee au client et au professionnel concernes.
+        $this->authorize('view', [Message::class, $commande]);
 
         $commande->messages()
             ->where('user_id', '!=', $user->id)
@@ -97,7 +99,10 @@ class MessagerieController extends Controller
     public function store(Request $request, Commande $commande): RedirectResponse
     {
         $user = $request->user();
-        abort_unless($user && in_array($user->id, [$commande->client_id, $commande->prestataire_id], true), 403);
+
+        // Seuls les participants de la commande peuvent ecrire dans la
+        // conversation.
+        $this->authorize('create', [Message::class, $commande]);
 
         $validated = $request->validate([
             'contenu' => ['required', 'string', 'max:3000'],

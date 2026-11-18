@@ -208,11 +208,18 @@ class PrestataireDashboardController extends Controller
         /** @var User $user */
         $user = Auth::user();
         $commande = $user->commandesPrestataire()->findOrFail($commande->id);
-        abort_unless($commande->statut === 'en_attente', 409);
+
+        // Seul le professionnel concerne peut statuer sur la demande.
+        $this->authorize('update', $commande);
 
         $validated = $request->validate([
             'statut' => ['required', Rule::in(['confirmee', 'annulee'])],
         ]);
+
+        // Une demande deja traitee (ou annulee) ne change plus de statut.
+        abort_unless($commande->statut === 'en_attente', 409);
+        abort_unless($commande->transitionAutorisee($validated['statut']), 409);
+
         $commande->update(['statut' => $validated['statut']]);
 
         // Le client est prévenu de la décision (notification en base, visible

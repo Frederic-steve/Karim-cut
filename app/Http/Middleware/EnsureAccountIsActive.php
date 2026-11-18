@@ -5,14 +5,21 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureAccountIsActive
 {
+    /**
+     * Bloque les comptes suspendus par le Super Admin.
+     *
+     * La colonne `actif` fait partie du schema (migration
+     * `add_account_status_to_users_table`) : le contrôle ne suppose plus
+     * l'existence de la colonne, ce qui évitait une introspection MySQL à
+     * chaque requête HTTP.
+     */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user() && Schema::hasColumn('users', 'actif') && ! $request->user()->actif) {
+        if ($request->user() && $request->user()->actif === false) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

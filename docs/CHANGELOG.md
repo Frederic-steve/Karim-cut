@@ -2,6 +2,70 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Chantier 1 : sécurité et corrections de fond (18/11/2026)
+
+Chantier 1 du plan de développement (corrections 1.1 à 1.15). Les 15 points sont implémentés et
+couverts par des tests : **78 tests / 463 assertions verts**. Aucune commande destructive, aucune
+donnée supprimée, aucun flux métier retiré.
+
+### Ajouté
+
+- **4 Policies** (`app/Policies/`) : `CommandePolicy`, `PaiementPolicy`, `MessagePolicy`,
+  `ReviewPolicy` — les vérifications d'accès qui étaient faites « à la main » dans les
+  contrôleurs sont désormais centralisées.
+- **`app/Http/Middleware/SecurityHeaders.php`** : en-têtes `X-Content-Type-Options`,
+  `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` et politique CSP (construite
+  conditionnellement : les directives en double sont ignorées par les navigateurs). HSTS n'est posé
+  que sur une connexion TLS.
+- **`config/inertia.php`** : configuration Inertia publiée avec `ssr.enabled => false` (le SSR
+  tentait un POST vers `127.0.0.1:13714` dès qu'un bundle SSR existait).
+- **`resources/views/errors/generic.blade.php`** : page d'erreur française, sans trace
+  d'exécution, servie en production sur erreur non gérée.
+- **`tests/Feature/SecurityHardeningTest.php`** : 13 tests dédiés au chantier 1 (statut et
+  référence de paiement imposés par le serveur, whitelist du moyen de paiement, absence de
+  réécriture d'un paiement, commande annulée non payable, rôle inconnu refusé, plafond des frais de
+  déplacement, recomptage du montant total côté serveur, en-têtes de sécurité, limitation de débit
+  à l'inscription).
+
+### Modifié
+
+- **`PaiementController::store`** : le navigateur ne choisit plus ni le statut, ni la référence, ni
+  les montants — uniquement le moyen de paiement (whitelist serveur `Paiement::MOYENS_PAIEMENT`).
+  Écriture encadrée par une transaction et un verrou de ligne sur la commande ; un paiement déjà
+  enregistré n'est jamais réécrit ; une commande annulée n'est pas payable.
+- **`Commande`** : ajout de `TRANSITIONS` (transitions de statut autorisées), `peutEtrePayee()` et
+  `transitionAutorisee()`.
+- **`RoleMiddleware`** : fail-closed — un rôle absent ou inconnu donne 403 au lieu d'un repli
+  silencieux sur `client`.
+- **`ClientDashboardController`** : `frais_deplacement` plafonné à 1 000 000 et `montant_total`
+  recalculé côté serveur.
+- **`PrestataireProfileController`** : contrôle du type MIME **réel** des images téléversées
+  (JPEG, PNG ou WebP uniquement) via `getimagesize()`.
+- **`PrestataireDashboardController::updateCommande`** : contrôle des transitions de statut (409 si
+  la demande a déjà été traitée) et autorisations déléguées à `CommandePolicy`.
+- **`MessagerieController` / `ReviewController`** : autorisations déléguées à `MessagePolicy` et
+  `ReviewPolicy`.
+- **`Controller`** : utilise `AuthorizesRequests` (Laravel 11+).
+- **`config/database.php`** : moteur `InnoDB` forcé sur MySQL et MariaDB ; `DB_DATABASE` aligné sur
+  `karim_cut_db`.
+- **`EnsureAccountIsActive`** : suppression de l'introspection du schéma (1 requête MySQL par
+  requête HTTP).
+- **`config/session.php`** : `SESSION_ENCRYPT` et `SESSION_SECURE_COOKIE` activés en production
+  (le cookie `secure` reste désactivé en développement HTTP local).
+- **`bootstrap/app.php`** : `SecurityHeaders` ajouté au groupe `web` ; gestionnaire d'exceptions
+  personnalisé (hors `local`, journalisation puis page générique sans trace, ou JSON si attendu).
+- **`.env.example`** : variables `SESSION_ENCRYPT`, `SESSION_SECURE_COOKIE`, `TELESCOPE_ENABLED`
+  documentées ; rappel des réglages de production (`APP_ENV=production`, `APP_DEBUG=false`,
+  `APP_URL=https://…`).
+- **`routes/web.php` / `routes/auth.php`** : limitations de débit (inscription et connexion `5,1` ;
+  réservation, avis et paiement `10,1` ; messagerie `20,1` ; abonnements `5,1`).
+
+> ⚠️ `vendor/bin/pint --test` signale l'ensemble du code existant (~90 fichiers) : le dépôt n'a
+> jamais été Pint-clean. La mise en forme en place a été conservée plutôt que de reformater tout
+> le code d'un coup.
+
+---
+
 ## [Non publié] — Notifications croisées entre l'espace client et l'espace professionnel (17-18/11/2026)
 
 Demande du responsable : « lorsque le client effectue une réservation ou laisse un message à un

@@ -19,6 +19,21 @@ class MarketplaceUserFlowsTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Image PNG reellement decodable (1x1 pixel).
+     *
+     * Le controleur verifie le type MIME reel et la decodabilite du fichier :
+     * un faux fichier vide serait refuse.
+     */
+    private function imageValide(string $nom): UploadedFile
+    {
+        $contenu = base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+        );
+
+        return UploadedFile::fake()->createWithContent($nom, $contenu);
+    }
+
     public function test_registration_distinguishes_clients_from_professionals_and_returns_to_login(): void
     {
         $this->post(route('register'), [
@@ -319,10 +334,10 @@ class MarketplaceUserFlowsTest extends TestCase
                 'quartier' => 'Bonamoussadi',
                 'adresse_salon' => 'Rue des Palmiers, face au marché',
                 'accepte_domicile' => true,
-                'photo_vitrine' => UploadedFile::fake()->create('facade.jpg', 100, 'image/jpeg'),
+                'photo_vitrine' => $this->imageValide('facade.png'),
                 'photos' => [
-                    UploadedFile::fake()->create('interieur.jpg', 100, 'image/jpeg'),
-                    UploadedFile::fake()->create('fauteuils.jpg', 100, 'image/jpeg'),
+                    $this->imageValide('interieur.png'),
+                    $this->imageValide('fauteuils.png'),
                 ],
             ])
             ->assertRedirect()

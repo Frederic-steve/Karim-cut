@@ -19,6 +19,14 @@ use Inertia\Response;
 
 class ClientDashboardController extends Controller
 {
+    /**
+     * Plafond des frais de déplacement (FCFA).
+     *
+     * Le navigateur ne peut pas gonfler le montant d'une commande au-delà de
+     * cette valeur : le total est recalculé par le serveur.
+     */
+    public const FRAIS_DEPLACEMENT_MAX = 1000000;
+
     public function index(): Response
     {
         /** @var \App\Models\User $user */
@@ -232,7 +240,9 @@ class ClientDashboardController extends Controller
         $validated = $request->validate([
             'service_id' => ['required', 'integer', Rule::exists('services', 'id')->where('prestataire_id', $prestataire->id)],
             'date_rendez_vous' => 'required|date|after_or_equal:today',
-            'frais_deplacement' => 'nullable|integer|min:0',
+            // Plafond sur les frais de déplacement : le montant total ne peut
+            // pas être gonflé par le navigateur.
+            'frais_deplacement' => ['nullable', 'integer', 'min:0', 'max:'.self::FRAIS_DEPLACEMENT_MAX],
             'adresse_rendez_vous' => 'nullable|string|max:500',
         ]);
 
@@ -248,6 +258,10 @@ class ClientDashboardController extends Controller
         $montant = (int) round((float) $service->prix);
         $frais = (int) ($validated['frais_deplacement'] ?? 0);
 
+        // Le montant total est recalcule par le serveur : seul le prix de la
+        // prestation et les frais plafonnes le determinent.
+        $montantTotal = $montant + $frais;
+
         $commande = Commande::create([
             'client_id' => Auth::id(),
             'prestataire_id' => $prestataire->id,
@@ -256,7 +270,7 @@ class ClientDashboardController extends Controller
             'adresse_rendez_vous' => $service->type_service === 'domicile' ? $validated['adresse_rendez_vous'] : null,
             'montant' => $montant,
             'frais_deplacement' => $frais,
-            'montant_total' => $montant + $frais,
+            'montant_total' => $montantTotal,
             'commission_plateforme' => 0,
             'date_rendez_vous' => $request->input('date_rendez_vous'),
             'statut' => 'en_attente',

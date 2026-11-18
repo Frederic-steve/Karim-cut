@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Commande;
+use App\Models\Paiement;
 use App\Models\PrestataireProfile;
 use App\Models\Service;
 use App\Models\User;
@@ -180,12 +181,15 @@ class BidirectionalNotificationsTest extends TestCase
         $this->assertStringContainsString('FCFA', $notification->data['message']);
         $this->assertSame(route('prestataire.paiements'), $notification->data['url']);
 
-        // Une reecriture du paiement ne genere pas une nouvelle notification.
+        // Un second enregistrement est refuse : le paiement existant n'est
+        // pas reecrit et aucune nouvelle notification n'est envoyee.
         $this->actingAs($client)
             ->post(route('client.commandes.paiement.store', $commande), ['moyen_paiement' => 'cash'])
-            ->assertRedirect();
+            ->assertRedirect()
+            ->assertSessionHas('error');
 
         $this->assertCount(1, $this->notificationsOfType($prestataire, 'paiement')->all());
+        $this->assertSame(1, Paiement::where('commande_id', $commande->id)->count());
     }
 
     public function test_the_bell_counts_the_notifications_of_the_recipient(): void

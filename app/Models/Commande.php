@@ -27,6 +27,40 @@ class Commande extends Model
         'terminee',
     ];
 
+    /**
+     * Transitions de statut autorisees.
+     *
+     * Toute ecriture de statut passe par cette table : une commande
+     * annulee ou terminee ne peut plus changer d'etat.
+     *
+     * @var array<string, list<string>>
+     */
+    public const TRANSITIONS = [
+        'en_attente' => ['confirmee', 'annulee'],
+        'confirmee' => ['terminee', 'annulee'],
+        'terminee' => [],
+        'annulee' => [],
+    ];
+
+    /**
+     * La commande peut-elle recevoir un paiement ?
+     *
+     * Une commande annulee n'est plus payable : le statut « annulee » ne doit
+     * jamais etre ecrase par un enregistrement de paiement.
+     */
+    public function peutEtrePayee(): bool
+    {
+        return $this->statut !== 'annulee';
+    }
+
+    /**
+     * Le passage au statut demande est-il autorise ?
+     */
+    public function transitionAutorisee(string $nouveauStatut): bool
+    {
+        return in_array($nouveauStatut, self::TRANSITIONS[$this->statut] ?? [], true);
+    }
+
     protected $fillable = [
         'client_id',
         'prestataire_id',

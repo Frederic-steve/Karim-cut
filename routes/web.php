@@ -49,13 +49,21 @@ Route::middleware(['auth', 'role:client'])->prefix('client')->name('client.')->g
     Route::get('/avis', [ReviewController::class, 'index'])->name('avis');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
-    Route::post('/commandes/{commande}/avis', [ReviewController::class, 'store'])->name('commandes.avis.store');
-    Route::post('/commandes/{commande}/paiement', [PaiementController::class, 'store'])->name('commandes.paiement.store');
+    Route::post('/commandes/{commande}/avis', [ReviewController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('commandes.avis.store');
+    Route::post('/commandes/{commande}/paiement', [PaiementController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('commandes.paiement.store');
     Route::get('/commandes/{commande}/messages', [MessagerieController::class, 'show'])->name('messagerie.show');
-    Route::post('/commandes/{commande}/messages', [MessagerieController::class, 'store'])->name('messagerie.store');
+    Route::post('/commandes/{commande}/messages', [MessagerieController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('messagerie.store');
     Route::get('/messagerie', [MessagerieController::class, 'clientIndex'])->name('messagerie');
     Route::get('/prestataires/{prestataire}/reserver', [ClientDashboardController::class, 'createReservation'])->name('prestataire.reserver');
-    Route::post('/prestataires/{prestataire}/reserver', [ClientDashboardController::class, 'storeReservation'])->name('prestataire.reserver.store');
+    Route::post('/prestataires/{prestataire}/reserver', [ClientDashboardController::class, 'storeReservation'])
+        ->middleware('throttle:10,1')
+        ->name('prestataire.reserver.store');
 });
 
 Route::middleware(['auth', 'role:prestataire'])->prefix('prestataire')->name('prestataire.')->group(function () {
@@ -72,11 +80,15 @@ Route::middleware(['auth', 'role:prestataire'])->prefix('prestataire')->name('pr
     Route::get('/commandes', [PrestataireDashboardController::class, 'commandes'])->name('commandes');
     Route::patch('/commandes/{commande}', [PrestataireDashboardController::class, 'updateCommande'])->name('commandes.update');
     Route::get('/commandes/{commande}/messages', [MessagerieController::class, 'show'])->name('messagerie.show');
-    Route::post('/commandes/{commande}/messages', [MessagerieController::class, 'store'])->name('messagerie.store');
+    Route::post('/commandes/{commande}/messages', [MessagerieController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('messagerie.store');
     Route::get('/messagerie', [MessagerieController::class, 'prestataireIndex'])->name('messagerie');
     Route::get('/paiements', [PaiementController::class, 'prestataireIndex'])->name('paiements');
     Route::get('/abonnements', [AbonnementController::class, 'index'])->name('abonnements');
-    Route::post('/abonnements', [AbonnementController::class, 'store'])->name('abonnements.store');
+    Route::post('/abonnements', [AbonnementController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('abonnements.store');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {

@@ -7,14 +7,71 @@
 
 ## Dernière intervention
 
+**Date : 18/11/2026**
+**Type :** **Chantier 1 — Sécurité et corrections de fond** (demande du responsable : « passer au
+chantier suivant »), corrections 1.1 à 1.15 de `docs/DEVELOPMENT_PLAN.md`.
+**Portée :** 4 Policies créées, 1 middleware créé, 1 config créée, 1 vue d'erreur créée, 1 fichier de
+test créé (13 tests), 15 fichiers applicatifs modifiés, 4 documents mis à jour.
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.**
+
+### Tâches terminées (chantier 1 — sécurité)
+
+- [x] **1.1 / 1.2 — Paiement dicté par le serveur** — `PaiementController::store()` n'accepte plus que
+      `moyen_paiement` (whitelist `Paiement::MOYENS_PAIEMENT`). Statut (`STATUT_PAYE`), `reference`
+      (`KC-######-XXXXXXXX`) et montants sont produits par le serveur. Écriture dans une transaction
+      avec `lockForUpdate()` sur la commande ; **un paiement existant n'est jamais réécrit** ; une
+      commande `annulee` n'est pas payable (`Commande::peutEtrePayee()`).
+- [x] **1.3 / 1.4 — Rôle et vérification d'e-mail** — déjà résolus au chantier 0 (rôle dans le
+      `$fillable` de `User`, `MustVerifyEmail` rétabli). **Vérifiés**.
+- [x] **1.5 — Middleware `role` fail-closed** — un rôle absent ou inconnu donne 403
+      (`User::ROLES`), plus de repli silencieux sur `client`.
+- [x] **1.6 — Plafond des frais** — `FRAIS_DEPLACEMENT_MAX = 1 000 000` ; `montant_total` recalculé
+      côté serveur (`montant + frais`), la valeur du navigateur est ignorée.
+- [x] **1.7 — Policies** — `CommandePolicy`, `PaiementPolicy`, `MessagePolicy`, `ReviewPolicy` ;
+      `Controller` utilise `AuthorizesRequests`. Les vérifications ad hoc des contrôleurs ont été
+      remplacées.
+- [x] **1.8 — Throttles** — inscription et connexion `5,1` ; réservation, avis et paiement `10,1` ;
+      messagerie (client et prestataire) `20,1` ; abonnements `5,1`.
+- [x] **1.9 — Type MIME réel des images** — `verifierImages()` contrôle le MIME déclaré **et** la
+      signature réelle (`getimagesize()`) : JPEG, PNG ou WebP uniquement.
+- [x] **1.10 — Moteur InnoDB** — forcé sur MySQL et MariaDB ; `DB_DATABASE` aligné sur
+      `karim_cut_db`.
+- [x] **1.11 — Suppression de l'introspection du schéma** — `EnsureAccountIsActive` ne fait plus
+      de `Schema::hasColumn()` (1 requête MySQL par requête HTTP).
+- [x] **1.12 — `config/inertia.php`** — publié en complet (le fichier de l'application remplace la
+      config du paquet), avec `ssr.enabled => false`.
+- [x] **1.13 — En-têtes de sécurité** — `SecurityHeaders` (groupe `web`) : `X-Content-Type-Options`,
+      `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` et CSP. CSP construite
+      **conditionnellement** (les directives en double sont ignorées par les navigateurs) : en local,
+      Vite est autorisé. HSTS uniquement en TLS.
+- [x] **1.14 — Durcissement des sessions** — `SESSION_ENCRYPT` et `SESSION_SECURE_COOKIE` à `true` en
+      production, `false`/`null` ailleurs (le cookie `secure` casserait le développement en HTTP
+      local). `TELESCOPE_ENABLED=false` documenté.
+- [x] **1.15 — Gestionnaire d'exceptions** — hors `local`, une exception non gérée est journalisée
+      puis servie en page générique sans trace (`errors/generic.blade.php`), ou en JSON si attendu.
+      Les exceptions HTTP, de validation, d'authentification et d'autorisation restent natives.
+- [x] **Transitions de commande** — `Commande::TRANSITIONS` formalise les changements de statut
+      autorisés ; `PrestataireDashboardController::updateCommande()` répond 409 si la demande a déjà
+      été traitée.
+- [x] **Vérifications** — `php artisan test` ✅ **78 tests / 463 assertions** (13 nouveaux tests
+      dédiés dans `tests/Feature/SecurityHardeningTest.php`).
+
+> ⚠️ **Pint n'a pas été appliqué à l'ensemble du dépôt** : `vendor/bin/pint --test` signale le code
+> existant (~90 fichiers). Le dépôt n'a jamais été Pint-clean ; la mise en forme en place a été
+> conservée plutôt que de reformater tout le code d'un coup.
+
+---
+
+## Intervention précédente — notifications croisées client ↔ professionnel
+
 **Date : 17-18/11/2026**
 **Type :** **notifications croisées** entre l'espace client et l'espace professionnel (demande du
 responsable : « lorsque le client effectue une réservation ou laisse un message à un prestataire,
 il doit recevoir une notification, et pareillement du côté du prestataire »).
 **Portée :** 1 classe de base + 4 notifications métier créées, 1 classe de support, 4 contrôleurs
 branchés, 2 pages frontend ajustées, 1 fichier de test (8 tests).
-**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.** Les modifications
-ne sont pas encore commitées.
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.** Commit `57a3adf`
+sur `main` (aucun dépôt distant configuré : rien n'a été poussé).
 
 ### Tâches terminées (notifications croisées)
 
@@ -142,12 +199,12 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Base de dev | MySQL/MariaDB 10.4.32 (XAMPP), base `karim_cut_db` |
 | Migrations | 19 fichiers, ✅ **plus aucune vide** (5 reconstituées) |
 | Modèles | 10 fichiers, ✅ **plus aucun vide** (4 reconstitués) |
-| Tests | ✅ **65 tests / 413 assertions — tous verts** (vérifié le 18/11/2026) |
+| Tests | ✅ **78 tests / 463 assertions — tous verts** (vérifié le 18/11/2026) |
 | Build front | `npm run build` ✅ (vérifié le 17/11/2026, 1 min 27 s) |
 | Composants Vue | 80 fichiers `.vue`, ✅ **tous compilent** (80/80) |
 | Design System | ✅ **29 composants `Kc*`** + tokens Tailwind dédiés |
-| Git | ✅ dépôt initialisé le 16/11/2026 — branche `main`, commits `7ef918c` (état initial) et `ee357ab` (chantier 0) |
-| État de l'application | ✅ **fonctionnelle** (chantier 0 terminé) + **refonte UI/UX livrée** |
+| Git | ✅ dépôt initialisé le 16/11/2026 — branche `main`, commits `7ef918c` (état initial), `ee357ab` (chantier 0), `90fdfb7` (Design System v2), `efcf22b` (barre supérieure), `57a3adf` (notifications croisées) |
+| État de l'application | ✅ **fonctionnelle** (chantier 0 terminé) + **refonte UI/UX livrée** + **chantier 1 (sécurité) terminé** |
 
 ---
 
@@ -210,9 +267,9 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
    - [x] 0.2 Écrire les 4 modèles vides (`Commande`, `Service`, `PrestataireProfile`, `Setting`)
    - [x] 0.3 Compléter `app/Models/User.php` (`$fillable` + `role`/`actif` + 7 relations)
    - [x] 0.4 Vérifier : `php artisan migrate` puis `php artisan test` → 47 tests verts
-2. **Chantier 1 — sécurité** (dans l'ordre : 1.1/1.2 paiement serveur → 1.5 middleware
-   fail-closed → 1.6 plafond `frais_deplacement` → 1.7 Policies → 1.8 throttle ;
-   1.3 et 1.4 sont **déjà corrigés au chantier 0**)
+2. **Chantier 1 — sécurité** — ✅ **terminé le 18/11/2026** : 1.1/1.2 paiement dicté par le serveur →
+   1.5 middleware fail-closed → 1.6 plafond `frais_deplacement` → 1.7 Policies → 1.8 throttle →
+   1.9 à 1.15. 1.3 et 1.4 étaient **déjà corrigés au chantier 0**. **78 tests verts.**
 3. **Chantier 2 — fiabilité** (2.1 conflits de réservation, 2.2 lecture du planning,
    2.3 cycle de vie de la commande, 2.5 commission figée, 2.9 expiration des abonnements)
 4. **Chantier 3 — frontend** — ✅ **traité le 17/11/2026** : 13 items sur 15 corrigés
@@ -228,6 +285,38 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ---
 
 ## Fichiers modifiés lors de cette intervention
+
+### Chantier 1 — sécurité et corrections de fond (18/11/2026)
+
+| Fichier | Action |
+|---|---|
+| `app/Policies/CommandePolicy.php` | **créé** — `view` (participant), `update` (professionnel concerné) |
+| `app/Policies/PaiementPolicy.php` | **créé** — `view`, `create` (participant + commande payable) |
+| `app/Policies/MessagePolicy.php` | **créé** — `view` / `create` (participant à la commande) |
+| `app/Policies/ReviewPolicy.php` | **créé** — `view`, `create` (client de la commande) |
+| `app/Http/Middleware/SecurityHeaders.php` | **créé** — en-têtes de sécurité + CSP construite conditionnellement |
+| `config/inertia.php` | **créé** — config Inertia complète, `ssr.enabled => false` |
+| `resources/views/errors/generic.blade.php` | **créé** — page d'erreur 500 sans trace d'exécution |
+| `app/Http/Controllers/PaiementController.php` | **modifié** — paiement dicté par le serveur, transaction + verrou, refus de réécriture, whitelist du moyen de paiement |
+| `app/Http/Controllers/Controller.php` | **modifié** — utilise `AuthorizesRequests` |
+| `app/Http/Controllers/ClientDashboardController.php` | **modifié** — plafond des frais de déplacement, `montant_total` recalculé côté serveur |
+| `app/Http/Controllers/MessagerieController.php` | **modifié** — autorisations déléguées à `MessagePolicy` |
+| `app/Http/Controllers/ReviewController.php` | **modifié** — autorisations déléguées à `ReviewPolicy` |
+| `app/Http/Controllers/PrestataireDashboardController.php` | **modifié** — `CommandePolicy`, contrôle des transitions de statut (409) |
+| `app/Http/Controllers/PrestataireProfileController.php` | **modifié** — vérification du type MIME réel des images |
+| `app/Http/Middleware/RoleMiddleware.php` | **modifié** — fail-closed (rôle absent ou inconnu ⇒ 403) |
+| `app/Http/Middleware/EnsureAccountIsActive.php` | **modifié** — suppression de l'introspection du schéma |
+| `app/Models/Paiement.php` | **modifié** — constantes `MOYENS_PAIEMENT`, `STATUT_PAYE`, `STATUT_EN_ATTENTE` |
+| `app/Models/Commande.php` | **modifié** — `TRANSITIONS`, `peutEtrePayee()`, `transitionAutorisee()` |
+| `bootstrap/app.php` | **modifié** — `SecurityHeaders` dans le groupe `web`, gestionnaire d'exceptions personnalisé |
+| `config/database.php` | **modifié** — moteur `InnoDB` forcé, `DB_DATABASE` aligné |
+| `config/session.php` | **modifié** — `encrypt` et `secure` conditionnés à la production |
+| `routes/web.php` | **modifié** — throttles réservation, avis, paiement, messagerie, abonnements |
+| `routes/auth.php` | **modifié** — throttles inscription et connexion |
+| `.env.example` | **modifié** — `SESSION_ENCRYPT`, `SESSION_SECURE_COOKIE`, `TELESCOPE_ENABLED`, réglages de production |
+| `tests/Feature/SecurityHardeningTest.php` | **créé** — 13 tests (paiement serveur, commande annulée, rôle inconnu, plafond des frais, en-têtes, throttle) |
+| `tests/Feature/MarketplaceUserFlowsTest.php` | **modifié** — image PNG réelle pour le test de galerie (GD absent, les fichiers « fake » sont vides) |
+| `docs/{DEVELOPMENT_PLAN,CHANGELOG,PROGRESS}.md` | mis à jour |
 
 ### Notifications croisées client ↔ professionnel (17-18/11/2026)
 
@@ -355,6 +444,9 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | `npm run build` (17/11/2026, barre supérieure) | ✅ 1 min 27 s — manifeste complet, **37/37 pages** |
 | `php artisan test` (17/11/2026, barre supérieure) | ✅ **57 tests / 317 assertions** (52 + 5 nouveaux) |
 | `php artisan test` (17-18/11/2026, notifications croisées) | ✅ **65 tests / 413 assertions — tous verts** (57 + 8 nouveaux) |
+| `php artisan test --filter=SecurityHardeningTest` (18/11/2026) | ✅ 13 tests / 48 assertions — tous verts |
+| `php artisan test` (18/11/2026, chantier 1) | ✅ **78 tests / 463 assertions — tous verts** (65 + 13 nouveaux) |
+| `vendor/bin/pint --test` (18/11/2026) | ⚠️ signale le code **existant** sur ~90 fichiers (le dépôt n'a jamais été Pint-clean) — mise en forme conservée, non appliquée |
 | `php artisan test --filter=BidirectionalNotificationsTest` (18/11/2026) | ✅ 8 tests / 96 assertions — tous verts |
 | Lecture seule du flux de notifications sur la base de dev (MySQL) | ✅ 2 notifications existantes lues et ordonnées correctement — aucune écriture, aucune suppression |
 | `php artisan test` (16/11/2026, après chantier 0) | ✅ 47 tests / 230 assertions |
@@ -400,24 +492,38 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Tri des notifications fait en PHP | La colonne `created_at` de la table `notifications` est à la seconde : deux notifications créées dans la même seconde étaient ordonnées arbitrairement par MySQL. Un marqueur `sent_at` à la micro-seconde dans la charge utile départage les ex æquo, et le tri est fait en PHP (`NotificationFeed`). |
 | `NotificationFeed` comme source unique | La mise en forme des notifications existait en double (middleware + contrôleur) : une classe de support unique garantit le même rendu dans la cloche et dans le centre de notifications. |
 | Classe de base `KcNotification` | Les 6 notifications de l'application partagent désormais le même contrat de charge utile ; le format `url` permet un lien direct vers l'écran concerné sans information supplémentaire côté front. |
+| Le statut d'un paiement est fixé par le serveur | Le navigateur ne transmet plus que le moyen de paiement ; statut, référence et montants sont calculés côté serveur. Le paiement déclaratif par le client était un défaut critique. |
+| Refuser de réécrire un paiement (message d'erreur) plutôt que le mettre à jour | Un second enregistrement écrasait le paiement et renvoyait une notification au professionnel. Le refus explicite est un conflit d'état, pas une interdiction d'accès — il est donc traité dans le contrôleur, pas dans la Policy. |
+| Transaction + `lockForUpdate()` sur la commande avant l'écriture du paiement | Deux enregistrements concurrents ne peuvent pas créer deux paiements pour la même commande. |
+| `Commande::TRANSITIONS` explicite | Le cycle de vie de la commande est décrit dans le modèle au lieu d'être réparti dans les contrôleurs ; les transitions non autorisées répondent 409. |
+| Middleware `role` fail-closed | Un rôle absent ou inconnu est refusé (403) au lieu de retomber silencieusement sur `client` : un silence serait une faille d'autorisation. |
+| `frais_deplacement` plafonné et `montant_total` recalculé côté serveur | Le client ne peut plus imposer un montant de frais aberrant ni un total incohérent. |
+| Policies plutôt que vérifications ad hoc | Les règles d'accès sont regroupées par modèle, discoverables et testables ; `Controller` utilise `AuthorizesRequests`. |
+| Un état « conflit » répond 409, pas 403 | Une commande déjà traitée n'est pas un problème d'autorisation mais d'état : le professionnel doit le voir comme tel. |
+| Throttles sur les endpoints sensibles | Inscription et connexion `5,1` ; réservation, avis et paiement `10,1` ; messagerie `20,1` ; abonnements `5,1`. |
+| MIME réel **et** signature du fichier vérifiés | `getMimeType()` renvoie le type déclaré : un fichier non-image déclaré comme image passait. `getimagesize()` valide la signature réelle. |
+| Moteur `InnoDB` explicite en config | Les verrous de ligne (`lockForUpdate()`) et les transactions n'ont de sens qu'avec un moteur transactionnel. |
+| Suppression de `Schema::hasColumn()` en requête | Une introspection MySQL par requête HTTP est un coût inutile sur chaque page. |
+| `config/inertia.php` publié en complet | Le fichier de l'application **remplace** la config du paquet : une config partielle casserait silencieusement le paquet. |
+| CSP construite conditionnellement | Les navigateurs ignorent une directive en double (la première gagne) : concaténer `script-src` deux fois aurait laissé la CSP de production ineffective. |
+| HSTS uniquement sur connexion TLS | Posé en HTTP local, l'en-tête force le navigateur en HTTPS et bloque le développement. |
+| `SESSION_SECURE_COOKIE` désactivée hors production | Le cookie `secure` est ignoré en HTTP par les navigateurs : l'activer en local empêcherait toute connexion et casserait tous les tests. |
+| Gestionnaire d'exceptions qui laisse passer les exceptions HTTP | Une 403 ou une erreur de validation ne doit pas devenir une 500 : le gestionnaire ne traite que les exceptions non gérées, et en environnement `local` le rendu par défaut de Laravel est conservé. |
 
 ---
 
 ## Prochaines actions prioritaires
 
-**Chantier 3 (frontend) traité le 17/11/2026 — suite en attente de validation :**
+**Chantiers 0, 1 et 3 (frontend) traités — suite en attente de validation :**
 
-1. **Chantier 1 — sécurité**, dans l'ordre : 1.3 (rôle déjà rétabli au chantier 0, reste à
-   vérifier) → 1.1/1.2 (statut de paiement serveur, interdiction de réécrire un paiement, ne pas
-   écraser le statut d'une commande annulée) → 1.5 (middleware `role` fail-closed) →
-   1.7 (`Policy`) → 1.8 (`throttle`).
-2. **Chantier 2 — fiabilité** : détection de conflits de réservation, lecture du planning au
+1. **Chantier 2 — fiabilité** : détection de conflits de réservation, lecture du planning au
    moment de réserver, cycle de vie complet de la commande, commission figée sur la commande.
-3. **Chantier 4 — complétion métier** : employés du salon (MVP 1), favoris, catégories, promotions,
+2. **Chantier 4 — complétion métier** : employés du salon (MVP 1), favoris, catégories, promotions,
    portefeuille et retraits, multi-salons, fidélité, géolocalisation, WhatsApp, analytics.
-4. **Chantier 5 — outillage** : dépôt distant (GitHub/GitLab), CI, seeders réalistes, désinstallation
-   de `@tailwindcss/vite`.
-5. **Points à valider avec le responsable** :
+3. **Chantier 5 — outillage** : dépôt distant (GitHub/GitLab), CI, seeders réalistes, désinstallation
+   de `@tailwindcss/vite`, application de `vendor/bin/pint` sur l'ensemble du dépôt (le code
+   existant n'a jamais été formaté : ~90 fichiers sont signalés).
+4. **Points à valider avec le responsable** :
    - suppression des 12 composants Breeze redondants + `Pages/Welcome.vue` + `Pages/Dashboard.vue` ;
    - exécution de `php artisan config:clear` puis de `karimcut:verifier-email` pour vérifier la
      délivrabilité réelle des e-mails (les clés SMTP sont présentes dans `.env`, elles n'ont pas
