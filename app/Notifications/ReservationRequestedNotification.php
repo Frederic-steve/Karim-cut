@@ -12,8 +12,7 @@ class ReservationRequestedNotification extends KcNotification
         public string $service,
         public string $date,
         public string $url,
-    ) {
-    }
+    ) {}
 
     protected function payload(): array
     {

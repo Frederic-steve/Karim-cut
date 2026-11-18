@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Review;
+use Illuminate\Support\Collection;
 
 /**
  * Aggregation des notes et avis clients.
@@ -33,9 +34,9 @@ class NoteAvis
      * Notes moyennes de plusieurs prestataires en une seule requete.
      *
      * @param  array<int>  $prestataireIds
-     * @return \Illuminate\Support\Collection<string, array{note: string|null, nombre: int}>
+     * @return Collection<string, array{note: string|null, nombre: int}>
      */
-    public static function parPrestataires(array $prestataireIds): \Illuminate\Support\Collection
+    public static function parPrestataires(array $prestataireIds): Collection
     {
         if ($prestataireIds === []) {
             return collect();

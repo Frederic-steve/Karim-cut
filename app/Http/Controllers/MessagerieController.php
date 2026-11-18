@@ -51,7 +51,7 @@ class MessagerieController extends Controller
                     'date' => $lastMessage?->created_at?->format('d/m/Y H:i'),
                     'dernier_message' => $lastMessage?->contenu,
                     'non_lus' => $commande->unread_count,
-                    'url' => route($role . '.messagerie.show', $commande->id),
+                    'url' => route($role.'.messagerie.show', $commande->id),
                 ];
             })
             ->all();

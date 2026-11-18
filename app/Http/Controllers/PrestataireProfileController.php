@@ -130,12 +130,12 @@ class PrestataireProfileController extends Controller
             $newCover = null;
         }
         if ($request->hasFile('photo_vitrine')) {
-            $newCover = $request->file('photo_vitrine')->store('prestataires/' . $user->id . '/couverture', 'public');
+            $newCover = $request->file('photo_vitrine')->store('prestataires/'.$user->id.'/couverture', 'public');
         }
 
         $storedPhotos = [];
         foreach ($newPhotos as $photo) {
-            $storedPhotos[] = $photo->store('prestataires/' . $user->id . '/galerie', 'public');
+            $storedPhotos[] = $photo->store('prestataires/'.$user->id.'/galerie', 'public');
         }
         $nextGallery = array_values(array_merge($remainingGallery, $storedPhotos));
 
@@ -208,7 +208,7 @@ class PrestataireProfileController extends Controller
 
         return Str::startsWith($path, ['http://', 'https://'])
             ? $path
-            : asset('storage/' . ltrim($path, '/'));
+            : asset('storage/'.ltrim($path, '/'));
     }
 
     private function deleteStoredPhoto(?string $path): void

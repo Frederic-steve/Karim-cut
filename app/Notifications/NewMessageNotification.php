@@ -14,8 +14,7 @@ class NewMessageNotification extends KcNotification
         public string $auteurName,
         public string $contenu,
         public string $url,
-    ) {
-    }
+    ) {}
 
     protected function payload(): array
     {

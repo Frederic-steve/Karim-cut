@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\CommandeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Commande extends Model
 {
-    /** @use HasFactory<\Database\Factories\CommandeFactory> */
+    /** @use HasFactory<CommandeFactory> */
     use HasFactory;
 
     protected $table = 'commandes';
@@ -19,10 +20,15 @@ class Commande extends Model
      * Statuts possibles d'une commande.
      */
     public const STATUT_EN_ATTENTE = 'en_attente';
+
     public const STATUT_CONFIRMEE = 'confirmee';
+
     public const STATUT_REFUSEE = 'refusee';
+
     public const STATUT_ANNULEE = 'annulee';
+
     public const STATUT_TERMINEE = 'terminee';
+
     public const STATUT_NO_SHOW = 'no_show';
 
     /**

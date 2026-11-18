@@ -6,8 +6,7 @@ class PrestataireValidationNotification extends KcNotification
 {
     public function __construct(
         public bool $valide,
-    ) {
-    }
+    ) {}
 
     protected function payload(): array
     {

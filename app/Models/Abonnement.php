@@ -2,21 +2,25 @@
 
 namespace App\Models;
 
+use Database\Factories\AbonnementFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Abonnement extends Model
 {
-    /** @use HasFactory<\Database\Factories\AbonnementFactory> */
+    /** @use HasFactory<AbonnementFactory> */
     use HasFactory;
 
     /**
      * Statuts d'un abonnement.
      */
     public const STATUT_EN_ATTENTE = 'en_attente';
+
     public const STATUT_ACTIF = 'actif';
+
     public const STATUT_REFUSE = 'refuse';
+
     public const STATUT_EXPIRE = 'expire';
 
     /**

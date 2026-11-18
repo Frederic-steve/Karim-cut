@@ -8,8 +8,7 @@ class NewReviewNotification extends KcNotification
         public string $clientName,
         public int $note,
         public string $message,
-    ) {
-    }
+    ) {}
 
     protected function payload(): array
     {

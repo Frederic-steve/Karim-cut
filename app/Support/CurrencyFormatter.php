@@ -9,6 +9,6 @@ final class CurrencyFormatter
         $decimals = (int) config('app.currency.decimals', 0);
         $symbol = (string) config('app.currency.symbol', 'FCFA');
 
-        return number_format((float) ($amount ?? 0), $decimals, ',', ' ') . ' ' . $symbol;
+        return number_format((float) ($amount ?? 0), $decimals, ',', ' ').' '.$symbol;
     }
 }

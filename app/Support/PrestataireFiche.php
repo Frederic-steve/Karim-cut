@@ -46,7 +46,7 @@ class PrestataireFiche
                     'nom' => $service->nom_service,
                     'description' => $service->description ?? 'Prestation premium proposée par le professionnel.',
                     'prix' => (float) $service->prix,
-                    'duree' => $service->duree_minutes . ' min',
+                    'duree' => $service->duree_minutes.' min',
                     'type' => $service->type_service,
                 ];
             })->all(),
@@ -61,7 +61,7 @@ class PrestataireFiche
 
         return Str::startsWith($path, ['http://', 'https://'])
             ? $path
-            : asset('storage/' . ltrim($path, '/'));
+            : asset('storage/'.ltrim($path, '/'));
     }
 
     /**

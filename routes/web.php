@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AbonnementController;
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\ClientDashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MessagerieController;
@@ -11,8 +11,8 @@ use App\Http\Controllers\PrestataireDashboardController;
 use App\Http\Controllers\PrestataireProfileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
-use App\Http\Controllers\SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdminAbonnementController;
+use App\Http\Controllers\SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdminUserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;

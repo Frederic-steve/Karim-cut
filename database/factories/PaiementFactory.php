@@ -30,7 +30,7 @@ class PaiementFactory extends Factory
             'montant_net' => $amount - $commission,
             'moyen_paiement' => fake()->randomElement(['mobile_money', 'cash']),
             'statut' => Paiement::STATUT_EN_ATTENTE,
-            'reference' => 'KC-' . fake()->unique()->numerify('########'),
+            'reference' => 'KC-'.fake()->unique()->numerify('########'),
         ];
     }
 }

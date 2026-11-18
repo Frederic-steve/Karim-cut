@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Collection;
 
 /**
@@ -56,8 +57,8 @@ final class NotificationFeed
     }
 
     /**
-     * @param  EloquentCollection<int, \Illuminate\Notifications\DatabaseNotification>  $notifications
-     * @return Collection<int, \Illuminate\Notifications\DatabaseNotification>
+     * @param  EloquentCollection<int, DatabaseNotification>  $notifications
+     * @return Collection<int, DatabaseNotification>
      */
     private static function sort(EloquentCollection $notifications): Collection
     {
@@ -74,7 +75,7 @@ final class NotificationFeed
     }
 
     /**
-     * @param  Collection<int, \Illuminate\Notifications\DatabaseNotification>  $notifications
+     * @param  Collection<int, DatabaseNotification>  $notifications
      * @return list<array<string, mixed>>
      */
     private static function format(Collection $notifications, int $limit): array

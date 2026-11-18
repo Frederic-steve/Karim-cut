@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Abonnement;
 use App\Models\Commande;
 use App\Models\Message;
 use App\Models\PrestataireProfile;

@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Commande;
+use App\Models\PrestataireProfile;
 use App\Models\Review;
 use App\Models\Service;
-use App\Models\PrestataireProfile;
 use App\Models\User;
 use App\Support\Libelle;
 use App\Support\NoteAvis;

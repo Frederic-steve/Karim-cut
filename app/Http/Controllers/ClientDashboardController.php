@@ -13,8 +13,8 @@ use App\Support\ReservationBooking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,7 +30,7 @@ class ClientDashboardController extends Controller
 
     public function index(): Response
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
 
         $commandes = Commande::where('client_id', $user->id)
@@ -146,7 +146,7 @@ class ClientDashboardController extends Controller
             });
         }
         if (! empty($filters['ville'])) {
-            $location = '%' . trim($filters['ville']) . '%';
+            $location = '%'.trim($filters['ville']).'%';
             $providerQuery->where(function ($query) use ($location): void {
                 $query->where('adresse', 'like', $location)
                     ->orWhereHas('prestataireProfile', fn ($profile) => $profile
@@ -362,6 +362,6 @@ class ClientDashboardController extends Controller
 
         return Str::startsWith($path, ['http://', 'https://'])
             ? $path
-            : asset('storage/' . ltrim($path, '/'));
+            : asset('storage/'.ltrim($path, '/'));
     }
 }

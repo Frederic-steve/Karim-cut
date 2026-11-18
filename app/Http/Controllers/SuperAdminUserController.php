@@ -23,7 +23,7 @@ class SuperAdminUserController extends Controller
             ->with('prestataireProfile')
             ->when($filters['role'] ?? null, fn ($query, $role) => $query->where('role', $role))
             ->when(trim($filters['q'] ?? '') !== '', function ($query) use ($filters): void {
-                $search = '%' . trim($filters['q']) . '%';
+                $search = '%'.trim($filters['q']).'%';
                 $query->where(fn ($nested) => $nested
                     ->where('name', 'like', $search)
                     ->orWhere('email', 'like', $search)

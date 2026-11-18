@@ -10,9 +10,11 @@ use App\Models\PrestataireProfile;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
@@ -60,7 +62,7 @@ class ReservationReliabilityTest extends TestCase
         ]);
     }
 
-    private function reserver(User $client, User $prestataire, Service $service, string $date): \Illuminate\Testing\TestResponse
+    private function reserver(User $client, User $prestataire, Service $service, string $date): TestResponse
     {
         return $this->actingAs($client)->post(route('client.prestataire.reserver.store', $prestataire), [
             'service_id' => $service->id,
@@ -380,7 +382,7 @@ class ReservationReliabilityTest extends TestCase
             'reference' => 'KC-000001-ABCDEFGH',
         ]);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         DB::table('paiements')->insert([
             'commande_id' => $commande->id,

@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Paiement;
 use App\Models\Commande;
+use App\Models\Paiement;
 use App\Models\PrestataireProfile;
 use App\Models\Setting;
 use App\Models\User;
@@ -12,6 +12,7 @@ use App\Support\CurrencyFormatter;
 use App\Support\Libelle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,7 +30,7 @@ class SuperAdminDashboardController extends Controller
                 ['label' => 'Clients', 'value' => (string) User::query()->where('role', 'client')->count()],
                 ['label' => 'Prestataires', 'value' => (string) User::query()->where('role', 'prestataire')->count()],
                 ['label' => 'En attente de validation', 'value' => (string) PrestataireProfile::query()->where('statut_validation', 'en_attente')->count()],
-                ['label' => 'Commandes ce mois', 'value' => (string) \App\Models\Commande::query()->where('created_at', '>=', $monthStart)->count()],
+                ['label' => 'Commandes ce mois', 'value' => (string) Commande::query()->where('created_at', '>=', $monthStart)->count()],
                 ['label' => 'Paiements encaissés ce mois', 'value' => CurrencyFormatter::format((clone $paymentsThisMonth)->sum('montant'))],
                 ['label' => 'Commissions ce mois', 'value' => CurrencyFormatter::format((clone $paymentsThisMonth)->sum('commission'))],
             ],
@@ -43,7 +44,7 @@ class SuperAdminDashboardController extends Controller
                 ->get()
                 ->map(fn (Paiement $paiement) => [
                     'id' => $paiement->id,
-                    'reference' => $paiement->reference ?? 'KC-' . $paiement->id,
+                    'reference' => $paiement->reference ?? 'KC-'.$paiement->id,
                     'client' => $paiement->client?->name ?? 'Client supprimé',
                     'prestataire' => $paiement->prestataire?->prestataireProfile?->nom_salon
                         ?? $paiement->prestataire?->name
@@ -95,7 +96,7 @@ class SuperAdminDashboardController extends Controller
     {
         abort_unless($prestataire->role === 'prestataire', 404);
         $validated = $request->validate([
-            'statut_validation' => ['required', \Illuminate\Validation\Rule::in(['valide', 'refuse'])],
+            'statut_validation' => ['required', Rule::in(['valide', 'refuse'])],
         ]);
 
         $profile = $prestataire->prestataireProfile;
@@ -130,5 +131,4 @@ class SuperAdminDashboardController extends Controller
 
         return redirect()->back()->with('success', 'La commission globale a été mise à jour.');
     }
-
 }

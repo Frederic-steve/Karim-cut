@@ -12,8 +12,7 @@ class PaymentRecordedNotification extends KcNotification
         public string $service,
         public string $montant,
         public string $url,
-    ) {
-    }
+    ) {}
 
     protected function payload(): array
     {
