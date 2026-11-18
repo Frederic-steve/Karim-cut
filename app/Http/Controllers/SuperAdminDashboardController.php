@@ -17,13 +17,11 @@ use Inertia\Response;
 
 class SuperAdminDashboardController extends Controller
 {
-    private const PAID_STATUSES = ['payé', 'paye', 'paid'];
-
     public function index(): Response
     {
         $monthStart = now()->startOfMonth();
         $paymentsThisMonth = Paiement::query()
-            ->whereIn('statut', self::PAID_STATUSES)
+            ->whereIn('statut', Paiement::STATUTS_PAYES)
             ->where('created_at', '>=', $monthStart);
 
         return Inertia::render('SuperAdmin/Dashboard', [
@@ -35,10 +33,11 @@ class SuperAdminDashboardController extends Controller
                 ['label' => 'Paiements encaissés ce mois', 'value' => CurrencyFormatter::format((clone $paymentsThisMonth)->sum('montant'))],
                 ['label' => 'Commissions ce mois', 'value' => CurrencyFormatter::format((clone $paymentsThisMonth)->sum('commission'))],
             ],
-            'commissionRate' => (float) Setting::valueFor('commission_plateforme', 5),
+            // Le taux est lu comme un nombre : la colonne du reglage est un texte.
+            'commissionRate' => Setting::numericFor('commission_plateforme', 5.0),
             'recentPayments' => Paiement::query()
                 ->with(['client', 'prestataire.prestataireProfile'])
-                ->whereIn('statut', self::PAID_STATUSES)
+                ->whereIn('statut', Paiement::STATUTS_PAYES)
                 ->latest()
                 ->limit(8)
                 ->get()
@@ -118,9 +117,15 @@ class SuperAdminDashboardController extends Controller
             'commission' => ['required', 'numeric', 'min:0', 'max:100'],
         ]);
 
+        // La valeur est stockee sous une forme numerique canonique (« 7.5 »,
+        // « 5 », « 12.25 ») : la colonne du reglage est un texte, elle ne doit
+        // pas contenir de formatage localise ni de zéros inutiles.
+        $taux = round((float) $validated['commission'], 2);
+        $valeur = rtrim(rtrim(number_format($taux, 2, '.', ''), '0'), '.');
+
         Setting::query()->updateOrCreate(
             ['key' => 'commission_plateforme'],
-            ['value' => number_format((float) $validated['commission'], 2, '.', '')],
+            ['value' => $valeur],
         );
 
         return redirect()->back()->with('success', 'La commission globale a été mise à jour.');

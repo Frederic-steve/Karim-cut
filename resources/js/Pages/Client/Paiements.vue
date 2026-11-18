@@ -2,17 +2,21 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import { Banknote, CalendarClock, ReceiptText } from 'lucide-vue-next';
+import { computed } from 'vue';
 import { formatCurrency } from '@/utils/currency';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcBreadcrumb from '@/Components/KcBreadcrumb.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcPagination from '@/Components/KcPagination.vue';
 import KcTable from '@/Components/KcTable.vue';
 
 const props = defineProps({
-    paiements: Array,
+    paiements: Object,
 });
+
+const paiements = computed(() => props.paiements?.data ?? []);
 
 const STATUT_LABELS = {
     paye: 'Payé',
@@ -109,7 +113,7 @@ function montantLabel(montant) {
 
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <div v-if="props.paiements && props.paiements.length">
+                <div v-if="paiements.length">
                     <!-- Version tableau : à partir de md -->
                     <div class="hidden md:block">
                         <KcTable caption="Liste de vos paiements">
@@ -139,7 +143,7 @@ function montantLabel(montant) {
                                 </tr>
                             </template>
 
-                            <tr v-for="paiement in props.paiements" :key="paiement.id">
+                            <tr v-for="paiement in paiements" :key="paiement.id">
                                 <td class="px-4 py-4 text-sm font-bold text-stone-900">
                                     {{ paiement.prestataire }}
                                 </td>
@@ -170,7 +174,7 @@ function montantLabel(montant) {
                     <!-- Version carte : mobile -->
                     <div class="space-y-4 md:hidden">
                         <article
-                            v-for="paiement in props.paiements"
+                            v-for="paiement in paiements"
                             :key="paiement.id"
                             class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
                         >
@@ -201,6 +205,11 @@ function montantLabel(montant) {
                             </p>
                         </article>
                     </div>
+
+                    <KcPagination
+                        class="mt-10"
+                        :paginator="props.paiements"
+                    />
                 </div>
 
                 <KcEmptyState

@@ -1,7 +1,8 @@
 # Sécurité — KARIM-CUT
 
-> Revue du 16/11/2026, complétée après le **chantier 0** (restauration de l'application) et le
-> **chantier 1** (sécurité et corrections de fond, 18/11/2026).
+> Revue du 16/11/2026, complétée après le **chantier 0** (restauration de l'application), le
+> **chantier 1** (sécurité et corrections de fond, 18/11/2026) et le **chantier 2** (fiabilité
+> fonctionnelle, 18/11/2026).
 > Les éléments sont classés par gravité décroissante. Les correctifs appliqués sont signalés
 > par ✅ ; les autres restent à traiter — voir `docs/PROGRESS.md` et `docs/DEVELOPMENT_PLAN.md`.
 
@@ -40,16 +41,34 @@ ont été créées ; `Controller` utilise `AuthorizesRequests` ; les contrôleur
 refus explicite en cas de conflit d'état (409 pour une commande déjà traitée).
 
 ⚠️ Point toujours relevé : `ReviewController::index` propose de noter des commandes au statut
-`confirmee` alors que la spec §15 n'autorise l'avis qu'après `terminee` ; et le vocabulaire de statuts
-mélange français et anglais (`terminee` / `completed`, `payé` / `paye` / `paid`). **Chantier 2.**
+`confirmee` alors que la spec §15 n'autorise l'avis qu'après `terminee`.
+✅ **Corrigé le 18/11/2026 (chantier 2)** sur le vocabulaire : les statuts sont désormais des
+constantes (`Commande::STATUTS`, `Paiement::STATUTS`, `Abonnement::STATUTS`) et la lecture accepte
+encore les anciennes variantes pour l'historique (`Paiement::STATUTS_PAYES` = `payé` / `paye` /
+`paid`, `completed` pour les avis), mais **seule la forme canonique est écrite**.
 
-### 2.3 Rôle = chaîne libre
-Aucune contrainte SQL (`CHECK`/`ENUM`) sur `users.role` : une valeur arbitraire est acceptée par la base.
-De même pour `commandes.statut`, `paiements.statut`, `paiements.moyen_paiement`,
+### 2.3 Rôle = chaîne libre — ✅ CORRIGÉ (chantier 2)
+Aucune contrainte SQL (`CHECK`/`ENUM`) sur `users.role` : une valeur arbitraire était acceptée par la
+base. De même pour `commandes.statut`, `paiements.statut`, `paiements.moyen_paiement`,
 `prestataires_profiles.statut_validation`, `abonnements.offre`.
 **Partiellement atténué au chantier 1** : le middleware `role` refuse (403) tout rôle absent ou
-inconnu de `User::ROLES`, donc une valeur arbitraire ne donne **plus accès à aucun espace** ; la
-contrainte en base reste à poser (chantier 2).
+inconnu de `User::ROLES`, donc une valeur arbitraire ne donnait **plus accès à aucun espace**.
+**Corrigé au chantier 2** : la migration `2026_11_18_110000_add_check_constraints.php` ajoute **4
+contraintes `CHECK`** au niveau du SGBD :
+
+| Contrainte | Valeurs autorisées |
+|---|---|
+| `chk_users_role` | `client`, `prestataire`, `admin`, `super_admin` |
+| `chk_commandes_statut` | `en_attente`, `confirmee`, `refusee`, `annulee`, `terminee`, `no_show` |
+| `chk_paiements_statut` | `en_attente`, `payé` |
+| `chk_abonnements_statut` | `en_attente`, `actif`, `refuse`, `expire` |
+
+Ces contraintes **ne modifient aucune donnée** : si des lignes existantes violent la nomenclature,
+la contrainte est postposée et un avertissement est journalisé. Elles s'appliquent à
+MySQL/MariaDB ; SQLite (base de test) ne permet pas d'ajouter une contrainte CHECK à une table
+existante — les mêmes règles y sont vérifiées au niveau applicatif.
+⚠️ Restent sans contrainte : `paiements.moyen_paiement` (whitelist applicative
+`Paiement::MOYENS_PAIEMENT`), `prestataires_profiles.statut_validation` et `abonnements.offre`.
 
 ### 2.4 Le middleware `role` est « fail-open » — ✅ CORRIGÉ (chantier 1)
 `app/Http/Middleware/RoleMiddleware.php:21` faisait `Auth::user()->role ?? 'client'` : un compte dont le
@@ -177,15 +196,33 @@ actives tant que les dépendances de développement sont installées. À exclure
   écrasé ; les transitions autorisées sont formalisées dans `Commande::TRANSITIONS` ;
 - l'accès est contrôlé par `PaiementPolicy::create()` (participant à la commande).
 
-⚠️ **Restent à traiter au chantier 2** :
-- la commission est **recalculée à chaque paiement** depuis le réglage global courant : si le Super
-  Admin modifie le taux entre deux commandes, les paiements antérieurs sont réécrits avec le nouveau
-  taux. La commission doit être **figée sur la commande** au moment de la réservation ;
-- `commandes.commission_plateforme` est écrit en dur à `0` à la création
-  (`ClientDashboardController.php`) → le montant de commission affiché sur la commande diverge de
-  celui du paiement ;
-- l'autorisation au prestataire d'écrire le paiement de sa propre commande (à trancher au regard de
-  la spec §19).
+✅ **Corrigé au chantier 2** :
+- la commission est **figée sur la commande** au moment de la réservation
+  (`commandes.taux_commission`) : le paiement utilise ce taux, pas le réglage global courant. Si le
+  Super Admin modifie le taux entre deux commandes, les paiements antérieurs ne sont plus
+  réécrits ;
+- `commandes.commission_plateforme` et `commandes.montant_total` sont **calculés par le serveur** à la
+  réservation → plus de divergence entre la commande et le paiement ;
+- **une commande ne peut porter qu'un seul paiement** : garantie par un **index unique** sur
+  `paiements.commande_id` (au niveau du SGBD, en plus de la vérification applicative).
+
+⚠️ **Reste à trancher** : l'autorisation au prestataire d'écrire le paiement de sa propre commande
+(à regarder au regard de la spec §19).
+
+## 3 bis. Réservation — conflits et autorisations — ✅ CORRIGÉ (chantier 2)
+
+- **Double réservation** : deux clients pouvaient prendre le même créneau (aucune transaction, aucun
+  verrou, planning jamais lu). **Corrigé** : `App\Support\ReservationBooking` vérifie le jour ouvert
+  et la capacité de la journée, écrit en transaction et **verrouille la fiche du professionnel**
+  (`lockForUpdate()` sur `users`) — un verrou sur la commande à créer n'aurait rien sérialisé.
+- **Annulation / reprogrammation par le client** : ces actions n'existaient pas ; ajoutées le
+  18/11/2026 avec deux routes **client** (`commandes.annuler`, `commandes.reprogrammer`) autorisées par
+  `CommandePolicy::cancel()` / `::reschedule()`. La Policy vérifie **deux** conditions : la commande
+  appartient bien au client, et elle n'est ni terminée, ni annulée, ni refusée. Un client ne peut donc
+  pas annuler la commande d'autrui (403) ni annuler une prestation déjà réalisée (403). La
+  reprogrammation applique les **mêmes** règles de planning que la création.
+- **Cycle de vie** : `Commande::TRANSITIONS` formalise les transitions ; une transition non autorisée
+  répond **409** (conflit d'état), pas 403.
 
 ## 4. Injection SQL
 
@@ -267,13 +304,21 @@ le champ `_token` était vide → **réponse 419 Token Mismatch**. Les deux fonc
   production** (`TELESCOPE_ENABLED=false` est désormais documenté dans `.env.example`) — il est aussi
   accessible via `/telescope` si `TELESCOPE_ENABLED` est actif.
 
-## 10. Performance et requêtes
+## 10. Performance et requêtes — ✅ CORRIGÉ (chantier 2)
 
-- Pas de pagination sur les listes de paiements (`PaiementController::clientIndex` / `prestataireIndex`
-  font `->get()` sur l'ensemble) → à paginer.
-- `ReviewController::index` et `ClientDashboardController` font des `->get()` non paginés sur les
-  commandes du client.
-- Index manquants : voir `docs/DATABASE.md` §3.
+- ✅ **Corrigé le 18/11/2026** — les listes de paiements (`PaiementController::clientIndex` /
+  `prestataireIndex`), de commandes (`ClientDashboardController::commandes`) et d'avis
+  (`ReviewController::index`) sont **paginées** (10 par page ; 5 pour les commandes évaluables).
+- ✅ **Corrigé le 18/11/2026** — les **statistiques** du professionnel (encaissements, commissions)
+  ne portent plus sur la page affichée mais sur l'ensemble des paiements (requêtes dédiées).
+- ✅ **Corrigé le 18/11/2026** — les compteurs (rendez-vous à venir, abonnements actifs) ne sont plus
+  calculés sur une collection tronquée.
+- ✅ **Corrigé le 18/11/2026** — **20 index** ont été ajoutés sur les colonnes réellement filtrées
+  (rôles, planning du professionnel, historique du client, détection de conflits, listes de
+  paiements et d'avis), dont l'**index unique** sur `paiements.commande_id`. Détail :
+  `docs/DATABASE.md` §3.
+- ✅ **Corrigé le 18/11/2026** — les **contraintes `CHECK`** garantissent qu'aucun statut hors
+  nomenclature n'entre en base. Détail : `docs/DATABASE.md` §4.
 
 ## 11. Points à traiter en priorité
 
@@ -290,11 +335,16 @@ le champ `_token` était vide → **réponse 419 Token Mismatch**. Les deux fonc
 | 9 | Pas de `Policy` → contrôles d'accès non systématiques (les contrôles existants sont corrects) | Élevée | `app/Policies/` | ✅ **corrigé (chantier 1)** — 4 Policies créées |
 | 10 | Aucun `throttle` sur inscription / réservation / messagerie / paiement / avis | Élevée | `routes/web.php`, `routes/auth.php` | ✅ **corrigé (chantier 1)** |
 | 11 | `EnsureAccountIsActive` : 1 requête introspection du schéma par requête HTTP | Moyenne | `EnsureAccountIsActive.php` | ✅ **corrigé (chantier 1)** |
-| 12 | Listes non paginées (paiements, commandes, avis, notifications) | Moyenne | `PaiementController.php` | à traiter (chantier 2) |
+| 12 | Listes non paginées (paiements, commandes, avis, notifications) | Moyenne | `PaiementController.php` | ✅ **corrigé (chantier 2)** — pagination 10/page (5/page pour les commandes évaluables) |
 | 13 | `SESSION_ENCRYPT=false`, `SESSION_SECURE_COOKIE` absent, `APP_DEBUG=true` | Moyenne | `config/session.php`, `.env` | ✅ **corrigé (chantier 1)** — à passer à `true` dans l'environnement de production |
 | 14 | Telescope actif par défaut ; debugbar exposé si `require-dev` installé | Moyenne | `.env` / `config/telescope.php` | partiellement corrigé — `TELESCOPE_ENABLED=false` documenté ; debugbar reste à exclure en production |
 | 15 | `config/inertia.php` non publié → `ssr.enabled=true` par défaut | Moyenne | `config/inertia.php` | ✅ **corrigé (chantier 1)** |
 | 16 | Absence d'en-têtes de sécurité HTTP et de CSP | Moyenne | `app/Http/Middleware/SecurityHeaders.php` | ✅ **corrigé (chantier 1)** |
 | 17 | Type MIME des images non vérifié (pas de ré-encodeur) | Moyenne | `PrestataireProfileController.php` | ✅ **corrigé (chantier 1)** pour le type réel — reste le ré-encodage (chantier 4) |
-| 18 | Rôles/statuts sans contrainte en base | Faible | migrations | à traiter (chantier 2) |
+| 18 | Rôles/statuts sans contrainte en base | Faible | migrations | ✅ **corrigé (chantier 2)** — 4 contraintes `CHECK` (`users.role`, `commandes.statut`, `paiements.statut`, `abonnements.statut`) |
 | 19 | `engine => null` sur MySQL (FK ignorées si MyISAM) | Faible | `config/database.php` | ✅ **corrigé (chantier 1)** — `InnoDB` forcé |
+| 20 | Double réservation possible sur le même créneau (aucun verrou, planning ignoré) | **Élevée** | `ClientDashboardController.php` | ✅ **corrigé (chantier 2)** — `ReservationBooking` (transaction + verrou + capacité de la journée) |
+| 21 | Commission recalculée à chaque paiement depuis le taux global courant | Élevée | `PaiementController.php` | ✅ **corrigé (chantier 2)** — taux figé sur la commande |
+| 22 | Un client peut annuler une prestation non terminée ou la commande d'autrui | Moyenne | `routes/web.php` | ✅ **corrigé (chantier 2)** — `CommandePolicy::cancel()` / `::reschedule()` |
+| 23 | Quotas des offres d'abonnement non appliqués | Moyenne | `PrestataireDashboardController.php` | ✅ **corrigé (chantier 2)** — `PlanLimites` (offre gratuite : 5 prestations) |
+| 24 | Abonnements échus restant `actif` en base | Moyenne | `app/Console/Commands/ExpireAbonnements.php` | ✅ **corrigé (chantier 2)** — tâche planifiée quotidienne + filtre à la lecture |

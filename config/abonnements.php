@@ -43,4 +43,32 @@ return [
             ],
         ],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Quotas par offre
+    |--------------------------------------------------------------------------
+    |
+    | Limites appliquees par l'application, et non seulement affichees dans
+    | l'interface. `null` signifie « illimite ».
+    |
+    | - prestations : nombre maximum de prestations dans le catalogue du
+    |   professionnel.
+    |
+    */
+
+    'limites' => [
+        'free' => [
+            'prestations' => 5,
+        ],
+        'basic' => [
+            'prestations' => null,
+        ],
+        'pro' => [
+            'prestations' => null,
+        ],
+        'premium' => [
+            'prestations' => null,
+        ],
+    ],
 ];

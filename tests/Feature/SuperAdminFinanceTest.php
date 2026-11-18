@@ -50,7 +50,8 @@ class SuperAdminFinanceTest extends TestCase
         $this->patch(route('super-admin.commission.update'), ['commission' => 7.5])
             ->assertRedirect();
 
-        $this->assertSame('7.50', Setting::valueFor('commission_plateforme'));
+        $this->assertSame('7.5', Setting::valueFor('commission_plateforme'));
+        $this->assertSame(7.5, Setting::numericFor('commission_plateforme'));
     }
 
     public function test_non_super_admin_cannot_change_global_commission(): void

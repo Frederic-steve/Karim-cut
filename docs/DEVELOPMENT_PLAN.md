@@ -140,24 +140,98 @@ données intactes).
 
 ---
 
-## Chantier 2 — Fiabilité fonctionnelle
+## Chantier 2 — Fiabilité fonctionnelle — ✅ TERMINÉ le 18/11/2026
 
-| # | Correction | Détail |
-|---|---|---|
-| 2.1 | **Détection de conflits de réservation** (spec §14) | Stocker `service_id` et `duree_minutes` sur `commandes` ; vérifier le chevauchement avec les réservations existantes et avec le planning ; transaction + verrou. |
-| 2.2 | **Lire le planning au moment de réserver** | `disponibilites` n'est jamais consulté : un client peut réserver un jour où le salon est fermé. |
-| 2.3 | **Reconstruire le cycle de vie de la commande** (spec §15) | Aucun chemin ne mène à `terminee` : le prestataire ne peut pas marquer une prestation comme terminée. Statuts `refusee` / `no_show` absents. |
-| 2.4 | **Permettre au client d'annuler et de reprogrammer** (spec §10) | Aucune route client n'existe ; à ajouter avec transitions de statut contrôlées. |
-| 2.5 | **Figer la commission sur la commande** | `commandes.commission_plateforme` est écrit en dur à `0` à la réservation alors que le paiement la recalcule → les deux montants divergent et l'historique financier est réécrit à chaque changement de taux. |
-| 2.6 | Index de base de données | Voir `docs/DATABASE.md` §3 (dont **unique sur `paiements.commande_id`** pour empêcher le double paiement). |
-| 2.7 | Pagination des listes longues | `PaiementController` (client et prestataire), `ReviewController`, commandes du client. |
-| 2.8 | **Corriger les compteurs plafonnés** | Les dashboards font `take(4)` puis `count()` → le total affiché est faux. |
-| 2.9 | **Ajouter une tâche d'expiration des abonnements** | Aucun job planifié : un abonnement dont `fin` est passée reste `actif` en base et est compté comme actif par le Super Admin. |
-| 2.10 | Unifier l'arrondi de la commission | Entier partout (aligner `PaiementFactory` sur `PaiementController`). |
-| 2.11 | Stocker le taux de commission en décimal | Colonne `settings` typée ou valeur numérique non formatée. |
-| 2.12 | Normaliser les statuts | Constantes ou `enum` PHP pour `commandes.statut`, `paiements.statut`, `abonnements.statut`. |
-| 2.13 | Contraintes `CHECK` sur `role` et les statuts | MySQL 8 / MariaDB 10.4 les supportent. |
-| 2.14 | **Appliquer les quotas des plans d'abonnement** | `config/abonnements.php` annonce des limites (ex. FREE = 5 prestations) que `storeService` ne vérifie pas. |
+**Résultat :** les 14 corrections sont implémentées et couvertes par
+`tests/Feature/ReservationReliabilityTest.php` (16 tests) et les tests existants.
+**94 tests / 524 assertions verts** (57 s). Aucune commande destructive, aucune donnée supprimée ;
+les trois migrations du chantier sont **additives** (colonnes, index, contraintes).
+
+| # | Correction | Fichiers | Priorité | Statut |
+|---|---|---|---|---|
+| 2.1 | **Détection de conflits de réservation** (spec §14) | `ReservationBooking.php`, `ReservationPlanning.php`, `2026_11_18_090000_add_reservation_details_to_commandes_table.php` | **Critique** | ✅ |
+| 2.2 | **Lire le planning au moment de réserver** | `ReservationPlanning.php` | **Critique** | ✅ |
+| 2.3 | **Reconstruire le cycle de vie de la commande** (spec §15) | `Commande.php`, `PrestataireDashboardController.php`, `Prestataire/Commandes.vue` | **Critique** | ✅ |
+| 2.4 | **Permettre au client d'annuler et de reprogrammer** (spec §10) | `ClientDashboardController.php`, `CommandePolicy.php`, `Client/Commandes.vue` | Élevée | ✅ |
+| 2.5 | **Figer la commission sur la commande** | `Commande.php`, `PaiementController.php` | Élevée | ✅ |
+| 2.6 | Index de base de données | `2026_11_18_100000_add_performance_indexes.php` | Élevée | ✅ |
+| 2.7 | Pagination des listes longues | `PaiementController.php`, `ReviewController.php`, `ClientDashboardController.php` + pages Vue | Élevée | ✅ |
+| 2.8 | **Corriger les compteurs plafonnés** | `PrestataireDashboardController.php` | Élevée | ✅ |
+| 2.9 | **Ajouter une tâche d'expiration des abonnements** | `ExpireAbonnements.php`, `routes/console.php` | Élevée | ✅ |
+| 2.10 | Unifier l'arrondi de la commission | `PaiementFactory.php`, `CommandeFactory.php` | Moyenne | ✅ |
+| 2.11 | Stocker le taux de commission en décimal | `Setting.php`, `SuperAdminDashboardController.php` | Moyenne | ✅ |
+| 2.12 | Normaliser les statuts | `Commande.php`, `Paiement.php`, `Abonnement.php`, contrôleurs | Moyenne | ✅ |
+| 2.13 | Contraintes `CHECK` sur `role` et les statuts | `2026_11_18_110000_add_check_constraints.php` | Moyenne | ✅ |
+| 2.14 | **Appliquer les quotas des plans d'abonnement** | `config/abonnements.php`, `PlanLimites.php`, `PrestataireDashboardController.php` | Moyenne | ✅ |
+
+### Détails d'implémentation notables
+
+- **2.1 / 2.2 — Réservation.** La logique de réservation est sortie du contrôleur vers
+  `App\Support\ReservationBooking` (`reserver()`, `reprogrammer()`), qui applique **les mêmes
+  règles** à une nouvelle réservation et à une reprogrammation :
+  - `commandes.service_id` (FK `services`, `nullOnDelete`) et `commandes.duree_minutes` sont
+    enregistrés — la durée de la prestation est donc connue au moment du contrôle de conflit ;
+  - `commandes.taux_commission` fige le taux appliqué à la commande ;
+  - le jour demandé est vérifié contre `disponibilites` (`jour_semaine` au format ISO
+    1 = lundi … 7 = dimanche) : un jour déclaré fermé est refusé, un jour absent du planning est
+    considéré comme ouvert ;
+  - la capacité de la journée est vérifiée : la somme des durées déjà occupées + la nouvelle durée
+    doit tenir dans la fenêtre d'ouverture. Une commande annulée ou refusée ne bloque plus de place ;
+  - l'écriture est faite dans une transaction, avec un `lockForUpdate()` sur **la fiche du
+    professionnel** (`users`), pas sur ses commandes : verrouiller des commandes inexistantes ne
+    sérialiserait rien, et deux réservations simultanées passeraient les deux.
+  - `App\Support\ReservationPlanning` porte les questions de planning (jour ouvert, fenêtre,
+  durée occupée) ; `App\Support\ReservationBooking` porte l'écriture.
+  - Le formulaire ne demande qu'une date (le choix de l'heure reste hors périmètre, cf. §2 du
+  cahier des charges) : le rendez-vous est posé à l'heure d'ouverture de la journée (09 h par
+  défaut si aucun planning n'est configuré).
+- **2.3 — Cycle de vie.** `Commande::TRANSITIONS` est complet : `en_attente → confirmee|refusee|annulee`,
+  `confirmee → terminee|no_show|annulee`. Les statuts `refusee` et `no_show` existent désormais
+  (`Libelle` les affiche : « Refusée », « Client absent »). Le prestataire dispose des cinq actions
+  (`Confirmer`, `Refuser`, `Annuler`, `Prestation terminée`, `Client absent`) ; le serveur reste
+  seul juge des transitions (409 si la transition n'est pas autorisée). L'interface ne construit
+  plus ses propres boutons : elle utilise la liste `actions` envoyée par le serveur.
+- **2.4 — Annulation / reprogrammation.** Deux routes client (`PATCH /client/commandes/{id}/annuler`
+  et `/reprogrammer`) autorisées par `CommandePolicy::cancel()` / `::reschedule()`, qui vérifient
+  que l'utilisateur est bien le client de la commande et que la prestation n'a pas eu lieu.
+  La reprogrammation repasse par `ReservationBooking::reprogrammer()` : le planning et le créneau
+  sont donc contrôlés exactement comme à la réservation initiale.
+- **2.5 / 2.11 — Commission.** `ReservationBooking` fige `taux_commission` et calcule
+  `commission_plateforme` à la réservation ; `PaiementController::store()` utilise le taux **figé
+  sur la commande** (et non le taux global du moment) : un changement de taux ne réécrit plus
+  l'historique financier. Le taux global est stocké sous une forme numérique canonique
+  (`Setting::numericFor()` : « 7.5 », « 5 », « 12.25 »).
+- **2.6 — Index.** `2026_11_18_100000_add_performance_indexes.php` crée les index de
+  `docs/DATABASE.md` §3, dont **l'index unique sur `paiements.commande_id`** : une commande ne
+  peut porter qu'un seul paiement (double garantie avec le contrôle applicatif du chantier 1).
+  La migration est idempotente (un index déjà présent n'est pas recréé) et vérifie l'existence
+  des colonnes avant de créer l'index.
+- **2.7 — Pagination.** Listes paginées à 10 éléments : commandes du client, paiements (client et
+  prestataire), avis publiés (10 par page) et commandes à évaluer (5 par page, paramètre
+  `avis_page` séparé). Les compteurs affichés dans les pages prestataire ne portent plus sur la
+  page courante mais sur l'ensemble des lignes.
+- **2.8 — Compteurs.** Le nombre de rendez-vous à venir du tableau de bord prestataire est
+  calculé par une requête dédiée, et non plus par `count()` sur une collection tronquée à 5.
+- **2.9 — Expiration des abonnements.** Nouvelle commande `karimcut:expire-abonnements`, planifiée
+  chaque jour à 00 h 15 (`routes/console.php`, `withoutOverlapping()`). Elle ne touche que les
+  abonnements « actifs » dont `fin` est passée. Le compteur « actifs » du Super Admin exclut en
+  outre les abonnements échus, même si la tâche n'est pas encore passée.
+- **2.13 — Contraintes CHECK.** `2026_11_18_110000_add_check_constraints.php` ajoute
+  `chk_users_role`, `chk_commandes_statut`, `chk_paiements_statut` et `chk_abonnements_statut`.
+  SQLite ne permettant pas d'ajouter une contrainte CHECK à une table existante, la migration
+  s'applique au SGBD MySQL/MariaDB uniquement (la base de test SQLite s'en passe) ; une contrainte
+  n'est ajoutée que si les données existantes la respectent — **aucune donnée n'est modifiée ni
+  supprimée**.
+- **2.14 — Quotas.** `config/abonnements.php` décrit désormais les limites de chaque offre
+  (`limites.prestations`) ; `App\Support\PlanLimites` détermine l'offre en cours du professionnel
+  (seule une offre « active » et non échue compte : une demande en attente de validation ne donne
+  pas accès aux quotas payants) et `PrestataireDashboardController::storeService()` refuse la
+  6ᵉ prestation sur l'offre gratuite (5 prestations maximum), comme l'annonce l'interface.
+
+> ⚠️ **Migrations du chantier appliquées sur la base de développement** (`php artisan migrate`) :
+> elles sont additives (3 colonnes + 1 FK sur `commandes`, 20 index, 4 contraintes CHECK). Aucune
+> donnée n'a été supprimée ni modifiée.
+
 
 ---
 

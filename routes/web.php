@@ -59,6 +59,11 @@ Route::middleware(['auth', 'role:client'])->prefix('client')->name('client.')->g
     Route::post('/commandes/{commande}/messages', [MessagerieController::class, 'store'])
         ->middleware('throttle:20,1')
         ->name('messagerie.store');
+    // Annulation et reprogrammation d'une reservation par le client.
+    Route::patch('/commandes/{commande}/annuler', [ClientDashboardController::class, 'cancelReservation'])
+        ->name('commandes.annuler');
+    Route::patch('/commandes/{commande}/reprogrammer', [ClientDashboardController::class, 'rescheduleReservation'])
+        ->name('commandes.reprogrammer');
     Route::get('/messagerie', [MessagerieController::class, 'clientIndex'])->name('messagerie');
     Route::get('/prestataires/{prestataire}/reserver', [ClientDashboardController::class, 'createReservation'])->name('prestataire.reserver');
     Route::post('/prestataires/{prestataire}/reserver', [ClientDashboardController::class, 'storeReservation'])

@@ -17,40 +17,64 @@ class Commande extends Model
 
     /**
      * Statuts possibles d'une commande.
-     *
+     */
+    public const STATUT_EN_ATTENTE = 'en_attente';
+    public const STATUT_CONFIRMEE = 'confirmee';
+    public const STATUT_REFUSEE = 'refusee';
+    public const STATUT_ANNULEE = 'annulee';
+    public const STATUT_TERMINEE = 'terminee';
+    public const STATUT_NO_SHOW = 'no_show';
+
+    /**
      * @var list<string>
      */
     public const STATUTS = [
-        'en_attente',
-        'confirmee',
-        'annulee',
-        'terminee',
+        self::STATUT_EN_ATTENTE,
+        self::STATUT_CONFIRMEE,
+        self::STATUT_REFUSEE,
+        self::STATUT_ANNULEE,
+        self::STATUT_TERMINEE,
+        self::STATUT_NO_SHOW,
     ];
 
     /**
      * Transitions de statut autorisees.
      *
      * Toute ecriture de statut passe par cette table : une commande
-     * annulee ou terminee ne peut plus changer d'etat.
+     * annulee, refusee ou terminee ne peut plus changer d'etat.
      *
      * @var array<string, list<string>>
      */
     public const TRANSITIONS = [
-        'en_attente' => ['confirmee', 'annulee'],
-        'confirmee' => ['terminee', 'annulee'],
-        'terminee' => [],
-        'annulee' => [],
+        self::STATUT_EN_ATTENTE => [
+            self::STATUT_CONFIRMEE,
+            self::STATUT_REFUSEE,
+            self::STATUT_ANNULEE,
+        ],
+        self::STATUT_CONFIRMEE => [
+            self::STATUT_TERMINEE,
+            self::STATUT_NO_SHOW,
+            self::STATUT_ANNULEE,
+        ],
+        self::STATUT_REFUSEE => [],
+        self::STATUT_ANNULEE => [],
+        self::STATUT_TERMINEE => [],
+        self::STATUT_NO_SHOW => [],
     ];
 
     /**
      * La commande peut-elle recevoir un paiement ?
      *
-     * Une commande annulee n'est plus payable : le statut « annulee » ne doit
-     * jamais etre ecrase par un enregistrement de paiement.
+     * Une commande annulee ou refusee n'est plus payable : ces statuts ne
+     * doivent jamais etre ecrases par un enregistrement de paiement.
      */
     public function peutEtrePayee(): bool
     {
-        return $this->statut !== 'annulee';
+        return in_array($this->statut, [
+            self::STATUT_EN_ATTENTE,
+            self::STATUT_CONFIRMEE,
+            self::STATUT_TERMINEE,
+        ], true);
     }
 
     /**
@@ -61,16 +85,29 @@ class Commande extends Model
         return in_array($nouveauStatut, self::TRANSITIONS[$this->statut] ?? [], true);
     }
 
+    /**
+     * Statuts vers lesquels la commande peut encore evoluer.
+     *
+     * @return list<string>
+     */
+    public function statutsAutorises(): array
+    {
+        return self::TRANSITIONS[$this->statut] ?? [];
+    }
+
     protected $fillable = [
         'client_id',
         'prestataire_id',
+        'service_id',
         'nom_service',
+        'duree_minutes',
         'lieu_prestation',
         'adresse_rendez_vous',
         'montant',
         'frais_deplacement',
         'montant_total',
         'commission_plateforme',
+        'taux_commission',
         'date_rendez_vous',
         'statut',
     ];
@@ -80,7 +117,9 @@ class Commande extends Model
         'frais_deplacement' => 'decimal:2',
         'montant_total' => 'decimal:2',
         'commission_plateforme' => 'decimal:2',
+        'taux_commission' => 'decimal:2',
         'date_rendez_vous' => 'datetime',
+        'duree_minutes' => 'integer',
     ];
 
     public function client(): BelongsTo
@@ -91,6 +130,15 @@ class Commande extends Model
     public function prestataire(): BelongsTo
     {
         return $this->belongsTo(User::class, 'prestataire_id');
+    }
+
+    /**
+     * Prestation reservee (nullable : les commandes anterieures a la
+     * reservation du service n'ont pas de service rattache).
+     */
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(Service::class);
     }
 
     public function messages(): HasMany

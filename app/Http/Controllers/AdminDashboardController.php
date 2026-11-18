@@ -39,7 +39,7 @@ class AdminDashboardController extends Controller
                 [
                     'label' => 'Chiffre d’affaires encaissé',
                     'value' => CurrencyFormatter::format(
-                        (int) Paiement::where('statut', 'payé')->sum('montant')
+                        (int) Paiement::whereIn('statut', Paiement::STATUTS_PAYES)->sum('montant')
                     ),
                 ],
                 [
@@ -102,9 +102,9 @@ class AdminDashboardController extends Controller
         return Inertia::render('Admin/Commandes', [
             'summary' => [
                 ['label' => 'Réservations aujourd’hui', 'value' => (string) Commande::whereDate('date_rendez_vous', Carbon::today())->count()],
-                ['label' => 'Confirmées', 'value' => (string) Commande::where('statut', 'confirmee')->count()],
-                ['label' => 'En attente', 'value' => (string) Commande::where('statut', 'en_attente')->count()],
-                ['label' => 'Annulées', 'value' => (string) Commande::where('statut', 'annulee')->count()],
+                ['label' => 'Confirmées', 'value' => (string) Commande::where('statut', Commande::STATUT_CONFIRMEE)->count()],
+                ['label' => 'En attente', 'value' => (string) Commande::where('statut', Commande::STATUT_EN_ATTENTE)->count()],
+                ['label' => 'Annulées', 'value' => (string) Commande::where('statut', Commande::STATUT_ANNULEE)->count()],
                 ['label' => 'Total reservations', 'value' => (string) Commande::count()],
             ],
             'commandes' => $commandes->map(fn (Commande $commande) => [

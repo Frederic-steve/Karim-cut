@@ -9,6 +9,7 @@ use App\Support\CurrencyFormatter;
 use App\Support\Libelle;
 use App\Support\NoteAvis;
 use App\Support\PrestataireFiche;
+use App\Support\ReservationBooking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -255,26 +256,21 @@ class ClientDashboardController extends Controller
                 ->withErrors(['service_id' => 'Ce professionnel ne propose pas de rendez-vous à domicile.'])
                 ->withInput();
         }
-        $montant = (int) round((float) $service->prix);
-        $frais = (int) ($validated['frais_deplacement'] ?? 0);
 
-        // Le montant total est recalcule par le serveur : seul le prix de la
-        // prestation et les frais plafonnes le determinent.
-        $montantTotal = $montant + $frais;
-
-        $commande = Commande::create([
-            'client_id' => Auth::id(),
-            'prestataire_id' => $prestataire->id,
-            'nom_service' => $service->nom_service,
-            'lieu_prestation' => $service->type_service,
-            'adresse_rendez_vous' => $service->type_service === 'domicile' ? $validated['adresse_rendez_vous'] : null,
-            'montant' => $montant,
-            'frais_deplacement' => $frais,
-            'montant_total' => $montantTotal,
-            'commission_plateforme' => 0,
-            'date_rendez_vous' => $request->input('date_rendez_vous'),
-            'statut' => 'en_attente',
-        ]);
+        // Reservation : planning, creneau, montant et commission sont valides
+        // par le serveur (voir App\Support\ReservationBooking).
+        $commande = ReservationBooking::reserver(
+            client: Auth::user(),
+            prestataire: $prestataire,
+            service: $service,
+            dateRendezVous: (string) $validated['date_rendez_vous'],
+            options: [
+                'frais_deplacement' => (int) ($validated['frais_deplacement'] ?? 0),
+                'adresse_rendez_vous' => $service->type_service === 'domicile'
+                    ? $validated['adresse_rendez_vous']
+                    : null,
+            ],
+        );
 
         // Le professionnel est prévenu de la demande (notification en base,
         // visible dans la cloche de la barre supérieure).
@@ -288,25 +284,73 @@ class ClientDashboardController extends Controller
         return redirect()->route('client.commandes')->with('success', 'Votre réservation a bien été enregistrée.');
     }
 
+    /**
+     * Annule une reservation.
+     *
+     * Le client peut annuler tant que la prestation n'a pas eu lieu.
+     */
+    public function cancelReservation(Commande $commande): RedirectResponse
+    {
+        $this->authorize('cancel', $commande);
+
+        if (! $commande->transitionAutorisee(Commande::STATUT_ANNULEE)) {
+            return back()->with('error', 'Cette réservation ne peut plus être annulée.');
+        }
+
+        $commande->update(['statut' => Commande::STATUT_ANNULEE]);
+
+        return back()->with('success', 'Votre réservation a bien été annulée.');
+    }
+
+    /**
+     * Reprogramme une reservation.
+     *
+     * Meme controle de planning et de creneau qu'a la reservation initiale.
+     */
+    public function rescheduleReservation(Request $request, Commande $commande): RedirectResponse
+    {
+        $this->authorize('reschedule', $commande);
+
+        $validated = $request->validate([
+            'date_rendez_vous' => ['required', 'date', 'after_or_equal:today'],
+        ]);
+
+        ReservationBooking::reprogrammer($commande, (string) $validated['date_rendez_vous']);
+
+        return back()->with('success', 'Votre réservation a bien été reprogrammée.');
+    }
+
     public function commandes(): Response
     {
         $commandes = Commande::where('client_id', Auth::id())
             ->with('prestataire.prestataireProfile')
             ->latest()
-            ->get();
+            ->paginate(10)
+            ->withQueryString()
+            ->through(function (Commande $commande) {
+                $annulable = in_array($commande->statut, [
+                    Commande::STATUT_EN_ATTENTE,
+                    Commande::STATUT_CONFIRMEE,
+                ], true);
 
-        return Inertia::render('Client/Commandes', [
-            'commandes' => $commandes->map(function ($commande) {
                 return [
                     'id' => $commande->id,
                     'prestataire' => $commande->prestataire?->prestataireProfile?->nom_salon ?? $commande->prestataire?->name ?? 'Prestataire',
                     'service' => $commande->nom_service ?? 'Service',
                     'date' => Libelle::dateHeure($commande->date_rendez_vous),
+                    'date_iso' => $commande->date_rendez_vous?->format('Y-m-d'),
                     'statut' => $commande->statut,
                     'statut_libelle' => Libelle::statutCommande($commande->statut),
                     'montant' => CurrencyFormatter::format($commande->montant_total),
+                    // Le client peut annuler ou reprogrammer tant que la
+                    // prestation n'a pas eu lieu.
+                    'annulable' => $annulable,
+                    'reprogrammable' => $annulable,
                 ];
-            })->all(),
+            });
+
+        return Inertia::render('Client/Commandes', [
+            'commandes' => $commandes,
         ]);
     }
 

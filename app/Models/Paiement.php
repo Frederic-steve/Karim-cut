@@ -44,6 +44,36 @@ class Paiement extends Model
      */
     public const STATUT_EN_ATTENTE = 'en_attente';
 
+    /**
+     * Statuts ecrits par l'application.
+     *
+     * @var list<string>
+     */
+    public const STATUTS = [
+        self::STATUT_EN_ATTENTE,
+        self::STATUT_PAYE,
+    ];
+
+    /**
+     * Variantes historiques rencontrees en base (« payé », « paye », « paid »).
+     *
+     * Les anciennes versions de l'application ecrivaient le statut du
+     * paiement depuis le navigateur : la base contient donc des libelles
+     * parasites. Ils sont acceptes **en lecture** pour ne pas reecrire
+     * l'historique, mais plus aucun code n'ecrit ces variantes.
+     *
+     * @var list<string>
+     */
+    public const STATUTS_PAYES = ['payé', 'paye', 'paid'];
+
+    /**
+     * Le paiement a-t-il ete encaisse ?
+     */
+    public function estEncaisse(): bool
+    {
+        return in_array($this->statut, self::STATUTS_PAYES, true);
+    }
+
     protected $fillable = [
         'commande_id',
         'client_id',

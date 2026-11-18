@@ -20,10 +20,15 @@ class SuperAdminAbonnementController extends Controller
 
         return Inertia::render('SuperAdmin/Abonnements', [
             'summary' => [
-                'pending' => (clone $query)->where('statut', 'en_attente')->count(),
-                'active' => (clone $query)->where('statut', 'actif')->count(),
+                'pending' => (clone $query)->where('statut', Abonnement::STATUT_EN_ATTENTE)->count(),
+                // Un abonnement dont la date de fin est passee n'est plus actif,
+                // meme si la tache d'expiration n'est pas encore passee.
+                'active' => (clone $query)
+                    ->where('statut', Abonnement::STATUT_ACTIF)
+                    ->where(fn ($active) => $active->whereNull('fin')->orWhere('fin', '>', now()))
+                    ->count(),
                 'monthly_revenue' => CurrencyFormatter::format(
-                    (clone $query)->where('statut', 'actif')->where('offre', '!=', 'free')
+                    (clone $query)->where('statut', Abonnement::STATUT_ACTIF)->where('offre', '!=', 'free')
                         ->where(fn ($active) => $active->whereNull('fin')->orWhere('fin', '>', now()))
                         ->sum('montant')
                 ),
@@ -45,7 +50,7 @@ class SuperAdminAbonnementController extends Controller
                     'moyen_paiement' => str_replace('_', ' ', $abonnement->moyen_paiement ?? '—'),
                     'reference' => $abonnement->reference_paiement ?? '—',
                     'date' => $abonnement->created_at?->format('d/m/Y H:i'),
-                    'modifiable' => $abonnement->statut === 'en_attente',
+                    'modifiable' => $abonnement->statut === Abonnement::STATUT_EN_ATTENTE,
                 ])
                 ->all(),
         ]);
@@ -59,13 +64,13 @@ class SuperAdminAbonnementController extends Controller
 
         DB::transaction(function () use ($abonnement, $validated): void {
             $abonnement = Abonnement::query()->whereKey($abonnement->id)->lockForUpdate()->firstOrFail();
-            abort_unless($abonnement->statut === 'en_attente', 409);
+            abort_unless($abonnement->statut === Abonnement::STATUT_EN_ATTENTE, 409);
 
             if ($validated['statut'] === 'actif') {
                 Abonnement::query()
                     ->where('prestataire_id', $abonnement->prestataire_id)
-                    ->where('statut', 'actif')
-                    ->update(['statut' => 'expire', 'fin' => now()]);
+                    ->where('statut', Abonnement::STATUT_ACTIF)
+                    ->update(['statut' => Abonnement::STATUT_EXPIRE, 'fin' => now()]);
             }
 
             $startsAt = $validated['statut'] === 'actif' ? now() : null;

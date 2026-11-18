@@ -1,7 +1,8 @@
 # Fonctionnalités — KARIM-CUT
 
-> État réel au 16/11/2026. Une fonctionnalité n'est listée comme **opérationnelle** que si elle a été
-> exécutée et vérifiée. Les points « ⚠️ » signalent un état partiel ou un défaut connu.
+> État réel au 18/11/2026 (chantier 2 — fiabilité fonctionnelle terminé). Une fonctionnalité n'est
+> listée comme **opérationnelle** que si elle a été exécutée et vérifiée. Les points « ⚠️ » signalent
+> un état partiel ou un défaut connu.
 
 ## Légende
 
@@ -65,39 +66,51 @@ confirmation de mot de passe, vérification de l'email.
 - CRUD complet côté prestataire (`/prestataire/services`) : nom, description, prix, durée, type
   (`salon` / `domicile`).
 - ⚠️ Pas de catégories, pas de variantes de prestation, pas de rattachement à un employé.
-- ⚠️ **Les quotas des plans d'abonnement ne sont pas appliqués** : le plan FREE annonce « jusqu'à 5
-  prestations » (`config/abonnements.php`) mais `storeService` ne vérifie aucun quota.
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — **les quotas des plans sont appliqués** : l'offre
+  gratuite limite à **5 prestations** (`App\Support\PlanLimites`, valeurs dans
+  `config/abonnements.php` → `limites`). Au-delà, la création est refusée avec un message
+  invitant à souscrire une offre supérieure. Vérifié par
+  `tests/Feature/ReservationReliabilityTest.php`.
 
 ## 6. Disponibilités / planning (spec §9) ⚠️
 
 - Planning hebdomadaire par jour (`jour_semaine`, `ouvert`, `heure_debut`, `heure_fin`),
   contrainte d'unicité `(prestataire_id, jour_semaine)`.
 - ⚠️ Granularité hebdomadaire uniquement : pas de dates précises, pas de congés, pas de créneaux d'occupation.
-- ⚠️ **Le planning n'est jamais lu au moment de réserver** : il est purement décoratif.
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — **le planning est lu au moment de réserver** :
+  `App\Support\ReservationPlanning` détermine si le jour est ouvert et la fenêtre d'ouverture ;
+  une réservation sur un jour fermé est refusée.
+- ⚠️ La capacité de la journée est modélisée en **durée occupée** (minutes déjà réservées + durée
+  demandée ≤ fenêtre d'ouverture) : il n'y a pas encore de créneaux horodatés ni de sélecteur
+  d'heure dans l'interface.
 
-## 7. Réservation (spec §13, §14) ⚠️
+## 7. Réservation (spec §13, §14) ✅ (chantier 2)
 
 - Parcours client : recherche → fiche → formulaire (lieu de prestation, adresse, frais de
   déplacement) → création de commande.
 - ✅ **Corrigé le 18/11/2026 (chantier 1)** — les frais de déplacement sont **plafonnés** à
   1 000 000 FCFA et le `montant_total` est **recalculé côté serveur** (`montant + frais`) : la valeur
   envoyée par le navigateur est ignorée.
-- Le prestataire peut confirmer ou refuser une demande (`en_attente` → `confirmee` / `annulee`),
-  avec une garde de concurrence correcte (`abort_unless($commande->statut === 'en_attente', 409)`).
-- ⚠️ **Aucune détection de conflit de créneau** (§14) : aucun contrôle de chevauchement avec les
-  réservations existantes, aucune transaction, aucun verrou. Deux clients peuvent réserver le même créneau.
-- ⚠️ **Le planning du prestataire n'est jamais lu au moment de réserver** : un client peut réserver un
-  jour où le salon est fermé.
-- ⚠️ **Pas de choix d'heure ni d'employé** (§13) : le formulaire ne demande qu'une date.
-- ⚠️ `service_id` est validé mais **jamais enregistré** sur la commande (seul `nom_service` est stocké
-  en texte) → impossible de recalculer le montant côté serveur ni de mesurer la durée d'un créneau.
-- ⚠️ **Le cycle de statuts est rompu** (§15) : aucun chemin ne mène à `terminee` — le prestataire ne
-  peut pas marquer une prestation comme terminée. `no_show` et `refusee` n'existent pas.
-- ⚠️ **Le client ne peut ni annuler ni reprogrammer** sa commande (§10) : aucune route client pour ça.
-- ⚠️ La commande est créée avec `commission_plateforme` en dur à `0`, alors que le paiement recalcule
-  la commission → les deux montants divergent.
-- ⚠️ Le compteur « Réservations » du dashboard client plafonne à 4 (la requête fait `take(4)` puis
-  `count()`) et affiche donc un total faux.
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — **détection des conflits** : la réservation passe par
+  `App\Support\ReservationBooking` (transaction + verrou sur la fiche du professionnel). Le jour
+  doit être **ouvert** et la journée ne doit pas être **complète**. Deux réservations concurrentes
+  sur la même journée ne peuvent pas dépasser la fenêtre d'ouverture.
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — **cycle de vie complet** (§15) : le prestataire peut
+  confirmer, refuser, annuler, marquer la prestation **terminée** ou le client **absent**. Les
+  transitions sont formalisées dans `Commande::TRANSITIONS` ; une transition non autorisée répond
+  **409**.
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — **le client peut annuler et reprogrammer** sa
+  commande (§10) : deux routes dédiées (`commandes.annuler`, `commandes.reprogrammer`) autorisées par
+  `CommandePolicy` (sa propre commande, et seulement tant que la prestation n'a pas eu lieu). La
+  reprogrammation applique **les mêmes** règles de planning que la création.
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — la commande porte désormais **`service_id`** (clé
+  étrangère), **`duree_minutes`** et **`taux_commission`** : la prestation et sa durée sont figées,
+  et le montant et la commission sont calculés **par le serveur** (plus de divergence entre
+  `commandes.commission_plateforme` et le paiement).
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — la liste des commandes du client est **paginée**
+  (10 par page) et le compteur du tableau de bord n'est plus tronqué.
+- ⚠️ **Pas de choix d'heure ni d'employé** (§13) : le formulaire ne demande qu'une date. La règle
+  appliquée est la capacité de la journée, pas un créneau horaire précis.
 
 ## 8. Paiements (spec §19, §20) ⚠️
 
@@ -115,8 +128,15 @@ confirmation de mot de passe, vérification de l'email.
 - ✅ **Corrigé le 18/11/2026 (chantier 1)** — le statut de la commande n'est plus écrasé sans
   vérifier la transition : une commande annulée n'est pas payable (`Commande::peutEtrePayee()`), et
   les transitions autorisées sont formalisées dans `Commande::TRANSITIONS`.
-- ⚠️ La commission est recalculée à chaque paiement depuis le taux global courant → un changement de
-  taux réécrit l'historique financier. **Chantier 2** (figer la commission sur la commande).
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — la commission utilise le **taux figé sur la commande**
+  (`commandes.taux_commission`) : un changement du taux global ne réécrit plus l'historique
+  financier.
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — **une commande ne peut porter qu'un seul paiement** :
+  garantie par un **index unique** sur `paiements.commande_id` (au niveau du SGBD, en plus de la
+  vérification applicative).
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — les listes de paiements (client et professionnel) sont
+  **paginées** (10 par page) et les statistiques du professionnel portent sur **l'ensemble** des
+  paiements, pas sur la page affichée.
 - ⚠️ Pas d'intégration réelle à un PSP (Mobile Money / Stripe) : l'enregistrement est déclaratif.
 - ⚠️ Pas de portefeuille, pas de retrait, pas de journal des opérations (spec §29, §30, §31).
 
@@ -135,6 +155,8 @@ confirmation de mot de passe, vérification de l'email.
 - ✅ **La note moyenne est calculée** (`App\Support\NoteAvis::pourPrestataire()`) — la valeur « 4,9 »
   codée en dur a été supprimée le 17/11/2026 ; la fiche publique affiche la moyenne réelle et les
   10 derniers avis.
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — les listes d'avis sont **paginées** (10 par page) et
+  les commandes évaluables sont paginées à part (5 par page, paramètre `avis_page`).
 
 ## 10. Messagerie (spec — messagerie liée aux commandes) ✅
 
@@ -176,8 +198,10 @@ confirmation de mot de passe, vérification de l'email.
 - ⚠️ Le panneau de notifications du dashboard client reste vide : `Client/Dashboard.vue` déclare
   `defineProps({ stats, commandes, prestataires })` mais lit `props.notifications`, qui n'est donc
   jamais défini, alors que le contrôleur envoie bien la donnée (`ClientDashboardController.php:80`).
-- ⚠️ Notifications encore manquantes : rappel de rendez-vous, annulation par le client, abonnement
-  en cours d'expiration, notation du professionnel côté client.
+- ⚠️ Notifications encore manquantes : rappel de rendez-vous, abonnement en cours d'expiration,
+  notation du professionnel côté client. (L'annulation par le client a été ajoutée le 18/11/2026 —
+  `ReservationStatusNotification` couvre désormais les statuts `refusee`, `annulee`, `terminee` et
+  `no_show`.)
 - ⚠️ Pas de diffusion programmée, pas d'intégration WhatsApp (spec §39).
 
 ## 12. Dashboards (spec §35, §36, §37) ⚠️
@@ -189,9 +213,12 @@ confirmation de mot de passe, vérification de l'email.
 - Dashboard client : réservations, notifications, avis, dernière activité.
 - ✅ **Le dashboard Admin n'est plus en données codées en dur** (`147` prestataires, `640` commandes,
   `2 440 000 FCFA`) : ces agrégats sont calculés depuis la base (correction du 17/11/2026).
-- ⚠️ Le compteur « abonnements actifs » du Super Admin compte les abonnements **expirés** comme actifs
-  (aucune tâche planifiée d'expiration, aucun filtre sur `fin`).
-- ⚠️ Les compteurs du dashboard client plafonnent à 4 (`take(4)` puis `count()`).
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — le compteur « abonnements actifs » du Super Admin
+  **exclut les abonnements échus** (filtre sur `fin`), même si la tâche planifiée d'expiration n'est
+  pas encore passée.
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — les compteurs ne sont plus calculés sur une collection
+  tronquée : le nombre de rendez-vous à venir du dashboard professionnel et les compteurs du
+  dashboard client utilisent une requête de comptage dédiée.
 
 ## 13. Abonnements professionnels (spec §22) ✅
 
@@ -202,18 +229,26 @@ confirmation de mot de passe, vérification de l'email.
   vraie protection contre la double validation. **C'est le modèle à reproduire ailleurs.**
 - ⚠️ La souscription en double reste possible : les garde-fous d'`AbonnementController::store` utilisent
   des `exists()` **sans verrou** → deux souscriptions simultanées passent toutes deux.
-- ⚠️ Aucune tâche planifiée d'expiration : le statut `expire` n'est écrit que lors d'une activation
-  concurrente ; un abonnement dont `fin` est passé reste `actif` en base.
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — **expiration automatique** : la commande
+  `karimcut:expire-abonnements` (planifiée chaque jour à 00 h 15 dans `routes/console.php`) passe en
+  `expire` les abonnements dont la date de fin est passée. En plus, les compteurs « actifs »
+  excluent les abonnements échus même si la tâche n'a pas encore tourné.
 - ⚠️ La commission n'est pas différenciée selon le plan (spec §21).
-- ⚠️ Les quotas des plans ne sont pas appliqués.
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — **les quotas des plans sont appliqués** (offre gratuite :
+  5 prestations maximum).
 
 ## 14. Commission plateforme (spec §21) ⚠️
 
 - Taux global stocké dans `settings` (clé `commission_plateforme`, colonne `key` unique), modifiable par
   le Super Admin, appliqué au calcul du montant net. Défaut 5 %.
-- ⚠️ Stocké en texte formaté (`"5.00"`) au lieu d'une valeur numérique.
-- ⚠️ Recalculée à chaque paiement → réécriture de l'historique financier.
-- ⚠️ `commandes.commission_plateforme` est écrit en dur à `0` à la réservation → divergence avec le paiement.
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — le taux est stocké sous une **forme numérique canonique**
+  (« 7.5 », « 5 », « 12.25 ») et relu par `Setting::numericFor()` ; plus de chaîne formatée ambiguë.
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — **le taux est figé sur la commande** au moment de la
+  réservation (`commandes.taux_commission`) : un changement du taux global ne réécrit plus
+  l'historique financier.
+- ✅ **Corrigé le 18/11/2026 (chantier 2)** — `commandes.commission_plateforme` et
+  `commandes.montant_total` sont calculés **par le serveur** à la réservation : plus de divergence
+  entre la commande et le paiement.
 - ⚠️ Seule la commission **globale** existe : pas de commission par professionnel, par catégorie,
   par abonnement ni par campagne (spec §21).
 
@@ -237,7 +272,7 @@ confirmation de mot de passe, vérification de l'email.
 | Villes / quartiers référencés | §32 | chaînes libres |
 | RBAC granulaire (permissions) | §18 | un simple champ `role` |
 | Galerie de modèles de coiffure consultable | §12 | absent (seule la vitrine du salon existe) |
-| Annulation / reprogrammation par le client | §10 | absent |
+| Annulation / reprogrammation par le client | §10 | ✅ **présent depuis le 18/11/2026** (chantier 2) |
 
 ## 16. Interface et expérience utilisateur ✅ (refonte du 17/11/2026)
 

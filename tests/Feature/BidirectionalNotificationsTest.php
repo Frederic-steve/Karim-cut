@@ -110,7 +110,7 @@ class BidirectionalNotificationsTest extends TestCase
         $commande = $this->reserver($client, $prestataire);
 
         $this->actingAs($prestataire)
-            ->patch(route('prestataire.commandes.update', $commande), ['statut' => 'annulee'])
+            ->patch(route('prestataire.commandes.update', $commande), ['statut' => 'refusee'])
             ->assertRedirect();
 
         $notifications = $this->notificationsOfType($client, 'reservation');

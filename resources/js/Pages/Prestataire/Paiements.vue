@@ -9,16 +9,17 @@ import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcPagination from '@/Components/KcPagination.vue';
 import KcStat from '@/Components/KcStat.vue';
 import KcTable from '@/Components/KcTable.vue';
 
 const props = defineProps({
     stats: Array,
-    paiements: Array,
+    paiements: Object,
 });
 
 const statistiques = computed(() => props.stats ?? []);
-const reglements = computed(() => props.paiements ?? []);
+const reglements = computed(() => props.paiements?.data ?? []);
 
 const STATUT_LABELS = {
     paye: 'Payé',
@@ -206,6 +207,11 @@ function montantLabel(montant) {
                                 </p>
                             </article>
                         </div>
+
+                        <KcPagination
+                            class="mt-8"
+                            :paginator="props.paiements"
+                        />
                     </template>
 
                     <KcEmptyState

@@ -62,7 +62,9 @@ class Libelle
         return match ($statut) {
             'en_attente' => 'En attente',
             'confirmee' => 'Confirmée',
+            'refusee' => 'Refusée',
             'terminee' => 'Terminée',
+            'no_show' => 'Client absent',
             'annulee' => 'Annulée',
             default => 'En attente',
         };
@@ -76,8 +78,10 @@ class Libelle
         return match ($statut) {
             'en_attente' => 'amber',
             'confirmee' => 'emerald',
+            'refusee' => 'rose',
             'terminee' => 'stone',
-            'annulee' => 'rose',
+            'no_show' => 'rose',
+            'annulee' => 'stone',
             default => 'stone',
         };
     }

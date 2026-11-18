@@ -90,18 +90,26 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 | id | bigint unsigned PK | non | auto |
 | client_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
 | prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
+| service_id | bigint unsigned FK→services | oui | ON DELETE SET NULL — **ajouté le 18/11/2026** |
 | nom_service | varchar(255) | oui | — |
+| duree_minutes | int unsigned | oui | **ajouté le 18/11/2026** (durée figée au moment de la réservation) |
 | lieu_prestation | varchar(255) | non | `salon` (`salon`/`domicile`) |
 | adresse_rendez_vous | text | oui | — |
 | montant | decimal(10,2) | non | — |
 | frais_deplacement | decimal(10,2) | non | 0.00 |
 | montant_total | decimal(10,2) | non | — |
 | commission_plateforme | decimal(10,2) | non | 0.00 |
+| taux_commission | decimal(5,2) | oui | **ajouté le 18/11/2026** — taux **figé** au moment de la réservation |
 | date_rendez_vous | datetime | non | — |
 | statut | varchar(255) | non | `en_attente` |
 | created_at / updated_at | timestamp | oui | — |
 
-Cycle de statut (spec §15) : `en_attente` → `confirmee` → `en_cours` → `terminee` ; `annulee` / `refusee` en branches parallèles.
+Cycle de statut (spec §15) : `en_attente` → `confirmee` → `terminee` (ou `no_show`) ;
+`annulee` / `refusee` en branches parallèles. Les transitions autorisées sont décrites par
+`Commande::TRANSITIONS` et contrôlées côté serveur (409 sinon).
+
+> `taux_commission` est **nullable** pour les commandes antérieures au 18/11/2026 : le paiement
+> utilise alors le taux global du moment. Une commande nouvelle l'a toujours renseigné.
 
 ### `paiements`
 | Colonne | Type | Null | Défaut |
@@ -143,42 +151,71 @@ Table standard Laravel : `id` uuid PK, `type`, `notifiable_type`/`notifiable_id`
 ## 2. Tables framework
 `password_reset_tokens`, `sessions` (user_id indexé **sans** FK), `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `telescope_entries`, `telescope_entries_tags`, `telescope_monitoring`, `migrations`.
 
-## 3. Index manquants (à créer)
+## 3. Index — ✅ créés le 18/11/2026 (chantier 2)
 
-| Table | Index recommandé | Motif |
+Migration `2026_11_18_100000_add_performance_indexes.php` — **20 index** ajoutés à la base de
+développement. La migration est idempotente : un index déjà présent (vérifié via
+`Schema::hasIndex()`) n'est pas recréé, et une colonne absente fait ignorer l'index.
+
+| Table | Index | Motif |
 |---|---|---|
-| users | `(role)`, `(actif)` | filtres de recherche et middleware |
-| users | `(created_at)` | tri `latest()` de la recherche |
-| commandes | `(prestataire_id, statut, date_rendez_vous)` | planning prestataire |
-| commandes | `(client_id, created_at)` | historique client |
-| commandes | `(date_rendez_vous)` | détection de conflits |
-| paiements | `(client_id)`, `(prestataire_id, statut)` | listes de paiement |
-| paiements | **unique `(commande_id)`** | empêche le double paiement |
+| users | `(role)`, `(actif)`, `(created_at)` | filtres de recherche et middleware, tri `latest()` |
+| commandes | `(prestataire_id)`, `(client_id)`, `(date_rendez_vous)`, `(statut)` | planning, historique, détection de conflits |
+| commandes | `(prestataire_id, statut, date_rendez_vous)` | planning du professionnel |
+| commandes | `(client_id, created_at)` | historique du client |
+| paiements | `(client_id)`, `(prestataire_id)`, `(statut)` | listes de paiement |
+| paiements | `(prestataire_id, statut)` | statistiques du professionnel |
+| paiements | **unique `(commande_id)`** | **une commande ne peut porter qu'un seul paiement** |
 | reviews | `(client_id)`, `(prestataire_id)` | listes d'avis |
-| messages | `(user_id, lu_le)` | compteur de non-lus |
-| services | `(prestataire_id)`, `(type_service)`, `(prix)` | filtres de recherche |
+| messages | `(user_id)`, `(user_id, lu_le)` | compteur de non-lus |
+| services | `(prestataire_id)`, `(type_service)` | filtres de recherche |
 
 > Note : sur MySQL/InnoDB un index est créé implicitement pour les clés étrangères ; ce n'est **pas** le cas sur SQLite, où la base de test s'exécute.
 
-## 4. Intégrité des montants
+> ⚠️ `php artisan migrate --pretend` **n'affiche pas** le DDL des index : en mode `pretend`,
+> `Schema::hasColumn()` renvoie `false` (la requête `information_schema` ne renvoie aucune
+> ligne), donc la migration décide qu'elle n'a rien à faire. Le DDL a été vérifié séparément avec
+> `DB::pretend(...)`, qui produit bien `alter table `users` add index `users_role_index`(`role`)`.
+
+## 4. Contraintes `CHECK` — ✅ ajoutées le 18/11/2026 (chantier 2)
+
+Migration `2026_11_18_110000_add_check_constraints.php` — **4 contraintes** au niveau du SGBD :
+
+| Contrainte | Valeurs autorisées |
+|---|---|
+| `chk_users_role` | `client`, `prestataire`, `admin`, `super_admin` |
+| `chk_commandes_statut` | `en_attente`, `confirmee`, `refusee`, `annulee`, `terminee`, `no_show` |
+| `chk_paiements_statut` | `en_attente`, `payé` |
+| `chk_abonnements_statut` | `en_attente`, `actif`, `refuse`, `expire` |
+
+- Ces contraintes **ne modifient aucune donnée** : si des lignes existantes violent la
+  nomenclature, la contrainte est **postposée** et un avertissement est journalisé.
+- **MySQL/MariaDB uniquement** : SQLite ne permet pas d'ajouter une contrainte CHECK à une table
+  existante. La base de test (SQLite) s'en passe ; les mêmes règles sont vérifiées au niveau
+  applicatif par les tests.
+
+## 5. Intégrité des montants
 
 - Devise : **XAF / FCFA, sans décimale** (`config/app.php` → `currency.decimals = 0`).
 - Les colonnes sont en `decimal(10,2)` : sur-spécifié mais sans risque. `abonnements.montant` est en `unsignedInteger` (entier), cohérent avec le XAF.
-- ⚠️ Deux règles d'arrondi divergent :
-  - `PaiementController::store()` → `(int) round($montant * ($commission / 100))`
-  - `PaiementFactory` → `round($amount * 0.05, 2)`
-  À unifier (entier) pour que les chiffres de test et de production soient comparables.
-- ⚠️ `frais_deplacement` est validé `nullable|integer|min:0` **sans plafond** : un client peut envoyer une valeur qui déborde `decimal(10,2)`.
-- ⚠️ `statut` et `reference` du paiement sont lus **directement de la requête** (`PaiementController::store()`), sans validation : un client peut s'attribuer un paiement « payé » sans payer. Le taux de commission (`Setting::valueFor`) et les montants doivent être recalculés exclusivement côté serveur.
+- ✅ Arrondi **unifié** (chantier 1 et 2) : `(int) round($montant * ($taux / 100))` côté serveur
+  (production) **et** dans `PaiementFactory` (tests) — les chiffres de test et de production sont
+  comparables.
+- ✅ `frais_deplacement` est plafonné (`FRAIS_DEPLACEMENT_MAX = 1 000 000`) et `montant_total` est
+  recalculé côté serveur (chantier 1).
+- ✅ Le taux de commission est **figé sur la commande** (`commandes.taux_commission`) au moment de
+  la réservation ; le paiement utilise ce taux et non le taux global. Une commande antérieure au
+  18/11/2026 sans taux figé utilise le taux global du moment.
 
-## 5. Entités du cahier des charges encore absentes
+## 6. Entités du cahier des charges encore absentes
 
 `employees`, `favorites`, `promotions`, `wallets`, `withdrawals`, `transactions`, `categories`, `service_variants`, `salons` (multi-salons), `loyalty_accounts`, `subscription_plans`, `galleries`, `roles`/`permissions`, `booking_status_history`, `days_off`, `availability_slots`, `cities`/`neighborhoods`.
 
 `ville` et `quartier` sont des chaînes libres, pas des entités référencées.
 
-## 6. Règles de sécurité sur la base
+## 7. Règles de sécurité sur la base
 
 - **Ne jamais** exécuter `migrate:fresh`, `migrate:reset` ou `db:wipe` sur la base de développement sans accord explicite.
-- Toujours vérifier `php artisan migrate --pretend` avant une migration sur `karim_cut_db`.
+- Toujours vérifier `php artisan migrate --pretend` avant une migration sur `karim_cut_db` (attention à la limite sur les index signalée en §3).
 - Sauvegarde recommandée : `mysqldump -u root -p karim_cut_db > karim_cut_db_YYYY-MM-DD.sql`.
+- Les migrations du chantier 2 sont **additives** : aucune donnée n'a été supprimée ni modifiée.

@@ -2,22 +2,26 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { CalendarClock, CircleCheck, MessageSquarePlus } from 'lucide-vue-next';
-import { reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcPagination from '@/Components/KcPagination.vue';
 import KcRating from '@/Components/KcRating.vue';
 import KcTextarea from '@/Components/KcTextarea.vue';
 import { noteNumerique } from '@/utils/note';
 
 const props = defineProps({
-    reviewableCommandes: Array,
-    reviews: Array,
+    reviewableCommandes: Object,
+    reviews: Object,
 });
 
 const globalError = ref(null);
+
+const commandesAReviewer = computed(() => props.reviewableCommandes?.data ?? []);
+const avisPublies = computed(() => props.reviews?.data ?? []);
 
 const reviewForms = reactive({});
 
@@ -28,14 +32,14 @@ function createForm() {
     });
 }
 
-(props.reviewableCommandes ?? []).forEach((commande) => {
+commandesAReviewer.value.forEach((commande) => {
     reviewForms[commande.id] = createForm();
 });
 
 // La liste peut evoluer apres une publication : on prepare un formulaire pour
 // chaque nouvelle commande afin que le template reste toujours valide.
 watch(
-    () => props.reviewableCommandes,
+    commandesAReviewer,
     (commandes) => {
         (commandes ?? []).forEach((commande) => {
             if (!reviewForms[commande.id]) {
@@ -117,9 +121,9 @@ function publish(commande) {
 
                 <div class="grid gap-6 lg:grid-cols-2">
                     <KcCard title="À évaluer" subtitle="Les prestations terminées qui attendent votre avis">
-                        <div v-if="props.reviewableCommandes && props.reviewableCommandes.length" class="space-y-4">
+                        <div v-if="commandesAReviewer.length" class="space-y-4">
                             <article
-                                v-for="commande in props.reviewableCommandes"
+                                v-for="commande in commandesAReviewer"
                                 :key="commande.id"
                                 class="rounded-lg border border-stone-200 p-5"
                             >
@@ -198,12 +202,19 @@ function publish(commande) {
                                 <MessageSquarePlus class="h-4 w-4" aria-hidden="true" />
                             </template>
                         </KcEmptyState>
+
+                        <KcPagination
+                            v-if="commandesAReviewer.length"
+                            class="mt-8"
+                            :paginator="props.reviewableCommandes"
+                            page-name="avis_page"
+                        />
                     </KcCard>
 
                     <KcCard title="Historique de mes avis" subtitle="Les avis que vous avez déjà publiés">
-                        <div v-if="props.reviews && props.reviews.length" class="space-y-4">
+                        <div v-if="avisPublies.length" class="space-y-4">
                             <article
-                                v-for="review in props.reviews"
+                                v-for="review in avisPublies"
                                 :key="review.id"
                                 class="rounded-lg border border-stone-200 p-5"
                             >
@@ -237,6 +248,11 @@ function publish(commande) {
                             </template>
                         </KcEmptyState>
 
+                        <KcPagination
+                            v-if="avisPublies.length"
+                            class="mt-8"
+                            :paginator="props.reviews"
+                        />
                     </KcCard>
                 </div>
             </div>

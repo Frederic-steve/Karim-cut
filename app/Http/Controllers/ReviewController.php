@@ -17,36 +17,39 @@ class ReviewController extends Controller
     {
         $user = Auth::user();
 
+        // Les commandes qui peuvent encore recevoir un avis et les avis deja
+        // publies sont pagines separement (deux listes independantes).
         $reviewableCommandes = Commande::where('client_id', $user->id)
-            ->whereIn('statut', ['terminee', 'completed', 'confirmee'])
+            // « completed » est une variante historique acceptee en lecture.
+            ->whereIn('statut', [Commande::STATUT_TERMINEE, Commande::STATUT_CONFIRMEE, 'completed'])
             ->with('prestataire.prestataireProfile')
             ->latest()
-            ->get();
+            ->paginate(5, ['*'], 'avis_page')
+            ->withQueryString()
+            ->through(fn (Commande $commande) => [
+                'id' => $commande->id,
+                'prestataire' => $commande->prestataire?->prestataireProfile?->nom_salon ?? $commande->prestataire?->name ?? 'Prestataire',
+                'service' => $commande->nom_service ?? 'Service',
+                'date' => $commande->date_rendez_vous?->format('d M Y H:i') ?? 'À planifier',
+                'can_review' => ! Review::where('commande_id', $commande->id)->exists(),
+            ]);
 
         $reviews = Review::where('client_id', $user->id)
             ->with('prestataire.prestataireProfile')
             ->latest()
-            ->get();
+            ->paginate(10)
+            ->withQueryString()
+            ->through(fn (Review $review) => [
+                'id' => $review->id,
+                'prestataire' => $review->prestataire?->prestataireProfile?->nom_salon ?? $review->prestataire?->name ?? 'Prestataire',
+                'note' => $review->note,
+                'commentaire' => $review->commentaire,
+                'date' => $review->created_at?->format('d M Y H:i') ?? 'Aujourd\'hui',
+            ]);
 
         return Inertia::render('Client/Avis', [
-            'reviewableCommandes' => $reviewableCommandes->map(function ($commande) {
-                return [
-                    'id' => $commande->id,
-                    'prestataire' => $commande->prestataire?->prestataireProfile?->nom_salon ?? $commande->prestataire?->name ?? 'Prestataire',
-                    'service' => $commande->nom_service ?? 'Service',
-                    'date' => $commande->date_rendez_vous?->format('d M Y H:i') ?? 'À planifier',
-                    'can_review' => ! Review::where('commande_id', $commande->id)->exists(),
-                ];
-            })->all(),
-            'reviews' => $reviews->map(function ($review) {
-                return [
-                    'id' => $review->id,
-                    'prestataire' => $review->prestataire?->prestataireProfile?->nom_salon ?? $review->prestataire?->name ?? 'Prestataire',
-                    'note' => $review->note,
-                    'commentaire' => $review->commentaire,
-                    'date' => $review->created_at?->format('d M Y H:i') ?? 'Aujourd\'hui',
-                ];
-            })->all(),
+            'reviewableCommandes' => $reviewableCommandes,
+            'reviews' => $reviews,
         ]);
     }
 

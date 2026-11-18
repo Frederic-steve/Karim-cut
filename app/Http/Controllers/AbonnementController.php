@@ -32,8 +32,8 @@ class AbonnementController extends Controller
             'current' => $this->formatSubscription(
                 $user->abonnements()
                     ->where(fn ($query) => $query
-                        ->where('statut', 'en_attente')
-                        ->orWhere(fn ($active) => $active->where('statut', 'actif')
+                        ->where('statut', Abonnement::STATUT_EN_ATTENTE)
+                        ->orWhere(fn ($active) => $active->where('statut', Abonnement::STATUT_ACTIF)
                             ->where(fn ($period) => $period->whereNull('fin')->orWhere('fin', '>', now()))))
                     ->latest()
                     ->first()
@@ -57,15 +57,15 @@ class AbonnementController extends Controller
         $offer = $validated['offre'];
 
         return DB::transaction(function () use ($user, $offer, $plans, $validated): RedirectResponse {
-            $hasPending = $user->abonnements()->where('statut', 'en_attente')->exists();
+            $hasPending = $user->abonnements()->where('statut', Abonnement::STATUT_EN_ATTENTE)->exists();
             $hasPaidActive = $user->abonnements()
-                ->where('statut', 'actif')
+                ->where('statut', Abonnement::STATUT_ACTIF)
                 ->where('offre', '!=', 'free')
                 ->where(fn ($query) => $query->whereNull('fin')->orWhere('fin', '>', now()))
                 ->exists();
             $hasActiveFree = $user->abonnements()
                 ->where('offre', 'free')
-                ->where('statut', 'actif')
+                ->where('statut', Abonnement::STATUT_ACTIF)
                 ->exists();
 
             if ($hasPending || $hasPaidActive || ($offer === 'free' && $hasActiveFree)) {
@@ -78,7 +78,7 @@ class AbonnementController extends Controller
             $user->abonnements()->create([
                 'offre' => $offer,
                 'montant' => $plans[$offer]['prix'],
-                'statut' => $isFree ? 'actif' : 'en_attente',
+                'statut' => $isFree ? Abonnement::STATUT_ACTIF : Abonnement::STATUT_EN_ATTENTE,
                 'moyen_paiement' => $isFree ? null : $validated['moyen_paiement'],
                 'reference_paiement' => $isFree ? null : $validated['reference_paiement'],
                 'debut' => $isFree ? now() : null,
@@ -99,9 +99,7 @@ class AbonnementController extends Controller
             return null;
         }
 
-        $isExpired = $abonnement->statut === 'actif'
-            && $abonnement->fin !== null
-            && $abonnement->fin->isPast();
+        $isExpired = $abonnement->estExpire();
 
         return [
             'id' => $abonnement->id,
@@ -110,10 +108,10 @@ class AbonnementController extends Controller
             'montant' => CurrencyFormatter::format($abonnement->montant),
             'statut' => $abonnement->statut,
             'statut_label' => $isExpired ? 'Expiré' : match ($abonnement->statut) {
-                'actif' => 'Actif',
-                'en_attente' => 'En attente de validation',
-                'refuse' => 'Refusé',
-                'expire' => 'Expiré',
+                Abonnement::STATUT_ACTIF => 'Actif',
+                Abonnement::STATUT_EN_ATTENTE => 'En attente de validation',
+                Abonnement::STATUT_REFUSE => 'Refusé',
+                Abonnement::STATUT_EXPIRE => 'Expiré',
                 default => $abonnement->statut,
             },
             'reference' => $abonnement->reference_paiement,

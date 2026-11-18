@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Commande;
 use App\Models\Disponibilite;
+use App\Models\Paiement;
 use App\Models\Service;
 use App\Models\User;
 use App\Notifications\ReservationStatusNotification;
 use App\Support\CurrencyFormatter;
 use App\Support\Libelle;
+use App\Support\PlanLimites;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,18 +27,25 @@ class PrestataireDashboardController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $paidStatuses = ['payé', 'paye', 'paid'];
+        $paidStatuses = Paiement::STATUTS_PAYES;
         $upcoming = $user->commandesPrestataire()
             ->with('client')
-            ->whereIn('statut', ['en_attente', 'confirmee'])
+            ->whereIn('statut', [Commande::STATUT_EN_ATTENTE, Commande::STATUT_CONFIRMEE])
             ->where('date_rendez_vous', '>=', now())
             ->orderBy('date_rendez_vous')
             ->limit(5)
             ->get();
 
+        // Le compteur porte sur l'ensemble des rendez-vous a venir, pas sur
+        // la liste tronquee affichee en page.
+        $totalUpcoming = $user->commandesPrestataire()
+            ->whereIn('statut', [Commande::STATUT_EN_ATTENTE, Commande::STATUT_CONFIRMEE])
+            ->where('date_rendez_vous', '>=', now())
+            ->count();
+
         return Inertia::render('Prestataire/Dashboard', [
             'stats' => [
-                ['label' => 'Rendez-vous à venir', 'value' => (string) $upcoming->count(), 'trend' => 'Confirmés et en attente'],
+                ['label' => 'Rendez-vous à venir', 'value' => (string) $totalUpcoming, 'trend' => 'Confirmés et en attente'],
                 ['label' => 'Prestations', 'value' => (string) $user->services()->count(), 'trend' => 'Dans votre catalogue'],
                 ['label' => 'Demandes en attente', 'value' => (string) $user->commandesPrestataire()->where('statut', 'en_attente')->count(), 'trend' => 'À traiter'],
                 ['label' => 'Revenus nets encaissés', 'value' => CurrencyFormatter::format($user->paiementsRecus()->whereIn('statut', $paidStatuses)->sum('montant_net')), 'trend' => 'Paiements réglés'],
@@ -140,6 +149,17 @@ class PrestataireDashboardController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
+
+        // Le quota de prestations depend de l'offre en cours : l'offre
+        // gratuite est limitee, les offres payantes sont illimitees.
+        if (PlanLimites::quotaPrestationsAtteint($user)) {
+            $limite = PlanLimites::prestationsMax($user);
+
+            return back()->withErrors([
+                'nom_service' => "Votre offre actuelle autorise au maximum {$limite} prestations. Souscrivez une offre supérieure pour en ajouter davantage.",
+            ])->withInput();
+        }
+
         $user->services()->create($this->validateService($request));
 
         return back()->with('success', 'La prestation a été ajoutée.');
@@ -198,7 +218,11 @@ class PrestataireDashboardController extends Controller
                 'date' => $commande->date_rendez_vous?->format('d/m/Y H:i'),
                 'montant' => CurrencyFormatter::format($commande->montant_total),
                 'statut' => $commande->statut,
-                'modifiable' => $commande->statut === 'en_attente',
+                'statut_libelle' => Libelle::statutCommande($commande->statut),
+                // Les actions proposees dependent du statut courant : le
+                // serveur reste seul juge des transitions autorisees.
+                'actions' => $commande->statutsAutorises(),
+                'modifiable' => $commande->statut === Commande::STATUT_EN_ATTENTE,
             ])->all(),
         ]);
     }
@@ -213,26 +237,42 @@ class PrestataireDashboardController extends Controller
         $this->authorize('update', $commande);
 
         $validated = $request->validate([
-            'statut' => ['required', Rule::in(['confirmee', 'annulee'])],
+            // Le cycle de vie complet de la reservation est accessible au
+            // professionnel : il confirme ou refuse la demande, puis cloture
+            // la prestation (terminee / no_show) ou l'annule.
+            'statut' => ['required', Rule::in([
+                Commande::STATUT_CONFIRMEE,
+                Commande::STATUT_REFUSEE,
+                Commande::STATUT_ANNULEE,
+                Commande::STATUT_TERMINEE,
+                Commande::STATUT_NO_SHOW,
+            ])],
         ]);
 
-        // Une demande deja traitee (ou annulee) ne change plus de statut.
-        abort_unless($commande->statut === 'en_attente', 409);
-        abort_unless($commande->transitionAutorisee($validated['statut']), 409);
+        $statut = $validated['statut'];
 
-        $commande->update(['statut' => $validated['statut']]);
+        // Une commande deja traitee (ou annulee) ne change plus de statut :
+        // la table de transitions du modele fait foi.
+        abort_unless($commande->transitionAutorisee($statut), 409);
+
+        $commande->update(['statut' => $statut]);
 
         // Le client est prévenu de la décision (notification en base, visible
         // dans la cloche de la barre supérieure).
         $commande->client?->notify(new ReservationStatusNotification(
-            statut: $validated['statut'],
+            statut: $statut,
             service: (string) $commande->nom_service,
             date: Libelle::dateHeure($commande->date_rendez_vous),
             url: route('client.commandes'),
         ));
 
-        return back()->with('success', $validated['statut'] === 'confirmee'
-            ? 'La réservation est confirmée.'
-            : 'La réservation a été refusée.');
+        return back()->with('success', match ($statut) {
+            Commande::STATUT_CONFIRMEE => 'La réservation est confirmée.',
+            Commande::STATUT_REFUSEE => 'La réservation a été refusée.',
+            Commande::STATUT_ANNULEE => 'La réservation a été annulée.',
+            Commande::STATUT_TERMINEE => 'La prestation est marquée comme terminée.',
+            Commande::STATUT_NO_SHOW => 'La absence du client a été enregistrée.',
+            default => 'La réservation a été mise à jour.',
+        });
     }
 }

@@ -1,7 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
-import { CalendarClock, Check, MapPin, MessageCircle, X } from 'lucide-vue-next';
+import { CalendarClock, Check, CheckCircle2, MapPin, MessageCircle, UserX, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
@@ -20,24 +20,36 @@ const pendingRefusal = ref(null);
 
 const reservations = computed(() => props.commandes ?? []);
 
-const STATUT_LABELS = {
-    confirmee: 'Confirmée',
-    annulee: 'Refusée',
-    en_attente: 'En attente',
-};
-
 const STATUT_VARIANTS = {
     confirmee: 'emerald',
+    terminee: 'emerald',
+    refusee: 'rose',
     annulee: 'rose',
+    no_show: 'rose',
     en_attente: 'amber',
 };
 
-function statutLabel(statut) {
-    return STATUT_LABELS[statut] ?? statut;
+/**
+ * Actions proposees par le serveur, en fonction du statut de la commande.
+ */
+const ACTIONS = {
+    confirmee: { label: 'Confirmer', icon: Check, classes: 'bg-stone-900 hover:bg-stone-700' },
+    refusee: { label: 'Refuser', icon: X, classes: 'bg-rose-600 hover:bg-rose-700' },
+    annulee: { label: 'Annuler', icon: X, classes: 'bg-stone-500 hover:bg-stone-600' },
+    terminee: { label: 'Prestation terminée', icon: CheckCircle2, classes: 'bg-emerald-600 hover:bg-emerald-700' },
+    no_show: { label: 'Client absent', icon: UserX, classes: 'bg-stone-700 hover:bg-stone-800' },
+};
+
+function statutLabel(commande) {
+    return commande.statut_libelle ?? commande.statut;
 }
 
 function statutVariant(statut) {
     return STATUT_VARIANTS[statut] ?? 'neutral';
+}
+
+function actions(commande) {
+    return (commande.actions ?? []).filter((statut) => ACTIONS[statut]);
 }
 
 function lieuLabel(lieu) {
@@ -78,7 +90,7 @@ function confirmRefusal() {
         return;
     }
 
-    updateStatus(pendingRefusal.value, 'annulee');
+    updateStatus(pendingRefusal.value, 'refusee');
 }
 </script>
 
@@ -164,7 +176,7 @@ function confirmRefusal() {
                                 <td class="px-4 py-4 text-sm font-black text-stone-900">{{ commande.montant }}</td>
                                 <td class="px-4 py-4">
                                     <KcBadge :variant="statutVariant(commande.statut)" dot>
-                                        {{ statutLabel(commande.statut) }}
+                                        {{ statutLabel(commande) }}
                                     </KcBadge>
                                 </td>
                                 <td class="px-4 py-4">
@@ -178,26 +190,17 @@ function confirmRefusal() {
                                             <span class="sr-only">Écrire à {{ commande.client }}</span>
                                         </KcButton>
 
-                                        <template v-if="commande.modifiable">
+                                        <template v-for="action in actions(commande)" :key="action">
                                             <button
                                                 type="button"
-                                                title="Confirmer la réservation"
-                                                aria-label="Confirmer la réservation"
+                                                :title="ACTIONS[action].label"
+                                                :aria-label="ACTIONS[action].label"
                                                 :disabled="busyId !== null"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-stone-900 text-white shadow-sm transition hover:bg-stone-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-stone-900/20 disabled:opacity-60"
-                                                @click="updateStatus(commande, 'confirmee')"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-white shadow-sm transition focus:outline-none focus-visible:ring-4 focus-visible:ring-stone-900/20 disabled:opacity-60"
+                                                :class="ACTIONS[action].classes"
+                                                @click="action === 'refusee' ? requestRefusal(commande) : updateStatus(commande, action)"
                                             >
-                                                <Check class="h-4 w-4" aria-hidden="true" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                title="Refuser la réservation"
-                                                aria-label="Refuser la réservation"
-                                                :disabled="busyId !== null"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-rose-600 text-white shadow-sm transition hover:bg-rose-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30 disabled:opacity-60"
-                                                @click="requestRefusal(commande)"
-                                            >
-                                                <X class="h-4 w-4" aria-hidden="true" />
+                                                <component :is="ACTIONS[action].icon" class="h-4 w-4" aria-hidden="true" />
                                             </button>
                                         </template>
                                     </div>
@@ -219,7 +222,7 @@ function confirmRefusal() {
                                     <p class="mt-1 text-xs text-stone-500">Réservation #{{ commande.id }}</p>
                                 </div>
                                 <KcBadge :variant="statutVariant(commande.statut)" dot>
-                                    {{ statutLabel(commande.statut) }}
+                                    {{ statutLabel(commande) }}
                                 </KcBadge>
                             </div>
 
@@ -251,25 +254,16 @@ function confirmRefusal() {
                                     Écrire au client
                                 </KcButton>
 
-                                <template v-if="commande.modifiable">
+                                <template v-for="action in actions(commande)" :key="action">
                                     <KcButton
-                                        variant="dark"
+                                        :variant="action === 'confirmee' ? 'dark' : (action === 'refusee' ? 'danger' : 'outline')"
                                         size="sm"
                                         :loading="busyId === commande.id"
                                         :disabled="busyId !== null"
-                                        @click="updateStatus(commande, 'confirmee')"
+                                        @click="action === 'refusee' ? requestRefusal(commande) : updateStatus(commande, action)"
                                     >
-                                        <Check class="h-4 w-4" aria-hidden="true" />
-                                        Confirmer
-                                    </KcButton>
-                                    <KcButton
-                                        variant="danger"
-                                        size="sm"
-                                        :disabled="busyId !== null"
-                                        @click="requestRefusal(commande)"
-                                    >
-                                        <X class="h-4 w-4" aria-hidden="true" />
-                                        Refuser
+                                        <component :is="ACTIONS[action].icon" class="h-4 w-4" aria-hidden="true" />
+                                        {{ ACTIONS[action].label }}
                                     </KcButton>
                                 </template>
                             </div>

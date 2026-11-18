@@ -2,6 +2,79 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Chantier 2 : fiabilité fonctionnelle (18/11/2026)
+
+Chantier 2 du plan de développement (corrections 2.1 à 2.14). Les 14 points sont implémentés et
+couverts par des tests : **94 tests / 524 assertions verts**. Aucune commande destructive, aucune
+donnée supprimée ; les migrations du chantier sont **additives**.
+
+### Ajouté
+
+- **`app/Support/ReservationBooking.php`** : création et reprogrammation d'une réservation. Les
+  règles (jour ouvert, place disponible, montant, commission figée) s'appliquent **de la même
+  façon** à une nouvelle réservation et à une reprogrammation. Écriture en transaction, avec
+  verrou sur la fiche du professionnel.
+- **`app/Support/ReservationPlanning.php`** : lecture du planning — jour ouvert ou fermé, fenêtre
+  d'ouverture, durée déjà occupée dans la journée.
+- **`app/Support/PlanLimites.php`** : quotas applicables au professionnel d'après son offre en
+  cours (seule une offre active et non échue compte).
+- **`app/Console/Commands/ExpireAbonnements.php`** (`karimcut:expire-abonnements`) : passe en
+  « expire » les abonnements dont la date de fin est passée. Planifiée chaque jour à 00 h 15 dans
+  `routes/console.php`.
+- **Deux routes client** : `PATCH /client/commandes/{commande}/annuler` et
+  `PATCH /client/commandes/{commande}/reprogrammer`.
+- **Migration `2026_11_18_090000_add_reservation_details_to_commandes_table.php`** :
+  `commandes.service_id` (clé étrangère `services`, `nullOnDelete`), `commandes.duree_minutes` et
+  `commandes.taux_commission`.
+- **Migration `2026_11_18_100000_add_performance_indexes.php`** : 20 index (rôles, planning
+  prestataire, historique client, conflits de créneau, listes de paiements et d'avis) dont
+  **l'index unique sur `paiements.commande_id`** — une commande ne peut porter qu'un seul
+  paiement.
+- **Migration `2026_11_18_110000_add_check_constraints.php`** : contraintes `CHECK` sur
+  `users.role`, `commandes.statut`, `paiements.statut` et `abonnements.statut` (MySQL/MariaDB ;
+  SQLite ne permet pas d'ajouter une contrainte CHECK à une table existante).
+- **`Commande::STATUTS`, `Commande::TRANSITIONS`** (complété), **`Commande::statutsAutorises()`**,
+  **`Paiement::STATUTS` / `Paiement::STATUTS_PAYES` / `Paiement::estEncaisse()`**,
+  **`Abonnement::STATUTS` / `Abonnement::estExpire()`**, **`Setting::numericFor()`**.
+- **`CommandePolicy::cancel()` et `::reschedule()`** : le client ne peut agir que sur ses propres
+  réservations, et seulement tant que la prestation n'a pas eu lieu.
+- **`tests/Feature/ReservationReliabilityTest.php`** : 16 tests (service et durée enregistrés,
+  commission figée, jour fermé refusé, journée complète refusée, annulation, reprogrammation,
+  clôture par le professionnel, transitions interdites, pagination, expiration des abonnements,
+  quotas de l'offre gratuite, paiement unique par commande).
+
+### Modifié
+
+- **`ClientDashboardController::storeReservation`** : délègue la création à
+  `ReservationBooking::reserver()` (planning, capacité de la journée, montant et commission
+  calculés par le serveur, taux figé sur la commande).
+- **`ClientDashboardController::commandes()`** : liste paginée (10 par page), avec les actions
+  « Annuler » / « Reprogrammer » et la date au format `Y-m-d`.
+- **`PrestataireDashboardController::updateCommande`** : cycle de vie complet — le professionnel
+  peut confirmer, refuser, annuler, marquer la prestation terminée ou le client absent ; le
+  serveur reste seul juge des transitions (409 si la transition n'est pas autorisée).
+- **`PrestataireDashboardController::storeService`** : quota de l'offre vérifié (5 prestations
+  maximum sur l'offre gratuite).
+- **`PrestataireDashboardController::index`** : le nombre de rendez-vous à venir est calculé par
+  une requête dédiée (et non plus sur une collection tronquée à 5).
+- **`PaiementController::store`** : la commission utilise le taux **figé sur la commande** ; un
+  changement du taux global ne réécrit plus l'historique financier.
+- **`PaiementController::clientIndex` / `prestataireIndex`** et **`ReviewController::index`** :
+  listes paginées ; les statistiques du professionnel portent sur l'ensemble des paiements, pas
+  sur la page affichée.
+- **`SuperAdminDashboardController::updateCommission`** : le taux est stocké sous une forme
+  numérique canonique (« 7.5 », « 5 », « 12.25 ») et relu par `Setting::numericFor()`.
+- **`SuperAdminAbonnementController`** : le compteur « actifs » exclut les abonnements échus, même
+  si la tâche d'expiration n'est pas encore passée.
+- **`Libelle`** : « Refusée » et « Client absent » pour les nouveaux statuts.
+- **Interfaces** : `Client/Commandes.vue` (annulation avec confirmation, reprogrammation par
+  date), `Prestataire/Commandes.vue` (actions pilotées par la liste `actions` du serveur),
+  `Client/Paiements.vue`, `Prestataire/Paiements.vue`, `Client/Avis.vue` (pagination).
+- **Fabriques** : `PaiementFactory` et `CommandeFactory` alignées sur l'application (montants
+  entiers, taux de commission figé).
+
+---
+
 ## [Non publié] — Chantier 1 : sécurité et corrections de fond (18/11/2026)
 
 Chantier 1 du plan de développement (corrections 1.1 à 1.15). Les 15 points sont implémentés et

@@ -24,49 +24,59 @@ class PaiementController extends Controller
         $paiements = Paiement::where('client_id', Auth::id())
             ->with(['commande', 'prestataire.prestataireProfile'])
             ->latest()
-            ->get();
+            ->paginate(10)
+            ->withQueryString()
+            ->through(fn (Paiement $paiement) => [
+                'id' => $paiement->id,
+                'prestataire' => $paiement->prestataire?->prestataireProfile?->nom_salon ?? $paiement->prestataire?->name ?? 'Prestataire',
+                'service' => $paiement->commande?->nom_service ?? 'Service',
+                'montant' => CurrencyFormatter::format($paiement->montant),
+                'commission' => CurrencyFormatter::format($paiement->commission),
+                'statut' => $paiement->statut,
+                'moyen' => Libelle::moyenPaiement($paiement->moyen_paiement),
+                'date' => Libelle::dateHeure($paiement->created_at),
+            ]);
 
         return Inertia::render('Client/Paiements', [
-            'paiements' => $paiements->map(function ($paiement) {
-                return [
-                    'id' => $paiement->id,
-                    'prestataire' => $paiement->prestataire?->prestataireProfile?->nom_salon ?? $paiement->prestataire?->name ?? 'Prestataire',
-                    'service' => $paiement->commande?->nom_service ?? 'Service',
-                    'montant' => CurrencyFormatter::format($paiement->montant),
-                    'commission' => CurrencyFormatter::format($paiement->commission),
-                    'statut' => $paiement->statut,
-                    'moyen' => Libelle::moyenPaiement($paiement->moyen_paiement),
-                    'date' => Libelle::dateHeure($paiement->created_at),
-                ];
-            })->all(),
+            'paiements' => $paiements,
         ]);
     }
 
     public function prestataireIndex(): Response
     {
-        $paiements = Paiement::where('prestataire_id', Auth::id())
+        $base = Paiement::where('prestataire_id', Auth::id());
+
+        // Les statistiques portent sur l'ensemble des paiements du
+        // professionnel, pas sur la seule page affichee.
+        $stats = [
+            ['label' => 'Revenus encaissés', 'value' => CurrencyFormatter::format(
+                (clone $base)->whereIn('statut', Paiement::STATUTS_PAYES)->sum('montant_net')
+            )],
+            ['label' => 'Paiements', 'value' => (string) (clone $base)->count()],
+            ['label' => 'Commission plateforme', 'value' => CurrencyFormatter::format(
+                (clone $base)->sum('commission')
+            )],
+        ];
+
+        $paiements = (clone $base)
             ->with(['client', 'commande'])
             ->latest()
-            ->get();
+            ->paginate(10)
+            ->withQueryString()
+            ->through(fn (Paiement $paiement) => [
+                'id' => $paiement->id,
+                'client' => $paiement->client?->name ?? 'Client',
+                'service' => $paiement->commande?->nom_service ?? 'Service',
+                'montant' => CurrencyFormatter::format($paiement->montant),
+                'net' => CurrencyFormatter::format($paiement->montant_net),
+                'statut' => $paiement->statut,
+                'moyen' => Libelle::moyenPaiement($paiement->moyen_paiement),
+                'date' => Libelle::dateHeure($paiement->created_at),
+            ]);
 
         return Inertia::render('Prestataire/Paiements', [
-            'stats' => [
-                ['label' => 'Revenus encaissés', 'value' => CurrencyFormatter::format($paiements->where('statut', Paiement::STATUT_PAYE)->sum('montant_net'))],
-                ['label' => 'Paiements', 'value' => (string) $paiements->count()],
-                ['label' => 'Commission plateforme', 'value' => CurrencyFormatter::format($paiements->sum('commission'))],
-            ],
-            'paiements' => $paiements->map(function ($paiement) {
-                return [
-                    'id' => $paiement->id,
-                    'client' => $paiement->client?->name ?? 'Client',
-                    'service' => $paiement->commande?->nom_service ?? 'Service',
-                    'montant' => CurrencyFormatter::format($paiement->montant),
-                    'net' => CurrencyFormatter::format($paiement->montant_net),
-                    'statut' => $paiement->statut,
-                    'moyen' => Libelle::moyenPaiement($paiement->moyen_paiement),
-                    'date' => Libelle::dateHeure($paiement->created_at),
-                ];
-            })->all(),
+            'stats' => $stats,
+            'paiements' => $paiements,
         ]);
     }
 
@@ -99,9 +109,16 @@ class PaiementController extends Controller
                 return back()->with('error', 'Un paiement est déjà enregistré pour cette commande.');
             }
 
-            $commission = (float) Setting::valueFor('commission_plateforme', 5);
+            // Le taux de commission est fige sur la commande au moment de la
+            // reservation : le taux global peut avoir change depuis, l'historique
+            // financier ne doit pas bouger. Les commandes anterieures (sans
+            // taux fige) utilisent le taux global actuel.
+            $taux = $commande->taux_commission !== null
+                ? (float) $commande->taux_commission
+                : Setting::numericFor('commission_plateforme', 5.0);
+
             $montant = (int) round((float) ($commande->montant_total ?? 0));
-            $commissionMontant = (int) round($montant * ($commission / 100));
+            $commissionMontant = (int) round($montant * ($taux / 100));
             $montantNet = $montant - $commissionMontant;
 
             Paiement::create([
@@ -120,8 +137,8 @@ class PaiementController extends Controller
 
             // La commande passe en « confirmee » si elle etait encore en
             // attente : un statut deja avance (terminee) n'est pas ecrase.
-            if ($commande->statut === 'en_attente') {
-                $commande->update(['statut' => 'confirmee']);
+            if ($commande->statut === Commande::STATUT_EN_ATTENTE) {
+                $commande->update(['statut' => Commande::STATUT_CONFIRMEE]);
             }
 
             // Le professionnel est prévenu du paiement.

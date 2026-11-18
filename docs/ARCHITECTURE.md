@@ -1,6 +1,7 @@
 # Architecture technique — KARIM-CUT
 
-> État au 16/11/2026. Ce document décrit l'architecture **réelle** du code, pas celle rêvée.
+> État au 18/11/2026 (chantier 2 terminé). Ce document décrit l'architecture **réelle** du code,
+> pas celle rêvée.
 > Voir `docs/PROGRESS.md` pour l'avancement et `docs/DEVELOPMENT_PLAN.md` pour la suite.
 
 ## 1. Vue d'ensemble
@@ -23,6 +24,13 @@ Laravel 12 (routes/web.php)
         │
         ├─ Policies (app/Policies) — discovered automatiquement par Laravel
         │     CommandePolicy, PaiementPolicy, MessagePolicy, ReviewPolicy
+        │
+        ├─ Support applicatif (app/Support) — règles métier hors des contrôleurs
+        │     ReservationBooking, ReservationPlanning, PlanLimites,
+        │     NotificationFeed, Libelle, NoteAvis, PrestataireFiche, CurrencyFormatter
+        │
+        ├─ Tâches planifiées (routes/console.php)
+        │     karimcut:expire-abonnements — quotidien à 00 h 15
         │
         ├─ Modèles Eloquent (app/Models)
         │     User, Commande, Service, PrestataireProfile, Paiement, Review,
@@ -153,13 +161,34 @@ Règles d'usage :
 | `App\Support\NoteAvis` | Calcul des notes moyennes et du nombre d'avis à partir des avis réels |
 | `App\Support\PrestataireFiche` | Assemblage de la fiche publique d'un professionnel (note, avis, photo, prestations) |
 | `App\Support\CurrencyFormatter` | Formatage FCFA côté PHP |
+| `App\Support\NotificationFeed` | Mise en forme et tri déterministe des notifications (source unique) |
+| `App\Support\ReservationBooking` | **Chantier 2** — création et reprogrammation d'une réservation (planning, capacité, montant, commission figée) |
+| `App\Support\ReservationPlanning` | **Chantier 2** — lecture du planning d'un professionnel (jour ouvert, fenêtre, durée occupée) |
+| `App\Support\PlanLimites` | **Chantier 2** — quotas applicables d'après l'offre en cours du professionnel |
 
-Ces classes ont été introduites avec la refonte UI (17/11/2026) pour **supprimer les valeurs codées
-en dur** (notes « 4,9 », statistiques « 147 prestataires ») qui figuraient dans les pages.
+Les quatre premières classes ont été introduites avec la refonte UI (17/11/2026) pour **supprimer les
+valeurs codées en dur** (notes « 4,9 », statistiques « 147 prestataires ») qui figuraient dans les
+pages.
+
+Les trois classes du **chantier 2** déplacent les règles métier hors des contrôleurs :
+`ReservationBooking` est le **point d'entrée unique** de la réservation (création et
+reprogrammation passent par les mêmes vérifications), `ReservationPlanning` est la lecture seule du
+planning, et `PlanLimites` porte les quotas des offres (`config/abonnements.php`).
+
+### 4.3 Tâches planifiées
+
+`routes/console.php` déclare la planification du projet :
+
+| Tâche | Planification | Rôle |
+|---|---|---|
+| `karimcut:expire-abonnements` | `dailyAt('00:15')`, `withoutOverlapping()` | Fait passer en `expire` les abonnements dont la date de fin est passée |
+
+Les compteurs « actifs » excluent en outre les abonnements échus **même si la tâche n'a pas encore
+tourné** : il n'y a donc pas de fenêtre d'erreur visible entre deux exécutions.
 
 ## 5. Base de données
 
-- 19 migrations (5 d'entre elles sont **vides**, voir `docs/PROGRESS.md`).
+- 22 migrations (5 d'entre elles ont été **vides** et ont été reconstituées, voir `docs/PROGRESS.md`).
 - 23 tables dans la base de développement MySQL (`karim_cut_db`).
 - Tests : SQLite `:memory:` (`phpunit.xml`), jamais la base de développement.
 - Devise : XAF / FCFA, 0 décimale.
@@ -175,6 +204,17 @@ Détail table par table : `docs/DATABASE.md`.
 5. ✅ **Corrigé le 18/11/2026 (chantier 1)** — `config/database.php` : `'engine' => 'InnoDB'` est désormais forcé sur MySQL et MariaDB (les verrous de ligne et les transactions n'ont de sens qu'avec un moteur transactionnel) et le fallback `DB_DATABASE` pointe sur `karim_cut_db`.
 6. `config/database.php` : identifiants `root` / mot de passe vide codés en dur en fallback (acceptable en XAMPP local, **à durcir en production**).
 7. ✅ **Corrigé le 18/11/2026 (chantier 1)** — `config/inertia.php` est publié **en complet** (le fichier de l'application remplace la config du paquet) avec `ssr.enabled => false` : le SSR ne tente plus un POST vers `127.0.0.1:13714`.
+8. ✅ **Corrigé le 18/11/2026 (chantier 2)** — `commandes` porte désormais **`service_id`** (clé
+   étrangère `services`, `nullOnDelete`), **`duree_minutes`** et **`taux_commission`**. La commande
+   référence sa prestation au lieu de ne conserver qu'un nom recopié en texte ; la durée et le taux
+   de commission sont **figés** au moment de la réservation.
+9. ✅ **Corrigé le 18/11/2026 (chantier 2)** — **convention de verrou** : les écritures concurrentes
+   verrouillent une ligne qui **existe toujours**. Pour la réservation, c'est la fiche `users` du
+   professionnel (`lockForUpdate()`), pas la commande à créer — verrouiller une ligne inexistante ne
+   sérialise rien.
+10. ✅ **Corrigé le 18/11/2026 (chantier 2)** — **modèle de capacité** : faute de sélecteur d'heure
+    dans l'interface, la règle de conflit est « minutes déjà occupées + durée demandée ≤ fenêtre
+    d'ouverture ». Un sélecteur d'horaire (créneaux horodatés) reste un chantier distinct.
 
 ## 7. Modèle de données simplifié
 
@@ -183,9 +223,9 @@ users ──1:1── prestataires_profiles
   │                │
   │                └── services (prestataire_id)
   │
-  ├──1:n── commandes (client_id / prestataire_id)
+  ├──1:n── commandes (client_id / prestataire_id / service_id)
   │             ├──1:n── messages
-  │             ├──1:1── paiements
+  │             ├──1:1── paiements (unique commande_id)
   │             └──1:1── reviews (unique commande_id)
   │
   ├──1:n── abonnements (prestataire_id, validé_par)

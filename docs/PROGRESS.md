@@ -8,6 +8,68 @@
 ## Dernière intervention
 
 **Date : 18/11/2026**
+**Type :** **Chantier 2 — Fiabilité fonctionnelle** (demande du responsable : « passer au chantier 2 »),
+corrections 2.1 à 2.14 de `docs/DEVELOPMENT_PLAN.md`.
+**Portée :** 3 classes de support créées, 1 commande console créée, 2 migrations créées,
+1 fichier de test créé (16 tests), 13 fichiers applicatifs modifiés, 5 pages Vue ajustées,
+8 documents mis à jour.
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.** Les trois
+migrations du chantier sont **additives** (colonnes, index, contraintes) : aucune donnée existante
+n'a été modifiée.
+
+### Tâches terminées (chantier 2 — fiabilité fonctionnelle)
+
+- [x] **2.1 / 2.2 — Détection des conflits de réservation** — `App\Support\ReservationBooking`
+      centralise la création d'une réservation : jour ouvert vérifié, capacité de la journée
+      vérifiée (durée déjà occupée + durée demandée ≤ fenêtre d'ouverture), montant et commission
+      calculés **par le serveur**. Écriture en transaction avec verrou sur la fiche du
+      professionnel.
+- [x] **2.3 — Cycle de vie complet de la commande** — `Commande::TRANSITIONS` formalise les
+      transitions autorisées ; le professionnel peut confirmer, refuser, annuler, marquer la
+      prestation terminée ou le client absent. Une transition non autorisée répond **409**.
+      Statuts ajoutés : `refusee`, `annulee`, `terminee`, `no_show`.
+- [x] **2.4 — Annulation et reprogrammation par le client** — deux routes dédiées
+      (`PATCH /client/commandes/{commande}/annuler` et `.../reprogrammer`), autorisées par
+      `CommandePolicy::cancel()` / `::reschedule()` (sa propre commande, et seulement tant que la
+      prestation n'a pas eu lieu). La reprogrammation applique les **mêmes** règles de planning que
+      la création.
+- [x] **2.5 — Commission figée sur la commande** — `commandes.taux_commission` enregistre le taux
+      au moment de la réservation ; le paiement utilise ce taux, pas le taux global. Un changement
+      ultérieur du taux ne réécrit plus l'historique financier.
+- [x] **2.6 — Prestation et durée rattachées à la commande** — `commandes.service_id` (clé
+      étrangère `services`, `nullOnDelete`) et `commandes.duree_minutes` : la commande ne dépend
+      plus d'un nom de prestation recopié en texte.
+- [x] **2.7 — Planification lue au moment de réserver** — `App\Support\ReservationPlanning` lit les
+      disponibilités du professionnel (`jour_semaine` ISO, fenêtre d'ouverture).
+- [x] **2.8 — Pagination des listes** — commandes client (10/page), paiements client et
+      professionnel (10/page), avis (10/page) et commandes évaluables (5/page).
+- [x] **2.9 — Expiration automatique des abonnements** — commande `karimcut:expire-abonnements`,
+      planifiée chaque jour à 00 h 15 (`routes/console.php`). Les compteurs « actifs » de
+      l'espace Super Admin excluent en plus les abonnements échus même si la tâche n'a pas encore
+      tourné.
+- [x] **2.10 — Quotas par offre** — `App\Support\PlanLimites` : l'offre gratuite limite à
+      **5 prestations**. Les quotas sont configurables dans `config/abonnements.php`.
+- [x] **2.11 — Un seul paiement par commande** — **index unique** sur `paiements.commande_id`.
+- [x] **2.12 — Index de performance** — 20 index ajoutés (rôles, planning prestataire, historique
+      client, détection de conflits, listes de paiements et d'avis).
+- [x] **2.13 — Contraintes `CHECK`** — `users.role`, `commandes.statut`, `paiements.statut`,
+      `abonnements.statut` (MySQL/MariaDB uniquement : SQLite ne permet pas d'ajouter une
+      contrainte CHECK à une table existante).
+- [x] **2.14 — Compteurs et statistiques** — le nombre de rendez-vous à venir et les statistiques
+      de paiement ne sont plus calculés sur une collection tronquée.
+- [x] **Vérifications** — `php artisan test` ✅ **94 tests / 524 assertions** (16 nouveaux tests
+      dédiés dans `tests/Feature/ReservationReliabilityTest.php`) ; `npm run build` ✅ ;
+      `php artisan migrate` ✅ (3 migrations additives appliquées sur la base de développement).
+
+> ⚠️ **Pint n'a pas été appliqué à l'ensemble du dépôt** : `vendor/bin/pint --test` signale le code
+> existant (~90 fichiers). Le dépôt n'a jamais été Pint-clean ; la mise en forme en place a été
+> conservée plutôt que de reformater tout le code d'un coup.
+
+---
+
+## Intervention précédente — Chantier 1 : sécurité et corrections de fond
+
+**Date : 18/11/2026**
 **Type :** **Chantier 1 — Sécurité et corrections de fond** (demande du responsable : « passer au
 chantier suivant »), corrections 1.1 à 1.15 de `docs/DEVELOPMENT_PLAN.md`.
 **Portée :** 4 Policies créées, 1 middleware créé, 1 config créée, 1 vue d'erreur créée, 1 fichier de
@@ -197,14 +259,14 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 |---|---|
 | Stack | Laravel 12.69.3 · PHP 8.2.12 · Inertia 2.0.28 · Vue 3.5.43 · Tailwind 3.4.19 · Vite 7.3.7 |
 | Base de dev | MySQL/MariaDB 10.4.32 (XAMPP), base `karim_cut_db` |
-| Migrations | 19 fichiers, ✅ **plus aucune vide** (5 reconstituées) |
+| Migrations | 22 fichiers, ✅ **plus aucune vide** (5 reconstituées) |
 | Modèles | 10 fichiers, ✅ **plus aucun vide** (4 reconstitués) |
-| Tests | ✅ **78 tests / 463 assertions — tous verts** (vérifié le 18/11/2026) |
-| Build front | `npm run build` ✅ (vérifié le 17/11/2026, 1 min 27 s) |
+| Tests | ✅ **94 tests / 524 assertions — tous verts** (vérifié le 18/11/2026) |
+| Build front | `npm run build` ✅ (vérifié le 18/11/2026) |
 | Composants Vue | 80 fichiers `.vue`, ✅ **tous compilent** (80/80) |
 | Design System | ✅ **29 composants `Kc*`** + tokens Tailwind dédiés |
-| Git | ✅ dépôt initialisé le 16/11/2026 — branche `main`, commits `7ef918c` (état initial), `ee357ab` (chantier 0), `90fdfb7` (Design System v2), `efcf22b` (barre supérieure), `57a3adf` (notifications croisées) |
-| État de l'application | ✅ **fonctionnelle** (chantier 0 terminé) + **refonte UI/UX livrée** + **chantier 1 (sécurité) terminé** |
+| Git | ✅ dépôt initialisé le 16/11/2026 — branche `main`, commits `7ef918c` (état initial), `ee357ab` (chantier 0), `90fdfb7` (Design System v2), `efcf22b` (barre supérieure), `57a3adf` (notifications croisées), `b85229b` + `f7381b2` (chantier 1) |
+| État de l'application | ✅ **fonctionnelle** (chantier 0 terminé) + **refonte UI/UX livrée** + **chantier 1 (sécurité) terminé** + **chantier 2 (fiabilité) terminé** |
 
 ---
 
@@ -270,8 +332,12 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 2. **Chantier 1 — sécurité** — ✅ **terminé le 18/11/2026** : 1.1/1.2 paiement dicté par le serveur →
    1.5 middleware fail-closed → 1.6 plafond `frais_deplacement` → 1.7 Policies → 1.8 throttle →
    1.9 à 1.15. 1.3 et 1.4 étaient **déjà corrigés au chantier 0**. **78 tests verts.**
-3. **Chantier 2 — fiabilité** (2.1 conflits de réservation, 2.2 lecture du planning,
-   2.3 cycle de vie de la commande, 2.5 commission figée, 2.9 expiration des abonnements)
+3. **Chantier 2 — fiabilité** — ✅ **terminé le 18/11/2026** : 2.1/2.2 conflits et planning lus au
+   moment de réserver → 2.3 cycle de vie complet de la commande → 2.4 annulation et
+   reprogrammation par le client → 2.5 commission figée → 2.6 prestation et durée rattachées →
+   2.8 pagination → 2.9 expiration automatique des abonnements → 2.10 quotas par offre →
+   2.11 un seul paiement par commande → 2.12/2.13 index et contraintes → 2.14 compteurs exacts.
+   **94 tests verts.**
 4. **Chantier 3 — frontend** — ✅ **traité le 17/11/2026** : 13 items sur 15 corrigés
    (3.1 formulaires 419, 3.2 notifications, 3.3/3.4 messages d'erreur, 3.5 traductions,
    3.9 devise, 3.10 polling, 3.11 `createObjectURL`, 3.12 navigation, 3.13 accessibilité,
@@ -285,6 +351,45 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ---
 
 ## Fichiers modifiés lors de cette intervention
+
+### Chantier 2 — fiabilité fonctionnelle (18/11/2026)
+
+| Fichier | Action |
+|---|---|
+| `app/Support/ReservationBooking.php` | **créé** — création et reprogrammation d'une réservation (planning, capacité, montant, commission figée), transaction + verrou |
+| `app/Support/ReservationPlanning.php` | **créé** — lecture du planning (jour ouvert, fenêtre, durée occupée) |
+| `app/Support/PlanLimites.php` | **créé** — quotas par offre en cours |
+| `app/Console/Commands/ExpireAbonnements.php` | **créé** — `karimcut:expire-abonnements` |
+| `routes/console.php` | **modifié** — planification quotidienne à 00 h 15 |
+| `app/Models/Commande.php` | **modifié** — `STATUTS`, `TRANSITIONS` completées, `statutsAutorises()`, `service_id`, `duree_minutes`, `taux_commission` |
+| `app/Models/Paiement.php` | **modifié** — `STATUTS`, `STATUTS_PAYES`, `estEncaisse()` |
+| `app/Models/Abonnement.php` | **modifié** — `STATUTS`, `estExpire()` |
+| `app/Models/Setting.php` | **modifié** — `numericFor()` (lecture numérique d'un réglage texte) |
+| `app/Policies/CommandePolicy.php` | **modifié** — `cancel()` et `reschedule()` |
+| `app/Http/Controllers/ClientDashboardController.php` | **modifié** — réservation déléguée à `ReservationBooking`, annulation, reprogrammation, pagination des commandes |
+| `app/Http/Controllers/PrestataireDashboardController.php` | **modifié** — cycle de vie complet (409 hors transition), quota des prestations, compteurs exacts |
+| `app/Http/Controllers/PaiementController.php` | **modifié** — commission sur le taux figé, pagination, statistiques sur l'ensemble des paiements |
+| `app/Http/Controllers/ReviewController.php` | **modifié** — pagination des avis et des commandes évaluables |
+| `app/Http/Controllers/SuperAdminDashboardController.php` | **modifié** — taux de commission stocké sous forme numérique canonique |
+| `app/Http/Controllers/SuperAdminAbonnementController.php` | **modifié** — compteurs « actifs » hors abonnements échus |
+| `app/Http/Controllers/AbonnementController.php` | **modifié** — libellé « Expiré » |
+| `app/Notifications/ReservationStatusNotification.php` | **modifié** — titres selon le statut (`refusee`, `annulee`, `terminee`, `no_show`) |
+| `app/Support/Libelle.php` | **modifié** — « Refusée », « Client absent » |
+| `config/abonnements.php` | **modifié** — quotas par offre |
+| `routes/web.php` | **modifié** — routes `commandes.annuler` et `commandes.reprogrammer` |
+| `database/migrations/2026_11_18_090000_add_reservation_details_to_commandes_table.php` | **créé** — `service_id`, `duree_minutes`, `taux_commission` |
+| `database/migrations/2026_11_18_100000_add_performance_indexes.php` | **créé** — 20 index, dont l'index unique `paiements.commande_id` |
+| `database/migrations/2026_11_18_110000_add_check_constraints.php` | **créé** — 4 contraintes `CHECK` (MySQL/MariaDB) |
+| `database/factories/CommandeFactory.php` | **modifié** — durée, taux figé, commission calculée |
+| `database/factories/PaiementFactory.php` | **modifié** — commission entière, statut aligné |
+| `resources/js/Pages/Client/Commandes.vue` | **modifié** — annulation (confirmation en page), reprogrammation, pagination |
+| `resources/js/Pages/Prestataire/Commandes.vue` | **modifié** — actions pilotées par le serveur |
+| `resources/js/Pages/{Client,Prestataire}/Paiements.vue` | **modifié** — pagination |
+| `resources/js/Pages/Client/Avis.vue` | **modifié** — deux paginateurs (`avis_page`) |
+| `tests/Feature/ReservationReliabilityTest.php` | **créé** — 16 tests (conflits, commission figée, cycle de vie, pagination, expiration, quotas, paiement unique) |
+| `tests/Feature/BidirectionalNotificationsTest.php` | **modifié** — le refus utilise désormais le statut `refusee` |
+| `tests/Feature/SuperAdminFinanceTest.php` | **modifié** — taux de commission numérique |
+| `docs/{DEVELOPMENT_PLAN,CHANGELOG,PROGRESS,DATABASE,FEATURES,SECURITY,ARCHITECTURE}.md` | mis à jour |
 
 ### Chantier 1 — sécurité et corrections de fond (18/11/2026)
 
@@ -446,6 +551,12 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | `php artisan test` (17-18/11/2026, notifications croisées) | ✅ **65 tests / 413 assertions — tous verts** (57 + 8 nouveaux) |
 | `php artisan test --filter=SecurityHardeningTest` (18/11/2026) | ✅ 13 tests / 48 assertions — tous verts |
 | `php artisan test` (18/11/2026, chantier 1) | ✅ **78 tests / 463 assertions — tous verts** (65 + 13 nouveaux) |
+| `php artisan test --filter=ReservationReliabilityTest` (18/11/2026) | ✅ 16 tests / 60 assertions — tous verts |
+| `php artisan test` (18/11/2026, chantier 2) | ✅ **94 tests / 524 assertions — tous verts** (78 + 16 nouveaux, 57 s) |
+| `npm run build` (18/11/2026, chantier 2) | ✅ succès — manifeste complet |
+| `php artisan migrate` (18/11/2026, chantier 2) | ✅ 3 migrations **additives** appliquées sur `karim_cut_db` — aucune donnée supprimée ni modifiée |
+| Vérification du schéma après migration (`information_schema`) | ✅ 20 index présents + 4 contraintes `CHECK` + 3 nouvelles colonnes |
+| `DB::pretend()` sur la migration d'index | ✅ DDL correct (`alter table ... add index ...`) — contrôlé séparément car `Schema::hasColumn()` renvoie `false` en mode `pretend` |
 | `vendor/bin/pint --test` (18/11/2026) | ⚠️ signale le code **existant** sur ~90 fichiers (le dépôt n'a jamais été Pint-clean) — mise en forme conservée, non appliquée |
 | `php artisan test --filter=BidirectionalNotificationsTest` (18/11/2026) | ✅ 8 tests / 96 assertions — tous verts |
 | Lecture seule du flux de notifications sur la base de dev (MySQL) | ✅ 2 notifications existantes lues et ordonnées correctement — aucune écriture, aucune suppression |
@@ -509,25 +620,36 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | HSTS uniquement sur connexion TLS | Posé en HTTP local, l'en-tête force le navigateur en HTTPS et bloque le développement. |
 | `SESSION_SECURE_COOKIE` désactivée hors production | Le cookie `secure` est ignoré en HTTP par les navigateurs : l'activer en local empêcherait toute connexion et casserait tous les tests. |
 | Gestionnaire d'exceptions qui laisse passer les exceptions HTTP | Une 403 ou une erreur de validation ne doit pas devenir une 500 : le gestionnaire ne traite que les exceptions non gérées, et en environnement `local` le rendu par défaut de Laravel est conservé. |
+| Une classe de support pour chaque règle métier | `ReservationBooking` (réservation et reprogrammation), `ReservationPlanning` (lecture du planning), `PlanLimites` (quotas) : les règles vivent dans le domaine, pas dispersées dans les contrôleurs. |
+| Règles de réservation **identiques** en création et en reprogrammation | Une reprogrammation qui ignore le planning ouvrirait un créneau déjà plein : le même service est appelé par les deux chemins. |
+| Verrou sur la fiche `users` du professionnel, pas sur la commande | La commande à créer n'existe pas encore : verrouiller une ligne inexistante ne sérialise rien. La fiche du professionnel existe toujours et sert de point de contention. |
+| Modèle de **capacité** plutôt que créneaux horodatés | En l'absence de sélecteur d'heure dans l'interface, la règle retenue est « minutes déjà occupées + durée demandée ≤ fenêtre d'ouverture ». Un sélecteur d'horaire reste un chantier distinct. |
+| Taux de commission **figé** sur la commande | Le taux global est un réglage : le faire varier ne doit pas réécrire l'historique financier ni les paiements déjà encaissés. |
+| Index unique sur `paiements.commande_id` | La règle « une commande, un paiement » est une contrainte de base de données, pas seulement une vérification applicative. |
+| Contraintes `CHECK` appliquées seulement si les données existantes sont valides | Une contrainte qui violerait des lignes déjà enregistrées ferait échouer la migration : les lignes fautives sont signalées, jamais modifiées ni supprimées. |
+| SQLite exclu des contraintes `CHECK` | SQLite ne permet pas d'ajouter une contrainte CHECK à une table existante : la migration ne s'exécute que sur MySQL/MariaDB, la base de test reste compatible. |
+| Expiration des abonnements par tâche planifiée **et** par filtre à la lecture | La tâche passe les abonnements en « expiré » ; en plus, les compteurs excluent les abonnements échus même si la tâche n'a pas encore tourné (pas de fenêtre d'erreur visible). |
+| Quotas dans `config/abonnements.php` | Les limites des offres sont une donnée de configuration, pas une constante : elles sont modifiables sans toucher au code. |
+| Statistiques calculées par requête, pas sur la page affichée | Les statistiques du professionnel portaient sur une collection tronquée à 5 éléments : elles doivent porter sur l'ensemble des paiements. |
 
 ---
 
 ## Prochaines actions prioritaires
 
-**Chantiers 0, 1 et 3 (frontend) traités — suite en attente de validation :**
+**Chantiers 0, 1, 2 et 3 (frontend) traités — suite en attente de validation :**
 
-1. **Chantier 2 — fiabilité** : détection de conflits de réservation, lecture du planning au
-   moment de réserver, cycle de vie complet de la commande, commission figée sur la commande.
-2. **Chantier 4 — complétion métier** : employés du salon (MVP 1), favoris, catégories, promotions,
+1. **Chantier 4 — complétion métier** : employés du salon (MVP 1), favoris, catégories, promotions,
    portefeuille et retraits, multi-salons, fidélité, géolocalisation, WhatsApp, analytics.
-3. **Chantier 5 — outillage** : dépôt distant (GitHub/GitLab), CI, seeders réalistes, désinstallation
+2. **Chantier 5 — outillage** : dépôt distant (GitHub/GitLab), CI, seeders réalistes, désinstallation
    de `@tailwindcss/vite`, application de `vendor/bin/pint` sur l'ensemble du dépôt (le code
    existant n'a jamais été formaté : ~90 fichiers sont signalés).
-4. **Points à valider avec le responsable** :
+3. **Points à valider avec le responsable** :
    - suppression des 12 composants Breeze redondants + `Pages/Welcome.vue` + `Pages/Dashboard.vue` ;
    - exécution de `php artisan config:clear` puis de `karimcut:verifier-email` pour vérifier la
      délivrabilité réelle des e-mails (les clés SMTP sont présentes dans `.env`, elles n'ont pas
      été lues ni reproduites ici) ;
+   - items **3.8** (entrées Vite par page) et **3.15** (dépendance `@tailwindcss/vite`) ;
+   - application de `vendor/bin/pint` à l'ensemble du dépôt ;
    - bascule des e-mails en production (déploiement) — **interdit sans autorisation explicite**.
 
 > ✅ **Les commits sont sur `main`** (aucun dépôt distant configuré : rien n'a été poussé).
