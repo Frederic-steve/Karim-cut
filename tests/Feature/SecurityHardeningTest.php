@@ -247,6 +247,31 @@ class SecurityHardeningTest extends TestCase
         );
     }
 
+    /**
+     * Le serveur de developpement Vite doit etre autorise par la CSP, sinon
+     * ses scripts sont bloques et la page s'affiche en blanc.
+     *
+     * Deux pieges sont coves :
+     *  - l'hote reel du serveur (lu dans `public/hot`) doit etre autorise ;
+     *  - une adresse IPv6 litterale (`http://[::1]:5173`) est REJETEE par les
+     *    navigateurs comme source de CSP : elle ne doit donc pas etre ajoutee.
+     */
+    public function test_the_csp_allows_the_vite_development_server(): void
+    {
+        // Les origines du serveur de developpement ne sont autorisees qu'en
+        // environnement `local` : la suite tourne en `testing`.
+        $this->app['env'] = 'local';
+
+        $csp = (string) $this->get('/')->headers->get('Content-Security-Policy');
+
+        $this->assertStringContainsString('script-src', $csp);
+        $this->assertStringContainsString('http://127.0.0.1:5173', $csp);
+        $this->assertStringContainsString('http://localhost:5173', $csp);
+
+        // Une origine IPv6 litterale n'est pas une source CSP valide.
+        $this->assertStringNotContainsString('[::1]', $csp);
+    }
+
     public function test_registration_is_rate_limited(): void
     {
         for ($tentative = 1; $tentative <= 5; $tentative++) {

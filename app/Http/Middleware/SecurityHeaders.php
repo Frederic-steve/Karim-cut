@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -18,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
  * - `Strict-Transport-Security` : uniquement en HTTPS.
  *
  * En local (`APP_ENV=local`), la politique est assouplie pour le serveur de
- * développement Vite (`localhost:5173`) et l'évaluation de scripts.
+ * développement Vite et l'évaluation de scripts.
  */
 class SecurityHeaders
 {
@@ -51,8 +52,19 @@ class SecurityHeaders
             // Serveur de développement Vite : module scripts et WebSocket du
             // rechargement à chaud. (Une directive dupliquée serait ignorée
             // par le navigateur : les valeurs sont donc construites ici.)
-            $scriptSrc .= " 'unsafe-inline' 'unsafe-eval' http://localhost:5173";
-            $connectSrc .= ' ws://localhost:5173 http://localhost:5173';
+            //
+            // L'hôte réellement utilisé par Vite est lu dans `public/hot` :
+            // selon la commande de lancement, le serveur écoute sur
+            // `localhost`, `127.0.0.1` ou `[::1]` (IPv6). Si la CSP
+            // n'autorise que `localhost`, le navigateur bloque les scripts et
+            // la page s'affiche en blanc.
+            $origines = $this->originesServeurDeveloppement();
+
+            $scriptSrc .= " 'unsafe-inline' 'unsafe-eval' ".implode(' ', $origines);
+            $connectSrc .= ' '.implode(' ', array_map(
+                fn (string $origine) => 'ws://'.parse_url($origine, PHP_URL_HOST).':'.parse_url($origine, PHP_URL_PORT),
+                $origines
+            )).' '.implode(' ', $origines);
         }
 
         $directives = [
@@ -71,5 +83,44 @@ class SecurityHeaders
         ];
 
         return implode('; ', $directives);
+    }
+
+    /**
+     * Origines autorisées pour le serveur de développement Vite.
+     *
+     * L'hôte effectif est déduit du fichier `public/hot` (écrit par Vite au
+     * démarrage) ; les variantes usuelles sont ajoutées pour que le
+     * rechargement fonctionne quel que soit le nom d'hôte choisi.
+     *
+     * ⚠️ Les navigateurs **rejettent** une adresse IPv6 littérale
+     * (`http://[::1]:5173`) comme source de CSP : elle est ignorée, et les
+     * scripts du serveur de développement se retrouvent bloqués (page
+     * blanche). Vite est donc configuré pour écouter sur `127.0.0.1`
+     * (`vite.config.js`), et une origine non conforme est écartée ici.
+     *
+     * @return list<string>
+     */
+    private function originesServeurDeveloppement(): array
+    {
+        $origines = [
+            'http://localhost:5173',
+            'http://127.0.0.1:5173',
+        ];
+
+        $hot = public_path('hot');
+
+        if (is_file($hot)) {
+            $contenu = trim((string) File::get($hot));
+            $hote = parse_url($contenu, PHP_URL_HOST);
+
+            if ($contenu !== ''
+                && in_array(parse_url($contenu, PHP_URL_SCHEME), ['http', 'https'], true)
+                && is_string($hote)
+                && ! str_contains($hote, '[')) {
+                $origines[] = rtrim($contenu, '/');
+            }
+        }
+
+        return array_values(array_unique($origines));
     }
 }

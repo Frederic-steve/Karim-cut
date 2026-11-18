@@ -245,7 +245,7 @@ function searchInCategory(libelle) {
             <!-- Temoignages -->
             <section v-if="temoignages.length" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
                 <p class="kc-eyebrow text-rose-700">Avis clients</p>
-                <h2 class="mt-3 font-display text-3xl font-semibold leading-tight text-stone-900 sm:text-4xl">Ce quâen disent nos clients</h2>
+                <h2 class="mt-3 font-display text-3xl font-semibold leading-tight text-stone-900 sm:text-4xl">Ce qu’en disent nos clients</h2>
 
                 <ul class="mt-8 grid gap-5 md:grid-cols-3">
                     <li v-for="temoignage in temoignages" :key="temoignage.id" class="flex flex-col rounded-lg border border-stone-200 bg-white p-6 shadow-sm">
