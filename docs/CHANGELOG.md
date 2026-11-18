@@ -2,6 +2,68 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Notifications croisées entre l'espace client et l'espace professionnel (17-18/11/2026)
+
+Demande du responsable : « lorsque le client effectue une réservation ou laisse un message à un
+prestataire, il doit recevoir une notification, et pareillement du côté du prestataire ». Chaque
+événement métier produit désormais une **notification réelle** chez l'interlocuteur, dans les deux
+sens, avec un lien direct vers l'écran concerné. Aucune donnée n'a été supprimée, aucune route
+supprimée, aucun flux métier modifié.
+
+### Ajouté
+
+- **4 notifications métier** (`app/Notifications/`) :
+  - `ReservationRequestedNotification` → **professionnel** : nouvelle demande de réservation
+    (client, prestation, date, lien vers ses commandes) ;
+  - `ReservationStatusNotification` → **client** : réservation confirmée ou refusée par le
+    professionnel (lien vers ses commandes) ;
+  - `NewMessageNotification` → **interlocuteur** : nouveau message de messagerie (les deux sens
+    utilisent la même classe ; extrait de 120 caractères maximum) ;
+  - `PaymentRecordedNotification` → **professionnel** : paiement enregistré sur une commande
+    (lien vers ses paiements).
+- **`KcNotification`** (`app/Notifications/KcNotification.php`) : classe de base commune —
+  canal `database`, format normalisé `title` / `message` / `type` / `url` / `sent_at`.
+- **`App\Support\NotificationFeed`** (`app/Support/NotificationFeed.php`) : source unique de mise en
+  forme et de tri des notifications, partagée par la prop Inertia `notificationsSummary` et par la
+  page « Centre de notifications ».
+- **Liens « Voir »** : chaque notification porte une URL (`url`) ; le titre devient cliquable dans
+  la cloche, et un bouton « Voir » apparaît sur la page du centre de notifications.
+- **`tests/Feature/BidirectionalNotificationsTest.php`** : 8 tests couvrant la réservation, la
+  décision du professionnel, les messages dans les deux sens, le paiement (notifié une seule fois),
+  le compteur de la cloche et la page de notifications.
+
+### Modifié
+
+- **`ClientDashboardController::storeReservation`** : notifie le professionnel à la création de la
+  commande.
+- **`PrestataireDashboardController::updateCommande`** : notifie le client de la confirmation ou du
+  refus de la demande.
+- **`MessagerieController::store`** : notifie l'interlocuteur (client ou professionnel) ; l'auteur
+  n'est pas notifié de son propre message.
+- **`PaiementController::store`** : notifie le professionnel lors de l'enregistrement d'un
+  paiement — une seule fois (`$paiement->wasRecentlyCreated`), pas à chaque réécriture.
+- **`HandleInertiaRequests`** et **`NotificationController`** : la mise en forme des notifications
+  est désormais déléguée à `NotificationFeed` (plus de duplication de logique).
+- **`NewReviewNotification`** et **`PrestataireValidationNotification`** : étendent `KcNotification`
+  et bénéficient du même format de charge utile.
+
+### Corrigé
+
+- **Ordre d'affichage des notifications** : la colonne `created_at` de la table `notifications` est
+  à la seconde ; deux notifications créées dans la même seconde étaient rendues dans un ordre
+  arbitraire par la base (la cloche pouvait afficher la plus ancienne en premier). La charge utile
+  porte désormais un marqueur `sent_at` à la micro-seconde et le tri est fait en PHP.
+
+### Vérifications
+
+- `php artisan test` : ✅ **65 tests / 413 assertions — tous verts** (57 / 317 avant cette
+  intervention, + 8 nouveaux tests).
+- Lecture seule sur la base de développement (MySQL) : ✅ 2 notifications existantes lues et
+  ordonnées correctement par `NotificationFeed` (aucune écriture, aucune suppression).
+- `npm run build` : ✅ build Vite réussi (2 min 41 s), **37/37 pages** présentes dans le manifeste.
+
+---
+
 ## [Non publié] — Barre supérieure : navigation en haut, notifications et profil en haut à droite (17/11/2026)
 
 Demande du responsable : « la navigation et les notifications doivent être en haut, et le profil en

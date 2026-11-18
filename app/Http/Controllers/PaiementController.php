@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Commande;
 use App\Models\Paiement;
 use App\Models\Setting;
+use App\Notifications\PaymentRecordedNotification;
 use App\Support\CurrencyFormatter;
 use App\Support\Libelle;
 use Illuminate\Http\RedirectResponse;
@@ -92,6 +93,18 @@ class PaiementController extends Controller
         );
 
         $commande->update(['statut' => 'confirmee']);
+
+        // Le professionnel est prévenu du paiement. On ne notifie qu'a la
+        // premiere ecriture : une reecriture du paiement ne doit pas generer
+        // une nouvelle notification.
+        if ($paiement->wasRecentlyCreated) {
+            $commande->prestataire?->notify(new PaymentRecordedNotification(
+                clientName: (string) ($commande->client?->name ?? 'Un client'),
+                service: (string) $commande->nom_service,
+                montant: CurrencyFormatter::format((float) $montant),
+                url: route('prestataire.paiements'),
+            ));
+        }
 
         return redirect()->back()->with('success', 'Le paiement a bien été enregistré pour la commande #' . $commande->id . '.');
     }

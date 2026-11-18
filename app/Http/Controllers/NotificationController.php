@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\NotificationFeed;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -14,21 +15,8 @@ class NotificationController extends Controller
         /** @var \App\Models\User $user */
         $user = Auth::user();
 
-        $notifications = $user->notifications()->latest()->get()->map(function ($notification) {
-            $data = $notification->data ?? [];
-
-            return [
-                'id' => $notification->id,
-                'title' => $data['title'] ?? 'Notification',
-                'message' => $data['message'] ?? '',
-                'type' => $data['type'] ?? 'info',
-                'read' => ! is_null($notification->read_at),
-                'created_at' => $notification->created_at?->format('d M Y H:i'),
-            ];
-        })->all();
-
         return Inertia::render('Notifications/Index', [
-            'notifications' => $notifications,
+            'notifications' => NotificationFeed::all($user),
         ]);
     }
 

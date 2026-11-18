@@ -70,6 +70,14 @@ Laravel 12 (routes/web.php)
 - Props partagées par `HandleInertiaRequests` : `auth.user`, `flash.success` / `flash.error`, `errors`
   (422) et **`notificationsSummary`** (`unread` + 5 dernières notifications réelles, table
   `notifications`). La prop est présente pour tous les rôles, y compris les visiteurs (à 0).
+  La mise en forme et le tri sont délégués à `App\Support\NotificationFeed` (source unique, partagée
+  avec la page « Centre de notifications »).
+- Notifications (canal `database`) : `App\Notifications\KcNotification` est la classe de base
+  (format normalisé `title` / `message` / `type` / `url` / `sent_at`) ; les notifications métier
+  en héritent — `ReservationRequestedNotification` (→ professionnel),
+  `ReservationStatusNotification` (→ client), `NewMessageNotification` (→ interlocuteur d'un
+  message, dans les deux sens), `PaymentRecordedNotification` (→ professionnel),
+  `NewReviewNotification` et `PrestataireValidationNotification`.
 - Build : `npm run dev` (Vite) / `npm run build` → `public/build`.
 
 ### 4.1 Design System KARIM-CUT (v2)

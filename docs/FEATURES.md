@@ -143,11 +143,26 @@ confirmation de mot de passe, vérification de l'email.
   `Notifications/Index` et le marquage « lu » sont accessibles à tout utilisateur connecté
   (routes `notifications.index` et `notifications.read`). Les routes `client.notifications` et
   `client.notifications.read` restent enregistrées et fonctionnelles.
+- ✅ **Notifications croisées client ↔ professionnel** (17/11/2026) : chaque événement métier
+  notifie l'interlocuteur, dans les deux sens —
+  - le professionnel est notifié d'une **demande de réservation** (`ReservationRequestedNotification`) ;
+  - le client est notifié de la **confirmation ou du refus** de sa réservation
+    (`ReservationStatusNotification`) ;
+  - l'interlocuteur est notifié d'un **nouveau message** de messagerie (`NewMessageNotification`,
+    les deux sens) ;
+  - le professionnel est notifié d'un **paiement enregistré** (`PaymentRecordedNotification`, une
+    seule fois par paiement).
+  Chaque notification porte une URL (`url`) : le titre est cliquable dans la cloche et un bouton
+  « Voir » est disponible sur la page du centre de notifications.
+- ✅ **Ordre d'affichage fiable** (17/11/2026) : la charge utile porte un marqueur `sent_at` à la
+  micro-seconde et le tri est fait en PHP (`App\Support\NotificationFeed`), car la colonne
+  `created_at` de la table `notifications` est à la seconde et rendait l'ordre des notifications
+  créées dans la même seconde arbitraire.
 - ⚠️ Le panneau de notifications du dashboard client reste vide : `Client/Dashboard.vue` déclare
   `defineProps({ stats, commandes, prestataires })` mais lit `props.notifications`, qui n'est donc
   jamais défini, alors que le contrôleur envoie bien la donnée (`ClientDashboardController.php:80`).
-- ⚠️ Une seule notification existe (`NewReviewNotification`). Manquent : confirmation de réservation,
-  rappel de rendez-vous, annulation, nouveau message, paiement reçu, abonnement en cours d'expiration.
+- ⚠️ Notifications encore manquantes : rappel de rendez-vous, annulation par le client, abonnement
+  en cours d'expiration, notation du professionnel côté client.
 - ⚠️ Pas de diffusion programmée, pas d'intégration WhatsApp (spec §39).
 
 ## 12. Dashboards (spec §35, §36, §37) ⚠️

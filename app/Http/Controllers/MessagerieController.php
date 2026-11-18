@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Commande;
 use App\Models\Message;
 use App\Models\User;
+use App\Notifications\NewMessageNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -102,10 +103,22 @@ class MessagerieController extends Controller
             'contenu' => ['required', 'string', 'max:3000'],
         ]);
 
-        $commande->messages()->create([
+        $message = $commande->messages()->create([
             'user_id' => $user->id,
             'contenu' => trim($validated['contenu']),
         ]);
+
+        // L'interlocuteur est prévenu, quel que soit le sens de l'échange :
+        // un message du client notifie le professionnel, un message du
+        // professionnel notifie le client.
+        $estClient = $user->id === $commande->client_id;
+        $destinataire = $estClient ? $commande->prestataire : $commande->client;
+
+        $destinataire?->notify(new NewMessageNotification(
+            auteurName: (string) $user->name,
+            contenu: (string) $message->contenu,
+            url: route($estClient ? 'prestataire.messagerie.show' : 'client.messagerie.show', $commande->id),
+        ));
 
         return back()->with('success', 'Votre message a été envoyé.');
     }

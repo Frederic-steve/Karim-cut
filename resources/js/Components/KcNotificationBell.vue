@@ -154,7 +154,15 @@ onBeforeUnmount(() => {
                             ></span>
 
                             <div class="min-w-0 flex-1">
-                                <p class="text-sm font-bold text-stone-900">{{ notification.title }}</p>
+                                <Link
+                                    v-if="notification.url"
+                                    :href="notification.url"
+                                    class="block text-sm font-bold text-stone-900 transition hover:text-rose-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                                    @click="close"
+                                >
+                                    {{ notification.title }}
+                                </Link>
+                                <p v-else class="text-sm font-bold text-stone-900">{{ notification.title }}</p>
                                 <p class="mt-0.5 text-xs leading-5 text-stone-600">{{ notification.message }}</p>
                                 <p class="mt-1 text-[11px] text-stone-400">{{ notification.created_at }}</p>
                             </div>

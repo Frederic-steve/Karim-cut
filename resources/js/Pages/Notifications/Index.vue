@@ -1,7 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { Bell, BellOff, Check } from 'lucide-vue-next';
+import { ArrowUpRight, Bell, BellOff, Check } from 'lucide-vue-next';
 import { computed, reactive, ref } from 'vue';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
@@ -105,16 +105,28 @@ function markAsRead(notification) {
                         <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
                             <p class="text-xs text-stone-500">{{ notification.created_at }}</p>
 
-                            <KcButton
-                                v-if="!notification.read && confirmingRead !== notification.id"
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                @click="confirmingRead = notification.id"
-                            >
-                                <Check class="h-4 w-4" aria-hidden="true" />
-                                Marquer comme lu
-                            </KcButton>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <KcButton
+                                    v-if="notification.url"
+                                    :href="notification.url"
+                                    variant="ghost"
+                                    size="sm"
+                                >
+                                    Voir
+                                    <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+                                </KcButton>
+
+                                <KcButton
+                                    v-if="!notification.read && confirmingRead !== notification.id"
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    @click="confirmingRead = notification.id"
+                                >
+                                    <Check class="h-4 w-4" aria-hidden="true" />
+                                    Marquer comme lu
+                                </KcButton>
+                            </div>
                         </div>
 
                         <KcAlert

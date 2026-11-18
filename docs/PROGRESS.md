@@ -7,13 +7,52 @@
 
 ## Dernière intervention
 
+**Date : 17-18/11/2026**
+**Type :** **notifications croisées** entre l'espace client et l'espace professionnel (demande du
+responsable : « lorsque le client effectue une réservation ou laisse un message à un prestataire,
+il doit recevoir une notification, et pareillement du côté du prestataire »).
+**Portée :** 1 classe de base + 4 notifications métier créées, 1 classe de support, 4 contrôleurs
+branchés, 2 pages frontend ajustées, 1 fichier de test (8 tests).
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.** Les modifications
+ne sont pas encore commitées.
+
+### Tâches terminées (notifications croisées)
+
+- [x] **Réservation → professionnel** — `ReservationRequestedNotification` : à la création d'une
+      commande, le professionnel reçoit une notification (client, prestation, date) avec un lien
+      vers ses commandes.
+- [x] **Décision → client** — `ReservationStatusNotification` : quand le professionnel confirme ou
+      refuse, le client reçoit la notification correspondante (« Réservation confirmée » /
+      « Réservation refusée »), avec un lien vers ses commandes.
+- [x] **Message → interlocuteur (les deux sens)** — `NewMessageNotification` : le client notifie le
+      professionnel et inversement. L'auteur n'est **pas** notifié de son propre message.
+- [x] **Paiement → professionnel** — `PaymentRecordedNotification` : notifié **une seule fois** par
+      paiement (`$paiement->wasRecentlyCreated`), pas à chaque réécriture.
+- [x] **Liens de navigation** — chaque notification porte une URL (`url`) : titre cliquable dans la
+      cloche, bouton « Voir » sur la page « Centre de notifications ».
+- [x] **Ordre d'affichage fiable** — marqueur `sent_at` à la micro-seconde dans la charge utile et
+      tri en PHP (`App\Support\NotificationFeed`) : la colonne `created_at` étant à la seconde,
+      l'ordre de deux notifications créées dans la même seconde était arbitraire.
+- [x] **Source unique de mise en forme** — `App\Support\NotificationFeed` remplace la logique
+      dupliquée entre `HandleInertiaRequests` et `NotificationController`.
+- [x] **Classe de base** — `App\Notifications\KcNotification` : canal `database`, format
+      normalisé `title` / `message` / `type` / `url` / `sent_at` ; les 6 notifications de
+      l'application en héritent.
+- [x] **Vérifications** — `php artisan test` ✅ **65 tests / 413 assertions** (dont 8 nouveaux tests
+      dédiés) ; lecture seule sur la base de développement MySQL ✅ (2 notifications existantes
+      lues et ordonnées correctement, aucune écriture).
+
+---
+
+## Intervention précédente — barre supérieure + compte Super Admin
+
 **Date : 17/11/2026**
 **Type :** **barre supérieure** — navigation en haut, **cloche de notifications** et **menu profil**
 en haut à droite (demande du responsable), + création d'un compte Super Admin de développement.
 **Portée :** 2 composants `Kc*` créés, 1 utilitaire front, 1 prop partagée, 2 routes ajoutées,
 2 layouts refondus, 1 page déplacée, 1 fichier de test (5 tests).
-**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.** Les modifications
-ne sont pas encore commitées.
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.** Le commit
+`efcf22b` est sur `main` (aucun dépôt distant configuré : rien n'a été poussé).
 
 ### Tâches terminées (barre supérieure)
 
@@ -103,7 +142,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Base de dev | MySQL/MariaDB 10.4.32 (XAMPP), base `karim_cut_db` |
 | Migrations | 19 fichiers, ✅ **plus aucune vide** (5 reconstituées) |
 | Modèles | 10 fichiers, ✅ **plus aucun vide** (4 reconstitués) |
-| Tests | ✅ **57 tests / 317 assertions — tous verts** (vérifié le 17/11/2026) |
+| Tests | ✅ **65 tests / 413 assertions — tous verts** (vérifié le 18/11/2026) |
 | Build front | `npm run build` ✅ (vérifié le 17/11/2026, 1 min 27 s) |
 | Composants Vue | 80 fichiers `.vue`, ✅ **tous compilent** (80/80) |
 | Design System | ✅ **29 composants `Kc*`** + tokens Tailwind dédiés |
@@ -189,6 +228,29 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ---
 
 ## Fichiers modifiés lors de cette intervention
+
+### Notifications croisées client ↔ professionnel (17-18/11/2026)
+
+| Fichier | Action |
+|---|---|
+| `app/Notifications/KcNotification.php` | **créé** — classe de base (canal `database`, charge utile normalisée `title` / `message` / `type` / `url` / `sent_at`) |
+| `app/Notifications/ReservationRequestedNotification.php` | **créé** — nouvelle demande de réservation → professionnel |
+| `app/Notifications/ReservationStatusNotification.php` | **créé** — réservation confirmée / refusée → client |
+| `app/Notifications/NewMessageNotification.php` | **créé** — nouveau message → interlocuteur (les deux sens) |
+| `app/Notifications/PaymentRecordedNotification.php` | **créé** — paiement enregistré → professionnel |
+| `app/Notifications/NewReviewNotification.php` | **modifié** — étend `KcNotification` |
+| `app/Notifications/PrestataireValidationNotification.php` | **modifié** — étend `KcNotification` |
+| `app/Support/NotificationFeed.php` | **créé** — mise en forme + tri déterministe des notifications (source unique) |
+| `app/Http/Controllers/ClientDashboardController.php` | **modifié** — notifie le professionnel à la réservation |
+| `app/Http/Controllers/PrestataireDashboardController.php` | **modifié** — notifie le client de la décision |
+| `app/Http/Controllers/MessagerieController.php` | **modifié** — notifie l'interlocuteur du message |
+| `app/Http/Controllers/PaiementController.php` | **modifié** — notifie le professionnel du paiement (une seule fois) |
+| `app/Http/Middleware/HandleInertiaRequests.php` | **modifié** — `notificationsSummary` délégué à `NotificationFeed` |
+| `app/Http/Controllers/NotificationController.php` | **modifié** — idem pour la page du centre de notifications |
+| `resources/js/Components/KcNotificationBell.vue` | **modifié** — titre de notification cliquable (`url`) |
+| `resources/js/Pages/Notifications/Index.vue` | **modifié** — bouton « Voir » vers l'URL de la notification |
+| `tests/Feature/BidirectionalNotificationsTest.php` | **créé** — 8 tests (réservation, décision, messages bidirectionnels, paiement, cloche, page) |
+| `docs/{ARCHITECTURE,CHANGELOG,FEATURES,PROGRESS}.md` | mis à jour |
 
 ### Barre supérieure + compte Super Admin (17/11/2026)
 
@@ -292,6 +354,9 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | `php artisan route:list --name=notifications` (17/11/2026) | ✅ 4 routes : `client.notifications`, `client.notifications.read`, `notifications.index`, `notifications.read` |
 | `npm run build` (17/11/2026, barre supérieure) | ✅ 1 min 27 s — manifeste complet, **37/37 pages** |
 | `php artisan test` (17/11/2026, barre supérieure) | ✅ **57 tests / 317 assertions** (52 + 5 nouveaux) |
+| `php artisan test` (17-18/11/2026, notifications croisées) | ✅ **65 tests / 413 assertions — tous verts** (57 + 8 nouveaux) |
+| `php artisan test --filter=BidirectionalNotificationsTest` (18/11/2026) | ✅ 8 tests / 96 assertions — tous verts |
+| Lecture seule du flux de notifications sur la base de dev (MySQL) | ✅ 2 notifications existantes lues et ordonnées correctement — aucune écriture, aucune suppression |
 | `php artisan test` (16/11/2026, après chantier 0) | ✅ 47 tests / 230 assertions |
 | `php artisan test` (avant chantier 0) | ❌ 45 échecs / 2 succès — `Class "AddRoleAndContactFieldsToUsersTable" not found` |
 | `php artisan migrate:status` | ✅ 19 migrations « Ran » sur `karim_cut_db` — aucune en attente, base inchangée |
@@ -330,6 +395,11 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Ne pas supprimer les routes `client.notifications*` | Règle « ne casse aucune route » : les routes client sont conservées et fonctionnelles, la route canonique devient `notifications.index`. |
 | Déplacer `Client/Notifications.vue` → `Notifications/Index.vue` | La page n'est plus propre à l'espace client (elle sert désormais tous les rôles). Déplacement de fichier (contenu conservé), pas de suppression. |
 | Notifications partagées via `HandleInertiaRequests` | La cloche a besoin du compteur et des dernières notifications sur **toutes** les pages : une prop partagée évite de dupliquer la logique dans chaque contrôleur. Données réelles issues de la table `notifications`. |
+| Notifier l'interlocuteur, jamais l'auteur | Un message envoyé par le client notifie le professionnel et inversement ; l'auteur n'est pas notifié de son propre message (une notification de soi-même est du bruit). |
+| Notifier le paiement une seule fois | `PaiementController` réécrit la commande et son paiement à chaque appel : la notification n'est envoyée que si `$paiement->wasRecentlyCreated`, pour éviter les doublons. |
+| Tri des notifications fait en PHP | La colonne `created_at` de la table `notifications` est à la seconde : deux notifications créées dans la même seconde étaient ordonnées arbitrairement par MySQL. Un marqueur `sent_at` à la micro-seconde dans la charge utile départage les ex æquo, et le tri est fait en PHP (`NotificationFeed`). |
+| `NotificationFeed` comme source unique | La mise en forme des notifications existait en double (middleware + contrôleur) : une classe de support unique garantit le même rendu dans la cloche et dans le centre de notifications. |
+| Classe de base `KcNotification` | Les 6 notifications de l'application partagent désormais le même contrat de charge utile ; le format `url` permet un lien direct vers l'écran concerné sans information supplémentaire côté front. |
 
 ---
 

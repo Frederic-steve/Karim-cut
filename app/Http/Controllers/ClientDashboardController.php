@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Commande;
 use App\Models\User;
+use App\Notifications\ReservationRequestedNotification;
 use App\Support\CurrencyFormatter;
 use App\Support\Libelle;
 use App\Support\NoteAvis;
@@ -247,7 +248,7 @@ class ClientDashboardController extends Controller
         $montant = (int) round((float) $service->prix);
         $frais = (int) ($validated['frais_deplacement'] ?? 0);
 
-        Commande::create([
+        $commande = Commande::create([
             'client_id' => Auth::id(),
             'prestataire_id' => $prestataire->id,
             'nom_service' => $service->nom_service,
@@ -260,6 +261,15 @@ class ClientDashboardController extends Controller
             'date_rendez_vous' => $request->input('date_rendez_vous'),
             'statut' => 'en_attente',
         ]);
+
+        // Le professionnel est prévenu de la demande (notification en base,
+        // visible dans la cloche de la barre supérieure).
+        $prestataire->notify(new ReservationRequestedNotification(
+            clientName: Auth::user()?->name ?? 'Un client',
+            service: (string) $service->nom_service,
+            date: Libelle::dateHeure($commande->date_rendez_vous),
+            url: route('prestataire.commandes'),
+        ));
 
         return redirect()->route('client.commandes')->with('success', 'Votre réservation a bien été enregistrée.');
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\NotificationFeed;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -46,9 +47,9 @@ class HandleInertiaRequests extends Middleware
      * Resume des notifications de l'utilisateur connecte.
      *
      * Alimente la cloche de notifications de la barre superieure : compteur de
-     * non-lus et dernieres notifications. Les donnees proviennent de la table
-     * `notifications` (modele Laravel `Notifiable`) : aucune valeur n'est
-     * inventee.
+     * non-lus et dernieres notifications. La mise en forme et l'ordre sont
+     *delegues a `NotificationFeed` (source unique, partagee avec la page
+     * « Centre de notifications ») : aucune valeur n'est inventee.
      *
      * @return array{unread: int, recent: list<array<string, mixed>>}
      */
@@ -62,19 +63,7 @@ class HandleInertiaRequests extends Middleware
 
         return [
             'unread' => $user->unreadNotifications()->count(),
-            'recent' => $user->notifications()
-                ->latest()
-                ->limit(5)
-                ->get()
-                ->map(fn ($notification) => [
-                    'id' => $notification->id,
-                    'title' => $notification->data['title'] ?? 'Notification',
-                    'message' => $notification->data['message'] ?? '',
-                    'type' => $notification->data['type'] ?? 'info',
-                    'read' => ! is_null($notification->read_at),
-                    'created_at' => $notification->created_at?->format('d M Y H:i'),
-                ])
-                ->all(),
+            'recent' => NotificationFeed::for($user),
         ];
     }
 }

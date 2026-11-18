@@ -6,7 +6,9 @@ use App\Models\Commande;
 use App\Models\Disponibilite;
 use App\Models\Service;
 use App\Models\User;
+use App\Notifications\ReservationStatusNotification;
 use App\Support\CurrencyFormatter;
+use App\Support\Libelle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -212,6 +214,15 @@ class PrestataireDashboardController extends Controller
             'statut' => ['required', Rule::in(['confirmee', 'annulee'])],
         ]);
         $commande->update(['statut' => $validated['statut']]);
+
+        // Le client est prévenu de la décision (notification en base, visible
+        // dans la cloche de la barre supérieure).
+        $commande->client?->notify(new ReservationStatusNotification(
+            statut: $validated['statut'],
+            service: (string) $commande->nom_service,
+            date: Libelle::dateHeure($commande->date_rendez_vous),
+            url: route('client.commandes'),
+        ));
 
         return back()->with('success', $validated['statut'] === 'confirmee'
             ? 'La réservation est confirmée.'
