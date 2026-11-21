@@ -2,6 +2,152 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Chantier 4, vague 1b : employés du salon (21/11/2026)
+
+Deuxième vague du **chantier 4** (complétion métier) : les **employés du salon** (spec §8), le
+**choix de l'employé** dans le parcours de réservation (spec §13) et l'**espace de connexion
+employé** (spec §18). **128 tests / 697 assertions verts**, `npm run build` vérifié,
+`vendor/bin/pint --test` propre. Migrations **additives** (`employees`, `employee_services`,
+`commandes.employee_id`) : aucune donnée existante n'est supprimée ni modifiée, aucune commande
+destructive.
+
+### Ajouté
+
+- **Tables `employees` et `employee_services`** (migration
+  `2026_11_21_090000_create_employees_table.php`) et **colonne `commandes.employee_id`**
+  (`nullOnDelete`). Détail du schéma : `docs/DATABASE.md` §1.
+- **Modèle `App\Models\Employee`** (statut `actif`/`inactif`, relations `prestataire()`, `user()`,
+  `services()`, `commandes()`) et **factory** `EmployeeFactory`.
+- **Policy `App\Policies\EmployeePolicy`** : une fiche d'employé n'appartient qu'au salon qui
+  l'emploie.
+- **Contrôleur `App\Http\Controllers\EmployeController`** (espace professionnel) : `index()`,
+  `store()`, `update()`, `destroy()` — nom, poste, téléphone, photo, statut et prestations
+  autorisées ; création facultative du compte de connexion de rôle `employe`.
+- **Quatre routes** dans l'espace `prestataire` : `GET /prestataire/employes`,
+  `POST /prestataire/employes`, `PATCH /prestataire/employes/{employe}`,
+  `DELETE /prestataire/employes/{employe}`.
+- **Page « Mes employés »** `resources/js/Pages/Prestataire/Employes.vue` (formulaire de création
+  et de modification, cases à cocher des prestations autorisées, version tableau ≥ `md` et version
+  carte en dessous, suppression en deux temps) et entrée de navigation « Employés » dans l'espace
+  professionnel.
+- **Étape « Employé »** dans le parcours de réservation (`Client/Reservation.vue`) : le `KcStepper`
+  devient adaptatif (l'étape n'apparaît que si le salon propose des employés autorisés pour la
+  prestation choisie) et le total estimé affiche le collaborateur retenu.
+- **Contrôleur `App\Http\Controllers\EmployeDashboardController`** (espace employé) : `index()`
+  (agenda du jour et des sept jours à venir, prestations récentes), `commandes()` (historique) et
+  `updateCommande()` (statut de la réservation).
+- **Trois routes** dans le nouvel espace `employe` : `GET /employe/dashboard`,
+  `GET /employe.commandes`, `PATCH /employe/commandes/{commande}`.
+- **Pages `Employe/Dashboard.vue` et `Employe/Commandes.vue`** : agenda, compteurs, actions de
+  statut (confirmer / terminer / absence) et vue tableau/carte.
+- **Cinquième rôle `employe`** : ajouté à `User::ROLES`, à la contrainte MySQL
+  `chk_users_role` (migration `2026_11_21_090100_add_employe_role_to_users_table.php`), à la
+  redirection de connexion, à la redirection `/dashboard`, au libellé et au badge de rôle
+  (`resources/js/utils/role.js`) et à la navigation de l'espace employé.
+- **`tests/Feature/EmployesTest.php`** : 23 cas (création d'un employé, prestations autorisées,
+  création du compte de connexion, e-mail déjà utilisé, suppression protégée par l'historique,
+  isolation entre salons, 403 des clients, proposition des employés actifs, réservation avec
+  employé, refus d'un employé étranger / non autorisé / inactif, capacité en parallèle, agenda et
+  statuts de l'espace employé, redirection après connexion).
+
+### Modifié
+
+- **Modèle de capacité de la journée** (`ReservationPlanning`) : la capacité du salon vaut
+  désormais `capacité d'un employé × nombre d'employés actifs`, ce qui permet de servir plusieurs
+  clients **en parallèle** ; parallèlement, l'agenda d'un employé ne peut pas dépasser la capacité
+  d'une seule personne. Un salon sans employé conserve le comportement historique.
+- **`ReservationBooking::reserver()`** accepte une option `employee_id` et l'écrit sur la commande.
+- **`ClientDashboardController`** : `createReservation()` expose les employés actifs du salon et
+  leurs prestations autorisées ; `storeReservation()` valide côté serveur l'appartenance de
+  l'employé au salon, son statut actif et son autorisation sur la prestation.
+- **`CommandePolicy`** : `view` accepte l'employé assigné ; nouvelle méthode `updateStatut` réservée
+  à l'employé assigné (`confirmee`, `terminee`, `no_show` — le refus et l'annulation restent des
+  décisions du professionnel ou du client).
+- **`Commande`** : `employee_id` ajouté aux colonnes remplissables et relation `employee()`.
+- **`User`** : `employes()` et `ficheEmploye()`.
+
+### Règles de sécurité
+
+- La fiche d'un employé n'est modifiable que par le salon qui l'emploie (**404** sur une fiche
+  étrangère) ; un client reçoit un **403** sur l'espace employé.
+- L'employé ne voit et ne modifie que les réservations qui lui sont **confiées** ; une transition
+  non autorisée renvoie un **409**, comme pour le professionnel.
+- La photo d'un employé est contrôlée par son **type MIME réel** (JPEG, PNG, WebP), pas par sa
+  seule extension.
+- Aucun mot de passe n'est généré, affiché ni journalisé : le professionnel fixe lui-même le
+  mot de passe initial du compte qu'il crée pour son collaborateur. L'adresse e-mail du compte
+  reste privée.
+
+### Limites assumées
+
+- Le planning **par employé** (horaires et jours disponibles propres à chaque collaborateur) n'est
+  pas implémenté : l'employé travaille dans les horaires du salon (la spec §8 le prévoit).
+- La suppression d'un employé qui a déjà des réservations est refusée : le salon le passe en
+  `inactif`, ce qui préserve l'historique.
+- Pas de RBAC granulaire : `employe` reste un rôle unique, pas un ensemble de permissions.
+
+## [Non publié] — Chantier 4, vague 1a : favoris du client (19/11/2026)
+
+Première vague du **chantier 4** (complétion métier) : les **favoris du client** (spec §33).
+**105 tests / 586 assertions verts**, `npm run build` vérifié, `vendor/bin/pint --test` propre.
+Migration **additive** (`favorites`) : aucune donnée existante n'est supprimée ni modifiée, aucune
+commande destructive.
+
+### Ajouté
+
+- **Table `favorites`** (migration `2026_11_18_120000_create_favorites_table.php`) : `user_id`,
+  `prestataire_id`, timestamps, **index unique `(user_id, prestataire_id)`** et index
+  `(prestataire_id)`. Suppression en cascade si le client ou le professionnel est supprimé.
+- **Modèle `App\Models\Favorite`** et relations `User::favoris()` / `User::favorisRecus()`.
+- **Contrôleur `App\Http\Controllers\FavorisController`** : `index()` (liste paginée de 12),
+  `store()` (ajout idempotent) et `destroy()` (retrait).
+- **Trois routes** dans l'espace `client` : `GET /client/favoris`, `POST /client/favoris/{prestataire}`
+  (`throttle:20,1`) et `DELETE /client/favoris/{prestataire}`.
+- **Bouton cœur** sur la fiche publique du professionnel (`Client/PrestataireProfil.vue`), alimenté
+  par le nouvel indicateur `est_favori` renvoyé par `ClientDashboardController::showPrestataire()`.
+- **Page « Mes favoris »** `resources/js/Pages/Client/Favoris.vue` (photo, note moyenne, adresse,
+  bouton « Retirer », état vide `KcEmptyState`, pagination `KcPagination`) et entrée de navigation
+  « Mes favoris » dans la barre client.
+- **`tests/Feature/FavorisTest.php`** : 10 cas (ajout, idempotence, retrait, isolation entre
+  clients, rejet des non-professionnels et des professionnels non validés, redirection des
+  visiteurs, 403 des professionnels, contenu de la page Inertia, bascule `est_favori`).
+
+### Corrigé
+
+- **Erreurs HTTP 500 intermittentes sous Apache** (« No application encryption key has been
+  specified ») : Laravel chargeait le fichier `.env` dans l'**environnement du processus**
+  (`putenv`). Sous Apache en mode `mpm_winnt` (XAMPP sous Windows), les threads partagent cet
+  environnement : `APP_KEY` pouvait être recopiée **tronquée** dans `$_SERVER` pendant que
+  l'autre thread réécrivait le bloc d'environnement. Comme phpdotenv **n'écrit jamais par-dessus
+  une variable déjà définie**, la valeur tronquée était conservée et la requête échouait. La
+  correction désactive `putenv` dans `bootstrap/app.php` (`Env::disablePutenv()`) : les valeurs
+  restent propres à chaque requête et ne sont plus exposées dans l'environnement du processus.
+  Vérifié sous charge (**100 requêtes simultanées**) : **3 échecs avant, 0 après**.
+
+### Vérifié
+
+- **Parcours navigateur complet** (Chrome headless, protocole DevTools, 20/11/2026) : connexion
+  → `/client/dashboard` ; fiche publique `/professionnels/4` (bouton cœur `aria-pressed="false"`,
+  « Ajouter aux favoris ») → clic → `aria-pressed="true"` (« Retirer des favoris ») → rechargement
+  de la fiche : **l'état serveur est conservé** → page « Mes favoris » affichant la carte du
+  professionnel (Herman junior, Douala, 5,0, 1 avis, « Ajouté le 2026-11-20 », bouton
+  « Retirer »). **Aucune erreur JavaScript** dans la console. Captures d'écran :
+  `storage/app/favoris-fiche.png`, `storage/app/favoris-liste.png`.
+- **Chaîne HTTP relevée** : `POST /client/favoris/4` → **302** (`Location: /professionnels/4`) →
+  `GET /professionnels/4` → **200** (`application/json`, page Inertia). C'est le **flux normal**
+  d'Inertia : `axios` suit la redirection et réapplique la page côté client — ce n'est pas une
+  erreur.
+- **Temps de réponse** : avec l'OPcache activé pour le serveur de vérification, **16–83 ms**
+  (au lieu de ~5 s sans OPcache — l'extension est désactivée dans le `php.ini` de XAMPP, hors
+  dépôt).
+
+### Règles de sécurité
+
+- Seuls les **professionnels validés** (`role = prestataire` et `statut_validation = valide`) peuvent
+  être mis en favori ; toute autre cible renvoie un **404** (le compte ne doit pas être deviné).
+- Un visiteur est renvoyé vers la connexion, un professionnel reçoit un **403**.
+- Le retrait est limité aux favoris du client connecté (isolation vérifiée par test).
+
 ## [Non publié] — Ménage, formatage et corrections front (18/11/2026)
 
 Quatrième intervention : fin du chantier 3 (items 3.7, 3.8, 3.15), items 5.3 et 5.4 du plan, et

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Commande;
+use App\Models\Employee;
 use App\Models\User;
 use App\Notifications\ReservationRequestedNotification;
 use App\Support\CurrencyFormatter;
@@ -203,7 +204,24 @@ class ClientDashboardController extends Controller
 
         return Inertia::render('Client/PrestataireProfil', [
             'prestataire' => PrestataireFiche::payload($prestataire),
+            // Le bouton « favori » doit refléter l'état reel : un visiteur
+            // non connecte n'a pas de favoris.
+            'est_favori' => $this->estFavori($prestataire),
         ]);
+    }
+
+    /**
+     * Le professionnel est-il dans les favoris du visiteur connecte ?
+     */
+    private function estFavori(User $prestataire): bool
+    {
+        $user = Auth::user();
+
+        if (! $user) {
+            return false;
+        }
+
+        return $user->favoris()->where('prestataire_id', $prestataire->id)->exists();
     }
 
     public function createReservation(User $prestataire): Response
@@ -229,6 +247,25 @@ class ClientDashboardController extends Controller
                     'type' => $service->type_service,
                 ];
             })->all(),
+            // Employes du salon (spec §8) : le client choisit le collaborateur
+            // qui realisera la prestation (spec §13). Seuls les employes actifs
+            // sont proposes.
+            'employes' => $prestataire->employes()
+                ->where('statut', 'actif')
+                ->with('services:id')
+                ->get()
+                ->map(function (Employee $employe) {
+                    return [
+                        'id' => $employe->id,
+                        'nom' => $employe->nom,
+                        'poste' => $employe->poste,
+                        'photo' => $employe->photo,
+                        // Un employe sans restriction declaree peut realiser
+                        // toutes les prestations du salon.
+                        'services' => $employe->services->pluck('id')->all(),
+                        'toutes_prestations' => $employe->services->isEmpty(),
+                    ];
+                })->all(),
         ]);
     }
 
@@ -245,6 +282,17 @@ class ClientDashboardController extends Controller
             // pas être gonflé par le navigateur.
             'frais_deplacement' => ['nullable', 'integer', 'min:0', 'max:'.self::FRAIS_DEPLACEMENT_MAX],
             'adresse_rendez_vous' => 'nullable|string|max:500',
+            // Employe choisi dans le formulaire (spec §13) : il doit appartenir
+            // au salon et etre actif. Le controle est refait apres validation
+            // pour verifier l'autorisation sur la prestation.
+            'employee_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('employees', 'id')->where(function ($query) use ($prestataire) {
+                    $query->where('prestataire_id', $prestataire->id)
+                        ->where('statut', 'actif');
+                }),
+            ],
         ]);
 
         $service = $prestataire->services()->findOrFail($validated['service_id']);
@@ -255,6 +303,18 @@ class ClientDashboardController extends Controller
             return back()
                 ->withErrors(['service_id' => 'Ce professionnel ne propose pas de rendez-vous à domicile.'])
                 ->withInput();
+        }
+
+        // L'employe choisi doit etre autorise a realiser la prestation.
+        $employe = null;
+        if (! blank($validated['employee_id'] ?? null)) {
+            $employe = $prestataire->employes()->where('statut', 'actif')->find($validated['employee_id']);
+
+            if (! $employe || ! $employe->estAutorisePour($service)) {
+                return back()
+                    ->withErrors(['employee_id' => 'Cet employé n’est pas autorisé à réaliser cette prestation.'])
+                    ->withInput();
+            }
         }
 
         // Reservation : planning, creneau, montant et commission sont valides
@@ -269,6 +329,7 @@ class ClientDashboardController extends Controller
                 'adresse_rendez_vous' => $service->type_service === 'domicile'
                     ? $validated['adresse_rendez_vous']
                     : null,
+                'employee_id' => $employe?->id,
             ],
         );
 

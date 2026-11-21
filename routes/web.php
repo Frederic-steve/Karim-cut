@@ -3,6 +3,9 @@
 use App\Http\Controllers\AbonnementController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\ClientDashboardController;
+use App\Http\Controllers\EmployeController;
+use App\Http\Controllers\EmployeDashboardController;
+use App\Http\Controllers\FavorisController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MessagerieController;
 use App\Http\Controllers\NotificationController;
@@ -38,6 +41,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             return redirect()->route('prestataire.dashboard');
         }
 
+        if ($user?->role === 'employe') {
+            return redirect()->route('employe.dashboard');
+        }
+
         return redirect()->route('client.dashboard');
     })->name('dashboard');
 });
@@ -65,6 +72,13 @@ Route::middleware(['auth', 'role:client'])->prefix('client')->name('client.')->g
     Route::patch('/commandes/{commande}/reprogrammer', [ClientDashboardController::class, 'rescheduleReservation'])
         ->name('commandes.reprogrammer');
     Route::get('/messagerie', [MessagerieController::class, 'clientIndex'])->name('messagerie');
+    // Favoris du client (spec §33).
+    Route::get('/favoris', [FavorisController::class, 'index'])->name('favoris');
+    Route::post('/favoris/{prestataire}', [FavorisController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('favoris.store');
+    Route::delete('/favoris/{prestataire}', [FavorisController::class, 'destroy'])
+        ->name('favoris.destroy');
     Route::get('/prestataires/{prestataire}/reserver', [ClientDashboardController::class, 'createReservation'])->name('prestataire.reserver');
     Route::post('/prestataires/{prestataire}/reserver', [ClientDashboardController::class, 'storeReservation'])
         ->middleware('throttle:10,1')
@@ -94,6 +108,17 @@ Route::middleware(['auth', 'role:prestataire'])->prefix('prestataire')->name('pr
     Route::post('/abonnements', [AbonnementController::class, 'store'])
         ->middleware('throttle:5,1')
         ->name('abonnements.store');
+    // Employes du salon (spec §8).
+    Route::get('/employes', [EmployeController::class, 'index'])->name('employes');
+    Route::post('/employes', [EmployeController::class, 'store'])->name('employes.store');
+    Route::patch('/employes/{employe}', [EmployeController::class, 'update'])->name('employes.update');
+    Route::delete('/employes/{employe}', [EmployeController::class, 'destroy'])->name('employes.destroy');
+});
+
+Route::middleware(['auth', 'role:employe'])->prefix('employe')->name('employe.')->group(function () {
+    Route::get('/dashboard', [EmployeDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/commandes', [EmployeDashboardController::class, 'commandes'])->name('commandes');
+    Route::patch('/commandes/{commande}', [EmployeDashboardController::class, 'updateCommande'])->name('commandes.update');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {

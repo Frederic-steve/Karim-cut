@@ -12,6 +12,7 @@ import {
     CalendarDays,
     ClipboardList,
     Eye,
+    Heart,
     LayoutDashboard,
     Menu,
     MessageCircle,
@@ -40,6 +41,7 @@ const clientNavigation = [
     { label: 'Mes réservations', route: 'client.commandes', active: ['client.commandes'], icon: CalendarDays },
     { label: 'Mes paiements', route: 'client.paiements', active: ['client.paiements'], icon: Banknote },
     { label: 'Mes avis', route: 'client.avis', active: ['client.avis'], icon: Star },
+    { label: 'Mes favoris', route: 'client.favoris', active: ['client.favoris'], icon: Heart },
     { label: 'Messagerie', route: 'client.messagerie', active: ['client.messagerie', 'client.messagerie.show'], icon: MessageCircle },
 ];
 
@@ -49,10 +51,16 @@ const prestataireNavigation = [
     { label: 'Aperçu public', route: 'prestataire.profil.apercu', active: ['prestataire.profil.apercu'], icon: Eye },
     { label: 'Planning', route: 'prestataire.planning', active: ['prestataire.planning'], icon: CalendarDays },
     { label: 'Mes services', route: 'prestataire.services', active: ['prestataire.services'], icon: Scissors },
+    { label: 'Employés', route: 'prestataire.employes', active: ['prestataire.employes'], icon: Users },
     { label: 'Réservations', route: 'prestataire.commandes', active: ['prestataire.commandes'], icon: ClipboardList },
     { label: 'Messagerie', route: 'prestataire.messagerie', active: ['prestataire.messagerie', 'prestataire.messagerie.show'], icon: MessageCircle },
     { label: 'Paiements', route: 'prestataire.paiements', active: ['prestataire.paiements'], icon: Banknote },
     { label: 'Abonnement', route: 'prestataire.abonnements', active: ['prestataire.abonnements'], icon: Sparkles },
+];
+
+const employeNavigation = [
+    { label: 'Mon agenda', route: 'employe.dashboard', active: ['employe.dashboard'], icon: LayoutDashboard },
+    { label: 'Mes réservations', route: 'employe.commandes', active: ['employe.commandes'], icon: ClipboardList },
 ];
 
 const adminNavigation = [
@@ -71,6 +79,8 @@ const navigation = computed(() => {
     switch (role.value) {
         case 'prestataire':
             return prestataireNavigation;
+        case 'employe':
+            return employeNavigation;
         case 'admin':
             return adminNavigation;
         case 'super_admin':

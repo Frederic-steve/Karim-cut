@@ -24,13 +24,20 @@ final class ReservationPlanning
     /**
      * Place restante dans la journee ?
      *
+     * Un salon qui emploie plusieurs collaborateurs peut servir plusieurs
+     * clients en parallele : la capacite du salon vaut alors `capacite d'un
+     * employe x nombre d'employes actifs`. Un rendez-vous confie a un
+     * employe precis ne peut pas depasser la capacite d'un seul employe.
+     *
      * @param  int|null  $commandeIgnoree  commande a exclure du calcul (reprogrammation)
+     * @param  int|null  $employeeId  employe charge de la prestation
      */
     public static function placeDisponible(
         User $prestataire,
         CarbonInterface $date,
         int $dureeMinutes,
         ?int $commandeIgnoree = null,
+        ?int $employeeId = null,
     ): bool {
         $fenetre = self::fenetre($prestataire, $date);
 
@@ -40,10 +47,35 @@ final class ReservationPlanning
             return true;
         }
 
-        $capacite = $fenetre['fin'] - $fenetre['debut'];
-        $occupe = self::dureeOccupee($prestataire, $date, $commandeIgnoree);
+        $capaciteEmploye = $fenetre['fin'] - $fenetre['debut'];
+        $capaciteSalon = $capaciteEmploye * self::nbEmployesActifs($prestataire);
 
-        return ($occupe + $dureeMinutes) <= $capacite;
+        $occupeSalon = self::dureeOccupee($prestataire, $date, $commandeIgnoree);
+
+        if (($occupeSalon + $dureeMinutes) > $capaciteSalon) {
+            return false;
+        }
+
+        if ($employeeId === null) {
+            return true;
+        }
+
+        // Un employe ne peut pas realiser deux prestations en meme temps :
+        // son propre agenda sature avant celui du salon.
+        $occupeEmploye = self::dureeOccupee($prestataire, $date, $commandeIgnoree, $employeeId);
+
+        return ($occupeEmploye + $dureeMinutes) <= $capaciteEmploye;
+    }
+
+    /**
+     * Nombre d'employes actifs du salon.
+     *
+     * Un professionnel qui n'emploie personne (ou dont les employes sont tous
+     * inactifs) garde la capacite historique d'une seule personne a la fois.
+     */
+    public static function nbEmployesActifs(User $prestataire): int
+    {
+        return max(1, (int) $prestataire->employes()->where('statut', 'actif')->count());
     }
 
     /**
@@ -109,11 +141,14 @@ final class ReservationPlanning
      * Duree deja occupee dans la journee (en minutes).
      *
      * Les commandes annulees ou refusees ne bloquent plus le creneau.
+     *
+     * @param  int|null  $employeeId  restreint l'agenda d'un seul employe
      */
     public static function dureeOccupee(
         User $prestataire,
         CarbonInterface $date,
         ?int $commandeIgnoree = null,
+        ?int $employeeId = null,
     ): int {
         return (int) Commande::query()
             ->where('prestataire_id', $prestataire->id)
@@ -127,6 +162,10 @@ final class ReservationPlanning
             ->when(
                 $commandeIgnoree !== null,
                 fn ($query) => $query->where('id', '!=', $commandeIgnoree),
+            )
+            ->when(
+                $employeeId !== null,
+                fn ($query) => $query->where('employee_id', $employeeId),
             )
             ->sum('duree_minutes');
     }

@@ -26,8 +26,11 @@ confirmation de mot de passe, vérification de l'email.
 
 ## 2. Rôles et espaces (spec §18) ⚠️
 
-- 4 rôles : `client`, `prestataire`, `admin`, `super_admin` — stockés dans `users.role` (chaîne libre).
+- 5 rôles : `client`, `prestataire`, **`employe`**, `admin`, `super_admin` — stockés dans `users.role`
+  (chaîne libre, liste contrôlée par `User::ROLES`).
 - Middleware `role:<rôle>` + redirection `/dashboard` selon le rôle.
+- ✅ **21/11/2026 (chantier 4, vague 1b)** — le rôle `employe` a été ajouté (modèle, contrainte
+  `chk_users_role`, espace de connexion, navigation). Détail : `docs/FEATURES.md` §18.
 - ✅ **Le rôle demandé à l'inscription est bien enregistré** (`role` est dans le `$fillable` de `User`,
   restauré au chantier 0 du 16/11/2026).
 - ✅ **Le `PrestataireProfile` est créé à l'inscription** pour un compte `prestataire` — vérifié par
@@ -256,8 +259,6 @@ confirmation de mot de passe, vérification de l'email.
 
 | Fonctionnalité | Spec | Remarque |
 |---|---|---|
-| Employés du salon | §8, §33 | aucun modèle, aucune table, aucun espace de connexion employé |
-| Favoris client | §33 | absent (valeur codée en dur dans le dashboard) |
 | Promotions | §26 | absent |
 | Portefeuille & retraits | §29, §30 | absent (seule la table `paiements` existe) |
 | Catégories de prestations | §6 | absent (`services` sans `category_id`) |
@@ -303,16 +304,124 @@ confirmation de mot de passe, vérification de l'email.
 
 | Constat | Emplacement |
 |---|---|
-| Les 12 composants Breeze d'origine (`ApplicationLogo`, `Checkbox`, `DangerButton`, `Dropdown`, `DropdownLink`, `InputError`, `InputLabel`, `Modal`, `NavLink`, `PrimaryButton`, `ResponsiveNavLink`, `SecondaryButton`, `TextInput`) sont **redondants** avec le Design System v2 — leur suppression est proposée mais **non effectuée** (suppression = confirmation requise) | `resources/js/Components/` |
-| Pages mortes contenant encore du marketing Laravel | `Pages/Welcome.vue` (577 l.), `Pages/Dashboard.vue` |
-| Entrée Vite redondante par page (~30 chunks inutiles) — optimisation de build, sans gain à l'exécution | `resources/views/app.blade.php:15` |
-| Dépendance `@tailwindcss/vite` inutilisée (embarque une 2ᵉ copie de Tailwind v4) — à retirer au chantier 5 | `package.json` |
+| ~~Les 12 composants Breeze d'origine (`ApplicationLogo`, `Checkbox`, `DangerButton`, `Dropdown`, `DropdownLink`, `InputError`, `InputLabel`, `NavLink`, `PrimaryButton`, `ResponsiveNavLink`, `SecondaryButton`, `TextInput`) sont redondants avec le Design System v2~~ | ✅ supprimés le 18/11/2026 — `Modal.vue` et les trois partiels de `Profile/` sont **conservés** car importés par `Profile/Edit.vue` |
+| ~~Pages mortes contenant encore du marketing Laravel~~ | ✅ `Pages/Welcome.vue` et `Pages/Dashboard.vue` supprimés le 18/11/2026 |
+| ~~Entrée Vite redondante par page (~30 chunks inutiles)~~ | ✅ corrigé le 18/11/2026 : `app.blade.php` ne charge plus que `resources/js/app.js`, qui résout les pages via `import.meta.glob('./Pages/**/*.vue')` |
+| ~~Dépendance `@tailwindcss/vite` inutilisée (embarque une 2ᵉ copie de Tailwind v4)~~ | ✅ désinstallée le 18/11/2026 |
 
 > ✅ **Corrigé le 17/11/2026** : les deux formateurs de devise ne sont plus concurrents (rendu
 > identique vérifié des deux côtés) et la barre de progression Inertia utilise la couleur de la
 > marque (`#e11d48`).
 
+> ✅ **Corrigé le 19/11/2026** : la page d'accueil s'affichait en blanc — la CSP interdisait
+> `http://[::1]:5173` (littéral IPv6 non valide comme source CSP). Le serveur Vite est désormais
+> forcé sur `127.0.0.1` (`vite.config.js`) et la CSP n'accepte plus que `localhost` et
+> `127.0.0.1`. Détail : `docs/PROGRESS.md`.
+
 ### Pages sans route
-`Pages/Welcome.vue` et `Pages/Dashboard.vue` ne sont rendues par aucune route (la route `/dashboard`
-ne fait qu'une redirection selon le rôle). Elles sont **candidates à la suppression**, qui n'a pas été
-effectuée (règle : ne rien supprimer sans confirmation).
+Aucune : après le ménage du 18/11/2026, **toutes** les pages `resources/js/Pages/` sont rendues par
+une route (vérifié par recherche des imports orphelins).
+
+## 17. Favoris du client (spec §33) ✅ (chantier 4, vague 1a — 19/11/2026)
+
+- **Donnée** : table `favorites` (`user_id`, `prestataire_id`, `timestamps`), index **unique
+  `(user_id, prestataire_id)`** — un professionnel ne peut être mis en favori qu'une fois par
+  client. Modèle `App\Models\Favorite`, relations `User::favoris()` et `User::favorisRecus()`.
+  Détail du schéma : `docs/DATABASE.md` §1.
+- **Routes** (espace client, middleware `auth` + `role:client`) :
+  - `GET /client/favoris` — page « Mes favoris » (`Client/Favoris`), pagination 12 par page ;
+  - `POST /client/favoris/{prestataire}` — ajout (`throttle:20,1`) ;
+  - `DELETE /client/favoris/{prestataire}` — retrait.
+- **Règles serveur** : un client ne peut mettre en favori qu'un **professionnel validé**
+  (`role = prestataire` **et** `statut_validation = valide`) ; toute autre cible renvoie un **404**
+  (l'existence du compte ne doit pas être devinée). L'ajout est **idempotent** (`firstOrCreate`).
+  Un visiteur est renvoyé vers la connexion, un professionnel vers un **403**.
+- **Interface** : bouton cœur (`aria-pressed`) sur la fiche publique du professionnel
+  (`Client/PrestataireProfil.vue`, alimenté par `est_favori`), page « Mes favoris » listant photo,
+  note moyenne et adresse, et entrée « Mes favoris » dans la navigation client.
+- **Tests** : `tests/Feature/FavorisTest.php` — 10 cas (ajout, idempotence, retrait, isolation entre
+  clients, rejet des non-professionnels et des professionnels non validés, redirection des
+  visiteurs, 403 des professionnels, contenu de la page Inertia, bascule `est_favori`).
+- **Limites assumées** : pas de compteur de favoris affiché publiquement, pas de notification au
+  professionnel, pas de partage de liste. Le retrait est définitif (pas d'historique).
+
+## 18. Employés du salon (spec §8, §13, §18) ✅ (chantier 4, vague 1b — 21/11/2026)
+
+### 18.1 Données
+
+- Tables `employees` et `employee_services` (pivot des prestations autorisées), colonne
+  `commandes.employee_id` — détail du schéma : `docs/DATABASE.md` §1.
+- Modèle `App\Models\Employee` : `statut` (`actif`/`inactif`), relations `prestataire()`, `user()`,
+  `services()`, `commandes()`. Méthode `estAutorisePour()` : un employé **sans** restriction
+  déclarée est autorisé à **toutes** les prestations du salon (le pivot est un filtre, pas une
+  liste blanche).
+- Rôle applicatif **`employe`** ajouté à `User::ROLES` et à la contrainte `chk_users_role`
+  (MySQL/MariaDB). `Commande::employee_id` a été ajouté à la liste des colonnes remplissables.
+
+### 18.2 Espace professionnel — gestion des employés
+
+- **Routes** (middleware `auth` + `role:prestataire`) :
+  - `GET /prestataire/employes` — page « Mes employés » (`Prestataire/Employes`) ;
+  - `POST /prestataire/employes` — création ;
+  - `PATCH /prestataire/employes/{employe}` — modification ;
+  - `DELETE /prestataire/employes/{employe}` — suppression.
+- **Règles serveur** : la fiche appartient au salon connecté (`findOrFail` sur les employés du
+  prestataire → **404** sur une fiche étrangère) ; les prestations cochées doivent appartenir au
+  catalogue du salon ; la photo est contrôlée par son **type MIME réel** (JPEG, PNG, WebP) et non
+  par sa seule extension ; un compte de connexion n'est créé que si une adresse e-mail est fournie
+  (mot de passe obligatoire dans ce cas, sinon erreur explicite).
+- **Suppression** : un employé qui a déjà des réservations **n'est pas supprimé** — le salon le
+  passe en `inactif`, ce qui préserve l'historique. Le compte de connexion associé est supprimé
+  avec la fiche.
+- **Compte de connexion** : le professionnel crée le compte de l'employé (rôle `employe`, compte
+  vérifié, aucun mot de passe généré ni affiché par l'application). L'adresse e-mail reste
+  personnelle : elle n'est jamais affichée publiquement.
+
+### 18.3 Choix de l'employé dans la réservation (spec §13)
+
+- Le parcours client compte désormais une étape **« Employé »** entre « Prestation » et « Date »
+  (`Client/Reservation.vue`, `KcStepper` adaptatif : l'étape n'apparaît que si le salon propose des
+  employés autorisés pour la prestation choisie).
+- **Règles serveur** (`ClientDashboardController::storeReservation`) : l'employé choisi doit
+  appartenir au salon, être **actif** et être **autorisé** sur la prestation ; sinon la
+  réservation est refusée avec une erreur sur le champ `employee_id`. La commande porte
+  `employee_id`.
+- **Capacité de la journée** (`ReservationPlanning`) : la capacité du salon vaut désormais
+  `capacité d'un employé × nombre d'employés actifs`, ce qui permet de servir plusieurs clients
+  **en parallèle** ; parallèlement, l'agenda d'un employé ne peut pas dépasser la capacité d'une
+  seule personne. Un salon sans employé conserve le comportement historique (une personne à la
+  fois).
+
+### 18.4 Espace employé (spec §18)
+
+- **Routes** (middleware `auth` + `role:employe`) :
+  - `GET /employe/dashboard` — agenda du jour et des sept jours à venir (`Employe/Dashboard`) ;
+  - `GET /employe/commandes` — toutes les réservations confiées (`Employe/Commandes`) ;
+  - `PATCH /employe/commandes/{commande}` — mise à jour du statut.
+- **Règles serveur** : l'employé ne voit et ne modifie que les réservations qui lui sont
+  **confiées** (`employee_id` = sa fiche) ; un compte sans fiche est renvoyé vers son profil avec
+  un message explicite. Il peut poser `confirmee`, `terminee` et `no_show` ; le **refus** et
+  l'**annulation** restent des décisions du professionnel ou du client. Les transitions non
+  autorisées renvoient un **409**, comme pour le professionnel.
+- **Autorisations** (`CommandePolicy`) : `view` accepte l'employé assigné ; `updateStatut` est
+  réservé au professionnel ; `updateStatut` côté employé est ajouté et vérifie à la fois
+  l'assignation et le statut visé.
+- **Navigation** : entrée « Employés » dans l'espace professionnel, navigation dédiée
+  (« Mon agenda », « Mes réservations ») dans l'espace employé, libellé et badge de rôle
+  « Employé » (`resources/js/utils/role.js`), redirection de connexion vers `employe.dashboard`.
+- **Tests** : `tests/Feature/EmployesTest.php` — **23 cas** (création, prestations autorisées,
+  création du compte, e-mail déjà utilisé, suppression protégée par l'historique, isolation entre
+  salons, 403 des clients, proposition des employés actifs, réservation avec employé, refus d'un
+  employé étranger / non autorisé / inactif, capacité en parallèle, agenda et statuts de
+  l'espace employé, redirection après connexion).
+
+### 18.5 Limites assumées
+
+- Le planning **par employé** (horaires et jours disponibles propres à chaque collaborateur) n'est
+  pas encore implémenté : l'employé travaille dans les horaires du salon. La spec §8 les prévoit.
+- La suppression d'un employé avec historique se fait par le passage en `inactif` (pas de
+  suppression physique), pour ne pas perdre le rattachement des réservations passées.
+- Pas de permissions granulaires : le rôle `employe` reste un rôle unique, pas un RBAC complet
+  (spec §18).
+- L'employé ne gère ni la messagerie, ni les paiements, ni le catalogue : son espace est limité à
+  l'agenda et aux statuts des réservations qui lui sont confiées.

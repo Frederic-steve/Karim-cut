@@ -90,6 +90,7 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 | id | bigint unsigned PK | non | auto |
 | client_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
 | prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
+| employee_id | bigint unsigned FK→employees | oui | ON DELETE SET NULL — **ajouté le 21/11/2026** (employé chargé de la prestation) |
 | service_id | bigint unsigned FK→services | oui | ON DELETE SET NULL — **ajouté le 18/11/2026** |
 | nom_service | varchar(255) | oui | — |
 | duree_minutes | int unsigned | oui | **ajouté le 18/11/2026** (durée figée au moment de la réservation) |
@@ -148,6 +149,69 @@ Cycle de statut (spec §15) : `en_attente` → `confirmee` → `terminee` (ou `n
 ### `notifications`
 Table standard Laravel : `id` uuid PK, `type`, `notifiable_type`/`notifiable_id` (morph, indexé), `data` text, `read_at`, timestamps.
 
+### `favorites` — ✅ ajoutée le 19/11/2026 (chantier 4, vague 1a)
+Migration `2026_11_18_120000_create_favorites_table.php` — **additive**, aucune donnée existante
+n'est touchée.
+
+| Colonne | Type | Null | Défaut |
+|---|---|---|---|
+| id | bigint unsigned PK | non | auto |
+| user_id | bigint unsigned FK→users | non | ON DELETE CASCADE — le client |
+| prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE — le professionnel |
+| created_at / updated_at | timestamp | oui | — |
+
+| Index | Motif |
+|---|---|
+| **unique `(user_id, prestataire_id)`** | un professionnel ne peut être mis en favori qu'une fois par client |
+| `(prestataire_id)` | compte de favoris d'un professionnel |
+
+> La table ne porte **aucune** colonne `actif` : un favori est créé ou supprimé (`DELETE`).
+> La suppression du client ou du professionnel supprime automatiquement ses favoris (CASCADE).
+
+### `employees` — ✅ ajoutée le 21/11/2026 (chantier 4, vague 1b)
+Migration `2026_11_21_090000_create_employees_table.php` — **additive**, aucune donnée existante
+n'est touchée.
+
+| Colonne | Type | Null | Défaut |
+|---|---|---|---|
+| id | bigint unsigned PK | non | auto |
+| prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE — le salon qui l'emploie |
+| user_id | bigint unsigned FK→users | oui | ON DELETE CASCADE — **unique** : le compte de connexion (rôle `employe`) |
+| nom | varchar(255) | non | — |
+| poste | varchar(255) | non | — |
+| telephone | varchar(255) | oui | — |
+| photo | varchar(255) | oui | — (chemin sur le disque `public`) |
+| statut | varchar(255) | non | `actif` (`actif`/`inactif`) |
+| created_at / updated_at | timestamp | oui | — |
+
+| Index | Motif |
+|---|---|
+| `(prestataire_id)` | liste des employés d'un salon |
+| **unique `(user_id)`** | un compte de connexion ne peut être lié qu'à une seule fiche employé |
+
+> `user_id` est **nullable** : un employé peut être selectionné par les clients sans disposer
+> d'accès personnel. La suppression du compte supprime la fiche (CASCADE) ; c'est pourquoi un
+> employé qui a déjà des réservations n'est pas supprimé, mais passé en `inactif`.
+
+### `employee_services` — ✅ ajoutée le 21/11/2026 (chantier 4, vague 1b)
+Migration `2026_11_21_090000_create_employees_table.php` — table pivot : les prestations qu'un
+employé est autorisé à réaliser.
+
+| Colonne | Type | Null | Défaut |
+|---|---|---|---|
+| id | bigint unsigned PK | non | auto |
+| employee_id | bigint unsigned FK→employees | non | ON DELETE CASCADE |
+| service_id | bigint unsigned FK→services | non | ON DELETE CASCADE |
+| created_at / updated_at | timestamp | oui | — |
+
+| Index | Motif |
+|---|---|
+| **unique `(employee_id, service_id)`** | une prestation n'est déclarée qu'une fois par employé |
+| `(service_id)` | liste des employés autorisés sur une prestation |
+
+> Un employé **sans** ligne dans ce pivot est autorisé à **toutes** les prestations du salon : le
+> pivot est un filtre, pas une liste blanche obligatoire.
+
 ## 2. Tables framework
 `password_reset_tokens`, `sessions` (user_id indexé **sans** FK), `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `telescope_entries`, `telescope_entries_tags`, `telescope_monitoring`, `migrations`.
 
@@ -183,7 +247,7 @@ Migration `2026_11_18_110000_add_check_constraints.php` — **4 contraintes** au
 
 | Contrainte | Valeurs autorisées |
 |---|---|
-| `chk_users_role` | `client`, `prestataire`, `admin`, `super_admin` |
+| `chk_users_role` | `client`, `prestataire`, **`employe`**, `admin`, `super_admin` |
 | `chk_commandes_statut` | `en_attente`, `confirmee`, `refusee`, `annulee`, `terminee`, `no_show` |
 | `chk_paiements_statut` | `en_attente`, `payé` |
 | `chk_abonnements_statut` | `en_attente`, `actif`, `refuse`, `expire` |
@@ -193,6 +257,11 @@ Migration `2026_11_18_110000_add_check_constraints.php` — **4 contraintes** au
 - **MySQL/MariaDB uniquement** : SQLite ne permet pas d'ajouter une contrainte CHECK à une table
   existante. La base de test (SQLite) s'en passe ; les mêmes règles sont vérifiées au niveau
   applicatif par les tests.
+- ✅ **`chk_users_role` complétée le 21/11/2026** (chantier 4, vague 1b) : la migration
+  `2026_11_21_090100_add_employe_role_to_users_table.php` supprime la contrainte à 4 rôles et la
+  recrée avec `employe`. La migration **refuse** de recréer la contrainte si des lignes existants
+  portent un rôle hors liste, et son `down()` rétablit la contrainte à 4 rôles **seulement** si
+  aucun employé n'existe (sinon le retour arrière serait impossible).
 
 ## 5. Intégrité des montants
 
@@ -209,7 +278,12 @@ Migration `2026_11_18_110000_add_check_constraints.php` — **4 contraintes** au
 
 ## 6. Entités du cahier des charges encore absentes
 
-`employees`, `favorites`, `promotions`, `wallets`, `withdrawals`, `transactions`, `categories`, `service_variants`, `salons` (multi-salons), `loyalty_accounts`, `subscription_plans`, `galleries`, `roles`/`permissions`, `booking_status_history`, `days_off`, `availability_slots`, `cities`/`neighborhoods`.
+`promotions`, `wallets`, `withdrawals`, `transactions`, `categories`, `service_variants`, `salons` (multi-salons), `loyalty_accounts`, `subscription_plans`, `galleries`, `roles`/`permissions`, `booking_status_history`, `days_off`, `availability_slots`, `cities`/`neighborhoods`.
+
+> `favorites` n'y figure plus : la table existe depuis le 19/11/2026 (voir §1).
+> `employees` et `employee_services` n'y figurent plus : les tables existent depuis le 21/11/2026
+> (voir §1). Restent absents : le planning **par employé** (`days_off`, `availability_slots`) et
+> l'historique des statuts (`booking_status_history`).
 
 `ville` et `quartier` sont des chaînes libres, pas des entités référencées.
 

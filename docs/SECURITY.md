@@ -286,6 +286,25 @@ le champ `_token` était vide → **réponse 419 Token Mismatch**. Les deux fonc
 - Modèles `Commande`, `Service`, `PrestataireProfile` et `Setting` reconstitués au chantier 0 :
   aucun n'expose de donnée sensible en sérialisation (les relations exposent les utilisateurs
   concernés, dont `password` et `remember_token` restent masqués au niveau `User`).
+- ✅ **Corrigé le 20/11/2026** — **variables d'environnement non injectées dans l'environnement du
+  processus** : `bootstrap/app.php` appelle `Env::disablePutenv()`. Sous Apache XAMPP
+  (`mpm_winnt`, 150 threads dans un seul processus), le bloc d'environnement est **partagé** entre
+  les threads ; `putenv` y écrivait les variables de `.env` et `phpdotenv` ne réécrit jamais une
+  variable déjà définie. Résultat observé : `APP_KEY` **absente par intermittence** → **HTTP 500**
+  pour des utilisateurs réels. Les variables restent dans `$_ENV` / `$_SERVER`, seul endroit où
+  Laravel les lit. Vérification : 100 requêtes concurrentes → **100 × 200** (avant : 97 × 200 /
+  3 × 500).
+- ✅ **21/11/2026 (chantier 4, vague 1b)** — **comptes d'employés** : le compte de connexion d'un
+  employé est créé **par le professionnel**, qui fixe lui-même le mot de passe initial. L'application
+  **n'affiche, ne journalise et ne génère aucun mot de passe** ; aucun secret n'est exposé dans les
+  props Inertia. L'adresse e-mail du compte est **privée** : elle n'apparaît que dans l'espace
+  professionnel du salon concerné, jamais sur une page publique.
+- ✅ **21/11/2026 (chantier 4, vague 1b)** — **isolation des espaces** : une fiche d'employé n'est
+  accessible qu'au salon qui l'emploie (`findOrFail` sur les employés du prestataire connecté →
+  **404** sur une fiche étrangère) ; un client est **403** sur l'espace employé ; un employé ne
+  voit et ne modifie que les réservations qui lui sont **confiées** (vérification de
+  `employee_id` + de l'assignation du compte). Le rôle `employe` est **fail-closed** comme les
+  autres (`User::ROLES`), et la contrainte `chk_users_role` aligne le SGBD sur la liste des rôles.
 
 ## 9. Gestion des erreurs et journalisation — ✅ CORRIGÉ (chantier 1)
 

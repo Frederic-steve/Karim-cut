@@ -61,12 +61,13 @@ Laravel 12 (routes/web.php)
 |---|---|---|---|
 | Public | — | `/`, `/professionnels`, `/professionnels/{id}` | `ClientDashboardController` |
 | Client | `auth`, `verified`, `role:client` | `/client/*` | `ClientDashboardController` |
-| Prestataire | `auth`, `verified`, `role:prestataire` | `/prestataire/*` | `PrestataireDashboardController`, `PrestataireProfileController` |
+| Prestataire | `auth`, `verified`, `role:prestataire` | `/prestataire/*` | `PrestataireDashboardController`, `PrestataireProfileController`, `EmployeController` |
+| Employé | `auth`, `role:employe` | `/employe/*` | `EmployeDashboardController` |
 | Admin salon | `auth`, `verified`, `role:admin` | `/admin/*` | `AdminDashboardController` |
 | Super Admin | `auth`, `verified`, `role:super_admin` | `/super-admin/*` | `SuperAdminDashboardController` |
 
 - La redirection après connexion est faite par la route `/dashboard` (`routes/web.php:34`), qui aiguille selon `Auth::user()->role`.
-- Le rôle est stocké dans `users.role` (chaîne libre : `client`, `prestataire`, `admin`, `super_admin`).
+- Le rôle est stocké dans `users.role` (chaîne libre : `client`, `prestataire`, `employe`, `admin`, `super_admin`).
 - Le middleware `role:<rôle>` est **fail-closed** : un rôle absent ou inconnu de `User::ROLES` est refusé (403).
 - `EnsureAccountIsActive` déconnecte les comptes suspendus (`users.actif = 0`).
 - `SecurityHeaders` (groupe `web`) ajoute les en-têtes de sécurité HTTP et la politique CSP.
@@ -194,8 +195,8 @@ tourné** : il n'y a donc pas de fenêtre d'erreur visible entre deux exécution
 
 ## 5. Base de données
 
-- 22 migrations (5 d'entre elles ont été **vides** et ont été reconstituées, voir `docs/PROGRESS.md`).
-- 23 tables dans la base de développement MySQL (`karim_cut_db`).
+- 25 migrations (5 d'entre elles ont été **vides** et ont été reconstituées, voir `docs/PROGRESS.md`).
+- 25 tables dans la base de développement MySQL (`karim_cut_db`).
 - Tests : SQLite `:memory:` (`phpunit.xml`), jamais la base de développement.
 - Devise : XAF / FCFA, 0 décimale.
 
@@ -230,6 +231,40 @@ Détail table par table : `docs/DATABASE.md`.
 10. ✅ **Corrigé le 18/11/2026 (chantier 2)** — **modèle de capacité** : faute de sélecteur d'heure
     dans l'interface, la règle de conflit est « minutes déjà occupées + durée demandée ≤ fenêtre
     d'ouverture ». Un sélecteur d'horaire (créneaux horodatés) reste un chantier distinct.
+11. ✅ **Ajouté le 19/11/2026 (chantier 4, vague 1a)** — **favoris du client** : nouveau modèle
+    `App\Models\Favorite` et contrôleur `App\Http\Controllers\FavorisController` (espace `client`).
+    La cible est validée côté serveur (`role = prestataire` **et**
+    `statut_validation = valide`, sinon **404**) et l'ajout est idempotent
+    (`firstOrCreate` + index unique `(user_id, prestataire_id)`). La page `Client/Favoris` consomme
+    un paginateur Inertia au format `{data, current_page, last_page, from, to, total}`.
+12. ✅ **Ajouté le 21/11/2026 (chantier 4, vague 1b)** — **employés du salon** : nouveau modèle
+    `App\Models\Employee`, table pivot `employee_services` et colonne `commandes.employee_id`. Le
+    parcours de réservation comporte une étape « Employé » (spec §13) ; l'employé choisi est
+    validé côté serveur (appartenance au salon, statut `actif`, autorisation sur la prestation).
+    Le **modèle de capacité** est étendu : la capacité du salon vaut `capacité d'un employé ×
+    nombre d'employés actifs`, et l'agenda d'un employé ne peut pas dépasser la capacité d'une
+    seule personne. Un salon sans employé conserve le comportement historique. Un **cinquième
+    rôle** `employe` a été ajouté (`User::ROLES` + contrainte `chk_users_role`), avec son propre
+    espace (`EmployeDashboardController`) et sa navigation.
+
+> ⚠️ **Performance en développement** : sur cette machine, l'**OPcache de XAMPP est désactivé**
+> (`;zend_extension=opcache` commenté dans `C:\xampp\php\php.ini`) : chaque requête re-analyse tout
+> le framework, le **démarrage de Laravel prend ~5 s** et certaines requêtes dépassent
+> `max_execution_time` (60 s) → **erreur 500**. Le serveur intégré est de plus **mono-thread**.
+> Pour les vérifications navigateur, lancer le serveur avec l'OPcache activé **sans modifier le
+> `php.ini` hors dépôt** :
+> `php -d zend_extension=opcache -d opcache.enable=1 -S 127.0.0.1:8080 -t public server.php`
+> (temps de réponse mesuré : **16–83 ms** au lieu de ~5 s). Un correctif durable consiste à
+> décommenter `zend_extension=opcache` dans le `php.ini` de XAMPP et à passer `APP_DEBUG=false`
+> hors développement.
+
+> ✅ **Corrigé le 20/11/2026** — **isolation de l'environnement du processus** :
+> `bootstrap/app.php` appelle `Env::disablePutenv()`. Sous Apache XAMPP (`mpm_winnt`, 150 threads
+> dans un seul processus), le bloc d'environnement est **partagé** entre les threads : `putenv` y
+> écrivait les variables de `.env` et `phpdotenv` (`ImmutableWriter`) ne réécrit jamais une
+> variable déjà définie — `APP_KEY` disparaissait **aléatoirement**, provoquant des **HTTP 500**
+> pour des utilisateurs réels. Les variables restent désormais dans `$_ENV` / `$_SERVER`, seul
+> endroit où Laravel les lit. Vérification : 100 requêtes concurrentes → **100 × 200**.
 
 ## 7. Modèle de données simplifié
 
@@ -238,13 +273,19 @@ users ──1:1── prestataires_profiles
   │                │
   │                └── services (prestataire_id)
   │
-  ├──1:n── commandes (client_id / prestataire_id / service_id)
+  ├──1:n── commandes (client_id / prestataire_id / service_id / employee_id)
   │             ├──1:n── messages
   │             ├──1:1── paiements (unique commande_id)
   │             └──1:1── reviews (unique commande_id)
   │
   ├──1:n── abonnements (prestataire_id, validé_par)
-  └──1:n── disponibilites (prestataire_id, unique jour_semaine)
+  ├──1:n── disponibilites (prestataire_id, unique jour_semaine)
+  ├──1:n── favorites (user_id / prestataire_id, unique paire)
+  │
+  └──1:n── employees (prestataire_id, user_id unique)
+                 │
+                 ├──n:m── services (employee_services, unique paire)
+                 └──1:n── commandes (employee_id)
 ```
 
 `settings` est une table clé/valeur (ex. `commission_plateforme`).

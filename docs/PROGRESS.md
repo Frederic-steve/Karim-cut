@@ -7,6 +7,187 @@
 
 ## Dernière intervention
 
+**Date : 21/11/2026**
+**Type :** **Chantier 4 — complétion métier, vague 1b : les employés du salon** (spec §8, §13, §18).
+**Portée :** 2 migrations additives (`employees` + `employee_services`, `commandes.employee_id`,
+contrainte `chk_users_role` complétée), 2 modèles (`Employee`), 1 factory, 2 policies, 2
+contrôleurs (`EmployeController`, `EmployeDashboardController`), 7 routes, 3 nouvelles pages
+(`Prestataire/Employes.vue`, `Employe/Dashboard.vue`, `Employe/Commandes.vue`), 2 pages
+modifiées (`Client/Reservation.vue`, `AuthenticatedLayout.vue`), 23 tests, 6 documents mis à jour.
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.**
+
+### Tâches terminées (vague 1b — employés du salon)
+
+- [x] **Tables `employees` et `employee_services`** — migration
+      `2026_11_21_090000_create_employees_table.php`, **additive** : `prestataire_id` (CASCADE),
+      `user_id` **unique et nullable** (compte de connexion), `nom`, `poste`, `telephone`, `photo`,
+      `statut` (`actif`/`inactif`) ; pivot `employee_services` avec index **unique
+      `(employee_id, service_id)`**. Colonne **`commandes.employee_id`** (`ON DELETE SET NULL`).
+      Appliquées sur la base de développement : `…_create_employees_table … DONE`.
+- [x] **Rôle `employe`** — `User::ROLES`, migration
+      `2026_11_21_090100_add_employe_role_to_users_table.php` (recrée `chk_users_role` à 5 rôles,
+      vérifié en base : `('client','prestataire','employe','admin','super_admin')`), redirection après
+      connexion, redirection `/dashboard`, libellé/badge/routes dans `utils/role.js`.
+- [x] **Modèle `App\Models\Employee`** + factory `EmployeeFactory` ; relations `User::employes()`,
+      `User::ficheEmploye()`, `Commande::employee()`, `Employee::services()` / `commandes()`.
+- [x] **Policy `App\Policies\EmployeePolicy`** — la fiche n'appartient qu'au salon qui l'emploie
+      (**404** sur une fiche étrangère) ; un client reçoit un **403** sur l'espace employé.
+- [x] **Contrôleur `EmployeController`** (espace professionnel) — `index()`, `store()`,
+      `update()`, `destroy()`. La **suppression est refusée** si l'employé a déjà des réservations
+      (l'historique prime : le salon le passe en `inactif`). Photo contrôlée par le **type MIME
+      réel**. Création facultative du compte de connexion : le professionnel fixe lui-même le
+      mot de passe initial, **aucun mot de passe n'est généré ni journalisé**.
+- [x] **Routes prestataire** — `GET/POST /prestataire/employes`,
+      `PATCH/DELETE /prestataire/employes/{employe}`.
+- [x] **Interface « Mes employés »** (`Prestataire/Employes.vue`) — formulaire (nom, poste,
+      téléphone, statut, photo, prestations autorisées, e-mail + mot de passe optionnels),
+      tableau ≥ `md` / cartes en dessous, suppression en deux temps, entrée de navigation.
+- [x] **Choix de l'employé dans le parcours de réservation** — `ClientDashboardController`
+      expose les employés actifs et leurs prestations autorisées ; `storeReservation()` **valide
+      côté serveur** l'appartenance au salon, le statut actif et l'autorisation sur la prestation
+      (`Rule::exists` + contrôle d'appartenance) ; `Reservation.vue` affiche une étape « Employé »
+      **adaptative** (absente si le salon n'a pas d'employé ou si aucun n'est autorisé pour la
+      prestation choisie) et refuse la validation tant qu'aucun collaborateur n'est choisi.
+- [x] **Modèle de capacité** — `ReservationPlanning` : la capacité du salon vaut
+      `capacité d'un employé × nombre d'employés actifs`, et l'agenda de chaque employé est
+      plafonné à une seule personne. Un salon **sans** employé garde le comportement historique
+      (suite `ReservationReliabilityTest` inchangée et verte).
+- [x] **Espace employé** — `EmployeDashboardController` (`index()`, `commandes()`,
+      `updateCommande()`) + routes `GET /employe/dashboard`, `GET /employe/commandes`,
+      `PATCH /employe/commandes/{commande}` + pages `Employe/Dashboard.vue` et
+      `Employe/Commandes.vue`. L'employé ne voit que les réservations qui lui sont **confiées** ;
+      `CommandePolicy::updateStatut` lui permet `confirmee`, `terminee`, `no_show` (ni refus ni
+      annulation). Transition non autorisée → **409**, comme pour le professionnel.
+- [x] **Tests** — `tests/Feature/EmployesTest.php` : 23 cas / 111 assertions (création,
+      prestations autorisées, compte de connexion, e-mail déjà utilisé, suppression bloquée par
+      l'historique, isolation entre salons, 403 des clients, proposition des employés actifs,
+      réservation avec employé, refus d'un employé étranger / non autorisé / inactif, capacité en
+      parallèle, agenda et statuts de l'espace employé, redirection après connexion).
+
+### Vérifications
+
+`php artisan test` ✅ **128 tests / 697 assertions** (119 s, code de sortie 0) ·
+`npm run build` ✅ (nouveau chunk `Employes-D47Z60Ny.js`) · `vendor/bin/pint --test` ✅ ·
+`php artisan migrate --force` ✅ (migrations **additives** appliquées sur `karim_cut_db`, aucune
+donnée existante modifiée) · schéma vérifié en base : tables `employees` et `employee_services`,
+colonne `commandes.employee_id`, contrainte `chk_users_role` à 5 rôles · `docs/` contient
+exactement les 9 fichiers exigés ✅
+
+### Limites assumées (vague 1b)
+
+- Le **planning par employé** (horaires et jours disponibles propres à chaque collaborateur) n'est
+  pas implémenté : l'employé travaille dans les horaires du salon (à prévoir dans une vague
+  ultérieure, avec `days_off` / `availability_slots`).
+- La **notification client** lors d'un changement de statut par l'employé réutilise
+  `ReservationStatusNotification` : le client est bien prévenu.
+- Pas de RBAC granulaire : `employe` reste un rôle unique, pas un ensemble de permissions.
+
+### Problèmes rencontrés (vague 1b)
+
+- **Tests de capacité** — la première version du test « un employé ne peut pas être réservé deux
+  fois le même jour » était mal calibrée : avec une fenêtre de 120 minutes et un seul employé,
+  deux réservations de 60 minutes tenaient legitimately. Le test a été **recalé sur deux
+  employés** et une fenêtre 09:00–11:00 : le troisième rendez-vous pour l'employé A est refusé par
+  le contrôle de capacité **de l'employé**, tandis que l'employé B peut encore réserver.
+- **Modèle de capacité** — la capacité d'un salon est passée de « une personne » à « N personnes »
+  en fonction des employés actifs : la règle historique (réserver des créneaux consécutifs sans
+  dépassement de fenêtre) a été conservée **par employé**, ce qui garantit qu'un salon sans
+  employé se comporte exactement comme avant.
+
+---
+
+## Intervention précédente — Chantier 4, vague 1a : les favoris du client (19/11/2026)
+
+**Date : 19/11/2026**
+**Type :** **Chantier 4 — complétion métier, vague 1a : les favoris du client** (spec §33).
+**Portée :** 1 migration additive (`favorites`), 1 modèle (`Favorite`), 1 contrôleur
+(`FavorisController`), 3 routes, 1 nouvelle page (`Client/Favoris.vue`), 1 composant modifié
+(`Client/PrestataireProfil.vue`), 1 entrée de navigation, 10 tests, 5 documents mis à jour.
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.**
+
+### Tâches terminées (vague 1a — favoris)
+
+- [x] **Table `favorites`** — migration `2026_11_18_120000_create_favorites_table.php`, **additive** :
+      `user_id`, `prestataire_id`, timestamps, index **unique `(user_id, prestataire_id)`**, index
+      `(prestataire_id)`, `ON DELETE CASCADE` des deux côtés. Appliquée sur la base de
+      développement (`php artisan migrate --force`) : `2026_11_18_120000_create_favorites_table … DONE`.
+- [x] **Modèle `App\Models\Favorite`** + relations `User::favoris()` et `User::favorisRecus()`.
+- [x] **Contrôleur `App\Http\Controllers\FavorisController`** — `index()` (liste paginée de 12,
+      note moyenne par professionnel via `NoteAvis`), `store()` (ajout **idempotent**),
+      `destroy()` (retrait limité aux favoris du client connecté).
+- [x] **Routes** (groupe `client`) : `GET /client/favoris`, `POST /client/favoris/{prestataire}`
+      (`throttle:20,1`), `DELETE /client/favoris/{prestataire}`.
+- [x] **Garde serveur** — seuls les professionnels **validés** (`role = prestataire` **et**
+      `statut_validation = valide`) peuvent être mis en favori ; toute autre cible renvoie un
+      **404** (le compte ne doit pas être deviné). Visiteur → redirection connexion ;
+      professionnel → **403**.
+- [x] **Interface** — bouton cœur (`aria-pressed`, `aria-label`) sur la fiche publique
+      (`Client/PrestataireProfil.vue`, alimenté par le nouvel indicateur `est_favori` de
+      `ClientDashboardController::showPrestataire()`), page « Mes favoris »
+      (`Client/Favoris.vue` : photo, note, adresse, bouton « Retirer », état vide, pagination) et
+      entrée « Mes favoris » dans la navigation client (`AuthenticatedLayout.vue`).
+- [x] **Tests** — `tests/Feature/FavorisTest.php` : 10 cas (ajout, idempotence, retrait,
+      isolation entre deux clients, rejet d'un non-professionnel, rejet d'un professionnel non
+      validé, redirection du visiteur, 403 du professionnel, contenu de la page Inertia, bascule
+      de `est_favori`).
+- [x] **Correctif d'environnement sous Apache** — `bootstrap/app.php` : `Env::disablePutenv()`
+      (voir la section « Correctif d'environnement » plus bas).
+
+### Vérifications
+
+`php artisan test` ✅ **105 tests / 586 assertions** · `npm run build` ✅ ·
+`vendor/bin/pint --test` ✅ · `php artisan migrate --force` ✅ (migration additive, aucune
+donnée existante modifiée) · `docs/` contient exactement les 9 fichiers exigés ✅
+
+**Parcours navigateur vérifié de bout en bout** (Chrome headless, protocole DevTools, serveur
+dédié `php -S` avec opcache activé) :
+
+| Étape | Résultat observé |
+|---|---|
+| Connexion (`temp.favoris@local.test`) | redirection vers `/client/dashboard` ✅ |
+| Fiche publique `/professionnels/4` | bouton cœur `aria-pressed="false"`, libellé « Ajouter aux favoris » ✅ |
+| Clic sur le cœur | bascule `aria-pressed="true"`, libellé « Retirer des favoris » ✅ |
+| Chaîne HTTP relevée | `POST /client/favoris/4` → **302** → `GET /professionnels/4` → **200** (`application/json`, page Inertia) ✅ |
+| Rechargement de la fiche | l'état serveur est bien « Retirer des favoris » (persistance confirmée) ✅ |
+| Page `/client/favoris` | 1 carte affichée : *Herman junior*, Douala, 5,0 (1 avis), « Ajouté le 2026-11-20 », bouton « Retirer » ✅ |
+| Erreurs JavaScript console | **aucune** ✅ |
+
+Captures d'écran produites : `storage/app/favoris-fiche.png` et `storage/app/favoris-liste.png`.
+
+> Le **302** observé est le comportement **normal** d'Inertia : `axios` suit la redirection et
+> réapplique la page renvoyée côté client. Ce n'est pas une erreur.
+
+### Problèmes rencontrés (vague 1a)
+
+- **Correctif d'environnement — `APP_KEY` aléatoirement absent sous Apache** (cause réelle de
+  **HTTP 500 intermittents** pour les utilisateurs, pas un défaut métier) :
+  Apache XAMPP fonctionne en `mpm_winnt`, c'est-à-dire **150 threads dans un seul processus**,
+  qui partagent le même bloc d'environnement. Laravel écrivait les variables de `.env` dans
+  l'environnement du processus (`putenv`), et `phpdotenv` **ne réécrit jamais** une variable déjà
+  présente (`ImmutableWriter`). Résultat : selon le thread qui traitait la requête, `APP_KEY`
+  pouvait manquer → **500**. Correctif appliqué dans `bootstrap/app.php` :
+  `Env::disablePutenv()` (les variables ne sont plus injectées que dans `$_ENV` / `$_SERVER`).
+  Vérification : 100 requêtes concurrentes → **100 × 200** (avant : 97 × 200 / 3 × 500).
+- **Serveur de développement très lent** : le `php.ini` de XAMPP a la ligne
+  `;zend_extension=opcache` **commentée** — l'OPcache n'est donc **pas chargé**, et chaque
+  requête re-analyse tout le framework (démarrage Laravel ≈ 5 s, requêtes parfois > 120 s,
+  « Maximum execution time of 120 seconds exceeded »). Le `laravel-debugbar` (actif car
+  `APP_DEBUG=true`) aggrave la consommation mémoire sur une machine déjà sous tension
+  (≈ 1,3 Go libre sur 7,55 Go) et `/_debugbar/open` renvoie **500**.
+  **Ce n'est pas un défaut de l'application** : MySQL est sain, le back-end répond correctement.
+  **Contournement utilisé pour la vérification** : serveur dédié lancé depuis `public/` avec
+  `php -d zend_extension=opcache -d opcache.enable=1 -S 127.0.0.1:8080 .../server.php`
+  (temps de réponse passé de ~5 s à **16–83 ms**) et **assets compilés** (`npm run build`) au
+  lieu du serveur Vite.
+  ⚠️ **Point d'attention pour le responsable** : l'OPcache reste désactivé pour Apache tant que
+  la ligne `zend_extension=opcache` du `php.ini` de XAMPP n'est pas décommentée. C'est un
+  réglage **hors dépôt** ; le correctif durable serait de l'activer dans XAMPP (et de passer
+  `APP_DEBUG=false` hors développement).
+
+---
+
+## Intervention précédente — Ménage, formatage et corrections front (18/11/2026)
+
 **Date : 18/11/2026**
 **Type :** **Ménage, formatage et corrections front** — fin du chantier 3 (items 3.7, 3.8, 3.15),
 items 5.3 et 5.4 du plan, et correction de la **page d'accueil blanche**.
@@ -315,15 +496,15 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 |---|---|
 | Stack | Laravel 12.69.3 · PHP 8.2.12 · Inertia 2.0.28 · Vue 3.5.43 · Tailwind 3.4.19 · Vite 7.3.7 |
 | Base de dev | MySQL/MariaDB 10.4.32 (XAMPP), base `karim_cut_db` |
-| Migrations | 22 fichiers, ✅ **plus aucune vide** (5 reconstituées) |
-| Modèles | 10 fichiers, ✅ **plus aucun vide** (4 reconstitués) |
-| Tests | ✅ **95 tests / 528 assertions — tous verts** (vérifié le 18/11/2026) |
-| Build front | `npm run build` ✅ (vérifié le 18/11/2026) |
+| Migrations | 25 fichiers, ✅ **plus aucune vide** (5 reconstituées) |
+| Modèles | 12 fichiers, ✅ **plus aucun vide** (4 reconstitués) |
+| Tests | ✅ **128 tests / 697 assertions — tous verts** (vérifié le 21/11/2026) |
+| Build front | `npm run build` ✅ (vérifié le 21/11/2026) |
 | Formatage | ✅ `vendor/bin/pint --test` **propre** (70 fichiers remis aux normes le 18/11/2026) |
-| Composants Vue | 68 fichiers `.vue`, ✅ **tous compilent** (82 avant ménage, 14 fichiers morts supprimés le 18/11/2026) |
+| Composants Vue | 72 fichiers `.vue`, ✅ **tous compilent** (82 avant ménage, 14 fichiers morts supprimés le 18/11/2026, 1 page ajoutée le 19/11/2026, 3 pages ajoutées le 21/11/2026) |
 | Design System | ✅ **29 composants `Kc*`** + tokens Tailwind dédiés |
-| Git | ✅ dépôt initialisé le 16/11/2026 — branche `main`, commits `7ef918c` (état initial), `ee357ab` (chantier 0), `90fdfb7` (Design System v2), `efcf22b` (barre supérieure), `57a3adf` (notifications croisées), `b85229b` + `f7381b2` (chantier 1), `81d58a4` (chantier 2), `498e9be` (page d'accueil blanche) |
-| État de l'application | ✅ **fonctionnelle** (chantier 0 terminé) + **refonte UI/UX livrée** + **chantier 1 (sécurité) terminé** + **chantier 2 (fiabilité) terminé** + **chantier 3 (frontend) terminé** |
+| Git | ✅ dépôt initialisé le 16/11/2026 — branche `main`, commits `7ef918c` (état initial), `ee357ab` (chantier 0), `90fdfb7` (Design System v2), `efcf22b` (barre supérieure), `57a3adf` (notifications croisées), `b85229b` + `f7381b2` (chantier 1), `81d58a4` (chantier 2), `498e9be` (page d'accueil blanche), `7b452a5` + `2658a0e` + `d5e6f3a` (ménage, formatage, documentation) |
+| État de l'application | ✅ **fonctionnelle** (chantier 0 terminé) + **refonte UI/UX livrée** + **chantier 1 (sécurité) terminé** + **chantier 2 (fiabilité) terminé** + **chantier 3 (frontend) terminé** + **chantier 4 en cours** (vague 1a : favoris, livrée — vague 1b : employés du salon, livrée) |
 
 ---
 
@@ -377,8 +558,9 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 
 ## Tâches en cours
 
-- **Chantier 4 — complétion métier, vague 1** : employés du salon (§8, *MVP 1*) et favoris (§33,
-  *MVP 2*).
+- **Chantier 4 — complétion métier, vague 1** : ✅ **vague 1a livrée le 19/11/2026** (favoris, §33,
+  *MVP 2*) · ✅ **vague 1b livrée le 21/11/2026** (employés du salon, §8/§13/§18, *MVP 1*) ·
+  🔄 **vague 1c à démarrer** : catégories et variantes de prestations.
 
 ## Tâches à faire (par ordre)
 
@@ -402,8 +584,9 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
    3.9 devise, 3.10 polling, 3.11 `createObjectURL`, 3.12 navigation, 3.13 accessibilité,
    3.14 données de maquette, 3.15 `@tailwindcss/vite` retiré).
 5. **Chantier 4 — complétion métier** — 🔄 **en cours** (autorisé par le responsable le 18/11/2026) :
-   employés du salon (MVP 1) → favoris (MVP 2) → catégories et variantes → promotions →
-   portefeuille et retraits → multi-salons → fidélité → géolocalisation → WhatsApp → analytics.
+   ✅ **favoris (MVP 2) livré le 19/11/2026** → 🔄 employés du salon (MVP 1) → catégories et
+   variantes → promotions → portefeuille et retraits → multi-salons → fidélité → géolocalisation →
+   WhatsApp → analytics.
 6. **Chantier 5 — outillage** (5.1 `git init` ✅ fait · 5.2 dossier `lang/fr` ✅ fait ·
    5.3 désinstallation de `@tailwindcss/vite` ✅ fait · 5.4 nettoyage des dépendances ✅ fait
    (Pint appliqué ; Pest conservé, sans réseau) · 5.6 seeders · 5.7 tests manquants · 5.8 CI)
@@ -411,6 +594,53 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ---
 
 ## Fichiers modifiés lors de cette intervention
+
+### Chantier 4 — vague 1b : employés du salon (21/11/2026)
+
+| Fichier | Action |
+|---|---|
+| `database/migrations/2026_11_21_090000_create_employees_table.php` | **créé** — tables `employees` et `employee_services` (additive) |
+| `database/migrations/2026_11_21_090100_add_employe_role_to_users_table.php` | **créé** — rôle `employe` dans `chk_users_role` |
+| `app/Models/Employee.php` | **créé** — modèle Eloquent |
+| `app/Models/User.php` | modifié — relations `employes()` et `ficheEmploye()`, rôle `employe` |
+| `app/Models/Commande.php` | modifié — `employee_id` (remplissable) et relation `employee()` |
+| `app/Policies/EmployeePolicy.php` | **créé** — isolation des fiches par salon |
+| `app/Policies/CommandePolicy.php` | modifié — `view` et `updateStatut` pour l'employé assigné |
+| `app/Http/Controllers/EmployeController.php` | **créé** — espace professionnel « Mes employés » |
+| `app/Http/Controllers/EmployeDashboardController.php` | **créé** — espace de connexion employé |
+| `app/Http/Controllers/ClientDashboardController.php` | modifié — employés proposés et validés à la réservation |
+| `app/Http/Controllers/Auth/AuthenticatedSessionController.php` | modifié — redirection `employe.dashboard` |
+| `app/Support/ReservationPlanning.php` | modifié — capacité salon / capacité employé |
+| `app/Support/ReservationBooking.php` | modifié — option `employee_id` |
+| `routes/web.php` | modifié — 4 routes prestataire + groupe `employe` (3 routes) |
+| `bootstrap/app.php` | modifié — rôle `employe` autorisé |
+| `database/factories/EmployeeFactory.php` | **créé** |
+| `resources/js/Pages/Prestataire/Employes.vue` | **créé** — page « Mes employés » |
+| `resources/js/Pages/Employe/Dashboard.vue` | **créé** — agenda de l'employé |
+| `resources/js/Pages/Employe/Commandes.vue` | **créé** — réservations de l'employé |
+| `resources/js/Pages/Client/Reservation.vue` | modifié — étape « Employé » adaptative |
+| `resources/js/Layouts/AuthenticatedLayout.vue` | modifié — navigation « Employés » et espace employé |
+| `resources/js/utils/role.js` | modifié — libellé, badge et route du rôle `employe` |
+| `tests/Feature/EmployesTest.php` | **créé** — 23 cas / 111 assertions |
+| `docs/{ARCHITECTURE,DATABASE,FEATURES,SECURITY,CHANGELOG,PROGRESS}.md` | modifiés |
+
+### Chantier 4 — vague 1a : favoris du client (19/11/2026)
+
+| Fichier | Action |
+|---|---|
+| `database/migrations/2026_11_18_120000_create_favorites_table.php` | **créé** — table `favorites` (additive) |
+| `app/Models/Favorite.php` | **créé** — modèle Eloquent |
+| `app/Models/User.php` | modifié — relations `favoris()` et `favorisRecus()` |
+| `database/factories/FavoriteFactory.php` | **créé** — fabrique de test |
+| `app/Http/Controllers/FavorisController.php` | **créé** — `index`, `store`, `destroy` |
+| `routes/web.php` | modifié — 3 routes `client.favoris*` |
+| `app/Http/Controllers/ClientDashboardController.php` | modifié — indicateur `est_favori` |
+| `resources/js/Pages/Client/PrestataireProfil.vue` | modifié — bouton cœur (`aria-pressed`) |
+| `resources/js/Pages/Client/Favoris.vue` | **créé** — page « Mes favoris » |
+| `resources/js/Layouts/AuthenticatedLayout.vue` | modifié — entrée « Mes favoris » |
+| `tests/Feature/FavorisTest.php` | **créé** — 10 tests |
+| `bootstrap/app.php` | modifié — `Env::disablePutenv()` (correctif d'environnement Apache/XAMPP) |
+| `docs/{PROGRESS,CHANGELOG,FEATURES,DATABASE,ARCHITECTURE}.md` | mis à jour |
 
 ### Ménage, formatage et corrections front (18/11/2026)
 
@@ -591,6 +821,42 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 
 ## Problèmes rencontrés
 
+**Ajouts du 19/11/2026 (chantier 4, vague 1a — favoris) :**
+
+- **Serveur de développement mono-thread** — `php artisan serve` (et le serveur intégré de PHP)
+  n'exploitent qu'**une** connexion à la fois : il se bloque sur une connexion « keep-alive »
+  inactive du navigateur et les requêtes suivantes expirent au bout de 60 s
+  (« Maximum execution time of 60 seconds exceeded » → **erreur 500** dans le navigateur).
+  **Ce n'est pas un défaut de l'application** : `POST /login` répond **302** correctement en
+  HTTP direct, et la page s'affiche. Contournement pour la vérification : serveur dédié sur le
+  port 8100 lancé depuis `public/` avec `-d default_socket_timeout=3` (les connexions inactives
+  sont refermées) et **assets compilés** au lieu du serveur Vite.
+- **Le serveur Vite de développement a ré-optimisé ses dépendances** pendant la vérification
+  (« Re-optimizing dependencies because lockfile has changed ») : les modules n'étaient plus
+  servis et la page restait vide (`#app` sans contenu) sans erreur visible. Le build compilé
+  (`npm run build`) ne pose pas ce problème et a servi de référence pour la vérification.
+- **Plusieurs instances de `artisan serve` coexistaient** (une par `npm run dev`, le script
+  `dev` lance `concurrently "php artisan serve" "vite"`). Elles ont été laissées en place : les
+  arrêter aurait touché à des processus lancés par le responsable, hors du périmètre de cette
+  intervention.
+- **Aucun mot de passe de test n'a transcrit** dans une commande ou un document : le compte
+  temporaire est créé par un script qui tire un mot de passe au hasard et l'écrit dans
+  `storage/app/cdp-credentials.json` (dossier ignoré par Git).
+- **HTTP 500 intermittents sous Apache — cause réelle identifiée et corrigée** : `APP_KEY`
+  disparaissait aléatoirement du bloc d'environnement partagé par les threads `mpm_winnt`
+  (`putenv` + `ImmutableWriter`). Corrigé par `Env::disablePutenv()` dans `bootstrap/app.php`.
+  Ce symptôme est **distinct** du ralentissement dû à l'OPcache désactivé.
+- **OPcache désactivé dans XAMPP** (`;zend_extension=opcache` commenté dans
+  `C:\xampp\php\php.ini`) : chaque requête re-analyse le framework. Le serveur de vérification
+  a été lancé avec `-d zend_extension=opcache -d opcache.enable=1` pour retrouver des temps de
+  réponse normaux (16–83 ms au lieu de ~5 s). **La modification du `php.ini` de XAMPP, hors
+  dépôt, n'a pas été réalisée** : elle requiert une autorisation explicite nommant le fichier
+  et la modification.
+- **Faux positif de « bug produit » sur la redirection Inertia** : la sonde mesurait 8 s après
+  le clic puis tuait Chrome, alors que le serveur mettait 11–16 s à répondre — le 302 et la
+  requête de suivi n'avaient simplement pas encore eu lieu. Après réécriture de la sonde
+  (attente jusqu'à 120 s), le flux est correct : **302 → GET 200 `application/json`**.
+
 **Ajouts du 18/11/2026 (ménage, formatage, page d'accueil blanche) :**
 
 - **Page d'accueil blanche** — le serveur Vite écoutait sur `[::1]` et les navigateurs **rejettent**
@@ -675,6 +941,24 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Test de connectivité MySQL (`karim_cut_db`) | ✅ MariaDB 10.4.32 joignable |
 | `composer.json` / `package.json` | ⚠️ `@tailwindcss/vite` installé mais inutilisé (copie Tailwind v4 imbriquée) |
 | `karimcut:verifier-email` | ⚠️ **commande existante mais jamais exécutée** : la délivrabilité réelle des e-mails n'est pas vérifiée |
+| `php artisan test --filter=FavorisTest` (19/11/2026) | ✅ **10 tests / 55 assertions — tous verts** |
+| `php artisan test` (19/11/2026, chantier 4 vague 1a) | ✅ **105 tests / 586 assertions — tous verts** (95 + 10 nouveaux) |
+| `npm run build` (19/11/2026) | ✅ succès — manifeste complet, chunk `Favoris-5OmUaVBK.js` présent |
+| `vendor/bin/pint --test` (19/11/2026) | ✅ **propre** |
+| `php artisan migrate --force` (19/11/2026) | ✅ `2026_11_18_120000_create_favorites_table … DONE` — migration **additive**, aucune donnée supprimée ni modifiée |
+| Parcours navigateur (19/11/2026, Chrome headless via CDP) | ✅ connexion → fiche publique → ajout en favori → page « Mes favoris » rendue (`h1` = « Mes favoris ») |
+| `POST /login` mesuré en HTTP direct (19/11/2026) | ✅ **302** vers `/client/dashboard` — le back-end répond correctement |
+| `php artisan test --filter=EmployesTest` (21/11/2026) | ✅ **23 tests / 111 assertions — tous verts** |
+| `php artisan test` (21/11/2026, chantier 4 vague 1b) | ✅ **128 tests / 697 assertions — tous verts** (105 + 23 nouveaux, 119 s, code de sortie 0) |
+| `npm run build` (21/11/2026) | ✅ succès — manifeste complet, chunk `Employes-D47Z60Ny.js` présent |
+| `vendor/bin/pint --test` (21/11/2026) | ✅ **propre** (après application de Pint sur `ReservationPlanning.php` et `EmployesTest.php`) |
+| `php artisan migrate --force` (21/11/2026) | ✅ `2026_11_21_090000_create_employees_table` et `2026_11_21_090100_add_employe_role_to_users_table` **DONE** — migrations **additives**, aucune donnée supprimée ni modifiée |
+| Vérification du schéma après migration (`information_schema`) | ✅ tables `employees` et `employee_services`, colonne `commandes.employee_id`, `chk_users_role` = `('client','prestataire','employe','admin','super_admin')` |
+| Parcours navigateur complet (20/11/2026, Chrome headless via CDP, serveur dédié avec OPcache) | ✅ connexion → `/client/dashboard` ; fiche `/professionnels/4` → bouton cœur `false` → clic → `true` (« Retirer des favoris ») ; rechargement → état serveur conservé ; `/client/favoris` → 1 carte (Herman junior, Douala, 5,0, 1 avis, « Ajouté le 2026-11-20 ») ; **0 erreur JavaScript** |
+| Chaîne HTTP du favori relevée (20/11/2026) | ✅ `POST /client/favoris/4` → **302** `Location: /professionnels/4` → `GET /professionnels/4` → **200** `application/json` (page Inertia) — flux de redirection Inertia normal |
+| Captures d'écran (20/11/2026) | ✅ `storage/app/favoris-fiche.png` (187 643 o) et `storage/app/favoris-liste.png` (46 022 o) — PNG valides |
+| 100 requêtes concurrentes (20/11/2026) | ✅ **100 × HTTP 200** avec `Env::disablePutenv()` — avant correction : 97 × 200 / 3 × 500 |
+| Temps de réponse après activation de l'OPcache (20/11/2026) | ✅ **16–83 ms** (au lieu de ~5 s sans OPcache) |
 
 ---
 
@@ -732,6 +1016,15 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Taux de commission **figé** sur la commande | Le taux global est un réglage : le faire varier ne doit pas réécrire l'historique financier ni les paiements déjà encaissés. |
 | Index unique sur `paiements.commande_id` | La règle « une commande, un paiement » est une contrainte de base de données, pas seulement une vérification applicative. |
 | Contraintes `CHECK` appliquées seulement si les données existantes sont valides | Une contrainte qui violerait des lignes déjà enregistrées ferait échouer la migration : les lignes fautives sont signalées, jamais modifiées ni supprimées. |
+| Favoris : cible **404** si le professionnel n'est pas validé | Un 403 confirmerait l'existence d'un compte « prestataire non validé ». Le 404 ne laisse rien deviner. |
+| Favoris : ajout **idempotent** (`firstOrCreate` + index unique) | Un double-clic ou un double envoi ne doit pas créer de doublon ; la garantie est double (application **et** base). |
+| Favoris : retrait limité aux favoris du client connecté | `destroy()` est borné à `$user->favoris()` : un client ne peut pas supprimer le favori d'un autre. |
+| Favoris : `throttle:20,1` sur l'ajout | Le nombre de favoris est borné pour éviter qu'un script ne remplisse la table. |
+| `Env::disablePutenv()` dans `bootstrap/app.php` | Apache XAMPP (`mpm_winnt`) partage un seul bloc d'environnement entre ses threads ; `putenv` + `ImmutableWriter` faisaient disparaître `APP_KEY` de façon aléatoire (500 intermittents). Les variables de `.env` restent dans `$_ENV` / `$_SERVER`, où Laravel les lit de toute façon. |
+| Favoris : suppression **physique** (pas de soft delete) | Un favori est un lien binaire « je le veux / je ne le veux pas » : un historique n'a pas de sens métier et alourdirait la table. |
+| Vérification navigateur avec **assets compilés** plutôt qu'avec le serveur Vite | Le serveur Vite de développement a ré-optimisé ses dépendances pendant la vérification et la page restait vide ; le build compilé est la configuration de référence et s'est rendu correctement. |
+| Serveur de développement dédié (port 8100) lancé depuis `public/` avec `default_socket_timeout=3` | Le serveur intégré de PHP est mono-thread : il se bloque sur une connexion « keep-alive » inactive et les requêtes suivantes expirent (erreur 500 après 60 s). Le timeout court referme ces connexions. |
+| Compte de test temporaire créé par **script** (mot de passe tiré au hasard, jamais écrit dans le dépôt) | Aucun identifiant ne transcrit dans une commande, un journal ou la documentation ; le dossier `storage/app/` est ignoré par Git. |
 | SQLite exclu des contraintes `CHECK` | SQLite ne permet pas d'ajouter une contrainte CHECK à une table existante : la migration ne s'exécute que sur MySQL/MariaDB, la base de test reste compatible. |
 | Expiration des abonnements par tâche planifiée **et** par filtre à la lecture | La tâche passe les abonnements en « expiré » ; en plus, les compteurs excluent les abonnements échus même si la tâche n'a pas encore tourné (pas de fenêtre d'erreur visible). |
 | Quotas dans `config/abonnements.php` | Les limites des offres sont une donnée de configuration, pas une constante : elles sont modifiables sans toucher au code. |
@@ -742,6 +1035,14 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | `KcSkeleton` et `KcTabs` conservés malgré leur absence d'usage | Ce sont des composants du **Design System** documenté (`docs/ARCHITECTURE.md` §4.1) : le design system est une bibliothèque, pas seulement un ensemble de composants utilisés. |
 | Formatage Pint appliqué à **tout** le dépôt (70 fichiers) | Le code n'avait jamais été formaté ; Pint est la norme Laravel. Les modifications sont purement cosmétiques et le build et les tests ont été rejoués après. |
 | Pest conservé (inerte) faute d'accès réseau | La décision « PHPUnit » est prise et documentée ; `pestphp/pest` reste installé tant que Packagist est injoignable. Il ne charge aucun test (`tests/Pest.php` absent, aucune extension Pest dans `phpunit.xml`). |
+| Employés : la fiche est **liée au salon**, pas au compte de connexion | `user_id` est nullable et unique : un collaborateur peut être proposé aux clients sans disposer d'accès personnel, et un compte ne peut être lié qu'à une seule fiche. |
+| Employés : le pivot `employee_services` est un **filtre**, pas une liste blanche obligatoire | Un employé **sans** ligne dans le pivot est autorisé à toutes les prestations du salon ; le vide est un choix explicite du professionnel, pas un oubli. |
+| Employés : suppression **refusée** s'il existe des réservations | L'historique prime : le professionnel passe le collaborateur en `inactif`. Supprimer une fiche liée à des commandes aurait effacé la trace des prestations réalisées. |
+| Employés : aucun mot de passe **généré** pour le compte du collaborateur | Le professionnel fixe lui-même le mot de passe initial : aucun secret n'est produit par le serveur, journalisé ni transmis. |
+| Employés : capacité du salon = capacité d'un employé × nombre d'employés actifs, capacité **par employé** inchangée | Un salon de N collaborateurs sert N clients en parallèle, mais l'agenda de chaque collaborateur reste plafonné à une personne : la règle historique est conservée au niveau le plus fin, et un salon sans employé se comporte exactement comme avant. |
+| Employés : le choix du collaborateur est **validé côté serveur** | `Rule::exists` sur `employees.id` **et** contrôle d'appartenance au salon, de statut actif et d'autorisation sur la prestation : le client ne peut pas désigner un employé d'un autre salon, inactif ou non habilité. |
+| Employés : l'employé ne gère que `confirmee`, `terminee`, `no_show` | Le refus et l'annulation restent des décisions du professionnel ou du client : l'employé constate et clôture, il ne décide pas de la relation commerciale. |
+| Employés : cible **404** sur une fiche d'un autre salon | Un 403 confirmerait l'existence d'une fiche étrangère ; le 404 ne laisse rien deviner (même règle que les favoris). |
 
 ---
 
@@ -751,9 +1052,12 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 cours :**
 
 1. **Chantier 4 — complétion métier**, dans l'ordre du « Priorité de développement » de la spec :
-   1) **employés du salon** (§8 — *MVP 1, seul maillon manquant*) ;
-   2) **favoris** (§33 — *MVP 2*) ;
-   3) catégories et variantes de prestations (§6, §7) ;
+   1) ✅ **favoris** (§33 — *MVP 2*) — **livré le 19/11/2026** (vague 1a) ;
+   2) ✅ **employés du salon** (§8 — *MVP 1*) — **livré le 21/11/2026** (vague 1b) : table
+      `employees`, pivot `employee_services` (« prestations autorisées »), choix de l'employé dans
+      le parcours de réservation (§13), espace de connexion employé (agenda, réservations
+      confiées, statuts) ;
+   3) 🔄 **catégories et variantes de prestations** (§6, §7) — **prochaine vague (1c)** ;
    4) promotions et codes promo (§26) ;
    5) portefeuille, retraits et journal des transactions (§29, §30, §31) ;
    6) multi-salons (§27) ;

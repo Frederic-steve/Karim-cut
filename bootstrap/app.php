@@ -11,9 +11,26 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+
+/**
+ * L'environnement du fichier `.env` est charge dans `$_ENV` et `$_SERVER`
+ * uniquement, jamais dans l'environnement du processus.
+ *
+ * Sous Apache en mode `mpm_winnt` (XAMPP sous Windows), les threads
+ * partagent l'environnement du processus : `putenv()` reecrit le bloc
+ * d'environnement a chaque requete pendant que les autres threads le
+ * recopient dans `$_SERVER`. La recopie peut alors lire une variable
+ * tronquee (par exemple une `APP_KEY` vide). Comme phpdotenv n'ecrit pas
+ * par-dessus une variable deja definie, la valeur tronquee est conservee
+ * et l'application echoue avec « No application encryption key has been
+ * specified » (HTTP 500 aleatoire). Desactiver `putenv` supprime cette
+ * course : les valeurs restent propres a la requete.
+ */
+Env::disablePutenv();
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(

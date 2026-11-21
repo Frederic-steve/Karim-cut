@@ -21,7 +21,7 @@ class User extends Authenticatable implements MustVerifyEmail
      *
      * @var list<string>
      */
-    public const ROLES = ['client', 'prestataire', 'admin', 'super_admin'];
+    public const ROLES = ['client', 'prestataire', 'employe', 'admin', 'super_admin'];
 
     /**
      * The attributes that are mass assignable.
@@ -125,5 +125,37 @@ class User extends Authenticatable implements MustVerifyEmail
     public function disponibilites(): HasMany
     {
         return $this->hasMany(Disponibilite::class, 'prestataire_id');
+    }
+
+    /**
+     * Favoris du client (spec §33).
+     */
+    public function favoris(): HasMany
+    {
+        return $this->hasMany(Favorite::class, 'user_id');
+    }
+
+    /**
+     * Nombre de clients ayant mis ce professionnel en favori.
+     */
+    public function favorisRecus(): HasMany
+    {
+        return $this->hasMany(Favorite::class, 'prestataire_id');
+    }
+
+    /**
+     * Employes du salon (spec §8).
+     */
+    public function employes(): HasMany
+    {
+        return $this->hasMany(Employee::class, 'prestataire_id');
+    }
+
+    /**
+     * Fiche employe liee a ce compte de connexion (role `employe`).
+     */
+    public function ficheEmploye(): HasOne
+    {
+        return $this->hasOne(Employee::class, 'user_id');
     }
 }

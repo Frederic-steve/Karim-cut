@@ -7,19 +7,25 @@ import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcRating from '@/Components/KcRating.vue';
 import KcTable from '@/Components/KcTable.vue';
-import { Head, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { Head, router, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import { formatCurrency } from '@/utils/currency';
-import { ArrowLeft, Clock, Home, MapPin, MapPinned, MessageSquare, Phone, Scissors, Star } from 'lucide-vue-next';
+import { ArrowLeft, Clock, Heart, Home, MapPin, MapPinned, MessageSquare, Phone, Scissors, Star } from 'lucide-vue-next';
 import { noteNumerique } from '@/utils/note';
 
 const props = defineProps({
     prestataire: Object,
+    est_favori: { type: Boolean, default: false },
 });
 
 const page = usePage();
 const isClient = page.props.auth?.user?.role === 'client';
 const isLoggedIn = Boolean(page.props.auth?.user);
+
+// L'etat du favori est mis a jour localement apres l'appel : le serveur
+// reste seul juge de l'etat reel (le props `est_favori` fait foi).
+const favori = ref(props.est_favori);
+const favoriEnCours = ref(false);
 
 const services = computed(() => props.prestataire?.services ?? []);
 const photos = computed(() => props.prestataire?.photos ?? []);
@@ -64,6 +70,42 @@ function noteAvis(avisItem) {
 
 function typeService(service) {
     return service?.type === 'domicile' ? 'À domicile' : 'Au salon';
+}
+
+/**
+ * Ajoute ou retire le professionnel des favoris du client connecte.
+ *
+ * L'etat local n'est inverse qu'apres le succes de l'appel : en cas
+ * d'echec (session expirée, quota), l'interface reste fidele a la base.
+ */
+function basculerFavori() {
+    if (favoriEnCours.value) {
+        return;
+    }
+
+    favoriEnCours.value = true;
+
+    // `onSuccess` n'est appele que si la reponse du serveur est un succes :
+    // en cas d'erreur (404, 422, 500), l'etat local n'est pas inverse et
+    // l'interface reste fidele a la base.
+    const options = {
+        preserveState: true,
+        onSuccess: () => {
+            favori.value = !favori.value;
+        },
+        onError: () => {
+            favoriEnCours.value = false;
+        },
+        onFinish: () => {
+            favoriEnCours.value = false;
+        },
+    };
+
+    if (favori.value) {
+        router.delete(route('client.favoris.destroy', props.prestataire.id), options);
+    } else {
+        router.post(route('client.favoris.store', props.prestataire.id), {}, options);
+    }
 }
 </script>
 
@@ -176,6 +218,24 @@ function typeService(service) {
                             >
                                 La réservation en ligne est réservée aux comptes clients.
                             </p>
+
+                            <KcButton
+                                v-if="isClient"
+                                variant="outline"
+                                size="lg"
+                                type="button"
+                                :disabled="favoriEnCours"
+                                :aria-pressed="favori"
+                                :aria-label="favori ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                                @click="basculerFavori"
+                            >
+                                <Heart
+                                    class="h-4 w-4"
+                                    :class="favori ? 'fill-rose-600 text-rose-600' : ''"
+                                    aria-hidden="true"
+                                />
+                                {{ favori ? 'Retirer des favoris' : 'Ajouter aux favoris' }}
+                            </KcButton>
                         </div>
                     </div>
                 </KcCard>

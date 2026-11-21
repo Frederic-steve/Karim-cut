@@ -1,0 +1,160 @@
+<script setup>
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import KcButton from '@/Components/KcButton.vue';
+import KcCard from '@/Components/KcCard.vue';
+import KcEmptyState from '@/Components/KcEmptyState.vue';
+import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcPagination from '@/Components/KcPagination.vue';
+import KcRating from '@/Components/KcRating.vue';
+import { Heart, MapPin, Scissors, Trash2 } from 'lucide-vue-next';
+import { noteNumerique } from '@/utils/note';
+
+const props = defineProps({
+    favoris: Object,
+});
+
+const favorisList = computed(() => props.favoris?.data ?? []);
+const retraitEnCours = ref(null);
+
+/**
+ * Retire un professionnel des favoris.
+ *
+ * Le serveur renvoie la liste a jour (redirection vers la page courante) :
+ * la carte disparait donc du rechargement d'Inertia. En cas d'echec
+ * (session expiree, erreur reseau), la page est rechargee pour rester
+ * fidele a la base.
+ */
+function retirer(id) {
+    if (retraitEnCours.value !== null) {
+        return;
+    }
+
+    retraitEnCours.value = id;
+
+    router.delete(route('client.favoris.destroy', id), { preserveScroll: true })
+        .catch(() => {
+            window.location.reload();
+        })
+        .finally(() => {
+            retraitEnCours.value = null;
+        });
+}
+
+function noteFavori(favori) {
+    return noteNumerique(favori?.prestataire?.note);
+}
+</script>
+
+<template>
+    <Head title="Mes favoris" />
+
+    <AuthenticatedLayout>
+        <template #header>
+            <KcPageHeader
+                eyebrow="Espace client"
+                title="Mes favoris"
+                subtitle="Vos professionnels préférés, regroupés au même endroit pour les retrouver en un clic."
+            >
+                <template #actions>
+                    <KcButton :href="route('client.recherche')" variant="outline">
+                        Trouver un professionnel
+                    </KcButton>
+                </template>
+            </KcPageHeader>
+        </template>
+
+        <div class="min-h-screen bg-kc-cream">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <div v-if="favorisList.length" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                    <KcCard v-for="favori in favorisList" :key="favori.id" :padded="false">
+                        <div class="flex items-start gap-4 p-5">
+                            <img
+                                v-if="favori.prestataire.photo"
+                                :src="favori.prestataire.photo"
+                                :alt="`Salon ${favori.prestataire.nom}`"
+                                class="h-20 w-20 shrink-0 rounded-lg border border-stone-200 object-cover"
+                            />
+                            <div
+                                v-else
+                                class="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-stone-100 text-stone-400"
+                                aria-hidden="true"
+                            >
+                                <Scissors class="h-6 w-6" />
+                            </div>
+
+                            <div class="min-w-0 flex-1">
+                                <p class="kc-eyebrow">{{ favori.prestataire.type_professionnel || 'Coiffure & beauté' }}</p>
+                                <h2 class="mt-1 font-display text-lg font-black leading-tight text-stone-900">
+                                    <KcButton
+                                        variant="link"
+                                        size="sm"
+                                        :href="route('client.prestataire.show', favori.prestataire.id)"
+                                        class="!px-0 !text-left font-display !text-lg !font-black !text-stone-900"
+                                    >
+                                        {{ favori.prestataire.nom }}
+                                    </KcButton>
+                                </h2>
+
+                                <p class="mt-1 inline-flex items-center gap-1.5 text-sm text-stone-500">
+                                    <MapPin class="h-4 w-4" aria-hidden="true" />
+                                    {{ favori.prestataire.ville }}<span v-if="favori.prestataire.quartier"> • {{ favori.prestataire.quartier }}</span>
+                                </p>
+
+                                <div class="mt-2">
+                                    <KcRating
+                                        v-if="noteFavori(favori) !== null"
+                                        :note="noteFavori(favori)"
+                                        :count="favori.prestataire.nombre_avis ?? null"
+                                        size="sm"
+                                    />
+                                    <span v-else class="text-xs text-stone-500">Aucun avis</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 border-t border-stone-200 px-5 py-4">
+                            <p class="inline-flex items-center gap-1.5 text-xs text-stone-500">
+                                <Heart class="h-3.5 w-3.5 fill-rose-600 text-rose-600" aria-hidden="true" />
+                                Ajouté le {{ favori.ajoute_le }}
+                            </p>
+                            <KcButton
+                                variant="ghost"
+                                size="sm"
+                                type="button"
+                                :disabled="retraitEnCours === favori.id"
+                                aria-label="Retirer des favoris"
+                                @click="retirer(favori.prestataire.id)"
+                            >
+                                <Trash2 class="h-4 w-4" aria-hidden="true" />
+                                Retirer
+                            </KcButton>
+                        </div>
+                    </KcCard>
+                </div>
+
+                <KcEmptyState
+                    v-else
+                    title="Aucun favori pour l'instant"
+                    description="Parcourez les professionnels, ouvrez une fiche et ajoutez-la à vos favoris pour la retrouver ici."
+                >
+                    <template #icon>
+                        <Heart class="h-4 w-4" aria-hidden="true" />
+                    </template>
+                    <template #action>
+                        <KcButton :href="route('client.recherche')" variant="primary" size="lg">
+                            Parcourir les professionnels
+                        </KcButton>
+                    </template>
+                </KcEmptyState>
+
+                <KcPagination
+                    v-if="favorisList.length"
+                    class="mt-10"
+                    :paginator="props.favoris"
+                />
+            </div>
+        </div>
+    </AuthenticatedLayout>
+</template>

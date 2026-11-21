@@ -8,6 +8,7 @@
 export const ROLE_LABELS = {
     client: 'Espace client',
     prestataire: 'Espace professionnel',
+    employe: 'Espace employé',
     admin: 'Espace administration',
     super_admin: 'Espace super administration',
 };
@@ -15,6 +16,7 @@ export const ROLE_LABELS = {
 export const ROLE_BADGES = {
     client: { label: 'Client', variant: 'rose' },
     prestataire: { label: 'Professionnel', variant: 'amber' },
+    employe: { label: 'Employé', variant: 'emerald' },
     admin: { label: 'Administrateur', variant: 'stone' },
     super_admin: { label: 'Super administrateur', variant: 'dark' },
 };
@@ -22,6 +24,7 @@ export const ROLE_BADGES = {
 export const ROLE_HOME_ROUTES = {
     client: 'client.dashboard',
     prestataire: 'prestataire.dashboard',
+    employe: 'employe.dashboard',
     admin: 'admin.dashboard',
     super_admin: 'super-admin.dashboard',
 };

@@ -31,7 +31,7 @@ final class ReservationBooking
     /**
      * Reserve une prestation pour un client.
      *
-     * @param  array{adresse_rendez_vous?: ?string, frais_deplacement?: int}  $options
+     * @param  array{adresse_rendez_vous?: ?string, frais_deplacement?: int, employee_id?: ?int}  $options
      */
     public static function reserver(
         User $client,
@@ -44,14 +44,17 @@ final class ReservationBooking
         $frais = (int) ($options['frais_deplacement'] ?? 0);
         $montant = (int) round((float) $service->prix);
         $montantTotal = $montant + $frais;
+        // Employe du salon charge de la prestation (spec §8) : facultatif, un
+        // salon sans employe designe continue de fonctionner.
+        $employeeId = isset($options['employee_id']) ? (int) $options['employee_id'] : null;
 
-        return DB::transaction(function () use ($client, $prestataire, $service, $dateRendezVous, $options, $duree, $frais, $montant, $montantTotal) {
+        return DB::transaction(function () use ($client, $prestataire, $service, $dateRendezVous, $options, $duree, $frais, $montant, $montantTotal, $employeeId) {
             self::verrouiller($prestataire);
 
             $date = self::dateRendezVous($prestataire, $dateRendezVous);
 
             self::verifierJourOuvert($prestataire, $date);
-            self::verifierPlaceDisponible($prestataire, $date, $duree);
+            self::verifierPlaceDisponible($prestataire, $date, $duree, null, $employeeId);
 
             // Le taux de commission est fige sur la commande : un changement
             // ulterieur du taux global ne reecrit pas l'historique.
@@ -61,6 +64,7 @@ final class ReservationBooking
             return Commande::create([
                 'client_id' => $client->id,
                 'prestataire_id' => $prestataire->id,
+                'employee_id' => $employeeId,
                 'service_id' => $service->id,
                 'nom_service' => $service->nom_service,
                 'duree_minutes' => $duree,
@@ -137,8 +141,9 @@ final class ReservationBooking
         CarbonInterface $date,
         int $dureeMinutes,
         ?int $commandeIgnoree = null,
+        ?int $employeeId = null,
     ): void {
-        if (ReservationPlanning::placeDisponible($prestataire, $date, $dureeMinutes, $commandeIgnoree)) {
+        if (ReservationPlanning::placeDisponible($prestataire, $date, $dureeMinutes, $commandeIgnoree, $employeeId)) {
             return;
         }
 

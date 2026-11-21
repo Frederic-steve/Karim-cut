@@ -47,6 +47,10 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('prestataire.dashboard');
         }
 
+        if ($user && $user->role === 'employe') {
+            return redirect()->route('employe.dashboard');
+        }
+
         return redirect()->route('client.dashboard');
     }
 

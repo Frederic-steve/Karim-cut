@@ -104,6 +104,7 @@ class Commande extends Model
     protected $fillable = [
         'client_id',
         'prestataire_id',
+        'employee_id',
         'service_id',
         'nom_service',
         'duree_minutes',
@@ -136,6 +137,16 @@ class Commande extends Model
     public function prestataire(): BelongsTo
     {
         return $this->belongsTo(User::class, 'prestataire_id');
+    }
+
+    /**
+     * Employe du salon charge de la prestation (spec §13).
+     *
+     * Nullable : une reservation peut etre faite sans employer designe.
+     */
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class);
     }
 
     /**

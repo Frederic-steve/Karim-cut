@@ -16,12 +16,14 @@ import KcStepper from '@/Components/KcStepper.vue';
 const props = defineProps({
     prestataire: Object,
     services: Array,
+    employes: Array,
 });
 
 const errorMessage = ref(null);
 
 const form = useForm({
     service_id: '',
+    employee_id: '',
     date_rendez_vous: '',
     frais_deplacement: 0,
     adresse_rendez_vous: '',
@@ -30,6 +32,28 @@ const form = useForm({
 const selectedService = computed(() => (props.services ?? []).find((service) => String(service.id) === String(form.service_id)) ?? null);
 
 const totalEstimate = computed(() => Number(selectedService?.prix || 0) + Number(form.frais_deplacement || 0));
+
+/**
+ * Employe selectionne dans le parcours.
+ */
+const selectedEmploye = computed(() => (props.employes ?? []).find((employe) => String(employe.id) === String(form.employee_id)) ?? null);
+
+/**
+ * Employes du salon qui peuvent realiser la prestation choisie (spec §8).
+ *
+ * Un employe sans restriction declaree peut realiser toutes les prestations
+ * du salon : il reste donc propose apres le changement de prestation.
+ */
+const employesAutorises = computed(() => {
+    const liste = props.employes ?? [];
+
+    if (!selectedService.value) {
+        return [];
+    }
+
+    return liste.filter((employe) => employe.toutes_prestations
+        || (employe.services ?? []).map(String).includes(String(selectedService.value.id)));
+});
 
 /**
  * Un professionnel qui n'accepte pas les deplacements a domicile ne peut pas
@@ -51,29 +75,56 @@ const setService = (service) => {
     form.service_id = service.id;
     form.adresse_rendez_vous = '';
     form.frais_deplacement = 0;
+    // L'employe choisi peut ne pas etre autorise sur la nouvelle prestation.
+    form.employee_id = '';
 };
 
-const STEPS = [
-    { label: 'Prestation' },
-    { label: 'Date' },
-    { label: 'Lieu' },
-    { label: 'Confirmation' },
-];
+const setEmploye = (employe) => {
+    form.employee_id = employe.id;
+};
+
+/**
+ * Etapes du parcours (spec §13) : prestation, employe, date, lieu,
+ * confirmation. L'etape « employe » n'apparait que si le salon en propose.
+ */
+const steps = computed(() => {
+    const liste = [{ label: 'Prestation' }];
+
+    if (employesAutorises.value.length) {
+        liste.push({ label: 'Employé' });
+    }
+
+    liste.push({ label: 'Date' }, { label: 'Lieu' }, { label: 'Confirmation' });
+
+    return liste;
+});
 
 const currentStep = computed(() => {
     if (!selectedService.value) {
         return 0;
     }
 
-    if (!form.date_rendez_vous) {
-        return 1;
+    let step = 1;
+
+    if (employesAutorises.value.length) {
+        if (!form.employee_id) {
+            return step;
+        }
+
+        step += 1;
     }
+
+    if (!form.date_rendez_vous) {
+        return step;
+    }
+
+    step += 1;
 
     if (selectedService.value.type === 'domicile' && !form.adresse_rendez_vous) {
-        return 2;
+        return step;
     }
 
-    return 3;
+    return step + 1;
 });
 
 const submit = () => {
@@ -123,7 +174,7 @@ function firstError(errors, key) {
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
                 <div class="mb-8 rounded-lg border border-stone-200 bg-white p-5 shadow-card">
-                    <KcStepper :steps="STEPS" :current="currentStep" />
+                    <KcStepper :steps="steps" :current="currentStep" />
                 </div>
 
                 <KcAlert
@@ -201,6 +252,56 @@ function firstError(errors, key) {
 
                     <KcCard title="Votre rendez-vous" subtitle="Date, adresse et total estimé">
                         <form class="space-y-5" @submit.prevent="submit">
+                            <fieldset v-if="employesAutorises.length">
+                                <legend class="text-sm font-bold text-stone-900">Qui réalise la prestation ?</legend>
+                                <p class="mt-1 text-xs text-stone-500">
+                                    Choisissez le collaborateur du salon qui réalisera la prestation.
+                                </p>
+
+                                <div class="mt-3 space-y-2" role="group" aria-label="Choix de l’employé">
+                                    <button
+                                        v-for="employe in employesAutorises"
+                                        :key="employe.id"
+                                        type="button"
+                                        :aria-pressed="String(form.employee_id) === String(employe.id)"
+                                        class="flex w-full items-center gap-3 rounded-lg border p-3 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                                        :class="String(form.employee_id) === String(employe.id)
+                                            ? 'border-rose-500 bg-rose-50'
+                                            : 'border-stone-200 bg-white hover:border-rose-300'"
+                                        @click="setEmploye(employe)"
+                                    >
+                                        <img
+                                            v-if="employe.photo"
+                                            :src="employe.photo"
+                                            :alt="`Photo de ${employe.nom}`"
+                                            class="h-10 w-10 shrink-0 rounded-full object-cover"
+                                        />
+                                        <span
+                                            v-else
+                                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-stone-100 text-xs font-black text-stone-600"
+                                            aria-hidden="true"
+                                        >
+                                            {{ employe.nom.slice(0, 2).toUpperCase() }}
+                                        </span>
+
+                                        <span class="min-w-0 flex-1">
+                                            <span class="block text-sm font-black text-stone-900">{{ employe.nom }}</span>
+                                            <span class="block text-xs text-stone-500">{{ employe.poste }}</span>
+                                        </span>
+
+                                        <Check
+                                            v-if="String(form.employee_id) === String(employe.id)"
+                                            class="h-4 w-4 shrink-0 text-rose-600"
+                                            aria-hidden="true"
+                                        />
+                                    </button>
+                                </div>
+
+                                <p v-if="form.errors.employee_id" class="mt-2 text-sm text-rose-700">
+                                    {{ firstError(form.errors, 'employee_id') }}
+                                </p>
+                            </fieldset>
+
                             <KcInput
                                 id="date_rendez_vous"
                                 v-model="form.date_rendez_vous"
@@ -262,7 +363,7 @@ function firstError(errors, key) {
                                     </p>
                                 </div>
                                 <p v-if="selectedService" class="mt-3 text-xs capitalize text-white/60">
-                                    Prestation {{ selectedService.type === 'domicile' ? 'à domicile' : 'au salon' }}
+                                    Prestation {{ selectedService.type === 'domicile' ? 'à domicile' : 'au salon' }}<template v-if="selectedEmploye"> · {{ selectedEmploye.nom }}</template>
                                 </p>
                             </div>
 
@@ -272,7 +373,11 @@ function firstError(errors, key) {
                                 size="lg"
                                 class="w-full"
                                 :loading="form.processing"
-                                :disabled="form.processing || !form.service_id || !form.date_rendez_vous || (selectedService?.type === 'domicile' && !form.adresse_rendez_vous)"
+                                :disabled="form.processing
+                                    || !form.service_id
+                                    || (employesAutorises.length && !form.employee_id)
+                                    || !form.date_rendez_vous
+                                    || (selectedService?.type === 'domicile' && !form.adresse_rendez_vous)"
                             >
                                 Demander la réservation
                             </KcButton>
