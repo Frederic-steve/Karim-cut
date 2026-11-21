@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\VerifierEnvoiMultipart;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -42,6 +43,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
         ]);
+
+        // Garde-fou global : un multipart transporte par une methode autre
+        // que POST arrive vide au serveur (contrainte PHP). Il est refuse
+        // explicitement plutot que de produire une erreur de validation
+        // trompeuse.
+        $middleware->append(VerifierEnvoiMultipart::class);
 
         $middleware->web(append: [
             HandleInertiaRequests::class,

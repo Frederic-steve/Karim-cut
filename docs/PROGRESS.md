@@ -8,6 +8,86 @@
 ## Dernière intervention
 
 **Date : 21/11/2026**
+**Type :** **Correctif — envois des formulaires avec fichiers** (fiche du salon et fiche employé).
+**Portée :** 1 utilitaire front créé (`resources/js/utils/formulaire.js`), 2 pages Vue modifiées
+(`Prestataire/Profile.vue`, `Prestataire/Employes.vue`), 1 middleware créé
+(`VerifierEnvoiMultipart`), 1 contrôleur modifié (règle `accepte_domicile`), 1 fichier de test
+créé (5 tests), 4 documents mis à jour.
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.**
+
+### Diagnostic
+
+- **Symptôme rapporté par le responsable** : sur la fiche du salon (espace prestataire), le
+  formulaire était refusé systématiquement avec « Le formulaire n'a pas pu être enregistré /
+  Le champ nom du salon est obligatoire / type de profession / ville / déplacements à domicile »,
+  **alors que tous les champs étaient remplis**.
+- **Cause racine** : PHP n'analyse le corps d'une requête `multipart/form-data` que pour les
+  requêtes **POST**. Inertia envoyait la fiche en **PATCH multipart** (à cause de
+  `forceFormData: true`) : les champs arrivaient **vides** au serveur, et la validation
+  signalait « obligatoire » sur tous les champs obligatoires. Le message ne correspondait donc
+  ni à la saisie, ni à la règle réellement en cause.
+- **Étendue du défaut** : tous les formulaires contenant un fichier — fiche du salon (photo de
+  couverture, galerie) et fiche employé (photo). Les créations en `POST` n'étaient pas
+  concernées ; les modifications l'étaient.
+- **Reproduction** : `curl` avec un `PATCH` multipart reproduit exactement les 4 messages
+  d'erreur (422) ; le même envoi en `POST` + `_method=PATCH` enregistre la fiche (302).
+
+### Correction
+
+- [x] **Helper front `resources/js/utils/formulaire.js`** (`soumettreFormulaire`) — source unique
+      des envois de formulaire de l'espace prestataire :
+      - **sans fichier** → envoi classique (`PATCH`, corps simple) : requête légère, pas de
+        pièce jointe inutile ;
+      - **avec fichier** → envoi en `POST` + champ `_method` (method spoofing Laravel), seul
+        format que PHP analyse ; la méthode réelle est respectée par le serveur.
+- [x] **Le `_method` transite par `transform()`** — `useForm()` n'envoie que les champs déclarés
+      à la création du formulaire : affecter `_method` sur l'objet ne l'envoyait pas (symptôme
+      observé : 405). `transform()` s'applique à la charge utile juste avant l'envoi.
+- [x] **Fiche du salon** (`Prestataire/Profile.vue`) — envoi via le helper + **vérification côté
+      client** des champs obligatoires (message sous chaque champ et résumé en tête de page),
+      sans aller-retour inutile. Le serveur reste la seule autorité et revalide tout.
+- [x] **Fiche employé** (`Prestataire/Employes.vue`) — envoi via le helper (le `PATCH` avec
+      photo était également concerné).
+- [x] **Garde-fou serveur `VerifierEnvoiMultipart`** (middleware global, `bootstrap/app.php`) —
+      un envoi multipart transporté par `PUT`/`PATCH`/`DELETE` est **refusé avec un message
+      explicite (405)** au lieu de produire une erreur de validation trompeuse. Le contrôle porte
+      sur `getRealMethod()` (la méthode transportée), pas `getMethod()` (qui renvoie la méthode
+      usurpée, c'est-à-dire la forme attendue).
+- [x] **Règle `accepte_domicile`** — `required|boolean` → `sometimes|boolean`, lecture par
+      `$request->boolean()`. Une case à cocher **non cochée** n'est plus une erreur.
+- [x] **Tests** — `tests/Feature/EnvoiMultipartTest.php` : 5 cas (mise à jour avec photo en
+      `POST` + `_method`, refus explicite du multipart `PATCH`, mise à jour sans fichier, case à
+      cocher non cochée, employé modifié avec photo).
+
+### Vérifications
+
+`php artisan test` ✅ **133 tests / 715 assertions** (128 + 5 nouveaux, 61 s) ·
+`npm run build` ✅ · `vendor/bin/pint --test` ✅ **propre** ·
+parcours navigateur (Chrome headless, protocole DevTools, serveur Apache `localhost:8080`) :
+
+| Cas | Requête relevée | Résultat |
+|---|---|---|
+| Formulaire rempli, **sans** fichier | `PATCH /prestataire/profil` (`application/json`) | **200**, fiche enregistrée, aucune erreur |
+| Formulaire rempli, **avec** photo | `POST /prestataire/profil` (`multipart/form-data`) | **200**, photo enregistrée sur le disque (`prestataires/9/couverture/…`) et en base |
+| `PATCH` multipart direct (curl) | — | **405** + message nommant `_method` |
+| `POST` + `_method=PATCH` (curl) | — | **302** (enregistrement) |
+
+Capture d'écran de contrôle : `storage/app/fiche-salon-verification.png`.
+
+### Limites assumées
+
+- La correction est **côté client** : un client tiers qui enverrait un `PATCH` multipart serait
+  refusé par le garde-fou (405) au lieu d'être enregistré silencieusement. C'est volontaire :
+  mieux vaut un refus explicite qu'une perte de données. PHP 8.4+ (`request_parse_body()`)
+  lèverait la contrainte côté serveur, sans que l'application en dépende.
+- La validation côté client ne remplace pas la validation serveur : elle évite l'aller-retour
+  inutile, elle n'est pas une autorité.
+
+---
+
+## Intervention précédente — Chantier 4, vague 1b : les employés du salon (21/11/2026)
+
+**Date : 21/11/2026**
 **Type :** **Chantier 4 — complétion métier, vague 1b : les employés du salon** (spec §8, §13, §18).
 **Portée :** 2 migrations additives (`employees` + `employee_services`, `commandes.employee_id`,
 contrainte `chk_users_role` complétée), 2 modèles (`Employee`), 1 factory, 2 policies, 2
@@ -498,7 +578,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Base de dev | MySQL/MariaDB 10.4.32 (XAMPP), base `karim_cut_db` |
 | Migrations | 25 fichiers, ✅ **plus aucune vide** (5 reconstituées) |
 | Modèles | 12 fichiers, ✅ **plus aucun vide** (4 reconstitués) |
-| Tests | ✅ **128 tests / 697 assertions — tous verts** (vérifié le 21/11/2026) |
+| Tests | ✅ **133 tests / 715 assertions — tous verts** (vérifié le 21/11/2026) |
 | Build front | `npm run build` ✅ (vérifié le 21/11/2026) |
 | Formatage | ✅ `vendor/bin/pint --test` **propre** (70 fichiers remis aux normes le 18/11/2026) |
 | Composants Vue | 72 fichiers `.vue`, ✅ **tous compilent** (82 avant ménage, 14 fichiers morts supprimés le 18/11/2026, 1 page ajoutée le 19/11/2026, 3 pages ajoutées le 21/11/2026) |
@@ -594,6 +674,19 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ---
 
 ## Fichiers modifiés lors de cette intervention
+
+### Correctif — envois des formulaires avec fichiers (21/11/2026)
+
+| Fichier | Action |
+|---|---|
+| `resources/js/utils/formulaire.js` | **créé** — `soumettreFormulaire()` : envoi classique sans fichier, `POST` + `_method` avec fichier |
+| `resources/js/Pages/Prestataire/Profile.vue` | **modifié** — envoi via le helper, vérification côté client des champs obligatoires, résumé d'erreurs |
+| `resources/js/Pages/Prestataire/Employes.vue` | **modifié** — envoi via le helper |
+| `app/Http/Middleware/VerifierEnvoiMultipart.php` | **créé** — refus explicite (405) du multipart transporté par `PUT`/`PATCH`/`DELETE` |
+| `bootstrap/app.php` | **modifié** — enregistrement du middleware `VerifierEnvoiMultipart` |
+| `app/Http/Controllers/PrestataireProfileController.php` | **modifié** — `accepte_domicile` en `sometimes|boolean`, lecture par `$request->boolean()` |
+| `tests/Feature/EnvoiMultipartTest.php` | **créé** — 5 tests / 18 assertions |
+| `docs/{ARCHITECTURE,CHANGELOG,PROGRESS}.md` | modifiés |
 
 ### Chantier 4 — vague 1b : employés du salon (21/11/2026)
 
@@ -959,6 +1052,12 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Captures d'écran (20/11/2026) | ✅ `storage/app/favoris-fiche.png` (187 643 o) et `storage/app/favoris-liste.png` (46 022 o) — PNG valides |
 | 100 requêtes concurrentes (20/11/2026) | ✅ **100 × HTTP 200** avec `Env::disablePutenv()` — avant correction : 97 × 200 / 3 × 500 |
 | Temps de réponse après activation de l'OPcache (20/11/2026) | ✅ **16–83 ms** (au lieu de ~5 s sans OPcache) |
+| `php artisan test --filter=EnvoiMultipartTest` (21/11/2026) | ✅ **5 tests / 18 assertions — tous verts** |
+| `php artisan test` (21/11/2026, correctif multipart) | ✅ **133 tests / 715 assertions — tous verts** (128 + 5 nouveaux, 61 s) |
+| `npm run build` (21/11/2026, correctif multipart) | ✅ succès — chunks `Profile-DX7wJTEU.js`, `Employes-DExPdmxi.js`, `app-CMp9Hqny.js` |
+| `vendor/bin/pint --test` (21/11/2026, correctif multipart) | ✅ **propre** |
+| Reproduction HTTP du défaut (21/11/2026, `curl`) | ✅ `PATCH` multipart → **405** + message nommant `_method` ; `POST` + `_method=PATCH` → **302** ; `PATCH` urlencoded → **302** |
+| Parcours navigateur (21/11/2026, Chrome headless via CDP, serveur Apache `localhost:8080`) | ✅ sans fichier → `PATCH` `application/json` → **200** ; avec photo → `POST` `multipart/form-data` → **200**, photo enregistrée sur le disque et en base ; **aucune** erreur de validation |
 
 ---
 
@@ -1043,6 +1142,12 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Employés : le choix du collaborateur est **validé côté serveur** | `Rule::exists` sur `employees.id` **et** contrôle d'appartenance au salon, de statut actif et d'autorisation sur la prestation : le client ne peut pas désigner un employé d'un autre salon, inactif ou non habilité. |
 | Employés : l'employé ne gère que `confirmee`, `terminee`, `no_show` | Le refus et l'annulation restent des décisions du professionnel ou du client : l'employé constate et clôture, il ne décide pas de la relation commerciale. |
 | Employés : cible **404** sur une fiche d'un autre salon | Un 403 confirmerait l'existence d'une fiche étrangère ; le 404 ne laisse rien deviner (même règle que les favoris). |
+| Envoi avec fichier : **`POST` + `_method`**, jamais `PATCH` multipart | PHP n'analyse un corps `multipart/form-data` que pour les requêtes `POST` : un `PATCH` multipart arrive **vide** au serveur. Le method spoofing de Laravel permet de conserver la méthode réelle côté serveur. |
+| Multipart envoyé **seulement** quand un fichier est présent | Le multipart alourdit chaque requête ; sans fichier, un corps simple est plus léger et suffit. Le comportement du serveur ne change pas. |
+| Le `_method` transite par `transform()` d'Inertia | `useForm().data()` ne renvoie que les champs déclarés dans `defaults` : une propriété affectée sur l'objet n'est pas envoyée. `transform()` est le point d'accroche prévu pour modifier la charge utile. |
+| `VerifierEnvoiMultipart` : refus **explicite** (405) du multipart non-POST | Un envoi mal formé qui arriverait vide se manifestait par une erreur de validation trompeuse (« champ obligatoire »). Un 405 nommé est diagnosticable. |
+| `accepte_domicile` en `sometimes|boolean` | Une case à cocher non cochée est **absente** de la charge utile, pas « fausse » : `required` produisait une erreur pour une saisie valide. Lecture par `$request->boolean()`. |
+| Validation côté client **en plus** de la validation serveur | Le client évite l'aller-retour inutile et affiche un résumé exploitable ; le serveur reste la seule autorité et revalide tout. |
 
 ---
 

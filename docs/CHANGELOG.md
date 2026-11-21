@@ -2,6 +2,68 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Correctif : envois de formulaires avec fichiers (21/11/2026)
+
+**Symptôme :** sur la fiche du salon (espace prestataire), le formulaire était refusé
+systématiquement avec « Le champ nom du salon est obligatoire », « type de profession »,
+« ville » et « déplacements à domicile » — alors que les champs étaient remplis.
+
+**Cause racine :** PHP n'analyse le corps d'une requête `multipart/form-data` que pour les
+requêtes **POST**. Inertia envoyait la fiche du salon en **PATCH multipart** (à cause de
+`forceFormData: true`) : les champs arrivaient **vides** au serveur, et la validation
+signalait « obligatoire » sur tous les champs obligatoires. Le message ne correspondait donc
+ni à la saisie, ni à la règle réellement en cause.
+
+> Ce défaut touchait **tous** les formulaires contenant un fichier : la fiche du salon
+> (photo de couverture, galerie) et la fiche employé (photo). Il n'a pas été détecté par les
+> tests : le client de test Laravel place les paramètres dans la requête sans passer par
+> l'analyse multipart de PHP.
+
+### Corrigé
+
+- **Nouveau helper front `resources/js/utils/formulaire.js`** (`soumettreFormulaire`) :
+  - **sans fichier** : envoi classique (`PATCH` + `application/x-www-form-urlencoded` ou
+    `application/json`) — corps léger, requête minimale ;
+  - **avec fichier** : envoi en `POST` avec le champ `_method` (method spoofing Laravel),
+    seul format que PHP analyse. La méthode réelle est respectée par le serveur.
+  - Le champ `_method` transite par `transform()` d'Inertia : `useForm()` n'envoie que les
+    champs déclarés à la création du formulaire.
+- **Fiche du salon** (`Prestataire/Profile.vue`) et **fiche employé** (`Prestataire/Employes.vue`)
+  utilisent ce helper : le multipart n'est envoyé que lorsqu'un fichier est réellement
+  sélectionné.
+- **Vérification côté client** des champs obligatoires de la fiche du salon : la saisie est
+  contrôlée avant l'envoi (message d'erreur sous chaque champ et résumé en tête de page),
+  sans aller-retour inutile. Le serveur reste la seule autorité et revalide tout.
+- **Garde-fou serveur `VerifierEnvoiMultipart`** (middleware global) : un envoi multipart
+  transporté par `PUT`/`PATCH`/`DELETE` est désormais **refusé avec un message explicite**
+  (405) au lieu de produire une erreur de validation trompeuse. Le message indique la forme
+  attendue (`POST` + `_method`).
+- **Règle de validation `accepte_domicile`** : `required|boolean` → `sometimes|boolean`, et
+  lecture par `$request->boolean()`. Une case à cocher **non cochée** n'est plus une erreur
+  (elle est simplement absente de la charge utile).
+
+### Vérifications
+
+- `php artisan test` ✅ **133 tests / 715 assertions** (dont 5 nouveaux dans
+  `tests/Feature/EnvoiMultipartTest.php`).
+- `npm run build` ✅ · `vendor/bin/pint --test` ✅.
+- **Navigateur (Chrome headless, protocole DevTools, serveur Apache `localhost:8080`)** :
+  - saisie complète **sans** fichier → `PATCH /prestataire/profil` (`application/json`) →
+    **200**, fiche enregistrée ;
+  - saisie complète **avec** photo → `POST /prestataire/profil`
+    (`multipart/form-data`) → **200**, photo enregistrée sur le disque
+    (`prestataires/9/couverture/…`) et affichée dans la page ;
+  - **aucune** erreur de validation à l'écran.
+- Reproduction HTTP directe (`curl`) : `PATCH` multipart → **405** + message explicite ;
+  `POST` + `_method=PATCH` → **302** (enregistrement) ; `PATCH` urlencoded → **302**.
+
+### Limites assumées
+
+- La correction est **côté client** : un client tiers (application mobile, script) qui
+  enverrait un `PATCH` multipart verrait le garde-fou le refuser (405). C'est volontaire : mieux
+  vaut un refus explicite qu'une perte silencieuse de données. PHP 8.4+ (`request_parse_body()`)
+  lèverait la contrainte côté serveur, sans que l'application en dépende.
+
 ## [Non publié] — Chantier 4, vague 1b : employés du salon (21/11/2026)
 
 Deuxième vague du **chantier 4** (complétion métier) : les **employés du salon** (spec §8), le

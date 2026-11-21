@@ -61,6 +61,15 @@ confirmation de mot de passe, vérification de l'email.
 - ✅ **Corrigé le 18/11/2026 (chantier 1)** — le **type MIME réel** des images est vérifié en plus de la
   validation Laravel : `verifierImages()` contrôle le MIME déclaré *et* la signature réelle du
   fichier (`getimagesize()`), et refuse tout fichier qui n'est pas un JPEG, PNG ou WebP valide.
+- ✅ **Corrigé le 21/11/2026** — l'enregistrement de la fiche n'est plus refusé à tort
+  (« champ nom du salon / type de profession / ville / déplacements à domicile est
+  obligatoire » alors que la saisie était complète) : PHP n'analyse un corps
+  `multipart/form-data` que pour les requêtes `POST`, et la fiche était envoyée en `PATCH`
+  multipart — le serveur recevait donc une charge utile **vide**. Les envois passent désormais
+  par `resources/js/utils/formulaire.js` : corps simple sans fichier, `POST` + `_method` avec
+  fichier. Le formulaire vérifie aussi les champs obligatoires **avant** l'envoi (message sous
+  chaque champ et résumé en tête de page), et la case « déplacements à domicile » n'est plus
+  signalée comme manquante quand elle est simplement décochée.
 - Statut de validation `en_attente` / `valide` — piloté par le Super Admin.
 - ⚠️ Pas de traçabilité de la validation (pas de `validé_par` / `validé_le`).
 

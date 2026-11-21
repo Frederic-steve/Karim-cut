@@ -3,6 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2, UserPlus, Users, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { soumettreFormulaire } from '@/utils/formulaire.js';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
@@ -86,12 +87,16 @@ function toggleService(serviceId, checked) {
 function save() {
     const options = {
         preserveScroll: true,
-        forceFormData: true,
         onSuccess: resetForm,
     };
 
-    if (editingId.value) form.patch(route('prestataire.employes.update', editingId.value), options);
-    else form.post(route('prestataire.employes.store'), options);
+    if (editingId.value) {
+        soumettreFormulaire(form, route('prestataire.employes.update', editingId.value), { ...options, method: 'PATCH' });
+
+        return;
+    }
+
+    soumettreFormulaire(form, route('prestataire.employes.store'), { ...options, method: 'POST' });
 }
 
 /**

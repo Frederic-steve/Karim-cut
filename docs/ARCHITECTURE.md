@@ -85,6 +85,12 @@ Laravel 12 (routes/web.php)
 - Formatage des notes centralisé : `resources/js/utils/note.js` (`noteNumerique()`, `noteAffichee()`).
 - Libellés de rôle centralisés : `resources/js/utils/role.js` (`roleLabel()`, `roleBadge()`, `roleHomeRoute()`).
 - Notifications éphémères : `resources/js/utils/toaster.js` (`pushToast()`, `dismissToast()`).
+- Envoi des formulaires : `resources/js/utils/formulaire.js` (`soumettreFormulaire()`) — **source
+  unique** des envois de l'espace prestataire. Contrainte PHP : un corps
+  `multipart/form-data` n'est analysé que pour une requête `POST`. Le helper envoie donc un
+  corps simple quand aucun fichier n'est sélectionné, et un `POST` avec le champ `_method`
+  (method spoofing Laravel) quand un fichier l'est ; la méthode réelle est respectée par le
+  serveur. Voir le point 13 de la section 6.
 - Props partagées par `HandleInertiaRequests` : `auth.user`, `flash.success` / `flash.error`, `errors`
   (422) et **`notificationsSummary`** (`unread` + 5 dernières notifications réelles, table
   `notifications`). La prop est présente pour tous les rôles, y compris les visiteurs (à 0).
@@ -246,6 +252,20 @@ Détail table par table : `docs/DATABASE.md`.
     seule personne. Un salon sans employé conserve le comportement historique. Un **cinquième
     rôle** `employe` a été ajouté (`User::ROLES` + contrainte `chk_users_role`), avec son propre
     espace (`EmployeDashboardController`) et sa navigation.
+13. ✅ **Corrigé le 21/11/2026** — **contrainte PHP sur les envois multipart** : PHP n'analyse le
+    corps d'une requête `multipart/form-data` que pour les requêtes `POST` (Symfony ne
+    décompose un corps multipart que pour `PUT`/`DELETE`/`PATCH`/`QUERY`, et uniquement s'il est
+    `x-www-form-urlencoded` ; PHP 8.4 ajoute `request_parse_body()`). Un `PATCH` multipart
+    arrivait donc **vide** au serveur : la validation signalait « champ obligatoire » sur tous
+    les champs obligatoires, alors que la saisie était complète. Correctif : le front envoie un
+    `POST` avec le champ `_method` lorsqu'un fichier est présent
+    (`resources/js/utils/formulaire.js`), et le middleware global
+    `App\Http\Middleware\VerifierEnvoiMultipart` **refuse explicitement** (405) un multipart
+    transporté par `PUT`/`PATCH`/`DELETE` — un envoi mal formé se manifeste désormais par un
+    message nommé, et non par une erreur de validation trompeuse. Le contrôle porte sur
+    `getRealMethod()` (méthode transportée), pas `getMethod()` (qui renvoie la méthode usurpée,
+    c'est-à-dire la forme attendue). PHP 8.4 lèverait la contrainte côté serveur ; l'application
+    n'en dépend pas.
 
 > ⚠️ **Performance en développement** : sur cette machine, l'**OPcache de XAMPP est désactivé**
 > (`;zend_extension=opcache` commenté dans `C:\xampp\php\php.ini`) : chaque requête re-analyse tout

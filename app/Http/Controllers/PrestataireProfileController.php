@@ -95,7 +95,7 @@ class PrestataireProfileController extends Controller
             'ville' => ['required', 'string', 'max:100'],
             'quartier' => ['nullable', 'string', 'max:100'],
             'adresse_salon' => ['nullable', 'string', 'max:255'],
-            'accepte_domicile' => ['required', 'boolean'],
+            'accepte_domicile' => ['sometimes', 'boolean'],
             'photo_vitrine' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'supprimer_photo_vitrine' => ['nullable', 'boolean'],
             'photos' => ['nullable', 'array', 'max:8'],
@@ -147,7 +147,7 @@ class PrestataireProfileController extends Controller
             'ville' => trim($validated['ville']),
             'quartier' => isset($validated['quartier']) ? trim($validated['quartier']) : null,
             'adresse_salon' => isset($validated['adresse_salon']) ? trim($validated['adresse_salon']) : null,
-            'accepte_domicile' => $validated['accepte_domicile'],
+            'accepte_domicile' => $request->boolean('accepte_domicile'),
             'photo_vitrine' => $newCover,
             'photos' => $nextGallery,
         ]);

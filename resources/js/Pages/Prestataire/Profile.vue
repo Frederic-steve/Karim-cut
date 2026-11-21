@@ -3,6 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { Camera, Check, CircleDashed, ImagePlus, MapPin, Save, Store, Trash2, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref } from 'vue';
+import { soumettreFormulaire } from '@/utils/formulaire.js';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
@@ -96,9 +97,39 @@ const completionSteps = computed(() => [
 
 const completedSteps = computed(() => completionSteps.value.filter((step) => step.done).length);
 
+/**
+ * Champs exiges par le serveur. La verification est faite ici pour eviter un
+ * aller-retour inutile : le serveur reste la seule autorite, il revalide
+ * chaque champ a la reception.
+ */
+const champsRequis = [
+    { champ: 'nom_salon', label: 'Nom du salon' },
+    { champ: 'type_professionnel', label: 'Spécialité' },
+    { champ: 'ville', label: 'Ville' },
+];
+
+const champsManquants = computed(() =>
+    champsRequis.filter((item) => String(form[item.champ] ?? '').trim() === '')
+);
+
+const tentativeEnvoi = ref(false);
+
 function saveProfile() {
-    form.patch(route('prestataire.profil.update'), {
-        forceFormData: true,
+    form.clearErrors();
+
+    if (champsManquants.value.length > 0) {
+        tentativeEnvoi.value = true;
+        champsManquants.value.forEach((item) => {
+            form.setError(item.champ, `Le champ « ${item.label} » est obligatoire.`);
+        });
+
+        return;
+    }
+
+    tentativeEnvoi.value = false;
+
+    soumettreFormulaire(form, route('prestataire.profil.update'), {
+        method: 'PATCH',
         preserveScroll: true,
         onSuccess: () => {
             // Le message de confirmation est affiche par le toaster (middleware flash).
@@ -139,6 +170,14 @@ function saveProfile() {
                     :title="props.profile.statut_validation === 'valide' ? 'Votre fiche est publiée.' : 'Votre fiche est en attente de validation.'"
                 >
                     Complétez les informations et ajoutez des photos nettes de votre salon pour aider les clients à vous choisir.
+                </KcAlert>
+
+                <KcAlert
+                    v-if="tentativeEnvoi && champsManquants.length"
+                    variant="error"
+                    title="Certains champs sont encore vides."
+                >
+                    Merci de renseigner : {{ champsManquants.map((item) => item.label).join(', ') }}.
                 </KcAlert>
 
                 <KcCard
