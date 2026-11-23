@@ -384,7 +384,7 @@ class ClientDashboardController extends Controller
     public function commandes(): Response
     {
         $commandes = Commande::where('client_id', Auth::id())
-            ->with('prestataire.prestataireProfile')
+            ->with(['prestataire.prestataireProfile', 'paiement'])
             ->latest()
             ->paginate(10)
             ->withQueryString()
@@ -407,6 +407,11 @@ class ClientDashboardController extends Controller
                     // prestation n'a pas eu lieu.
                     'annulable' => $annulable,
                     'reprogrammable' => $annulable,
+                    // Une commande est reglable tant qu'elle est payable et
+                    // qu'aucun paiement n'y est encore rattache.
+                    'payable' => $commande->peutEtrePayee() && $commande->paiement === null,
+                    'paiement_existe' => $commande->paiement !== null,
+                    'paiement_statut' => $commande->paiement?->statut,
                 ];
             });
 

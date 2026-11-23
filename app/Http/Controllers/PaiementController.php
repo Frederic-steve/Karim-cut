@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Commande;
 use App\Models\Paiement;
-use App\Models\Setting;
 use App\Notifications\PaymentRecordedNotification;
+use App\Support\CommissionPlateforme;
 use App\Support\CurrencyFormatter;
 use App\Support\Libelle;
 use Illuminate\Http\RedirectResponse;
@@ -34,6 +34,8 @@ class PaiementController extends Controller
                 'commission' => CurrencyFormatter::format($paiement->commission),
                 'statut' => $paiement->statut,
                 'moyen' => Libelle::moyenPaiement($paiement->moyen_paiement),
+                'canal' => Libelle::canalPaiement($paiement->canal),
+                'canal_brut' => $paiement->canal,
                 'date' => Libelle::dateHeure($paiement->created_at),
             ]);
 
@@ -59,7 +61,7 @@ class PaiementController extends Controller
         ];
 
         $paiements = (clone $base)
-            ->with(['client', 'commande'])
+            ->with(['client', 'commande', 'virement'])
             ->latest()
             ->paginate(10)
             ->withQueryString()
@@ -71,6 +73,16 @@ class PaiementController extends Controller
                 'net' => CurrencyFormatter::format($paiement->montant_net),
                 'statut' => $paiement->statut,
                 'moyen' => Libelle::moyenPaiement($paiement->moyen_paiement),
+                'canal' => Libelle::canalPaiement($paiement->canal),
+                // Reversement du net vers le compte du professionnel : il
+                // reste « a virer » tant que l'administration ne l'a pas execute.
+                'virement_statut' => $paiement->virement?->statut,
+                'virement_libelle' => $paiement->virement
+                    ? Libelle::statutVirement($paiement->virement->statut)
+                    : null,
+                'virement_variant' => $paiement->virement
+                    ? Libelle::statutVirementVariant($paiement->virement->statut)
+                    : null,
                 'date' => Libelle::dateHeure($paiement->created_at),
             ]);
 
@@ -113,13 +125,11 @@ class PaiementController extends Controller
             // reservation : le taux global peut avoir change depuis, l'historique
             // financier ne doit pas bouger. Les commandes anterieures (sans
             // taux fige) utilisent le taux global actuel.
-            $taux = $commande->taux_commission !== null
-                ? (float) $commande->taux_commission
-                : Setting::numericFor('commission_plateforme', 5.0);
+            $repartition = CommissionPlateforme::repartition($commande);
 
-            $montant = (int) round((float) ($commande->montant_total ?? 0));
-            $commissionMontant = (int) round($montant * ($taux / 100));
-            $montantNet = $montant - $commissionMontant;
+            $montant = $repartition['montant'];
+            $commissionMontant = $repartition['commission'];
+            $montantNet = $repartition['montant_net'];
 
             Paiement::create([
                 'commande_id' => $commande->id,

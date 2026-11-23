@@ -8,6 +8,74 @@
 ## Dernière intervention
 
 **Date : 23/11/2026**
+**Type :** **Collecteur de paiements de la plateforme** (vague C — point 5 de la demande en six points
+du responsable : « Pour les clients devrait payer un service ou un prestataire via le numéro de la
+plateforme qui soustrait sa commission et envoyer le reste dans le compte du professionnel automatique
+et à l'instant de la transaction »).
+**Portée :** 3 migrations additives, 1 modèle créé, 1 modèle modifié, 2 classes de support créées,
+3 notifications créées, 2 contrôleurs créés, 4 contrôleurs modifiés, 4 routes ajoutées, 2 pages Vue
+créées, 5 pages Vue modifiées, 1 layout modifié, 1 fichier de test créé (19 tests).
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.**
+**Vague livrée : point 5.** Le point **4** (mode sombre / clair) reste **à faire**.
+
+### Tâches terminées
+
+- [x] **Migrations additives** — `2026_11_23_090000_add_canal_to_paiements_table.php` (colonne
+      `canal`, défaut `direct`), `2026_11_23_090100_create_virements_table.php` (table `virements`),
+      `2026_11_23_090200_add_reference_transaction_to_paiements_table.php` (colonne
+      `reference_transaction`). **Aucune ligne existante n'est modifiée** : les paiements antérieurs
+      restent `direct`. Appliquées sur la base de développement (`php artisan migrate --force` →
+      3 × `DONE`).
+- [x] **Support `App\Support\CommissionPlateforme`** — répartition d'un montant en
+      montant / commission / montant net / taux, à partir du **taux figé sur la commande**.
+      Le paiement direct (`PaiementController::store()`) et le paiement via le collecteur
+      produisent désormais **exactement la même répartition**.
+- [x] **Support `App\Support\CollecteurPlateforme`** — canaux de collecte **réellement configurés**
+      (un canal sans numéro n'est pas proposé), numéro de collecte, compte Mobile Money de
+      destination du professionnel (numéro du salon prioritaire, sinon celui du compte) et
+      génération de la référence de reversement.
+- [x] **Parcours client** — `CollecteurPaiementController` (`create` / `store`) et page
+      `Client/Paiement.vue` : récapitulatif (montant, taux, commission, net), choix du canal,
+      **affichage du numéro de collecte**, saisie de la **référence de transaction opérateur** et
+      case de confirmation. Le bouton « Payer » apparaît sur `/client/commandes` pour les seules
+      commandes **payables et sans paiement** (drapeau calculé par le serveur).
+- [x] **Reversement automatique au professionnel** — à l'instant de la transaction, le net est
+      **préparé** : une ligne `virements` porte le montant net, la commission prélevée, le compte
+      Mobile Money de destination et une référence générée par la plateforme (statut `a_virer`).
+- [x] **Espace Super Admin — file des reversements** — `SuperAdminReversementController`
+      (`index` / `update`) et page `SuperAdmin/Reversements.vue` : montants à virer, déjà virés,
+      commissions perçues, filtre par statut, action « Marquer viré » et **saisie possible du
+      numéro de destination** lorsqu'il est inconnu. Nouveau menu « Reversements ».
+- [x] **Notifications** — `ReversementEnAttenteNotification` (professionnel),
+      `CollecteurPaiementNotification` (Super Admin) via `Notificateur::envoyerAuxSuperAdmins()`,
+      `ReversementEffectueNotification` (professionnel, à l'exécution du virement).
+- [x] **Affichage** — canal sur les listes de paiements (client, professionnel, Super Admin) et
+      statut du reversement (« À virer » / « Viré ») dans les paiements du professionnel.
+
+### Vérifications
+
+`vendor/bin/phpunit` ✅ **177 tests / 1044 assertions** (2 min 43 s) ·
+`vendor/bin/phpunit tests/Feature/CollecteurPlateformeTest.php` ✅ **19 tests / 125 assertions** ·
+`vendor/bin/pint --test` ✅ **propre** · `npm run build` ✅ (6 min 1 s, pages `Paiement` et
+`Reversements` bien compilées) · `php artisan migrate --force` ✅ **3 migrations appliquées** ·
+base de développement : **29 migrations / 26 tables** vérifiées.
+**Aucune commande destructrice. Aucune donnée supprimée.**
+
+### Limites assumées
+
+- Les **API marchandes MTN / Orange Money ne sont pas connectées** : le client transfère
+  lui-même sur le numéro de la plateforme, et le reversement au professionnel est **préparé
+  automatiquement mais exécuté manuellement** par l'administration, puis tracé (`a_virer` → `vire`).
+  Ce n'est **pas** un virement Mobile Money automatique.
+- Les **e-mails** ne sont pas réellement envoyés tant que le SMTP n'est pas configuré (transport par
+  défaut : `log`). Les notifications internes, elles, sont bien créées.
+- Le point **4** (mode sombre / clair) de la demande n'est **pas implémenté**.
+
+---
+
+## Intervention précédente — Espace Super Admin (23/11/2026)
+
+**Date : 23/11/2026**
 **Type :** **Espace Super Admin** (vague A sur la demande en six points du responsable : fiche
 consultée avant validation, menus paiements / commissions / réglages, charte graphique du tableau
 de bord, mode sombre / clair, paiement client par le numéro de la plateforme, notifications

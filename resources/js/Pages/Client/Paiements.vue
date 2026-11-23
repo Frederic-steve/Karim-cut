@@ -132,6 +132,9 @@ function montantLabel(montant) {
                                         Moyen
                                     </th>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                        Canal
+                                    </th>
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
                                         Statut
                                     </th>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
@@ -155,6 +158,11 @@ function montantLabel(montant) {
                                 </td>
                                 <td class="px-4 py-4 text-sm text-stone-600">
                                     {{ paiement.moyen }}
+                                </td>
+                                <td class="px-4 py-4">
+                                    <KcBadge :variant="paiement.canal_brut === 'collecteur' ? 'amber' : 'neutral'">
+                                        {{ paiement.canal }}
+                                    </KcBadge>
                                 </td>
                                 <td class="px-4 py-4">
                                     <KcBadge :variant="statutVariant(paiement.statut)" dot>
@@ -193,6 +201,10 @@ function montantLabel(montant) {
                             <p class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
                                 <Banknote class="h-4 w-4" aria-hidden="true" />
                                 {{ paiement.moyen }}
+                            </p>
+
+                            <p class="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                Canal : {{ paiement.canal }}
                             </p>
 
                             <p class="mt-3 inline-flex items-center gap-2 text-lg font-black text-stone-900">

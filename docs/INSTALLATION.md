@@ -87,6 +87,36 @@ Pour le développement complet (serveur + file d'attente + logs + Vite) :
 composer dev
 ```
 
+### 2.8 Collecteur de paiements de la plateforme (optionnel)
+
+Le parcours « payer sur le numéro de la plateforme » (point 5 de la demande Super Admin) n'est
+**actif que si un numéro de collecte est configuré**. Aucun numéro n'est livré par défaut, et
+aucune migration n'est nécessaire : les réglages vivent dans la table `settings` (clé / valeur).
+
+Réglages à renseigner dans `/super-admin/reglages` (Super Admin) :
+
+| Clé `settings.key` | Rôle |
+|---|---|
+| `numero_orange_money` | numéro Orange Money de la plateforme (collecteur) |
+| `numero_mtn_momo` | numéro MTN MoMo de la plateforme (collecteur) |
+| `commission_plateforme` | taux de commission en pourcentage (utilisé si la commande n'en fige pas) |
+
+Les clés sont définies par `App\Support\ReglagesPlateforme` et modifiables depuis
+`/super-admin/reglages`.
+
+Tant qu'aucun numéro n'est renseigné, un canal n'est pas proposé au client et la tentative de
+paiement via le collecteur est refusée avec un message explicite.
+
+Pour vérifier la configuration sans l'afficher dans un canal public :
+
+```bash
+php artisan tinker --execute="echo count(App\Support\CollecteurPlateforme::canaux()) . ' canal(s) collecte(s) configure(s)';"
+```
+
+⚠️ Le reversement vers le professionnel est **préparé automatiquement** mais **exécuté
+manuellement** par le Super Admin depuis `/super-admin/reversements` : les API marchandes
+MTN / Orange Money ne sont pas connectées. Voir `docs/FEATURES.md` §20.
+
 ## 3. Tests
 
 ```bash

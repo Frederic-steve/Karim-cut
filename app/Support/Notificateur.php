@@ -33,4 +33,19 @@ class Notificateur
             ]);
         }
     }
+
+    /**
+     * Envoie une notification a tous les super administrateurs actifs.
+     *
+     * Un echeec d'envoi pour l'un d'eux n'interrompt pas les suivants.
+     */
+    public static function envoyerAuxSuperAdmins(KcNotification $notification): void
+    {
+        User::query()
+            ->where('role', 'super_admin')
+            ->where('actif', true)
+            ->each(function (User $admin) use ($notification): void {
+                self::envoyer($admin, $notification);
+            });
+    }
 }

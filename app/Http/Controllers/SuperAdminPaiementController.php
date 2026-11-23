@@ -104,6 +104,8 @@ class SuperAdminPaiementController extends Controller
             'net' => CurrencyFormatter::format($paiement->montant_net),
             'moyen' => Libelle::moyenPaiement($paiement->moyen_paiement),
             'moyen_brut' => $paiement->moyen_paiement,
+            'canal' => Libelle::canalPaiement($paiement->canal),
+            'canal_brut' => $paiement->canal,
             'statut' => $paiement->statut,
             'statut_libelle' => $paiement->estEncaisse() ? 'Encaissé' : 'En attente',
             'statut_variant' => $paiement->estEncaisse() ? 'emerald' : 'amber',

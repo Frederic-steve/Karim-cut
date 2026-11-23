@@ -1,7 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
-import { CalendarClock, CalendarSync, MessageCircle, ReceiptText, X } from 'lucide-vue-next';
+import { CalendarClock, CalendarSync, MessageCircle, ReceiptText, Wallet, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { formatCurrency } from '@/utils/currency';
 import { pushToast } from '@/utils/toaster';
@@ -250,6 +250,17 @@ function submitReschedule(commande) {
                                             Écrire
                                         </KcButton>
 
+                                        <!-- Reglement via le numero collecteur de la plateforme. -->
+                                        <KcButton
+                                            v-if="commande.payable"
+                                            :href="route('client.commandes.paiement.collecteur.create', commande.id)"
+                                            variant="primary"
+                                            size="sm"
+                                        >
+                                            <Wallet class="h-4 w-4" aria-hidden="true" />
+                                            Payer
+                                        </KcButton>
+
                                         <template v-if="commande.reprogrammable">
                                             <KcButton
                                                 variant="outline"
@@ -343,6 +354,17 @@ function submitReschedule(commande) {
                                 >
                                     <MessageCircle class="h-4 w-4" aria-hidden="true" />
                                     Écrire
+                                </KcButton>
+
+                                <!-- Reglement via le numero collecteur de la plateforme. -->
+                                <KcButton
+                                    v-if="commande.payable"
+                                    :href="route('client.commandes.paiement.collecteur.create', commande.id)"
+                                    variant="primary"
+                                    size="sm"
+                                >
+                                    <Wallet class="h-4 w-4" aria-hidden="true" />
+                                    Payer
                                 </KcButton>
 
                                 <template v-if="commande.reprogrammable">

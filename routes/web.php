@@ -3,6 +3,7 @@
 use App\Http\Controllers\AbonnementController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\ClientDashboardController;
+use App\Http\Controllers\CollecteurPaiementController;
 use App\Http\Controllers\EmployeController;
 use App\Http\Controllers\EmployeDashboardController;
 use App\Http\Controllers\FavorisController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdminPaiementController;
 use App\Http\Controllers\SuperAdminProfessionnelController;
 use App\Http\Controllers\SuperAdminReglageController;
+use App\Http\Controllers\SuperAdminReversementController;
 use App\Http\Controllers\SuperAdminUserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -65,6 +67,14 @@ Route::middleware(['auth', 'role:client'])->prefix('client')->name('client.')->g
     Route::post('/commandes/{commande}/paiement', [PaiementController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('commandes.paiement.store');
+    // Reglement via le numero collecteur de la plateforme (Orange Money /
+    // MTN MoMo) : le client declare son transfert, la commission est
+    // prelevee automatiquement et le net est prepare en reversement.
+    Route::get('/commandes/{commande}/paiement/collecteur', [CollecteurPaiementController::class, 'create'])
+        ->name('commandes.paiement.collecteur.create');
+    Route::post('/commandes/{commande}/paiement/collecteur', [CollecteurPaiementController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('commandes.paiement.collecteur.store');
     Route::get('/commandes/{commande}/messages', [MessagerieController::class, 'show'])->name('messagerie.show');
     Route::post('/commandes/{commande}/messages', [MessagerieController::class, 'store'])
         ->middleware('throttle:20,1')
@@ -138,6 +148,11 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('su
     Route::patch('/professionnels/{prestataire}/validation', [SuperAdminDashboardController::class, 'updatePrestataireValidation'])->name('professionnels.validation');
     // Paiements, commissions et reglages financiers de la plateforme.
     Route::get('/paiements', [SuperAdminPaiementController::class, 'index'])->name('paiements');
+    // File des reversements dus aux professionnels (net des paiements
+    // collectes via le numero de la plateforme).
+    Route::get('/reversements', [SuperAdminReversementController::class, 'index'])->name('reversements');
+    Route::patch('/reversements/{virement}', [SuperAdminReversementController::class, 'update'])
+        ->name('reversements.update');
     Route::patch('/commission', [SuperAdminDashboardController::class, 'updateCommission'])->name('commission.update');
     Route::get('/reglages', [SuperAdminReglageController::class, 'index'])->name('reglages');
     Route::patch('/reglages', [SuperAdminReglageController::class, 'update'])->name('reglages.update');

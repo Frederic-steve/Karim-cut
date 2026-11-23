@@ -209,6 +209,51 @@ actives tant que les dépendances de développement sont installées. À exclure
 ⚠️ **Reste à trancher** : l'autorisation au prestataire d'écrire le paiement de sa propre commande
 (à regarder au regard de la spec §19).
 
+### 3 bis. Collecteur de la plateforme — montants imposés par le client — ✅ CORRIGÉ (vague C, 23/11/2026)
+
+Le parcours « payer sur le numéro de la plateforme » (point 5 de la demande en six points) introduit
+un second point d'entrée sur l'écriture d'un paiement. `CollecteurPaiementController::store()`
+n'accepte que trois champs :
+
+```php
+'canal' => ['required', Rule::in(array_column($canaux, 'value'))],
+'reference_transaction' => ['required', 'string', 'min:4', 'max:120'],
+'confirmation' => ['accepted'],
+```
+
+Invariants garantis :
+
+- **Le client ne saisit ni montant, ni commission, ni net, ni statut, ni référence interne** : la
+  répartition est intégralement recalculée par le serveur à partir du **taux figé sur la commande**
+  (`App\Support\CommissionPlateforme::repartition()`). Un `montant=1` ou un `commission=0` envoyés
+  par le navigateur sont **ignorés** (test dédié).
+- **Le statut** (`Paiement::STATUT_PAYE`), la **référence interne** (`KC-######-XXXXXXXX`) et la
+  **référence de reversement** (`RV-######-XXXXXX`) sont générés par le serveur.
+- **Le canal est validé contre la liste des canaux réellement configurés** : un canal dont le
+  numéro de collecte n'est pas renseigné dans les réglages n'est **pas proposé** et n'est **pas
+  accepté** (`Rule::in`). Sans aucun numéro configuré, le parcours est refusé.
+- **Seul le client de la commande** peut la régler (`$commande->client_id === Auth::id()`, en plus
+  du middleware `role:client`) : la commande d'un tiers renvoie un **403**, en lecture comme en
+  écriture.
+- **Écriture encadrée par une transaction et un `lockForUpdate()`** sur la commande : deux
+  déclarations simultanées ne peuvent pas créer deux paiements (l'index unique sur
+  `paiements.commande_id` reste la garantie de fond).
+- **Une commande déjà payée n'est jamais réécrite** ; **une commande annulée n'est pas payable**
+  (`Commande::peutEtrePayee()`) ; son statut n'est pas écrasé hors transition autorisée.
+- **La référence de transaction opérateur est obligatoire** (4 à 120 caractères) : elle est
+  conservée en base (`paiements.reference_transaction`) pour le rapprochement avec le relevé du
+  compte collecteur. Elle ne porte aucune valeur de contrôle.
+- **Le reversement est un ordre, pas un transfert** : le Super Admin doit **marquer** le virement
+  « viré » lui-même. Un reversement déjà viré **n'est jamais réécrit**, et un reversement **sans
+  numéro de destination** est refusé tant que l'administration ne l'a pas renseigné.
+- **Les notifications ne font jamais échouer l'action métier** : un SMTP en panne est journalisé
+  (`App\Support\Notificateur`), l'écriture du paiement reste valide.
+
+⚠️ **Reste à trancher** : la **confirmation du transfert** repose sur la seule déclaration du
+client. Les API marchandes MTN / Orange Money n'étant pas connectées, un client peut déclarer un
+règlement qu'il n'a pas effectué : le Super Admin doit rapprocher la référence déclarée du relevé
+du compte collecteur avant d'exécuter le virement.
+
 ## 3 bis. Réservation — conflits et autorisations — ✅ CORRIGÉ (chantier 2)
 
 - **Double réservation** : deux clients pouvaient prendre le même créneau (aucune transaction, aucun

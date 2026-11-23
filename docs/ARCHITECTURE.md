@@ -195,6 +195,8 @@ Règles d'usage :
 | `App\Support\ImageFichier` | **22/11/2026** — traitement des images téléversées (types MIME autorisés, vérification réelle du fichier, URL publique, suppression du fichier) |
 | `App\Support\ReglagesPlateforme` | **23/11/2026** — source unique des réglages de la plateforme (commission, numéro Orange Money, numéro MTN MoMo, e-mail d'administration) ; stockage dans la table `settings`, sans migration |
 | `App\Support\Notificateur` | **23/11/2026** — envoi de notification tolérant aux pannes du transport e-mail (échec journalisé, action métier préservée) |
+| `App\Support\CommissionPlateforme` | **23/11/2026** — répartition d'un montant entre la plateforme et le professionnel (montant, commission, net, taux figé sur la commande) ; source unique utilisée par le paiement direct **et** le paiement via le collecteur |
+| `App\Support\CollecteurPlateforme` | **23/11/2026** — canaux de collecte réellement configurés (un canal sans numéro n'est pas proposé), numéro de collecte, compte Mobile Money de destination du professionnel, référence de reversement |
 
 Les quatre premières classes ont été introduites avec la refonte UI (17/11/2026) pour **supprimer les
 valeurs codées en dur** (notes « 4,9 », statistiques « 147 prestataires ») qui figuraient dans les
@@ -218,8 +220,9 @@ tourné** : il n'y a donc pas de fenêtre d'erreur visible entre deux exécution
 
 ## 5. Base de données
 
-- 26 migrations (5 d'entre elles ont été **vides** et ont été reconstituées, voir `docs/PROGRESS.md`).
-- 25 tables dans la base de développement MySQL (`karim_cut_db`).
+- 29 migrations (5 d'entre elles ont été **vides** et ont été reconstituées, voir `docs/PROGRESS.md`).
+- 26 tables dans la base de développement MySQL (`karim_cut_db`), dont `virements` (créée le 23/11/2026
+  pour le collecteur de la plateforme).
 - Tests : SQLite `:memory:` (`phpunit.xml`), jamais la base de développement.
 - Devise : XAF / FCFA, 0 décimale.
 

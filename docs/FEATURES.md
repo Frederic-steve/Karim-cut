@@ -158,6 +158,11 @@ confirmation de mot de passe, vérification de l'email.
 - ✅ **Corrigé le 18/11/2026 (chantier 2)** — les listes de paiements (client et professionnel) sont
   **paginées** (10 par page) et les statistiques du professionnel portent sur **l'ensemble** des
   paiements, pas sur la page affichée.
+- ✅ **Ajouté le 23/11/2026 (vague C, point 5)** — **paiement via le collecteur de la plateforme** :
+  le client règle sur le numéro Orange Money / MTN MoMo de la plateforme, déclare son transfert avec
+  la **référence de sa transaction opérateur**, et la plateforme **prélève sa commission** et
+  **prépare le reversement du net** vers le compte du professionnel (table `virements`, statut
+  `a_virer` → `vire`). Voir §20.
 - ⚠️ Pas d'intégration réelle à un PSP (Mobile Money / Stripe) : l'enregistrement est déclaratif.
 - ⚠️ Pas de portefeuille, pas de retrait, pas de journal des opérations (spec §29, §30, §31).
 
@@ -292,9 +297,15 @@ confirmation de mot de passe, vérification de l'email.
   `/super-admin/reglages` où le Super Admin saisit son **numéro Orange Money** et son **numéro MTN
   Mobile Money** (plus l'e-mail d'administration de la plateforme). Les valeurs sont stockées dans
   la table `settings` via `App\Support\ReglagesPlateforme` — **aucune migration nécessaire**.
+- ✅ **Ajouté le 23/11/2026 (vague C, point 5)** — la commission est **prélevée automatiquement** au
+  moment du paiement via le collecteur : la répartition (montant / commission / net) est calculée par
+  `App\Support\CommissionPlateforme` à partir du taux figé sur la commande, et le **net est
+  préparé en reversement** (table `virements`).
 - ⚠️ Le **retrait des commissions reste manuel** : aucun lien avec les **API marchandes MTN ou
   Orange** n'est établi. La plateforme ne déclenche aucun transfert automatique ; le Super Admin
-  encaisse sur son numéro puis reverse au professionnel.
+  encaisse sur son numéro puis reverse au professionnel. Le reversement est **préparé
+  automatiquement** (montant, commission, destination, référence) mais **exécuté manuellement**,
+  puis tracé (`a_virer` → `vire`).
 
 ## 15. Fonctionnalités du cahier des charges ❌ absentes
 
@@ -506,10 +517,66 @@ une route (vérifié par recherche des imports orphelins).
 ### 19.4 Limites assumées
 
 - Le **mode sombre / clair** (point 4) n'est pas implémenté : l'application reste en thème clair.
-- Le **paiement client par le numéro de la plateforme** (point 5) n'est pas implémenté : le
-  parcours de paiement existant n'affiche pas encore les coordonnées de collecte de la plateforme,
-  et le reversement au professionnel n'est pas automatique.
+- Le **paiement client par le numéro de la plateforme** (point 5) est implémenté dans la **vague C**
+  (voir §20) : la commission est prélevée automatiquement et le reversement est préparé et tracé,
+  mais **son exécution reste manuelle** (aucune API marchande MTN / Orange n'est connectée).
 - Les **e-mails** de notification ne partent que si le SMTP est configuré (transport par défaut :
   `log`) ; les notifications internes sont, elles, toujours créées.
 - La fiche porte sur le compte `users` de rôle `prestataire` : un compte sans profil professionnel
   n'a pas de fiche.
+
+## 20. Collecteur de paiements de la plateforme (23/11/2026) ✅ (vague C — point 5)
+
+> Point 5 de la demande en six points : « Pour les clients devrait payer un service ou un
+> prestataire via le numéro de la plateforme qui soustrait sa commission et envoyer le reste dans le
+> compte du professionnel automatique et à l'instant de la transaction. »
+
+### 20.1 Parcours client
+
+- **Page `/client/commandes/{id}/paiement/collecteur`** (`Client/Paiement.vue`) : récapitulatif de
+  la commande (montant, taux de commission, commission prélevée, net reversé au professionnel),
+  choix du **canal de collecte**, **affichage en grand du numéro** de la plateforme vers lequel
+  transférer, saisie de la **référence de la transaction opérateur** et case de confirmation.
+- **Bouton « Payer »** sur `/client/commandes`, affiché uniquement pour une commande **payable et
+  sans paiement** (drapeaux `payable` et `paiement_existe` calculés par le serveur).
+- **Canaux proposés** : seuls les canaux dont le numéro est **effectivement configuré** dans
+  `/super-admin/reglages` sont proposés. Sans numéro renseigné, le parcours n'est pas disponible.
+- Le client ne saisit **ni montant, ni commission, ni statut, ni référence interne** : tout est
+  produit par le serveur.
+
+### 20.2 Commission et reversement
+
+- **Commission prélevée automatiquement** à l'instant de la transaction, à partir du **taux figé sur
+  la commande** (`App\Support\CommissionPlateforme`).
+- **Reversement préparé automatiquement** : à la même instant, une ligne `virements` porte le
+  **montant net**, la **commission prélevée**, le **compte Mobile Money de destination** (numéro du
+  salon prioritaire, sinon celui du compte) et une **référence** générée par la plateforme.
+- **Deux statuts** : `a_virer` (ordre de transfert émis, argent pas encore envoyé) et `vire`
+  (transfert effectué et daté).
+- Le professionnel voit le **statut du reversement** dans ses paiements (« À virer » / « Viré »).
+
+### 20.3 Espace Super Admin — file des reversements
+
+- **Page `/super-admin/reversements`** (`SuperAdmin/Reversements.vue`) : montants **à virer**,
+  **déjà virés**, **commissions perçues**, filtre par statut, tableau (référence, professionnel,
+  montant net, commission, destination, statut, date) et cartes mobiles.
+- **Action « Marquer viré »** : le numéro Mobile Money de destination peut être **saisi ou corrigé**
+  au moment du virement. Un professionnel **sans numéro connu** n'est donc pas bloqué.
+- Un reversement **déjà viré n'est jamais réécrit** (message d'erreur explicite).
+
+### 20.4 Notifications
+
+- `ReversementEnAttenteNotification` → **professionnel** (le net est dû).
+- `CollecteurPaiementNotification` → **Super Admin** (la file « à virer » doit être traitée).
+- `ReversementEffectueNotification` → **professionnel** (le transfert a été exécuté).
+
+### 20.5 Limites assumées
+
+- Les **API marchandes MTN / Orange Money ne sont pas connectées** : le client transfère
+  lui-même sur le numéro de la plateforme, et le reversement est **préparé automatiquement mais
+  exécuté manuellement** par l'administration, puis **tracé**. Ce n'est **pas** un virement Mobile
+  Money automatique.
+- Un professionnel **sans numéro Mobile Money connu** ne bloque pas le paiement : le reversement
+  reste « à virer » et l'administration complète la destination au moment du virement.
+- Le canal proposé au client dépend des **réglages** : sans numéro renseigné dans
+  `/super-admin/reglages`, le parcours par le collecteur n'est pas disponible.

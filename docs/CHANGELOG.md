@@ -2,6 +2,67 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Collecteur de paiements de la plateforme (23/11/2026)
+
+**Demande :** point 5 de la demande en six points — « Pour les clients devrait payer un service ou un
+prestataire via le numéro de la plateforme qui soustrait sa commission et envoyer le reste dans le
+compte du professionnel automatique et à l'instant de la transaction. »
+
+> **Vague livrée ici : le point 5.** Le point **4** (mode sombre / clair) reste **non implémenté**.
+
+### Ajouté
+
+- **Collecteur de paiements de la plateforme** — parcours de règlement d'une commande par le numéro
+  Mobile Money de la plateforme : le client voit le numéro de collecte, y transfère le montant, puis
+  déclare son règlement avec la **référence de sa transaction opérateur**. La commission est
+  prélevée automatiquement et le **solde est préparé en reversement** vers le compte du professionnel.
+- **Page `/client/commandes/{id}/paiement/collecteur`** (`Client/Paiement.vue`) : récapitulatif de la
+  commande (montant, taux de commission, commission, net reversé au professionnel), choix du canal
+  de collecte, **affichage en grand du numéro** vers lequel transférer, saisie de la référence de
+  transaction et case de confirmation.
+- **Bouton « Payer »** sur `/client/commandes`, affiché uniquement sur les commandes **payables et
+  sans paiement** (le drapeau `payable` est calculé par le serveur).
+- **Table `virements`** — file des reversements dus aux professionnels : un reversement est créé
+  automatiquement à l'instant du paiement, avec le **montant net**, la **commission prélevée**, le
+  **compte Mobile Money de destination** et une **référence** générée par la plateforme. Deux statuts :
+  `a_virer` (ordre émis, argent pas encore envoyé) et `vire` (transfert effectué).
+- **Page `/super-admin/reversements`** (`SuperAdmin/Reversements.vue`) — nouveau menu Super Admin :
+  montants à virer, déjà virés, commissions perçues, filtre par statut, et action **« Marquer viré »**
+  avec saisie possible du numéro Mobile Money du professionnel lorsqu'il est inconnu.
+- **Colonne `paiements.canal`** (`direct` / `collecteur`) — distingue un paiement direct au
+  professionnel d'un paiement passé par le collecteur de la plateforme.
+- **Colonne `paiements.reference_transaction`** — référence de la transaction chez l'opérateur,
+  saisie par le client, utilisée pour rapprocher le règlement du relevé du compte collecteur.
+- **Support `App\Support\CommissionPlateforme`** — source unique de la répartition d'un montant entre
+  la plateforme et le professionnel (montant, commission, net, taux). Le paiement direct et le
+  paiement via le collecteur produisent désormais **exactement la même répartition**.
+- **Support `App\Support\CollecteurPlateforme`** — canaux de collecte réellement configurés (un
+  canal sans numéro n'est pas proposé), numéro de collecte, compte Mobile Money de destination du
+  professionnel et génération de la référence de reversement.
+- **Notifications** — `ReversementEnAttenteNotification` (professionnel), `CollecteurPaiementNotification`
+  (Super Admin) et `ReversementEffectueNotification` (professionnel, à l'exécution du virement).
+- **Navigation Super Admin** enrichie : entrée **« Reversements »** entre « Paiements » et « Réglages ».
+- **Affichage du canal** dans les listes de paiements (client, professionnel, Super Admin) et du
+  **statut du reversement** dans les paiements du professionnel (« À virer » / « Viré »).
+
+### Modifié
+
+- `PaiementController::store()` (paiement direct) utilise désormais `CommissionPlateforme::repartition()`
+  : la répartition est calculée à un seul endroit.
+- `SuperAdminPaiementController` expose le **canal** de chaque transaction.
+- `ClientDashboardController::commandes()` expose les drapeaux `payable` et `paiement_existe`.
+
+### Limites assumées
+
+- Les **API marchandes MTN / Orange Money ne sont pas connectées** : le client transfère
+  lui-même sur le numéro de la plateforme, et le reversement au professionnel est **préparé
+  automatiquement mais exécuté manuellement** par l'administration, puis tracé (`a_virer` → `vire`).
+  Ce n'est donc **pas** un virement Mobile Money automatique.
+- Un professionnel **sans numéro Mobile Money connu** n'est pas bloqué : le reversement reste
+  « à virer » et l'administration complète la destination au moment du virement.
+- Le canal de collecte proposé au client dépend des **réglages** : sans numéro renseigné dans
+  `/super-admin/reglages`, le parcours de paiement par le collecteur n'est pas disponible.
+
 ## [Non publié] — Espace Super Admin : fiche, paiements, réglages, notifications (23/11/2026)
 
 **Demande :** six points du responsable — consulter la fiche avant de valider un compte

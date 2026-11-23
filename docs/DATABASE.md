@@ -123,7 +123,16 @@ Cycle de statut (spec §15) : `en_attente` → `confirmee` → `terminee` (ou `n
 | moyen_paiement | varchar(255) | non | `cash` |
 | statut | varchar(255) | non | `en_attente` |
 | reference | varchar(255) | oui | — |
+| canal | varchar(255) | non | `direct` |
+| reference_transaction | varchar(120) | oui | — |
 | created_at / updated_at | timestamp | oui | — |
+
+> `canal` distingue un paiement **direct** au professionnel d'un paiement passé par le
+> **collecteur** de la plateforme (`collecteur`). `reference_transaction` porte la référence de la
+> transaction chez l'opérateur Mobile Money, saisie par le client : elle sert à rapprocher le
+> règlement du relevé du compte collecteur. Les deux colonnes ont été ajoutées le **23/11/2026**
+> par des migrations **additives** : aucune ligne existante n'a été modifiée (les paiements
+> antérieurs restent `direct`).
 
 ### `reviews`
 | Colonne | Type | Null | Défaut |
@@ -238,6 +247,35 @@ nullable, aucune ligne existante modifiée.
 > (`prestataires/{id}/prestations/{service_id}/...`). L'URL publique est calculée au moment de
 > l'affichage (`App\Support\ImageFichier::url()`), jamais stockée en base : un changement de
 > dossier de stockage ne demande pas de mise à jour des données.
+
+### `virements` — ✅ ajoutée le 23/11/2026 (collecteur de la plateforme, vague C)
+
+Migration `2026_11_23_090100_create_virements_table.php` — **table neuve**, aucune ligne existante
+modifiée.
+
+| Colonne | Type | Null | Défaut |
+|---|---|---|---|
+| id | bigint unsigned PK | non | auto |
+| paiement_id | bigint unsigned FK→paiements | non | **UNIQUE**, ON DELETE CASCADE |
+| prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
+| montant | decimal(10,2) | non | — |
+| commission | decimal(10,2) | non | `0` |
+| numero_destinataire | varchar(30) | oui | — |
+| statut | varchar(255) | non | `a_virer` |
+| reference | varchar(255) | oui | — |
+| date_virement | timestamp | oui | — |
+| created_at / updated_at | timestamp | oui | — |
+
+Index : `(prestataire_id, statut)`.
+
+> Un reversement est l'**ordre de transfert** du montant net d'un paiement collecté par la
+> plateforme vers le compte Mobile Money du professionnel. Il est **créé automatiquement** à
+> l'instant du paiement. Le **transfert effectif est exécuté manuellement** depuis le compte
+> collecteur (aucune API marchande MTN / Orange n'est connectée), puis confirmé :
+> `a_virer` → `vire`, avec `date_virement` horodatée.
+> `paiement_id` est **unique** : un paiement ne peut porter qu'un seul reversement.
+> `numero_destinataire` est **nullable** : un professionnel sans numéro connu ne bloque pas le
+> paiement, l'administration complète la destination au moment du virement.
 
 ## 2. Tables framework
 `password_reset_tokens`, `sessions` (user_id indexé **sans** FK), `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `telescope_entries`, `telescope_entries_tags`, `telescope_monitoring`, `migrations`.

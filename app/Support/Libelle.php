@@ -103,6 +103,41 @@ class Libelle
     }
 
     /**
+     * Libelle lisible d'un statut de reversement.
+     */
+    public static function statutVirement(?string $statut): string
+    {
+        return match ($statut) {
+            'a_virer' => 'À virer',
+            'vire' => 'Viré',
+            default => 'À virer',
+        };
+    }
+
+    /**
+     * Variante de badge associee a un statut de reversement.
+     */
+    public static function statutVirementVariant(?string $statut): string
+    {
+        return match ($statut) {
+            'a_virer' => 'amber',
+            'vire' => 'emerald',
+            default => 'stone',
+        };
+    }
+
+    /**
+     * Libelle lisible du canal de collecte d'un paiement.
+     */
+    public static function canalPaiement(?string $canal): string
+    {
+        return match ($canal) {
+            'collecteur' => 'Via la plateforme',
+            default => 'Direct',
+        };
+    }
+
+    /**
      * Date lisible en francais (aucun mois abrege en anglais).
      */
     public static function date(?CarbonInterface $date, string $format = 'd M Y'): string

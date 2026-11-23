@@ -6,6 +6,7 @@ use Database\Factories\PaiementFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Paiement extends Model
 {
@@ -68,11 +69,38 @@ class Paiement extends Model
     public const STATUTS_PAYES = ['payé', 'paye', 'paid'];
 
     /**
+     * Canal de collecte du paiement.
+     *
+     * `direct` : le client a paye directement le professionnel.
+     * `collecteur` : le client a paye le numero de collecte de la plateforme,
+     * la commission est prelevee et le net est reverse au professionnel.
+     */
+    public const CANAL_DIRECT = 'direct';
+
+    public const CANAL_COLLECTEUR = 'collecteur';
+
+    /**
+     * @var list<string>
+     */
+    public const CANAUX = [
+        self::CANAL_DIRECT,
+        self::CANAL_COLLECTEUR,
+    ];
+
+    /**
      * Le paiement a-t-il ete encaisse ?
      */
     public function estEncaisse(): bool
     {
         return in_array($this->statut, self::STATUTS_PAYES, true);
+    }
+
+    /**
+     * Le paiement est-il passe par le collecteur de la plateforme ?
+     */
+    public function estCollectePlateforme(): bool
+    {
+        return $this->canal === self::CANAL_COLLECTEUR;
     }
 
     protected $fillable = [
@@ -83,8 +111,12 @@ class Paiement extends Model
         'commission',
         'montant_net',
         'moyen_paiement',
+        'canal',
         'statut',
         'reference',
+        // Reference de la transaction chez l'operateur Mobile Money, saisie
+        // par le client lorsqu'il regle via le collecteur de la plateforme.
+        'reference_transaction',
     ];
 
     protected $casts = [
@@ -106,5 +138,13 @@ class Paiement extends Model
     public function prestataire(): BelongsTo
     {
         return $this->belongsTo(User::class, 'prestataire_id');
+    }
+
+    /**
+     * Reversement du montant net vers le professionnel (canal collecteur).
+     */
+    public function virement(): HasOne
+    {
+        return $this->hasOne(Virement::class);
     }
 }

@@ -155,6 +155,7 @@ function search() {
                                     <tr>
                                         <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Transaction</th>
                                         <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Client</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Canal</th>
                                         <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Professionnel</th>
                                         <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Montant</th>
                                         <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Commission</th>
@@ -174,6 +175,11 @@ function search() {
                                         <p class="mt-1 text-xs text-stone-500">{{ payment.moyen }}</p>
                                     </td>
                                     <td class="px-4 py-4 text-sm text-stone-700">{{ payment.client }}</td>
+                                    <td class="px-4 py-4">
+                                        <KcBadge :variant="payment.canal_brut === 'collecteur' ? 'amber' : 'neutral'">
+                                            {{ payment.canal }}
+                                        </KcBadge>
+                                    </td>
                                     <td class="px-4 py-4 text-sm text-stone-700">{{ payment.prestataire }}</td>
                                     <td class="px-4 py-4 text-sm font-bold text-stone-900">{{ payment.montant }}</td>
                                     <td class="px-4 py-4 text-sm font-bold text-emerald-700">{{ payment.commission }}</td>

@@ -8,6 +8,7 @@ import KcUserMenu from '@/Components/KcUserMenu.vue';
 import KcValidationErrors from '@/Components/KcValidationErrors.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import {
+    ArrowLeftRight,
     Banknote,
     CalendarDays,
     ClipboardList,
@@ -74,6 +75,7 @@ const superAdminNavigation = [
     { label: 'Tableau de bord', route: 'super-admin.dashboard', active: ['super-admin.dashboard'], icon: LayoutDashboard },
     { label: 'Professionnels', route: 'super-admin.professionnels.index', active: ['super-admin.professionnels.index', 'super-admin.professionnels.show'], icon: Store },
     { label: 'Paiements', route: 'super-admin.paiements', active: ['super-admin.paiements'], icon: Banknote },
+    { label: 'Reversements', route: 'super-admin.reversements', active: ['super-admin.reversements'], icon: ArrowLeftRight },
     { label: 'Réglages', route: 'super-admin.reglages', active: ['super-admin.reglages'], icon: Settings },
     { label: 'Utilisateurs', route: 'super-admin.utilisateurs', active: ['super-admin.utilisateurs'], icon: Users },
     { label: 'Abonnements', route: 'super-admin.abonnements', active: ['super-admin.abonnements'], icon: Sparkles },

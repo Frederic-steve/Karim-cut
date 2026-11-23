@@ -152,6 +152,7 @@ function montantLabel(montant) {
                                         <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Moyen</th>
                                         <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Montant</th>
                                         <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Net</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Reversement</th>
                                         <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
                                     </tr>
                                 </template>
@@ -163,6 +164,12 @@ function montantLabel(montant) {
                                     <td class="px-4 py-4 text-sm text-stone-600">{{ paiement.moyen }}</td>
                                     <td class="px-4 py-4 text-sm font-black text-stone-900">{{ montantLabel(paiement.montant) }}</td>
                                     <td class="px-4 py-4 text-sm font-bold text-emerald-700">{{ montantLabel(paiement.net) }}</td>
+                                    <td class="px-4 py-4">
+                                        <KcBadge v-if="paiement.virement_libelle" :variant="paiement.virement_variant" dot>
+                                            {{ paiement.virement_libelle }}
+                                        </KcBadge>
+                                        <span v-else class="text-xs text-stone-400">—</span>
+                                    </td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="statutVariant(paiement.statut)" dot>
                                             {{ statutLabel(paiement.statut) }}
@@ -204,6 +211,10 @@ function montantLabel(montant) {
 
                                 <p class="mt-1 text-sm text-emerald-700">
                                     Net : {{ montantLabel(paiement.net) }}
+                                </p>
+
+                                <p v-if="paiement.virement_libelle" class="mt-1 text-xs uppercase tracking-label text-stone-500">
+                                    Reversement : {{ paiement.virement_libelle }}
                                 </p>
                             </article>
                         </div>
