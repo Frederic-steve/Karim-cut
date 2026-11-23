@@ -34,9 +34,9 @@ const STATUT_VARIANTS = {
  */
 const ACTIONS = {
     confirmee: { label: 'Confirmer', icon: Check, classes: 'bg-kc-inverse text-kc-inverse-text hover:bg-kc-inverse-hover' },
-    refusee: { label: 'Refuser', icon: X, classes: 'bg-rose-600 text-white hover:bg-rose-700' },
+    refusee: { label: 'Refuser', icon: X, classes: 'bg-kc-danger text-white hover:bg-kc-danger-strong' },
     annulee: { label: 'Annuler', icon: X, classes: 'bg-kc-text-subtle text-kc-inverse-text hover:bg-kc-text-muted' },
-    terminee: { label: 'Prestation terminée', icon: CheckCircle2, classes: 'bg-emerald-600 text-white hover:bg-emerald-700' },
+    terminee: { label: 'Prestation terminée', icon: CheckCircle2, classes: 'bg-kc-success text-white hover:bg-kc-success-strong' },
     no_show: { label: 'Client absent', icon: UserX, classes: 'bg-kc-text-body text-kc-inverse-text hover:bg-kc-text-strong' },
 };
 

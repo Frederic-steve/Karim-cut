@@ -2,13 +2,15 @@
 import { Link } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { t } from '@/utils/i18n';
 
 /**
  * Pagination.
  *
  * Consomme le paginateur Laravel serialise par Inertia (page courante,
- * derniere page, elements) et reconstruit des liens propres, en francais,
- * en conservant les filtres actifs dans la chaine de requete.
+ * derniere page, elements) et reconstruit des liens propres, traduits dans
+ * la langue active, en conservant les filtres actifs dans la chaine de
+ * requete.
  */
 const props = defineProps({
     paginator: {
@@ -71,11 +73,11 @@ function hrefFor(page) {
 </script>
 
 <template>
-    <nav v-if="lastPage > 1" class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Pagination">
+    <nav v-if="lastPage > 1" class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between" :aria-label="t('pagination.label')">
         <p class="text-xs text-kc-text-subtle">
             <span v-if="total > 0" class="font-bold text-kc-text">{{ from }}–{{ to }}</span>
             <span v-if="total > 0">&nbsp;</span>
-            sur {{ total }} résultat{{ total > 1 ? 's' : '' }}
+            {{ t('pagination.summary', { total }) }}
         </p>
 
         <div class="flex flex-wrap items-center gap-1.5">
@@ -86,7 +88,7 @@ function hrefFor(page) {
                 rel="prev"
             >
                 <ChevronLeft class="h-4 w-4" aria-hidden="true" />
-                Précédent
+                {{ t('pagination.previous') }}
             </Link>
 
             <span
@@ -95,7 +97,7 @@ function hrefFor(page) {
                 aria-disabled="true"
             >
                 <ChevronLeft class="h-4 w-4" aria-hidden="true" />
-                Précédent
+                {{ t('pagination.previous') }}
             </span>
 
             <template v-for="(page, index) in visiblePages" :key="`${page}-${index}`">
@@ -109,7 +111,7 @@ function hrefFor(page) {
                         ? 'border-kc-inverse bg-kc-inverse text-kc-inverse-text'
                         : 'border-kc-border-strong bg-kc-surface text-kc-text-body hover:bg-kc-surface-2'"
                     :aria-current="page === currentPage ? 'page' : undefined"
-                    :aria-label="`Page ${page}`"
+                    :aria-label="t('pagination.page', { page })"
                 >
                     {{ page }}
                 </Link>
@@ -121,7 +123,7 @@ function hrefFor(page) {
                 class="inline-flex h-10 items-center gap-1 rounded-lg border border-kc-border-strong bg-kc-surface px-3 text-xs font-bold text-kc-text-body transition hover:bg-kc-surface-2"
                 rel="next"
             >
-                Suivant
+                {{ t('pagination.next') }}
                 <ChevronRight class="h-4 w-4" aria-hidden="true" />
             </Link>
 
@@ -130,7 +132,7 @@ function hrefFor(page) {
                 class="inline-flex h-10 cursor-not-allowed items-center gap-1 rounded-lg border border-kc-border bg-kc-surface-2 px-3 text-xs font-bold text-kc-text-faint"
                 aria-disabled="true"
             >
-                Suivant
+                {{ t('pagination.next') }}
                 <ChevronRight class="h-4 w-4" aria-hidden="true" />
             </span>
         </div>

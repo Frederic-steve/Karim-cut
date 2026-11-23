@@ -1,4 +1,6 @@
 <script setup>
+import { t } from '@/utils/i18n';
+
 /**
  * Emplacement de chargement.
  *
@@ -36,6 +38,6 @@ const sizeClasses = {
         class="kc-skeleton"
         :class="sizeClasses[variant] ?? sizeClasses.text"
         role="status"
-        aria-label="Chargement en cours"
+        :aria-label="t('skeleton.loading')"
     />
 </template>

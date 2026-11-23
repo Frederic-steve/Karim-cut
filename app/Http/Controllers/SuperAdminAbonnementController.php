@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Abonnement;
 use App\Support\CurrencyFormatter;
+use App\Support\Libelle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -42,7 +43,7 @@ class SuperAdminAbonnementController extends Controller
                     'id' => $abonnement->id,
                     'prestataire' => $abonnement->prestataire?->prestataireProfile?->nom_salon
                         ?? $abonnement->prestataire?->name
-                        ?? 'Compte supprimé',
+                        ?? Libelle::libelle('compte_supprime'),
                     'email' => $abonnement->prestataire?->email,
                     'offre' => config("abonnements.plans.{$abonnement->offre}.nom", $abonnement->offre),
                     'montant' => CurrencyFormatter::format($abonnement->montant),

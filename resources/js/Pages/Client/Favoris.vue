@@ -116,7 +116,7 @@ function noteFavori(favori) {
 
                         <div class="flex items-center justify-between gap-3 border-t border-kc-border px-5 py-4">
                             <p class="inline-flex items-center gap-1.5 text-xs text-kc-text-subtle">
-                                <Heart class="h-3.5 w-3.5 fill-rose-600 text-kc-accent" aria-hidden="true" />
+                                <Heart class="h-3.5 w-3.5 fill-kc-danger text-kc-danger" aria-hidden="true" />
                                 Ajouté le {{ favori.ajoute_le }}
                             </p>
                             <KcButton

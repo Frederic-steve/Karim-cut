@@ -47,7 +47,7 @@ function onChange(event) {
             :value="value ?? 'on'"
             :checked="modelValue"
             :disabled="disabled"
-            class="mt-0.5 h-4 w-4 shrink-0 rounded border-kc-border-strong bg-kc-surface text-kc-accent shadow-sm outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+            class="mt-0.5 h-4 w-4 shrink-0 rounded border-kc-border-strong bg-kc-surface text-kc-accent shadow-sm outline-none transition focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/20 disabled:cursor-not-allowed disabled:opacity-60"
             @change="onChange"
         />
 

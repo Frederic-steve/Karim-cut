@@ -6,6 +6,7 @@ import KcInput from '@/Components/KcInput.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { KeyRound, LockKeyhole, Mail } from 'lucide-vue-next';
 import { onMounted } from 'vue';
+import { t } from '@/utils/i18n';
 
 const props = defineProps({
     email: {
@@ -38,18 +39,18 @@ onMounted(() => {
 
 <template>
     <GuestLayout>
-        <Head title="Nouveau mot de passe" />
+        <Head :title="t('pages.auth.reset_password.page_title')" />
 
         <div class="auth-reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">Sécurité du compte</p>
-            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">Choisissez un nouveau mot de passe.</h2>
-            <p class="mt-3 text-sm leading-6 text-kc-text-muted">Un mot de passe long et unique protège votre compte et vos rendez-vous.</p>
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">{{ t('pages.auth.reset_password.eyebrow') }}</p>
+            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">{{ t('pages.auth.reset_password.title') }}</h2>
+            <p class="mt-3 text-sm leading-6 text-kc-text-muted">{{ t('pages.auth.reset_password.subtitle') }}</p>
         </div>
 
         <KcAlert
             v-if="Object.keys(form.errors).length"
             variant="error"
-            title="Réinitialisation impossible"
+            :title="t('pages.auth.reset_password.error_title')"
             class="mt-6"
         >
             <ul class="list-disc space-y-1 pl-4">
@@ -63,7 +64,7 @@ onMounted(() => {
                 v-model="form.email"
                 type="email"
                 name="email"
-                label="Adresse e-mail"
+                :label="t('pages.auth.reset_password.email_label')"
                 autocomplete="username"
                 required
                 :error="form.errors.email"
@@ -78,7 +79,7 @@ onMounted(() => {
                 v-model="form.password"
                 type="password"
                 name="password"
-                label="Nouveau mot de passe"
+                :label="t('pages.auth.reset_password.password_label')"
                 autocomplete="new-password"
                 required
                 :error="form.errors.password"
@@ -93,7 +94,7 @@ onMounted(() => {
                 v-model="form.password_confirmation"
                 type="password"
                 name="password_confirmation"
-                label="Confirmer le mot de passe"
+                :label="t('pages.auth.reset_password.password_confirmation_label')"
                 autocomplete="new-password"
                 required
                 :error="form.errors.password_confirmation"
@@ -104,7 +105,7 @@ onMounted(() => {
             </KcInput>
 
             <KcButton type="submit" variant="primary" size="lg" class="w-full" :loading="form.processing">
-                {{ form.processing ? 'Enregistrement…' : 'Réinitialiser le mot de passe' }}
+                {{ form.processing ? t('pages.auth.reset_password.submitting') : t('pages.auth.reset_password.submit') }}
             </KcButton>
         </form>
     </GuestLayout>

@@ -46,22 +46,22 @@ class PrestataireDashboardController extends Controller
 
         return Inertia::render('Prestataire/Dashboard', [
             'stats' => [
-                ['label' => 'Rendez-vous à venir', 'value' => (string) $totalUpcoming, 'trend' => 'Confirmés et en attente'],
-                ['label' => 'Prestations', 'value' => (string) $user->services()->count(), 'trend' => 'Dans votre catalogue'],
-                ['label' => 'Demandes en attente', 'value' => (string) $user->commandesPrestataire()->where('statut', 'en_attente')->count(), 'trend' => 'À traiter'],
-                ['label' => 'Revenus nets encaissés', 'value' => CurrencyFormatter::format($user->paiementsRecus()->whereIn('statut', $paidStatuses)->sum('montant_net')), 'trend' => 'Paiements réglés'],
+                ['label' => Libelle::libelle('rendez_vous_venir'), 'value' => (string) $totalUpcoming, 'trend' => Libelle::libelle('confirmes_et_en_attente')],
+                ['label' => Libelle::libelle('prestations'), 'value' => (string) $user->services()->count(), 'trend' => Libelle::libelle('dans_votre_catalogue')],
+                ['label' => Libelle::libelle('demandes_en_attente'), 'value' => (string) $user->commandesPrestataire()->where('statut', 'en_attente')->count(), 'trend' => Libelle::libelle('a_traiter')],
+                ['label' => Libelle::libelle('revenus_nets_encaisse'), 'value' => CurrencyFormatter::format($user->paiementsRecus()->whereIn('statut', $paidStatuses)->sum('montant_net')), 'trend' => Libelle::libelle('paiements_regles')],
             ],
             'upcoming' => $upcoming->map(fn (Commande $commande) => [
                 'id' => $commande->id,
-                'client' => $commande->client?->name ?? 'Client supprimé',
+                'client' => $commande->client?->name ?? Libelle::libelle('client_supprime'),
                 'service' => $commande->nom_service,
                 'heure' => $commande->date_rendez_vous?->format('d/m H:i'),
-                'statut' => $commande->statut === 'confirmee' ? 'Confirmé' : 'En attente',
+                'statut' => $commande->statut === 'confirmee' ? Libelle::libelle('confirme') : Libelle::libelle('en_attente'),
             ])->all(),
             'services' => $user->services()->latest()->limit(5)->get()->map(fn (Service $service) => [
                 'nom' => $service->nom_service,
                 'prix' => CurrencyFormatter::format($service->prix),
-                'type' => $service->type_service === 'domicile' ? 'À domicile' : 'Au salon',
+                'type' => $service->type_service === 'domicile' ? Libelle::libelle('a_domicile') : Libelle::libelle('au_salon'),
             ])->all(),
         ]);
     }
@@ -71,12 +71,11 @@ class PrestataireDashboardController extends Controller
         /** @var User $user */
         $user = Auth::user();
         $stored = $user->disponibilites()->get()->keyBy('jour_semaine');
-        $weekdays = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendredi', 6 => 'Samedi', 7 => 'Dimanche'];
 
         return Inertia::render('Prestataire/Planning', [
-            'days' => collect($weekdays)->map(fn (string $label, int $number) => [
+            'days' => collect(range(1, 7))->map(fn (int $number) => [
                 'numero' => $number,
-                'jour' => $label,
+                'jour' => Libelle::jour($number),
                 'ouvert' => (bool) ($stored->get($number)?->ouvert ?? false),
                 'heure_debut' => $stored->get($number)?->heure_debut ? substr($stored->get($number)->heure_debut, 0, 5) : '',
                 'heure_fin' => $stored->get($number)?->heure_fin ? substr($stored->get($number)->heure_fin, 0, 5) : '',

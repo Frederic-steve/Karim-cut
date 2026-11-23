@@ -3,6 +3,7 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Bell, BellOff, Check } from 'lucide-vue-next';
 import { pushToast } from '@/utils/toaster';
+import { t, tc } from '@/utils/i18n';
 
 /**
  * Cloche de notifications (barre supérieure).
@@ -27,10 +28,10 @@ const recent = computed(() => summary.value.recent ?? []);
 
 const label = computed(() => {
     if (unread.value > 0) {
-        return `Notifications (${unread.value} non lue${unread.value > 1 ? 's' : ''})`;
+        return `${t('notifications.label')} (${tc('notifications.unread', unread.value)})`;
     }
 
-    return 'Notifications';
+    return t('notifications.label');
 });
 
 function path(name, params) {
@@ -76,7 +77,7 @@ function markAsRead(notification) {
             },
             onError: () => {
                 marking.value = null;
-                pushToast('error', "La notification n'a pas pu être marquée comme lue. Réessayez dans un instant.");
+                pushToast('error', t('notifications.error'));
             },
         },
     );
@@ -98,7 +99,7 @@ onBeforeUnmount(() => {
         <button
             ref="trigger"
             type="button"
-            class="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-kc-border bg-kc-surface text-kc-text-muted transition hover:border-kc-border-strong hover:bg-kc-surface-2 hover:text-kc-text focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+            class="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-kc-border bg-kc-surface text-kc-text-muted transition hover:border-kc-border-strong hover:bg-kc-surface-2 hover:text-kc-text focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
             :aria-expanded="open"
             aria-haspopup="true"
             :aria-label="label"
@@ -108,7 +109,7 @@ onBeforeUnmount(() => {
 
             <span
                 v-if="unread > 0"
-                class="absolute -right-0.5 -top-0.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black leading-5 text-white shadow-sm"
+                class="absolute -right-0.5 -top-0.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-kc-accent px-1 text-[10px] text-kc-accent-contrast font-black leading-5 text-white shadow-sm"
                 aria-hidden="true"
             >
                 {{ unread > 9 ? '9+' : unread }}
@@ -128,14 +129,14 @@ onBeforeUnmount(() => {
                 class="absolute right-0 z-dropdown mt-2 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-kc-border bg-kc-surface shadow-floating"
             >
                 <div class="flex items-center justify-between gap-3 border-b border-kc-border px-4 py-3">
-                    <p class="text-sm font-black text-kc-text">Notifications</p>
+                    <p class="text-sm font-black text-kc-text">{{ t('notifications.label') }}</p>
 
                     <Link
                         :href="path('notifications.index')"
-                        class="text-xs font-bold text-kc-accent transition hover:text-kc-accent-strong focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                        class="text-xs font-bold text-kc-accent transition hover:text-kc-accent-strong focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
                         @click="close"
                     >
-                        Tout voir
+                        {{ t('notifications.see_all') }}
                     </Link>
                 </div>
 
@@ -149,7 +150,7 @@ onBeforeUnmount(() => {
                         <div class="flex items-start gap-3">
                             <span
                                 class="mt-1.5 h-2 w-2 shrink-0 rounded-full"
-                                :class="notification.read ? 'bg-kc-border-strong' : 'bg-rose-600'"
+                                :class="notification.read ? 'bg-kc-border-strong' : 'bg-kc-accent'"
                                 aria-hidden="true"
                             ></span>
 
@@ -157,7 +158,7 @@ onBeforeUnmount(() => {
                                 <Link
                                     v-if="notification.url"
                                     :href="notification.url"
-                                    class="block text-sm font-bold text-kc-text transition hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                                    class="block text-sm font-bold text-kc-text transition hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
                                     @click="close"
                                 >
                                     {{ notification.title }}
@@ -170,9 +171,9 @@ onBeforeUnmount(() => {
                             <button
                                 v-if="!notification.read"
                                 type="button"
-                                class="shrink-0 rounded-lg p-1.5 text-kc-text-faint transition hover:bg-kc-surface hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30 disabled:opacity-60"
+                                class="shrink-0 rounded-lg p-1.5 text-kc-text-faint transition hover:bg-kc-surface hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30 disabled:opacity-60"
                                 :disabled="marking === notification.id"
-                                :aria-label="`Marquer « ${notification.title} » comme lue`"
+                                :aria-label="t('notifications.mark_read', { title: notification.title })"
                                 @click="markAsRead(notification)"
                             >
                                 <Check class="h-4 w-4" aria-hidden="true" />
@@ -183,8 +184,8 @@ onBeforeUnmount(() => {
 
                 <div v-else class="flex flex-col items-center gap-2 px-6 py-10 text-center">
                     <BellOff class="h-6 w-6 text-kc-text-faint" aria-hidden="true" />
-                    <p class="text-sm font-bold text-kc-text-body">Aucune notification</p>
-                    <p class="text-xs text-kc-text-subtle">Vous serez prévenu ici dès qu'il y aura du nouveau.</p>
+                    <p class="text-sm font-bold text-kc-text-body">{{ t('notifications.empty') }}</p>
+                    <p class="text-xs text-kc-text-subtle">{{ t('notifications.empty_hint') }}</p>
                 </div>
             </div>
         </Transition>

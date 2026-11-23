@@ -218,7 +218,7 @@ function payer() {
                                     J'ai effectué le transfert de {{ montantLabel(props.montant) }} sur le numéro
                                     de la plateforme et je confirme cette déclaration.
                                 </KcCheckbox>
-                                <p v-if="fieldError('confirmation')" class="mt-1 text-sm text-kc-accent">
+                                <p v-if="fieldError('confirmation')" class="mt-1 text-sm text-kc-danger">
                                     {{ fieldError('confirmation') }}
                                 </p>
                             </div>

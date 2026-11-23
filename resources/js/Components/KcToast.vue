@@ -1,6 +1,7 @@
 <script setup>
 import { CheckCircle2, CircleAlert, Info, TriangleAlert, X } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { t } from '@/utils/i18n';
 
 const props = defineProps({
     variant: {
@@ -31,14 +32,14 @@ const toneClasses = {
     info: 'border-kc-border bg-kc-surface text-kc-text',
     success: 'border-kc-success-border bg-kc-success-soft text-kc-success-strong',
     warning: 'border-kc-warning-border bg-kc-warning-soft text-kc-warning-strong',
-    error: 'border-kc-accent-border bg-kc-accent-soft text-kc-accent-strong',
+    error: 'border-kc-danger-border bg-kc-danger-soft text-kc-danger-strong',
 };
 
 const iconClasses = {
     info: 'text-kc-text-subtle',
     success: 'text-kc-success',
     warning: 'text-kc-warning',
-    error: 'text-kc-accent',
+    error: 'text-kc-danger',
 };
 
 const icon = computed(() => icons[props.variant] ?? Info);
@@ -62,7 +63,7 @@ const icon = computed(() => icons[props.variant] ?? Info);
             v-if="dismissible"
             type="button"
             class="-m-1 rounded p-1 text-current opacity-60 transition hover:opacity-100 focus-visible:opacity-100"
-            aria-label="Fermer la notification"
+            :aria-label="t('toast.close')"
             @click="$emit('close')"
         >
             <X class="h-4 w-4" aria-hidden="true" />

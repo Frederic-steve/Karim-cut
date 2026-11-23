@@ -5,6 +5,7 @@ import UpdatePasswordForm from './Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import { Head } from '@inertiajs/vue3';
+import { t } from '@/utils/i18n';
 
 defineProps({
     mustVerifyEmail: {
@@ -17,14 +18,14 @@ defineProps({
 </script>
 
 <template>
-    <Head title="Mon profil" />
+    <Head :title="t('pages.auth.profile.page_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace personnel"
-                title="Mon profil"
-                subtitle="Gérez vos informations personnelles, votre mot de passe et la suppression de votre compte."
+                :eyebrow="t('pages.auth.profile.eyebrow')"
+                :title="t('pages.auth.profile.title')"
+                :subtitle="t('pages.auth.profile.subtitle')"
             />
         </template>
 

@@ -1,9 +1,14 @@
+import { locale } from '@/utils/i18n';
+
 /**
  * Utilitaires de notation (notes sur 5).
  *
- * Le serveur renvoie les moyennes au format français (« 4,9 ») via
- * `App\Support\NoteAvis`, mais certaines requêtes renvoient encore la note
+ * Le serveur renvoie les moyennes au format francais (« 4,9 ») via
+ * `App\Support\NoteAvis`, mais certaines requetes renvoient encore la note
  * brute (entier). Ces fonctions normalisent les deux cas.
+ *
+ * L'affichage suit la langue active : virgule decimale en francais, point
+ * decimal en anglais.
  */
 
 /**
@@ -23,7 +28,7 @@ export function noteNumerique(value) {
 }
 
 /**
- * Note affichée à la française (« 4,9 »), ou `null` si la note est absente.
+ * Note affichée selon la langue active (« 4,9 » en fr, « 4.9 » en en).
  *
  * @param {number|string|null|undefined} value
  * @returns {string|null}
@@ -35,5 +40,7 @@ export function noteAffichee(value) {
         return null;
     }
 
-    return note.toFixed(1).replace('.', ',');
+    const formatted = note.toFixed(1);
+
+    return locale.value === 'en' ? formatted : formatted.replace('.', ',');
 }

@@ -11,6 +11,7 @@ import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { ArrowDown, ArrowRight, ArrowUpRight, MapPin, Search, Sparkles, Store } from 'lucide-vue-next';
 import { computed, reactive } from 'vue';
 import { formatCurrency } from '@/utils/currency';
+import { t } from '@/utils/i18n';
 import { noteNumerique } from '@/utils/note';
 
 const props = defineProps({
@@ -24,6 +25,31 @@ const props = defineProps({
 
 const page = usePage();
 const searchForm = reactive({ q: '', ville: '', lieu: '' });
+
+/**
+ * Cles des libelles des chiffres cles, dans l'ordre ou le serveur les
+ * renvoie : le libelle traduit remplace celui du serveur, avec repli sur
+ * celui du serveur si la liste change.
+ */
+const STATS_KEYS = [
+    'active_professionals',
+    'published_services',
+    'bookings',
+    'clients',
+];
+
+function statLabel(stat, index) {
+    const key = STATS_KEYS[index];
+
+    if (!key) {
+        return stat.label;
+    }
+
+    const cle = `pages.home.stats.${key}`;
+    const libelle = t(cle);
+
+    return libelle === cle ? stat.label : libelle;
+}
 
 const workspaceHref = computed(() => {
     const routeByRole = {
@@ -60,19 +86,19 @@ function searchInCategory(libelle) {
 </script>
 
 <template>
-    <Head title="KARIM CUT — Coiffure, barbier & beauté au Cameroun" />
+    <Head :title="t('pages.home.title')" />
 
     <div class="min-h-screen bg-kc-cream text-kc-text">
         <header class="absolute inset-x-0 top-0 z-20 border-b border-white/20 bg-stone-950/20 text-white backdrop-blur-sm">
             <div class="mx-auto flex min-h-[72px] max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-                <KcLogo :href="route('home')" inverted subtitle="Cameroun · beauté & style" />
-                <nav class="flex flex-wrap items-center gap-1 sm:gap-3" aria-label="Navigation principale">
-                    <a href="#decouvrir" class="hidden px-2 py-2 text-sm font-medium text-white/90 hover:text-white sm:inline-flex">Découvrir</a>
-                    <a href="#professionnels" class="hidden px-2 py-2 text-sm font-medium text-white/90 hover:text-white sm:inline-flex">Professionnels</a>
-                    <Link v-if="page.props.auth?.user" :href="workspaceHref" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20">Mon espace</Link>
+                <KcLogo :href="route('home')" inverted :subtitle="t('public.tagline')" />
+                <nav class="flex flex-wrap items-center gap-1 sm:gap-3" :aria-label="t('public.nav_aria')">
+                    <a href="#decouvrir" class="hidden px-2 py-2 text-sm font-medium text-white/90 hover:text-white sm:inline-flex">{{ t('pages.home.nav.discover') }}</a>
+                    <a href="#professionnels" class="hidden px-2 py-2 text-sm font-medium text-white/90 hover:text-white sm:inline-flex">{{ t('nav.professionals') }}</a>
+                    <Link v-if="page.props.auth?.user" :href="workspaceHref" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20">{{ t('user_menu.my_space') }}</Link>
                     <template v-else>
-                        <Link :href="route('login')" class="px-2 py-2 text-sm font-semibold text-white transition hover:text-amber-200">Connexion</Link>
-                        <KcButton variant="primary" size="md" :href="route('register')">Rejoindre</KcButton>
+                        <Link :href="route('login')" class="px-2 py-2 text-sm font-semibold text-white transition hover:text-amber-200">{{ t('actions.login') }}</Link>
+                        <KcButton variant="primary" size="md" :href="route('register')">{{ t('actions.register') }}</KcButton>
                     </template>
 
                     <KcThemeToggle inverted />
@@ -82,7 +108,7 @@ function searchInCategory(libelle) {
 
         <main>
             <section class="relative isolate flex min-h-[690px] items-end overflow-hidden bg-stone-950 text-white sm:min-h-[730px]">
-                <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&amp;fit=crop&amp;w=2200&amp;q=90" alt="Un barbier réalise une coupe dans son salon" class="absolute inset-0 -z-20 h-full w-full object-cover object-center" fetchpriority="high" />
+                <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&amp;fit=crop&amp;w=2200&amp;q=90" :alt="t('pages.home.hero.image_alt')" class="absolute inset-0 -z-20 h-full w-full object-cover object-center" fetchpriority="high" />
                 <div class="absolute inset-0 -z-10 bg-gradient-to-r from-kc-ink/90 via-kc-ink/60 to-kc-ink/10"></div>
                 <div class="absolute inset-x-0 bottom-0 -z-10 h-44 bg-gradient-to-t from-kc-ink/70 to-transparent"></div>
 
@@ -90,27 +116,27 @@ function searchInCategory(libelle) {
                     <div class="max-w-3xl">
                         <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.19em] text-amber-200">
                             <Sparkles class="h-4 w-4" aria-hidden="true" />
-                            Votre beauté, près de chez vous
+                            {{ t('guest.slogan') }}
                         </p>
                         <h1 class="mt-5 max-w-2xl font-display text-5xl font-semibold leading-[1.02] text-white sm:text-6xl lg:text-7xl">KARIM CUT</h1>
                         <p class="mt-5 max-w-xl text-lg leading-7 text-white/90 sm:text-xl sm:leading-8">
-                            Trouvez votre coiffeur, barbier ou professionnel beauté au Cameroun. Comparez les prestations, consultez les profils et choisissez votre rendez-vous.
+                            {{ t('pages.home.hero.description') }}
                         </p>
                         <div class="mt-8 flex flex-wrap items-center gap-3">
                             <KcButton variant="primary" size="lg" :href="route('client.recherche')">
-                                Trouver un professionnel
+                                {{ t('public.find_professional') }}
                                 <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
                             </KcButton>
                             <a href="#comment-ca-marche" class="inline-flex min-h-12 items-center gap-2 rounded-lg border border-white/50 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60">
-                                Comment ça marche
+                                {{ t('pages.home.hero.how_it_works') }}
                                 <ArrowDown class="h-4 w-4" aria-hidden="true" />
                             </a>
                         </div>
                     </div>
 
                     <div class="hidden border-l border-white/40 pl-5 text-sm leading-6 text-white/85 lg:block">
-                        <p class="font-semibold text-white">Salon ou à domicile</p>
-                        <p class="mt-1">Choisissez le lieu qui vous convient et échangez avec le professionnel avant votre rendez-vous.</p>
+                        <p class="font-semibold text-white">{{ t('pages.home.hero.place_title') }}</p>
+                        <p class="mt-1">{{ t('pages.home.hero.place_description') }}</p>
                     </div>
                 </div>
             </section>
@@ -119,27 +145,27 @@ function searchInCategory(libelle) {
             <section id="decouvrir" class="relative z-10 mx-auto -mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
                 <form class="grid gap-3 rounded-lg border border-kc-border bg-kc-surface p-4 shadow-xl shadow-stone-900/5 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_auto] lg:p-5" @submit.prevent="searchProfessionals">
                     <label class="kc-label" for="recherche-service">
-                        Service ou professionnel
-                        <input id="recherche-service" v-model="searchForm.q" type="search" placeholder="Barbier, tresses, coiffure…" class="mt-2 block w-full rounded-lg border-kc-border-strong px-3 py-3 text-sm font-normal normal-case tracking-normal text-kc-text shadow-sm transition placeholder:text-kc-text-faint focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10" />
+                        {{ t('pages.home.search.service_label') }}
+                        <input id="recherche-service" v-model="searchForm.q" type="search" :placeholder="t('pages.home.search.service_placeholder')" class="mt-2 block w-full rounded-lg border-kc-border-strong px-3 py-3 text-sm font-normal normal-case tracking-normal text-kc-text shadow-sm transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10" />
                     </label>
                     <label class="kc-label" for="recherche-ville">
-                        Ville / quartier
+                        {{ t('pages.home.search.city_label') }}
                         <span class="relative mt-2 block">
                             <MapPin class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
-                            <input id="recherche-ville" v-model="searchForm.ville" type="search" :placeholder="villePlaceholder" class="block w-full rounded-lg border-kc-border-strong py-3 pl-9 pr-3 text-sm font-normal normal-case tracking-normal text-kc-text shadow-sm transition placeholder:text-kc-text-faint focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10" />
+                            <input id="recherche-ville" v-model="searchForm.ville" type="search" :placeholder="villePlaceholder" class="block w-full rounded-lg border-kc-border-strong py-3 pl-9 pr-3 text-sm font-normal normal-case tracking-normal text-kc-text shadow-sm transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10" />
                         </span>
                     </label>
                     <label class="kc-label" for="recherche-lieu">
-                        Lieu
-                        <select id="recherche-lieu" v-model="searchForm.lieu" class="mt-2 block w-full rounded-lg border-kc-border-strong px-3 py-3 text-sm font-normal normal-case tracking-normal text-kc-text shadow-sm transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10">
-                            <option value="">Salon ou domicile</option>
-                            <option value="salon">Au salon</option>
-                            <option value="domicile">À domicile</option>
+                        {{ t('pages.home.search.place_label') }}
+                        <select id="recherche-lieu" v-model="searchForm.lieu" class="mt-2 block w-full rounded-lg border-kc-border-strong px-3 py-3 text-sm font-normal normal-case tracking-normal text-kc-text shadow-sm transition focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10">
+                            <option value="">{{ t('pages.home.search.place_any') }}</option>
+                            <option value="salon">{{ t('pages.home.search.place_salon') }}</option>
+                            <option value="domicile">{{ t('pages.home.search.place_home') }}</option>
                         </select>
                     </label>
-                    <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 self-end rounded-lg bg-gradient-to-r from-rose-600 to-amber-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-rose-900/10 transition hover:brightness-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30">
+                    <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 self-end rounded-lg bg-gradient-to-r from-kc-accent-strong to-kc-accent px-5 py-3 text-sm font-bold text-kc-accent-contrast shadow-lg shadow-black/25 transition hover:brightness-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30">
                         <Search class="h-4 w-4" aria-hidden="true" />
-                        Rechercher
+                        {{ t('common.search') }}
                     </button>
                 </form>
             </section>
@@ -147,20 +173,20 @@ function searchInCategory(libelle) {
             <!-- Chiffres cles -->
             <section v-if="stats.length" class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <KcStat v-for="stat in stats" :key="stat.label" :label="stat.label" :value="stat.value" />
+                    <KcStat v-for="(stat, index) in stats" :key="stat.label" :label="statLabel(stat, index)" :value="stat.value" />
                 </div>
             </section>
 
             <!-- Categories -->
             <section v-if="categories.length" class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-                <p class="kc-eyebrow text-kc-accent">Nos métiers</p>
-                <h2 class="mt-3 font-display text-3xl font-semibold leading-tight text-kc-text sm:text-4xl">Une catégorie pour chaque savoir-faire</h2>
+                <p class="kc-eyebrow text-kc-accent">{{ t('pages.home.categories.eyebrow') }}</p>
+                <h2 class="mt-3 font-display text-3xl font-semibold leading-tight text-kc-text sm:text-4xl">{{ t('pages.home.categories.title') }}</h2>
 
                 <ul class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     <li v-for="categorie in categories" :key="categorie.libelle">
-                        <button type="button" class="flex w-full items-center justify-between gap-3 rounded-lg border border-kc-border bg-kc-surface px-5 py-4 text-left shadow-sm transition hover:border-kc-accent-border hover:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30" @click="searchInCategory(categorie.libelle)">
+                        <button type="button" class="flex w-full items-center justify-between gap-3 rounded-lg border border-kc-border bg-kc-surface px-5 py-4 text-left shadow-sm transition hover:border-kc-accent-border hover:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30" @click="searchInCategory(categorie.libelle)">
                             <span class="text-sm font-bold text-kc-text">{{ categorie.libelle }}</span>
-                            <KcBadge variant="rose">{{ categorie.nombre }} pro{{ categorie.nombre > 1 ? 's' : '' }}</KcBadge>
+                            <KcBadge variant="rose">{{ t(categorie.nombre > 1 ? 'pages.home.categories.pro_other' : 'pages.home.categories.pro_one', { count: categorie.nombre }) }}</KcBadge>
                         </button>
                     </li>
                 </ul>
@@ -170,11 +196,11 @@ function searchInCategory(libelle) {
             <section id="professionnels" class="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
                 <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
-                        <p class="kc-eyebrow text-kc-accent">Le réseau</p>
-                        <h2 class="mt-3 font-display text-3xl font-semibold leading-tight text-kc-text sm:text-4xl">Professionnels disponibles</h2>
+                        <p class="kc-eyebrow text-kc-accent">{{ t('pages.home.professionals.eyebrow') }}</p>
+                        <h2 class="mt-3 font-display text-3xl font-semibold leading-tight text-kc-text sm:text-4xl">{{ t('pages.home.professionals.title') }}</h2>
                     </div>
                     <KcButton variant="outline" size="md" :href="route('client.recherche')">
-                        Tout parcourir
+                        {{ t('pages.home.professionals.browse_all') }}
                         <ArrowRight class="h-4 w-4" aria-hidden="true" />
                     </KcButton>
                 </div>
@@ -200,23 +226,23 @@ function searchInCategory(libelle) {
                                 <span class="shrink-0 font-bold text-kc-text">{{ formatCurrency(service.prix) }}</span>
                             </li>
                         </ul>
-                        <p v-else class="mt-4 text-sm italic text-kc-text-subtle">Prestations bientôt en ligne</p>
+                        <p v-else class="mt-4 text-sm italic text-kc-text-subtle">{{ t('pages.home.professionals.services_soon') }}</p>
 
                         <div class="mt-auto pt-5">
                             <KcButton variant="outline" size="sm" :href="route('client.prestataire.show', prestataire.id)">
-                                Voir la fiche
+                                {{ t('pages.home.professionals.view_profile') }}
                                 <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
                             </KcButton>
                         </div>
                     </article>
                 </div>
 
-                <KcEmptyState v-else class="mt-8" title="Aucun professionnel validé pour le moment" description="Les fiches validées par KARIM CUT apparaissent ici avec leurs prestations et leurs tarifs.">
+                <KcEmptyState v-else class="mt-8" :title="t('pages.home.professionals.empty_title')" :description="t('pages.home.professionals.empty_description')">
                     <template #icon>
                         <Store class="h-4 w-4" aria-hidden="true" />
                     </template>
                     <template #action>
-                        <KcButton variant="primary" size="md" :href="route('client.recherche')">Explorer les professionnels</KcButton>
+                        <KcButton variant="primary" size="md" :href="route('client.recherche')">{{ t('pages.home.professionals.explore') }}</KcButton>
                     </template>
                 </KcEmptyState>
             </section>
@@ -224,8 +250,8 @@ function searchInCategory(libelle) {
             <!-- Prestations -->
             <section v-if="prestations.length" class="mt-20 border-y border-kc-border bg-kc-sand">
                 <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-                    <p class="kc-eyebrow text-kc-accent">Prestations</p>
-                    <h2 class="mt-3 font-display text-3xl font-semibold leading-tight text-kc-text sm:text-4xl">Des services clairs, des prix affichés</h2>
+                    <p class="kc-eyebrow text-kc-accent">{{ t('pages.home.prestations.eyebrow') }}</p>
+                    <h2 class="mt-3 font-display text-3xl font-semibold leading-tight text-kc-text sm:text-4xl">{{ t('pages.home.prestations.title') }}</h2>
 
                     <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         <li v-for="prestation in prestations" :key="prestation.id">
@@ -245,8 +271,8 @@ function searchInCategory(libelle) {
 
             <!-- Temoignages -->
             <section v-if="temoignages.length" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-                <p class="kc-eyebrow text-kc-accent">Avis clients</p>
-                <h2 class="mt-3 font-display text-3xl font-semibold leading-tight text-kc-text sm:text-4xl">Ce qu’en disent nos clients</h2>
+                <p class="kc-eyebrow text-kc-accent">{{ t('pages.home.testimonials.eyebrow') }}</p>
+                <h2 class="mt-3 font-display text-3xl font-semibold leading-tight text-kc-text sm:text-4xl">{{ t('pages.home.testimonials.title') }}</h2>
 
                 <ul class="mt-8 grid gap-5 md:grid-cols-3">
                     <li v-for="temoignage in temoignages" :key="temoignage.id" class="flex flex-col rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm">
@@ -265,29 +291,29 @@ function searchInCategory(libelle) {
                 <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
                     <div class="grid gap-12 lg:grid-cols-[0.75fr_1.25fr]">
                         <div>
-                            <p class="kc-eyebrow text-kc-accent">Simple et transparent</p>
-                            <h2 class="mt-3 max-w-md font-display text-3xl font-semibold leading-tight text-kc-text sm:text-4xl">Consultez le profil avant de réserver.</h2>
-                            <p class="mt-4 max-w-md text-sm leading-6 text-kc-text-muted">La recherche est ouverte à tous. Vous pouvez parcourir les profils et les prestations sans compte ; connectez-vous uniquement pour envoyer une demande de rendez-vous.</p>
+                            <p class="kc-eyebrow text-kc-accent">{{ t('pages.home.how.eyebrow') }}</p>
+                            <h2 class="mt-3 max-w-md font-display text-3xl font-semibold leading-tight text-kc-text sm:text-4xl">{{ t('pages.home.how.title') }}</h2>
+                            <p class="mt-4 max-w-md text-sm leading-6 text-kc-text-muted">{{ t('pages.home.how.description') }}</p>
                             <KcButton class="mt-6" variant="ghost" size="md" :href="route('client.recherche')">
-                                Parcourir les professionnels
+                                {{ t('pages.home.how.cta') }}
                                 <ArrowRight class="h-4 w-4" aria-hidden="true" />
                             </KcButton>
                         </div>
                         <div class="grid divide-y divide-kc-border border-y border-kc-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                             <article class="py-5 sm:px-5 sm:py-2">
-                                <p class="kc-eyebrow text-kc-warning">01 · Rechercher</p>
-                                <h3 class="mt-3 text-lg font-bold text-kc-text">Choisissez vos critères</h3>
-                                <p class="mt-2 text-sm leading-6 text-kc-text-muted">Entrez une prestation ou une ville et filtrez par salon ou domicile.</p>
+                                <p class="kc-eyebrow text-kc-warning">01 · {{ t('pages.home.steps.search.eyebrow') }}</p>
+                                <h3 class="mt-3 text-lg font-bold text-kc-text">{{ t('pages.home.steps.search.title') }}</h3>
+                                <p class="mt-2 text-sm leading-6 text-kc-text-muted">{{ t('pages.home.steps.search.description') }}</p>
                             </article>
                             <article class="py-5 sm:px-5 sm:py-2">
-                                <p class="kc-eyebrow text-kc-accent">02 · Comparer</p>
-                                <h3 class="mt-3 text-lg font-bold text-kc-text">Ouvrez un profil</h3>
-                                <p class="mt-2 text-sm leading-6 text-kc-text-muted">Consultez spécialité, localisation, services, durée, prix et avis clients.</p>
+                                <p class="kc-eyebrow text-kc-accent">02 · {{ t('pages.home.steps.compare.eyebrow') }}</p>
+                                <h3 class="mt-3 text-lg font-bold text-kc-text">{{ t('pages.home.steps.compare.title') }}</h3>
+                                <p class="mt-2 text-sm leading-6 text-kc-text-muted">{{ t('pages.home.steps.compare.description') }}</p>
                             </article>
                             <article class="py-5 sm:px-5 sm:py-2">
-                                <p class="kc-eyebrow text-kc-success">03 · Reserver</p>
-                                <h3 class="mt-3 text-lg font-bold text-kc-text">Envoyez la demande</h3>
-                                <p class="mt-2 text-sm leading-6 text-kc-text-muted">Connectez-vous, choisissez la date et le lieu ; le professionnel vous répond.</p>
+                                <p class="kc-eyebrow text-kc-success">03 · {{ t('pages.home.steps.book.eyebrow') }}</p>
+                                <h3 class="mt-3 text-lg font-bold text-kc-text">{{ t('pages.home.steps.book.title') }}</h3>
+                                <p class="mt-2 text-sm leading-6 text-kc-text-muted">{{ t('pages.home.steps.book.description') }}</p>
                             </article>
                         </div>
                     </div>
@@ -296,12 +322,12 @@ function searchInCategory(libelle) {
 
             <section class="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-center lg:px-8">
                 <div>
-                    <p class="kc-eyebrow text-kc-accent">Vous êtes professionnel ?</p>
-                    <h2 class="mt-3 font-display text-3xl font-semibold text-kc-text sm:text-4xl">Faites connaître votre savoir-faire.</h2>
-                    <p class="mt-3 max-w-2xl text-sm leading-6 text-kc-text-muted">Créez votre profil, publiez vos prestations et recevez des demandes en salon ou à domicile.</p>
+                    <p class="kc-eyebrow text-kc-accent">{{ t('pages.home.professional.eyebrow') }}</p>
+                    <h2 class="mt-3 font-display text-3xl font-semibold text-kc-text sm:text-4xl">{{ t('pages.home.professional.title') }}</h2>
+                    <p class="mt-3 max-w-2xl text-sm leading-6 text-kc-text-muted">{{ t('pages.home.professional.description') }}</p>
                 </div>
                 <KcButton variant="primary" size="lg" :href="route('register')">
-                    Créer un compte professionnel
+                    {{ t('pages.home.professional.cta') }}
                     <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
                 </KcButton>
             </section>
@@ -309,10 +335,10 @@ function searchInCategory(libelle) {
 
         <footer class="border-t border-kc-border bg-kc-surface">
             <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-7 text-xs text-kc-text-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-                <span>© {{ new Date().getFullYear() }} KARIM CUT · Coiffure, barbier & beauté au Cameroun</span>
+                <span>© {{ new Date().getFullYear() }} KARIM CUT · {{ t('public.tagline') }} · {{ t('public.country') }}</span>
                 <div class="flex gap-5">
-                    <Link :href="route('client.recherche')" class="kc-link">Professionnels</Link>
-                    <Link :href="route('login')" class="kc-link">Connexion</Link>
+                    <Link :href="route('client.recherche')" class="kc-link">{{ t('nav.professionals') }}</Link>
+                    <Link :href="route('login')" class="kc-link">{{ t('actions.login') }}</Link>
                 </div>
             </div>
         </footer>

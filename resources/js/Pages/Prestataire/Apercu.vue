@@ -138,7 +138,7 @@ function typeProfessionnel() {
                                     <dd>{{ props.prestataire?.ville }}</dd>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <Star class="h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
+                                    <Star class="h-4 w-4 shrink-0 text-kc-warning" aria-hidden="true" />
                                     <dt class="sr-only">Note globale</dt>
                                     <dd>
                                         <KcRating
@@ -166,7 +166,7 @@ function typeProfessionnel() {
                                     <dd>
                                         <a
                                             :href="`tel:${props.prestataire.telephone_salon}`"
-                                            class="kc-link font-bold text-kc-accent underline decoration-rose-300 underline-offset-4 hover:text-kc-accent-strong"
+                                            class="kc-link font-bold text-kc-accent underline decoration-kc-accent-border underline-offset-4 hover:text-kc-accent-strong"
                                         >
                                             {{ props.prestataire.telephone_salon }}
                                         </a>

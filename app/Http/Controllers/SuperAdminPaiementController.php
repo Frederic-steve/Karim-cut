@@ -95,10 +95,10 @@ class SuperAdminPaiementController extends Controller
         return [
             'id' => $paiement->id,
             'reference' => $paiement->reference ?? 'KC-'.$paiement->id,
-            'client' => $paiement->client?->name ?? 'Client supprimé',
+            'client' => $paiement->client?->name ?? Libelle::libelle('client_supprime'),
             'prestataire' => $paiement->prestataire?->prestataireProfile?->nom_salon
                 ?? $paiement->prestataire?->name
-                ?? 'Prestataire supprimé',
+                ?? Libelle::libelle('prestataire_supprime'),
             'montant' => CurrencyFormatter::format($paiement->montant),
             'commission' => CurrencyFormatter::format($paiement->commission),
             'net' => CurrencyFormatter::format($paiement->montant_net),
@@ -107,7 +107,7 @@ class SuperAdminPaiementController extends Controller
             'canal' => Libelle::canalPaiement($paiement->canal),
             'canal_brut' => $paiement->canal,
             'statut' => $paiement->statut,
-            'statut_libelle' => $paiement->estEncaisse() ? 'Encaissé' : 'En attente',
+            'statut_libelle' => $paiement->estEncaisse() ? Libelle::libelle('encaisse') : Libelle::libelle('en_attente'),
             'statut_variant' => $paiement->estEncaisse() ? 'emerald' : 'amber',
             'date' => Libelle::dateHeure($paiement->created_at),
         ];

@@ -43,7 +43,7 @@ const messageIdentifier = props.messageId ?? `kc-message-${generatedId}`;
             class="kc-label mb-2 block"
         >
             <slot name="label">{{ label }}</slot>
-            <span v-if="required" class="ml-1 text-kc-accent">*</span>
+            <span v-if="required" class="ml-1 text-kc-danger">*</span>
         </label>
 
         <slot :message-id="messageIdentifier" :invalid="Boolean(error)" />
@@ -51,7 +51,7 @@ const messageIdentifier = props.messageId ?? `kc-message-${generatedId}`;
         <p
             v-if="error"
             :id="messageIdentifier"
-            class="mt-2 text-sm font-medium text-kc-accent"
+            class="mt-2 text-sm font-medium text-kc-danger"
         >
             {{ error }}
         </p>

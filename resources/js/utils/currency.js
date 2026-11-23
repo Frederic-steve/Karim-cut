@@ -1,19 +1,34 @@
+import { locale } from '@/utils/i18n';
+
 /**
  * Formatage des montants en francs CFA (XAF).
  *
- * Le rendu doit être strictement identique à celui du formatter PHP
- * (`App\Support\CurrencyFormatter`) : séparateur de milliers = espace normale,
- * aucune décimale, suffixe « FCFA ».
+ * La devise reste le franc CFA quelle que soit la langue : seule la maniere
+ * d'ecrire le separateur de milliers change (espace en francais, virgule en
+ * anglais).
  *
- * `Intl.NumberFormat('fr-CM')` utilise l'espace fine insécable (U+202F) comme
- * séparateur de milliers ; on la remplace par une espace ordinaire afin que
- * l'affichage côté client et côté serveur soit le même.
+ * En francais, le rendu doit rester strictement identique a celui du
+ * formatter PHP (`App\Support\CurrencyFormatter`) : separateur de milliers =
+ * espace normale, aucune decimale, suffixe « FCFA ».
+ * `Intl.NumberFormat('fr-CM')` utilise l'espace fine insecable (U+202F) ;
+ * on la remplace par une espace ordinaire afin que l'affichage client et
+ * serveur soit le meme.
  */
 export function formatCurrency(amount) {
     const value = Number(amount ?? 0);
+    const safe = Number.isFinite(value) ? value : 0;
+
+    if (locale.value === 'en') {
+        const formatted = new Intl.NumberFormat('en-GB', {
+            maximumFractionDigits: 0,
+        }).format(safe);
+
+        return `${formatted} FCFA`;
+    }
+
     const formatted = new Intl.NumberFormat('fr-CM', {
         maximumFractionDigits: 0,
-    }).format(Number.isFinite(value) ? value : 0);
+    }).format(safe);
 
     return `${formatted.replace(/\s/g, ' ')} FCFA`;
 }

@@ -1,6 +1,7 @@
 <script setup>
 import { Check } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { t } from '@/utils/i18n';
 
 /**
  * Fil d'etapes.
@@ -35,7 +36,7 @@ function state(index) {
 </script>
 
 <template>
-    <ol class="flex items-center gap-2 sm:gap-3" aria-label="Étapes de la réservation">
+    <ol class="flex items-center gap-2 sm:gap-3" :aria-label="t('stepper.label')">
         <li
             v-for="(step, index) in steps"
             :key="step.label"
@@ -45,8 +46,8 @@ function state(index) {
             <span
                 class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition duration-base"
                 :class="{
-                    'border-rose-600 bg-rose-600 text-white': state(index) === 'current',
-                    'border-emerald-500 bg-emerald-500 text-white': state(index) === 'done',
+                    'border-kc-accent bg-kc-accent text-kc-accent-contrast': state(index) === 'current',
+                    'border-kc-success bg-kc-success text-white': state(index) === 'done',
                     'border-kc-border-strong bg-kc-surface text-kc-text-faint': state(index) === 'todo',
                 }"
             >

@@ -126,8 +126,8 @@ class SuperAdminReversementController extends Controller
             'reference' => $virement->reference ?? 'RV-'.$virement->id,
             'prestataire' => $virement->prestataire?->prestataireProfile?->nom_salon
                 ?? $virement->prestataire?->name
-                ?? 'Prestataire supprimé',
-            'client' => $virement->paiement?->client?->name ?? 'Client supprimé',
+                ?? Libelle::libelle('prestataire_supprime'),
+            'client' => $virement->paiement?->client?->name ?? Libelle::libelle('client_supprime'),
             'paiement_reference' => $virement->paiement?->reference ?? '—',
             'reference_transaction' => $virement->paiement?->reference_transaction,
             'montant' => CurrencyFormatter::format($virement->montant),

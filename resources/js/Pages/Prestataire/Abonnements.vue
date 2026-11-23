@@ -27,7 +27,7 @@ const form = useForm({
 const pendingPlan = ref(null);
 const previousOffre = ref(form.offre);
 
-const fieldClass = 'w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10';
+const fieldClass = 'w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10';
 
 const selectedPlan = computed(() => (props.plans ?? []).find((plan) => plan.code === form.offre) ?? null);
 const hasPending = computed(() => props.current?.statut === 'en_attente');
@@ -253,7 +253,7 @@ function subscribe() {
                                 </KcField>
                             </template>
 
-                            <p v-if="form.errors.offre" class="text-sm text-kc-accent">{{ form.errors.offre }}</p>
+                            <p v-if="form.errors.offre" class="text-sm text-kc-danger">{{ form.errors.offre }}</p>
 
                             <KcButton type="submit" variant="primary" size="lg" :loading="form.processing" :disabled="cannotSubmit">
                                 {{ form.processing ? 'Envoi…' : selectedPlan?.prix ? `Demander ${selectedPlan.nom}` : `Activer ${selectedPlan?.nom ?? 'l’offre gratuite'}` }}

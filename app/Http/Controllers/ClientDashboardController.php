@@ -71,9 +71,9 @@ class ClientDashboardController extends Controller
 
         return Inertia::render('Client/Dashboard', [
             'stats' => [
-                ['label' => 'Réservations', 'value' => (string) $totalCommandes],
-                ['label' => 'Professionnels rencontrés', 'value' => (string) $totalPrestataires],
-                ['label' => 'Notifications', 'value' => (string) $totalNotifications],
+                ['label' => Libelle::libelle('reservations'), 'value' => (string) $totalCommandes],
+                ['label' => Libelle::libelle('professionnels_rencontres'), 'value' => (string) $totalPrestataires],
+                ['label' => Libelle::libelle('notifications'), 'value' => (string) $totalNotifications],
             ],
             'commandes' => $commandes->map(function ($commande) {
                 return [

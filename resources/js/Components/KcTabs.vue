@@ -38,7 +38,7 @@ function select(value) {
                 :aria-selected="active === tab.value"
                 class="relative shrink-0 px-4 py-3 text-sm font-bold transition duration-base"
                 :class="active === tab.value
-                    ? 'text-kc-text after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-rose-600'
+                    ? 'text-kc-text after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-kc-accent'
                     : 'text-kc-text-subtle hover:text-kc-text-strong'"
                 @click="select(tab.value)"
             >

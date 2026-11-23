@@ -153,7 +153,7 @@ function publish(commande) {
                                         />
                                         <p
                                             v-if="firstError(formFor(commande).errors, 'note')"
-                                            class="mt-2 text-sm font-medium text-kc-accent"
+                                            class="mt-2 text-sm font-medium text-kc-danger"
                                         >
                                             {{ firstError(formFor(commande).errors, 'note') }}
                                         </p>

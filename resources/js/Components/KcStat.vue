@@ -35,7 +35,7 @@ const valueClasses = {
     brand: 'text-kc-accent-strong',
     success: 'text-kc-success',
     warning: 'text-kc-warning',
-    danger: 'text-kc-accent',
+    danger: 'text-kc-danger',
 };
 
 const iconClasses = {
@@ -43,7 +43,7 @@ const iconClasses = {
     brand: 'bg-kc-accent-soft text-kc-accent',
     success: 'bg-kc-success-soft text-kc-success',
     warning: 'bg-kc-warning-soft text-kc-warning',
-    danger: 'bg-kc-accent-soft text-kc-accent',
+    danger: 'bg-kc-danger-soft text-kc-danger',
 };
 
 const trendClasses = computed(() => {

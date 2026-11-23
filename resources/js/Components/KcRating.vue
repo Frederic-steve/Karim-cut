@@ -2,6 +2,7 @@
 import { Star } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { noteAffichee, noteNumerique } from '@/utils/note';
+import { t, tc } from '@/utils/i18n';
 
 /**
  * Note sur 5.
@@ -34,7 +35,7 @@ const props = defineProps({
     },
     label: {
         type: String,
-        default: 'Note',
+        default: null,
     },
 });
 
@@ -52,6 +53,8 @@ const value = computed(() => props.readonly
 
 const stars = computed(() => [1, 2, 3, 4, 5]);
 
+const ratingLabel = computed(() => props.label ?? t('rating.label'));
+
 /**
  * Note affichée à la française (virgule décimale) : « 4,9 ».
  */
@@ -67,7 +70,7 @@ function filled(star) {
         <div
             class="flex items-center gap-0.5"
             :role="readonly ? 'img' : 'radiogroup'"
-            :aria-label="readonly ? `${label} : ${noteAffichée} sur 5` : label"
+            :aria-label="readonly ? `${ratingLabel} : ${noteAffichée} sur 5` : ratingLabel"
         >
             <template v-for="star in stars" :key="star">
                 <button
@@ -75,13 +78,13 @@ function filled(star) {
                     type="button"
                     role="radio"
                     :aria-checked="modelValue === star ? 'true' : 'false'"
-                    :aria-label="`${star} étoile${star > 1 ? 's' : ''}`"
+                    :aria-label="tc('rating.stars_one', star)"
                     class="rounded p-0.5 transition duration-fast hover:scale-110 focus-visible:outline-none"
                     @click="emit('update:modelValue', star)"
                 >
                     <Star
                         class="transition-colors"
-                        :class="[starClasses[size], filled(star) ? 'fill-amber-500 text-kc-warning' : 'fill-kc-surface-4 text-kc-text-faint']"
+                        :class="[starClasses[size], filled(star) ? 'fill-kc-warning text-kc-warning' : 'fill-kc-surface-4 text-kc-text-faint']"
                         aria-hidden="true"
                     />
                 </button>
@@ -89,7 +92,7 @@ function filled(star) {
                 <Star
                     v-else
                     class="shrink-0"
-                    :class="[starClasses[size], filled(star) ? 'fill-amber-500 text-kc-warning' : 'fill-kc-surface-4 text-kc-text-faint']"
+                    :class="[starClasses[size], filled(star) ? 'fill-kc-warning text-kc-warning' : 'fill-kc-surface-4 text-kc-text-faint']"
                     aria-hidden="true"
                 />
             </template>
@@ -98,7 +101,7 @@ function filled(star) {
         <span v-if="readonly && note" class="text-sm font-bold text-kc-text">{{ noteAffichée }}</span>
 
         <span v-if="readonly && count !== null" class="text-xs text-kc-text-subtle">
-            ({{ count }} avis)
+            {{ tc('rating.reviews_one', count) }}
         </span>
     </div>
 </template>

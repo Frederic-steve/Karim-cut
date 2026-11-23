@@ -158,11 +158,11 @@ class SuperAdminProfessionnelController extends Controller
                 'image' => ImageFichier::url($service->image),
                 'prix' => CurrencyFormatter::format($service->prix),
                 'duree' => $service->duree_minutes,
-                'type' => $service->type_service === 'domicile' ? 'À domicile' : 'Au salon',
+                'type' => $service->type_service === 'domicile' ? Libelle::libelle('a_domicile') : Libelle::libelle('au_salon'),
             ])->all(),
             'avis' => $avis->map(fn (Review $avis) => [
                 'id' => $avis->id,
-                'auteur' => $avis->client?->name ?? 'Client supprimé',
+                'auteur' => $avis->client?->name ?? Libelle::libelle('client_supprime'),
                 'note' => (int) $avis->note,
                 'commentaire' => $avis->commentaire,
                 'date' => Libelle::date($avis->created_at),
@@ -179,10 +179,10 @@ class SuperAdminProfessionnelController extends Controller
             ],
             'commandes' => $commandes->map(fn (Commande $commande) => [
                 'id' => $commande->id,
-                'client' => $commande->client?->name ?? 'Client supprimé',
+                'client' => $commande->client?->name ?? Libelle::libelle('client_supprime'),
                 'service' => $commande->nom_service,
                 'date' => Libelle::dateHeure($commande->date_rendez_vous),
-                'lieu' => $commande->lieu_prestation === 'domicile' ? 'À domicile' : 'Au salon',
+                'lieu' => $commande->lieu_prestation === 'domicile' ? Libelle::libelle('a_domicile') : Libelle::libelle('au_salon'),
                 'montant' => CurrencyFormatter::format($commande->montant_total),
                 'statut' => $commande->statut,
                 'statut_libelle' => Libelle::statutCommande($commande->statut),
@@ -233,47 +233,47 @@ class SuperAdminProfessionnelController extends Controller
         $points = [];
 
         if (! $profil->nom_salon) {
-            $points[] = 'Nom du salon manquant';
+            $points[] = Libelle::libelle('point_nom_salon');
         }
 
         if (! $profil->type_professionnel) {
-            $points[] = 'Métier non renseigné';
+            $points[] = Libelle::libelle('point_metier');
         }
 
         if (! $profil->ville) {
-            $points[] = 'Ville non renseignée';
+            $points[] = Libelle::libelle('point_ville');
         }
 
         if (! $profil->quartier) {
-            $points[] = 'Quartier non renseigné';
+            $points[] = Libelle::libelle('point_quartier');
         }
 
         if (! $profil->adresse_salon) {
-            $points[] = 'Adresse du salon manquante';
+            $points[] = Libelle::libelle('point_adresse_salon');
         }
 
         if (! $profil->telephone_salon) {
-            $points[] = 'Téléphone du salon manquant';
+            $points[] = Libelle::libelle('point_telephone_salon');
         }
 
         if (! $profil->bio) {
-            $points[] = 'Présentation du salon manquante';
+            $points[] = Libelle::libelle('point_presentation_salon');
         }
 
         if (! $profil->photo_vitrine) {
-            $points[] = 'Photo de vitrine manquante';
+            $points[] = Libelle::libelle('point_photo_vitrine');
         }
 
         if ($nombreServices === 0) {
-            $points[] = 'Aucune prestation enregistrée';
+            $points[] = Libelle::libelle('point_aucune_prestation');
         }
 
         if (! $prestataire->phone) {
-            $points[] = 'Téléphone du compte manquant';
+            $points[] = Libelle::libelle('point_telephone_compte');
         }
 
         if (! $prestataire->email_verified_at) {
-            $points[] = 'Adresse e-mail non vérifiée';
+            $points[] = Libelle::libelle('point_email_non_verifie');
         }
 
         return $points;

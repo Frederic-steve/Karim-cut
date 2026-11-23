@@ -200,9 +200,9 @@ function firstError(errors, key) {
                                 type="button"
                                 :aria-pressed="String(form.service_id) === String(service.id)"
                                 :aria-disabled="!accepteDomicile(service) ? 'true' : undefined"
-                                class="w-full rounded-lg border p-4 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                                class="w-full rounded-lg border p-4 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
                                 :class="String(form.service_id) === String(service.id)
-                                    ? 'border-rose-500 bg-kc-accent-soft'
+                                    ? 'border-kc-accent bg-kc-accent-soft'
                                     : accepteDomicile(service)
                                         ? 'border-kc-border bg-kc-surface hover:border-kc-accent-border'
                                         : 'cursor-not-allowed border-kc-border bg-kc-surface-2 opacity-60'"
@@ -245,7 +245,7 @@ function firstError(errors, key) {
                             </template>
                         </KcEmptyState>
 
-                        <p v-if="form.errors.service_id" class="mt-3 text-sm text-kc-accent">
+                        <p v-if="form.errors.service_id" class="mt-3 text-sm text-kc-danger">
                             {{ firstError(form.errors, 'service_id') }}
                         </p>
                     </KcCard>
@@ -264,9 +264,9 @@ function firstError(errors, key) {
                                         :key="employe.id"
                                         type="button"
                                         :aria-pressed="String(form.employee_id) === String(employe.id)"
-                                        class="flex w-full items-center gap-3 rounded-lg border p-3 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                                        class="flex w-full items-center gap-3 rounded-lg border p-3 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
                                         :class="String(form.employee_id) === String(employe.id)
-                                            ? 'border-rose-500 bg-kc-accent-soft'
+                                            ? 'border-kc-accent bg-kc-accent-soft'
                                             : 'border-kc-border bg-kc-surface hover:border-kc-accent-border'"
                                         @click="setEmploye(employe)"
                                     >
@@ -297,7 +297,7 @@ function firstError(errors, key) {
                                     </button>
                                 </div>
 
-                                <p v-if="form.errors.employee_id" class="mt-2 text-sm text-kc-accent">
+                                <p v-if="form.errors.employee_id" class="mt-2 text-sm text-kc-danger">
                                     {{ firstError(form.errors, 'employee_id') }}
                                 </p>
                             </fieldset>
@@ -327,7 +327,7 @@ function firstError(errors, key) {
                                         required
                                         maxlength="500"
                                         placeholder="Quartier, rue, repère…"
-                                        class="w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm leading-6 text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
+                                        class="w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm leading-6 text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10"
                                     ></textarea>
                                 </KcField>
 
@@ -344,7 +344,7 @@ function firstError(errors, key) {
                                         type="number"
                                         min="0"
                                         step="1"
-                                        class="w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
+                                        class="w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10"
                                     />
                                 </KcField>
                             </template>

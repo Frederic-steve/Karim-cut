@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { t } from '@/utils/i18n';
 
 /**
  * Barre de progression.
@@ -36,9 +37,9 @@ const percent = computed(() => {
 });
 
 const toneClasses = {
-    brand: 'bg-gradient-to-r from-rose-600 to-amber-500',
-    success: 'bg-emerald-500',
-    warning: 'bg-amber-500',
+    brand: 'bg-gradient-to-r from-kc-accent-strong to-kc-accent',
+    success: 'bg-kc-success',
+    warning: 'bg-kc-warning',
     neutral: 'bg-kc-text-faint',
 };
 </script>
@@ -56,7 +57,7 @@ const toneClasses = {
             :aria-valuenow="percent"
             aria-valuemin="0"
             aria-valuemax="100"
-            :aria-label="label ?? 'Progression'"
+            :aria-label="label ?? t('progress.label')"
         >
             <div
                 class="h-full rounded-full transition-[width] duration-slow ease-brand"

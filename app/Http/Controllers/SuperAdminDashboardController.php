@@ -29,12 +29,12 @@ class SuperAdminDashboardController extends Controller
 
         return Inertia::render('SuperAdmin/Dashboard', [
             'stats' => [
-                ['label' => 'Clients', 'value' => (string) User::query()->where('role', 'client')->count(), 'tone' => 'neutral'],
-                ['label' => 'Prestataires', 'value' => (string) User::query()->where('role', 'prestataire')->count(), 'tone' => 'brand'],
-                ['label' => 'En attente de validation', 'value' => (string) PrestataireProfile::query()->where('statut_validation', 'en_attente')->count(), 'tone' => 'warning'],
-                ['label' => 'Commandes ce mois', 'value' => (string) Commande::query()->where('created_at', '>=', $monthStart)->count(), 'tone' => 'neutral'],
-                ['label' => 'Paiements encaissés ce mois', 'value' => CurrencyFormatter::format((clone $paymentsThisMonth)->sum('montant')), 'tone' => 'success'],
-                ['label' => 'Commissions ce mois', 'value' => CurrencyFormatter::format((clone $paymentsThisMonth)->sum('commission')), 'tone' => 'success'],
+                ['label' => Libelle::libelle('clients'), 'value' => (string) User::query()->where('role', 'client')->count(), 'tone' => 'neutral'],
+                ['label' => Libelle::libelle('professionnels'), 'value' => (string) User::query()->where('role', 'prestataire')->count(), 'tone' => 'brand'],
+                ['label' => Libelle::libelle('en_attente_validation'), 'value' => (string) PrestataireProfile::query()->where('statut_validation', 'en_attente')->count(), 'tone' => 'warning'],
+                ['label' => Libelle::libelle('commandes_ce_mois'), 'value' => (string) Commande::query()->where('created_at', '>=', $monthStart)->count(), 'tone' => 'neutral'],
+                ['label' => Libelle::libelle('paiements_ce_mois'), 'value' => CurrencyFormatter::format((clone $paymentsThisMonth)->sum('montant')), 'tone' => 'success'],
+                ['label' => Libelle::libelle('commissions_ce_mois'), 'value' => CurrencyFormatter::format((clone $paymentsThisMonth)->sum('commission')), 'tone' => 'success'],
             ],
             // Le taux est lu comme un nombre : la colonne du reglage est un texte.
             'commissionRate' => ReglagesPlateforme::commission(),
@@ -49,10 +49,10 @@ class SuperAdminDashboardController extends Controller
                 ->map(fn (Paiement $paiement) => [
                     'id' => $paiement->id,
                     'reference' => $paiement->reference ?? 'KC-'.$paiement->id,
-                    'client' => $paiement->client?->name ?? 'Client supprimé',
+                    'client' => $paiement->client?->name ?? Libelle::libelle('client_supprime'),
                     'prestataire' => $paiement->prestataire?->prestataireProfile?->nom_salon
                         ?? $paiement->prestataire?->name
-                        ?? 'Prestataire supprimé',
+                        ?? Libelle::libelle('prestataire_supprime'),
                     'montant' => CurrencyFormatter::format($paiement->montant),
                     'commission' => CurrencyFormatter::format($paiement->commission),
                     'moyen' => Libelle::moyenPaiement($paiement->moyen_paiement),
@@ -81,13 +81,13 @@ class SuperAdminDashboardController extends Controller
                 ->get()
                 ->map(fn (Commande $commande) => [
                     'id' => $commande->id,
-                    'client' => $commande->client?->name ?? 'Client supprimé',
+                    'client' => $commande->client?->name ?? Libelle::libelle('client_supprime'),
                     'prestataire' => $commande->prestataire?->prestataireProfile?->nom_salon
                         ?? $commande->prestataire?->name
-                        ?? 'Prestataire supprimé',
+                        ?? Libelle::libelle('prestataire_supprime'),
                     'service' => $commande->nom_service,
                     'date' => Libelle::dateHeure($commande->date_rendez_vous),
-                    'lieu' => $commande->lieu_prestation === 'domicile' ? 'Domicile' : 'Salon',
+                    'lieu' => $commande->lieu_prestation === 'domicile' ? Libelle::libelle('domicile') : Libelle::libelle('salon'),
                     'montant' => CurrencyFormatter::format($commande->montant_total),
                     'statut' => $commande->statut,
                     'statut_libelle' => Libelle::statutCommande($commande->statut),

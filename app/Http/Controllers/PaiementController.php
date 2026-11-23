@@ -51,11 +51,11 @@ class PaiementController extends Controller
         // Les statistiques portent sur l'ensemble des paiements du
         // professionnel, pas sur la seule page affichee.
         $stats = [
-            ['label' => 'Revenus encaissés', 'value' => CurrencyFormatter::format(
+            ['label' => Libelle::libelle('revenus_encaisse'), 'value' => CurrencyFormatter::format(
                 (clone $base)->whereIn('statut', Paiement::STATUTS_PAYES)->sum('montant_net')
             )],
-            ['label' => 'Paiements', 'value' => (string) (clone $base)->count()],
-            ['label' => 'Commission plateforme', 'value' => CurrencyFormatter::format(
+            ['label' => Libelle::libelle('paiements'), 'value' => (string) (clone $base)->count()],
+            ['label' => Libelle::libelle('commission_plateforme'), 'value' => CurrencyFormatter::format(
                 (clone $base)->sum('commission')
             )],
         ];

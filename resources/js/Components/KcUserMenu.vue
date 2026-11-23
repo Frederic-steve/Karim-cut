@@ -4,6 +4,7 @@ import { Link } from '@inertiajs/vue3';
 import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue';
 import { ChevronDown, LayoutDashboard, LogOut, UserRound } from 'lucide-vue-next';
 import { roleBadge, roleHomeRoute } from '@/utils/role';
+import { t } from '@/utils/i18n';
 
 /**
  * Menu profil (coin supérieur droit).
@@ -84,14 +85,14 @@ onBeforeUnmount(() => {
         <button
             ref="trigger"
             type="button"
-            class="flex items-center gap-2 rounded-full border border-kc-border bg-kc-surface py-1 pl-1 pr-2 transition hover:border-kc-border-strong hover:bg-kc-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+            class="flex items-center gap-2 rounded-full border border-kc-border bg-kc-surface py-1 pl-1 pr-2 transition hover:border-kc-border-strong hover:bg-kc-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
             :aria-expanded="open"
             aria-haspopup="true"
-            :aria-label="`Menu du profil de ${user?.name ?? 'utilisateur'}`"
+            :aria-label="t('user_menu.aria_label', { name: user?.name ?? 'utilisateur' })"
             @click="toggle"
         >
             <span
-                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 via-rose-400 to-fuchsia-500 text-xs font-black text-white"
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-kc-accent text-xs font-black text-kc-accent-contrast"
                 aria-hidden="true"
             >
                 {{ initial }}
@@ -122,7 +123,7 @@ onBeforeUnmount(() => {
             >
                 <div class="flex items-start gap-3 border-b border-kc-border bg-kc-surface-2 px-4 py-4">
                     <span
-                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 via-rose-400 to-fuchsia-500 text-sm font-black text-white"
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-kc-accent text-sm font-black text-kc-accent-contrast"
                         aria-hidden="true"
                     >
                         {{ initial }}
@@ -140,30 +141,30 @@ onBeforeUnmount(() => {
                 <div class="p-2">
                     <Link
                         :href="path(homeRoute)"
-                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-kc-text-body transition hover:bg-kc-surface-2 hover:text-kc-text focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-kc-text-body transition hover:bg-kc-surface-2 hover:text-kc-text focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
                         @click="close"
                     >
                         <LayoutDashboard class="h-4 w-4 shrink-0 text-kc-text-faint" aria-hidden="true" />
-                        Mon espace
+                        {{ t('user_menu.my_space') }}
                     </Link>
 
                     <Link
                         :href="path('profile.edit')"
-                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-kc-text-body transition hover:bg-kc-surface-2 hover:text-kc-text focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-kc-text-body transition hover:bg-kc-surface-2 hover:text-kc-text focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
                         @click="close"
                     >
                         <UserRound class="h-4 w-4 shrink-0 text-kc-text-faint" aria-hidden="true" />
-                        Mon profil
+                        {{ t('user_menu.my_profile') }}
                     </Link>
 
                     <Link
                         :href="path('logout')"
                         method="post"
                         as="button"
-                        class="mt-1 flex w-full items-center gap-3 rounded-lg border-t border-kc-border-soft px-3 py-2.5 text-left text-sm font-medium text-kc-accent transition hover:bg-kc-accent-soft focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                        class="mt-1 flex w-full items-center gap-3 rounded-lg border-t border-kc-border-soft px-3 py-2.5 text-left text-sm font-medium text-kc-accent transition hover:bg-kc-accent-soft focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
                     >
                         <LogOut class="h-4 w-4 shrink-0" aria-hidden="true" />
-                        Déconnexion
+                        {{ t('user_menu.logout') }}
                     </Link>
                 </div>
             </div>

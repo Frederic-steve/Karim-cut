@@ -18,14 +18,14 @@ const variantClasses = {
     info: 'border-kc-border bg-kc-surface-2 text-kc-text-strong',
     success: 'border-kc-success-border bg-kc-success-soft text-kc-success-strong',
     warning: 'border-kc-warning-border bg-kc-warning-soft text-kc-warning-strong',
-    error: 'border-kc-accent-border bg-kc-accent-soft text-kc-accent-strong',
+    error: 'border-kc-danger-border bg-kc-danger-soft text-kc-danger-strong',
 };
 
 const iconClasses = {
     info: 'text-kc-text-subtle',
     success: 'text-kc-success',
     warning: 'text-kc-warning',
-    error: 'text-kc-accent',
+    error: 'text-kc-danger',
 };
 
 const iconComponent = computed(() => {

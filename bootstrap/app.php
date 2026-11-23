@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\VerifierEnvoiMultipart;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -51,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(VerifierEnvoiMultipart::class);
 
         $middleware->web(append: [
+            SetLocale::class,
             HandleInertiaRequests::class,
             EnsureAccountIsActive::class,
             SecurityHeaders::class,

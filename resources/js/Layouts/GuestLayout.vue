@@ -1,7 +1,9 @@
 <script setup>
+import KcLanguageSelector from '@/Components/KcLanguageSelector.vue';
 import KcLogo from '@/Components/KcLogo.vue';
 import KcThemeToggle from '@/Components/KcThemeToggle.vue';
 import KcToaster from '@/Components/KcToaster.vue';
+import { t } from '@/utils/i18n';
 </script>
 
 <template>
@@ -15,19 +17,21 @@ import KcToaster from '@/Components/KcToaster.vue';
                 <div class="absolute inset-0 bg-gradient-to-t from-[#201916] via-[#201916]/65 to-[#201916]/20"></div>
 
                 <div class="relative z-10 flex w-full flex-col justify-between px-7 py-7 sm:px-10 sm:py-9 lg:px-14 lg:py-12">
-                    <KcLogo href="/" inverted size="lg" subtitle="Barbier · coiffure · beauté" />
+                    <KcLogo href="/" inverted size="lg" :subtitle="t('guest.tagline')" />
 
                     <div class="auth-reveal max-w-xl pb-2 lg:pb-8">
-                        <p class="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-rose-200">L’expérience KARIM CUT</p>
+                        <p class="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-amber-200">
+                            {{ t('guest.eyebrow') }}
+                        </p>
                         <h1 class="max-w-lg text-3xl font-black leading-tight text-white sm:text-4xl lg:text-5xl">
-                            Votre style. Vos pros. Votre moment.
+                            {{ t('guest.headline') }}
                         </h1>
                         <p class="mt-5 max-w-md text-sm leading-6 text-stone-200 sm:text-base sm:leading-7">
-                            Découvrez les salons, barbiers et professionnels de beauté, puis réservez votre prochain rendez-vous en toute simplicité.
+                            {{ t('guest.description') }}
                         </p>
                         <div class="mt-8 flex items-center gap-3 border-t border-white/20 pt-5 text-xs font-medium text-stone-200 sm:text-sm">
-                            <span class="h-2 w-2 rounded-full bg-gradient-to-r from-rose-300 to-amber-300"></span>
-                            <span>Le meilleur de la beauté, à portée de rendez-vous</span>
+                            <span class="h-2 w-2 rounded-full bg-gradient-to-r from-amber-300 to-amber-500"></span>
+                            <span>{{ t('guest.badge') }}</span>
                         </div>
                     </div>
 
@@ -36,7 +40,8 @@ import KcToaster from '@/Components/KcToaster.vue';
             </aside>
 
             <main class="relative flex min-h-[calc(100vh-340px)] items-center justify-center px-6 py-12 sm:px-10 lg:min-h-screen lg:px-14 lg:py-16">
-                <div class="absolute right-5 top-5">
+                <div class="absolute right-5 top-5 flex items-center gap-2">
+                    <KcLanguageSelector />
                     <KcThemeToggle />
                 </div>
 

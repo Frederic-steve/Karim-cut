@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Abonnement;
 use App\Support\CurrencyFormatter;
+use App\Support\Libelle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -107,11 +108,11 @@ class AbonnementController extends Controller
             'nom' => config("abonnements.plans.{$abonnement->offre}.nom", $abonnement->offre),
             'montant' => CurrencyFormatter::format($abonnement->montant),
             'statut' => $abonnement->statut,
-            'statut_label' => $isExpired ? 'Expiré' : match ($abonnement->statut) {
-                Abonnement::STATUT_ACTIF => 'Actif',
-                Abonnement::STATUT_EN_ATTENTE => 'En attente de validation',
-                Abonnement::STATUT_REFUSE => 'Refusé',
-                Abonnement::STATUT_EXPIRE => 'Expiré',
+            'statut_label' => $isExpired ? Libelle::libelle('expire') : match ($abonnement->statut) {
+                Abonnement::STATUT_ACTIF => Libelle::statutAbonnement(Abonnement::STATUT_ACTIF),
+                Abonnement::STATUT_EN_ATTENTE => Libelle::statutAbonnement(Abonnement::STATUT_EN_ATTENTE),
+                Abonnement::STATUT_REFUSE => Libelle::statutAbonnement(Abonnement::STATUT_REFUSE),
+                Abonnement::STATUT_EXPIRE => Libelle::statutAbonnement(Abonnement::STATUT_EXPIRE),
                 default => $abonnement->statut,
             },
             'reference' => $abonnement->reference_paiement,

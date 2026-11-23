@@ -101,7 +101,7 @@ function saveSchedule() {
                                         type="time"
                                         required
                                         :aria-label="`Ouverture ${day.jour}`"
-                                        class="rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
+                                        class="rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10"
                                     />
                                     <span class="text-sm text-kc-text-subtle">à</span>
                                     <label :for="`fermeture-${day.numero}`" class="sr-only">Fermeture {{ day.jour }}</label>
@@ -111,7 +111,7 @@ function saveSchedule() {
                                         type="time"
                                         required
                                         :aria-label="`Fermeture ${day.jour}`"
-                                        class="rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
+                                        class="rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10"
                                     />
                                     <p
                                         v-if="form.errors[`horaires.${index}.heure_debut`] || form.errors[`horaires.${index}.heure_fin`]"
@@ -129,7 +129,7 @@ function saveSchedule() {
                         </div>
                     </KcCard>
 
-                    <p v-if="form.errors.horaires" class="mt-3 text-sm text-kc-accent">{{ form.errors.horaires }}</p>
+                    <p v-if="form.errors.horaires" class="mt-3 text-sm text-kc-danger">{{ form.errors.horaires }}</p>
 
                     <div class="mt-6 flex justify-end">
                         <KcButton type="submit" variant="primary" size="lg" :loading="form.processing" :disabled="form.processing">

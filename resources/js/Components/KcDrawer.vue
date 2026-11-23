@@ -1,6 +1,7 @@
 <script setup>
 import { X } from 'lucide-vue-next';
 import { onBeforeUnmount, watch } from 'vue';
+import { t } from '@/utils/i18n';
 
 /**
  * Panneau lateral (drawer).
@@ -98,7 +99,7 @@ onBeforeUnmount(() => {
                         <button
                             type="button"
                             class="rounded-lg p-2 text-kc-text-subtle transition hover:bg-kc-surface-3 hover:text-kc-text"
-                            aria-label="Fermer le menu"
+                            :aria-label="t('drawer.close')"
                             @click="close"
                         >
                             <X class="h-5 w-5" aria-hidden="true" />

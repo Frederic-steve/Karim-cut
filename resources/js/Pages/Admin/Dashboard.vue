@@ -12,6 +12,8 @@ import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcRating from '@/Components/KcRating.vue';
 import KcStat from '@/Components/KcStat.vue';
 import { noteNumerique } from '@/utils/note';
+import { t } from '@/utils/i18n';
+import { statutLabel, statutVariant } from '@/utils/statut';
 
 const props = defineProps({
     stats: Array,
@@ -19,18 +21,18 @@ const props = defineProps({
     recentOrders: Array,
 });
 
-const STATUT_VARIANTS = {
-    'validé': 'emerald',
-    'validée': 'emerald',
-    'en attente': 'amber',
-    'confirmée': 'rose',
-    'terminée': 'emerald',
-    'annulée': 'stone',
-    'refusé': 'rose',
-};
+/**
+ * Libelles de statistiques produits par le serveur.
+ *
+ * Les controleurs historiques renvoient des libelles en francais : ils sont
+ * traduits via le dictionnaire, la cle restant le libelle d'origine.
+ */
+function libelle(valeur) {
+    const cle = `pages.admin.libelles.${valeur}`;
 
-function statutVariant(statut) {
-    return STATUT_VARIANTS[String(statut ?? '').trim().toLowerCase()] ?? 'neutral';
+    const traduit = t(cle);
+
+    return traduit === cle ? valeur : traduit;
 }
 
 /**
@@ -63,48 +65,34 @@ function montantLabel(montant) {
 
 /**
  * Icone d'illustration associee a une statistique (decorative).
+ *
+ * L'ordre des statistiques est celui renvoye par le controleur.
  */
-function statIcon(label) {
-    const texte = String(label ?? '').toLowerCase();
+const STAT_ICONS = [Store, Users, CalendarClock, Banknote, CalendarClock, UserCog];
 
-    if (texte.includes('client')) {
-        return Users;
-    }
-
-    if (texte.includes('chiffre') || texte.includes('encaissé')) {
-        return Banknote;
-    }
-
-    if (texte.includes('fiche') || texte.includes('valider')) {
-        return UserCog;
-    }
-
-    if (texte.includes('réservation')) {
-        return CalendarClock;
-    }
-
-    return Store;
+function statIcon(index) {
+    return STAT_ICONS[index] ?? Store;
 }
 </script>
 
 <template>
-    <Head title="Espace administration" />
+    <Head :title="t('pages.admin.dashboard.page_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace administration"
-                title="Tableau de bord"
-                subtitle="Pilotez l'activité KARIM CUT : prestataires, commandes et chiffre d'affaires mensuel."
+                :eyebrow="t('pages.admin.eyebrow')"
+                :title="t('pages.admin.dashboard.title')"
+                :subtitle="t('pages.admin.dashboard.subtitle')"
             >
                 <template #actions>
                     <KcButton variant="outline" :href="route('admin.prestataires')">
                         <Store class="h-4 w-4" aria-hidden="true" />
-                        Prestataires
+                        {{ t('pages.admin.dashboard.action_prestataires') }}
                     </KcButton>
                     <KcButton variant="primary" :href="route('admin.commandes')">
                         <CalendarClock class="h-4 w-4" aria-hidden="true" />
-                        Commandes
+                        {{ t('pages.admin.dashboard.action_commandes') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -112,16 +100,16 @@ function statIcon(label) {
 
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <section class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-label="Indicateurs clés">
+                <section class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" :aria-label="t('pages.admin.dashboard.aria_stats')">
                     <KcStat
-                        v-for="item in props.stats"
+                        v-for="(item, index) in props.stats"
                         :key="item.label"
-                        :label="item.label"
+                        :label="libelle(item.label)"
                         :value="item.value"
                         tone="brand"
                     >
                         <template #icon>
-                            <component :is="statIcon(item.label)" class="h-4 w-4" aria-hidden="true" />
+                            <component :is="statIcon(index)" class="h-4 w-4" aria-hidden="true" />
                         </template>
                     </KcStat>
                 </section>
@@ -131,11 +119,15 @@ function statIcon(label) {
                         <template #header>
                             <div class="flex w-full flex-wrap items-center justify-between gap-3">
                                 <div>
-                                    <h2 class="text-lg font-black leading-tight text-kc-text">Prestataires à valider</h2>
-                                    <p class="mt-1 text-sm leading-6 text-kc-text-muted">Les profils en attente d'approbation</p>
+                                    <h2 class="text-lg font-black leading-tight text-kc-text">
+                                        {{ t('pages.admin.dashboard.validate_title') }}
+                                    </h2>
+                                    <p class="mt-1 text-sm leading-6 text-kc-text-muted">
+                                        {{ t('pages.admin.dashboard.validate_subtitle') }}
+                                    </p>
                                 </div>
                                 <KcButton :href="route('admin.prestataires')" variant="ghost" size="sm">
-                                    Voir tout
+                                    {{ t('pages.admin.dashboard.see_all') }}
                                 </KcButton>
                             </div>
                         </template>
@@ -152,7 +144,7 @@ function statIcon(label) {
                                     <div class="min-w-0">
                                         <p class="truncate text-sm font-bold text-kc-text">{{ prestataire.nom }}</p>
                                         <p class="mt-1 text-sm leading-6 text-kc-text-subtle">
-                                            {{ prestataire.ville }} • {{ prestataire.type }}
+                                            {{ prestataire.ville }} • {{ libelle(prestataire.type) }}
                                         </p>
                                     </div>
                                 </div>
@@ -163,12 +155,14 @@ function statIcon(label) {
                                         :note="noteNumerique(prestataire.note)"
                                         :count="prestataire.nombre_avis"
                                         size="sm"
-                                        label="Note"
+                                        :label="t('rating.label')"
                                     />
-                                    <p v-else class="text-xs text-kc-text-subtle">Aucun avis</p>
+                                    <p v-else class="text-xs text-kc-text-subtle">
+                                        {{ t('pages.admin.dashboard.no_review') }}
+                                    </p>
 
-                                    <KcBadge :variant="statutVariant(prestataire.statut)" dot>
-                                        {{ prestataire.statut }}
+                                    <KcBadge :variant="statutVariant(prestataire.statut_brut, 'validation')" dot>
+                                        {{ statutLabel(prestataire.statut_brut, 'validation') }}
                                     </KcBadge>
                                 </div>
                             </article>
@@ -176,8 +170,8 @@ function statIcon(label) {
 
                         <KcEmptyState
                             v-else
-                            title="Aucun prestataire à valider"
-                            description="Tous les profils professionnels ont déjà été examinés."
+                            :title="t('pages.admin.dashboard.empty_validate_title')"
+                            :description="t('pages.admin.dashboard.empty_validate_description')"
                         >
                             <template #icon>
                                 <Store class="h-4 w-4" aria-hidden="true" />
@@ -189,11 +183,15 @@ function statIcon(label) {
                         <template #header>
                             <div class="flex w-full flex-wrap items-center justify-between gap-3">
                                 <div>
-                                    <h2 class="text-lg font-black leading-tight text-kc-text">Réservations récentes</h2>
-                                    <p class="mt-1 text-sm leading-6 text-kc-text-muted">Les dernières commandes enregistrées</p>
+                                    <h2 class="text-lg font-black leading-tight text-kc-text">
+                                        {{ t('pages.admin.dashboard.recent_title') }}
+                                    </h2>
+                                    <p class="mt-1 text-sm leading-6 text-kc-text-muted">
+                                        {{ t('pages.admin.dashboard.recent_subtitle') }}
+                                    </p>
                                 </div>
                                 <KcButton :href="route('admin.commandes')" variant="ghost" size="sm">
-                                    Tout voir
+                                    {{ t('pages.admin.dashboard.see_everything') }}
                                 </KcButton>
                             </div>
                         </template>
@@ -206,8 +204,8 @@ function statIcon(label) {
                             >
                                 <div class="flex flex-wrap items-center justify-between gap-3">
                                     <p class="text-sm font-bold text-kc-text">{{ order.client }}</p>
-                                    <KcBadge :variant="statutVariant(order.statut)" dot>
-                                        {{ order.statut }}
+                                    <KcBadge :variant="statutVariant(order.statut_brut, 'commande')" dot>
+                                        {{ statutLabel(order.statut_brut, 'commande') }}
                                     </KcBadge>
                                 </div>
 
@@ -222,8 +220,8 @@ function statIcon(label) {
 
                         <KcEmptyState
                             v-else
-                            title="Aucune réservation récente"
-                            description="Les nouvelles commandes clients apparaîtront ici automatiquement."
+                            :title="t('pages.admin.dashboard.empty_recent_title')"
+                            :description="t('pages.admin.dashboard.empty_recent_description')"
                         >
                             <template #icon>
                                 <CalendarClock class="h-4 w-4" aria-hidden="true" />

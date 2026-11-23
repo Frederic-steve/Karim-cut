@@ -34,7 +34,7 @@ const form = useForm({
 const visiblePhotos = computed(() => (props.profile.photos ?? []).filter((photo) => !form.supprimer_photos.includes(photo.path)));
 const galleryRemaining = computed(() => Math.max(0, 8 - visiblePhotos.value.length - form.photos.length));
 
-const fieldClass = 'w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10';
+const fieldClass = 'w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10';
 
 const coverPreviewUrl = ref(null);
 
@@ -267,7 +267,7 @@ function saveProfile() {
                                         label="J’accepte les rendez-vous à domicile"
                                     />
                                 </div>
-                                <p v-if="form.errors.accepte_domicile" class="mt-2 text-sm text-kc-accent">
+                                <p v-if="form.errors.accepte_domicile" class="mt-2 text-sm text-kc-danger">
                                     {{ form.errors.accepte_domicile }}
                                 </p>
                             </div>
@@ -436,7 +436,7 @@ function saveProfile() {
                                     </button>
                                 </div>
 
-                                <p v-if="form.errors.supprimer_photos" class="mt-3 text-sm text-kc-accent">
+                                <p v-if="form.errors.supprimer_photos" class="mt-3 text-sm text-kc-danger">
                                     {{ form.errors.supprimer_photos }}
                                 </p>
 

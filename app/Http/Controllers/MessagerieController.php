@@ -6,6 +6,7 @@ use App\Models\Commande;
 use App\Models\Message;
 use App\Models\User;
 use App\Notifications\NewMessageNotification;
+use App\Support\Libelle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -88,7 +89,7 @@ class MessagerieController extends Controller
             'messages' => $commande->messages()->with('auteur:id,name')->oldest()->get()->map(fn (Message $message) => [
                 'id' => $message->id,
                 'auteur_id' => $message->user_id,
-                'auteur' => $message->auteur?->name ?? 'Compte supprimé',
+                'auteur' => $message->auteur?->name ?? Libelle::libelle('compte_supprime'),
                 'contenu' => $message->contenu,
                 'date' => $message->created_at?->format('d/m/Y H:i'),
                 'lu' => $message->lu_le !== null,

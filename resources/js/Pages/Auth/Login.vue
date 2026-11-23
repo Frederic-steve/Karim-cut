@@ -7,6 +7,7 @@ import KcInput from '@/Components/KcInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowRight, LockKeyhole, Mail, ShieldCheck } from 'lucide-vue-next';
 import { onMounted } from 'vue';
+import { t } from '@/utils/i18n';
 
 defineProps({
     canResetPassword: {
@@ -36,22 +37,22 @@ onMounted(() => {
 
 <template>
     <GuestLayout>
-        <Head title="Connexion" />
+        <Head :title="t('pages.auth.login.page_title')" />
 
         <div class="auth-reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">Votre espace KARIM CUT</p>
-            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">Heureux de vous revoir.</h2>
-            <p class="mt-3 text-sm leading-6 text-kc-text-muted">Connectez-vous pour retrouver vos rendez-vous, vos professionnels favoris et vos prestations.</p>
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">{{ t('pages.auth.login.eyebrow') }}</p>
+            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">{{ t('pages.auth.login.title') }}</h2>
+            <p class="mt-3 text-sm leading-6 text-kc-text-muted">{{ t('pages.auth.login.subtitle') }}</p>
         </div>
 
-        <KcAlert v-if="status" variant="success" title="C'est fait" class="mt-6">
+        <KcAlert v-if="status" variant="success" :title="t('pages.auth.login.success_title')" class="mt-6">
             {{ status }}
         </KcAlert>
 
         <KcAlert
             v-if="Object.keys(form.errors).length"
             variant="error"
-            title="Connexion impossible"
+            :title="t('pages.auth.login.error_title')"
             class="mt-6"
         >
             <ul class="list-disc space-y-1 pl-4">
@@ -65,8 +66,8 @@ onMounted(() => {
                 v-model="form.email"
                 type="email"
                 name="email"
-                label="Adresse e-mail"
-                placeholder="vous@exemple.com"
+                :label="t('pages.auth.login.email_label')"
+                :placeholder="t('pages.auth.login.email_placeholder')"
                 autocomplete="username"
                 required
                 :error="form.errors.email"
@@ -82,7 +83,7 @@ onMounted(() => {
                     v-model="form.password"
                     type="password"
                     name="password"
-                    label="Mot de passe"
+                    :label="t('pages.auth.login.password_label')"
                     autocomplete="current-password"
                     required
                     :error="form.errors.password"
@@ -95,32 +96,32 @@ onMounted(() => {
                 <div v-if="canResetPassword" class="mt-2 flex justify-end">
                     <Link
                         :href="route('password.request')"
-                        class="text-xs font-bold uppercase tracking-[0.12em] text-kc-accent underline decoration-rose-200 underline-offset-4 transition hover:text-kc-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                        class="text-xs font-bold uppercase tracking-[0.12em] text-kc-accent underline decoration-kc-accent-border underline-offset-4 transition hover:text-kc-text focus:outline-none focus-visible:ring-2 focus-visible:ring-kc-focus"
                     >
-                        Mot de passe oublié ?
+                        {{ t('pages.auth.login.forgot_password') }}
                     </Link>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
-                <KcCheckbox id="remember" v-model="form.remember" name="remember" label="Rester connecté" />
+                <KcCheckbox id="remember" v-model="form.remember" name="remember" :label="t('pages.auth.login.remember')" />
 
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                     <ShieldCheck class="h-4 w-4 text-kc-success" aria-hidden="true" />
-                    Accès sécurisé
+                    {{ t('pages.auth.login.secure_access') }}
                 </span>
             </div>
 
             <KcButton type="submit" variant="primary" size="lg" class="w-full" :loading="form.processing">
-                {{ form.processing ? 'Connexion en cours…' : 'Se connecter' }}
+                {{ form.processing ? t('pages.auth.login.submitting') : t('pages.auth.login.submit') }}
                 <ArrowRight class="h-4 w-4" aria-hidden="true" />
             </KcButton>
         </form>
 
         <p class="mt-8 text-center text-sm text-kc-text-muted">
-            Pas encore de compte ?
-            <Link :href="route('register')" class="ml-1 font-bold text-kc-accent underline decoration-rose-200 underline-offset-4 transition hover:text-kc-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
-                Créer un compte
+            {{ t('pages.auth.login.no_account') }}
+            <Link :href="route('register')" class="ml-1 font-bold text-kc-accent underline decoration-kc-accent-border underline-offset-4 transition hover:text-kc-text focus:outline-none focus-visible:ring-2 focus-visible:ring-kc-focus">
+                {{ t('pages.auth.login.create_account') }}
             </Link>
         </p>
     </GuestLayout>

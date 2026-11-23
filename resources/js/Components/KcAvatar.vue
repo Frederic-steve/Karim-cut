@@ -48,7 +48,7 @@ const initials = computed(() => {
 
 <template>
     <span
-        class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-amber-400 via-rose-400 to-kc-plum font-black text-white shadow-sm"
+        class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-amber-300 to-kc-accent font-black text-kc-accent-contrast shadow-sm"
         :class="sizeClasses[size] ?? sizeClasses.md"
     >
         <img

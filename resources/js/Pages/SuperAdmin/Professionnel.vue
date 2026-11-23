@@ -14,7 +14,7 @@ import {
     Users,
     X,
 } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcAvatar from '@/Components/KcAvatar.vue';
 import KcBadge from '@/Components/KcBadge.vue';
@@ -25,6 +25,8 @@ import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcStat from '@/Components/KcStat.vue';
 import KcTable from '@/Components/KcTable.vue';
 import { pushToast } from '@/utils/toaster';
+import { t, tc } from '@/utils/i18n';
+import { statutLabel, statutVariant, typeProfessionnelLabel } from '@/utils/statut';
 
 const props = defineProps({
     professionnel: Object,
@@ -41,6 +43,38 @@ const pendingRefusal = ref(false);
 
 const enAttente = props.professionnel?.statut === 'en_attente';
 
+/**
+ * Libelles produits par le serveur (lieu de prestation, points manquants).
+ *
+ * Les controleurs historiques renvoient un libelle en francais : il est
+ * traduit via le dictionnaire, la cle restant le libelle d'origine.
+ */
+function libelle(valeur) {
+    const cle = `pages.superadmin.libelles.${valeur}`;
+
+    const traduit = t(cle);
+
+    return traduit === cle ? valeur : traduit;
+}
+
+/** Libelle traduit du statut de validation de la fiche professionnelle. */
+const statutFiche = computed(() => statutLabel(props.professionnel?.statut, 'validation'));
+
+/** Sous-titre de la page : metier, ville et date d'inscription. */
+const sousTitre = computed(() => t('pages.superadmin.professionnel.subtitle', {
+    metier: typeProfessionnelLabel(props.professionnel?.metier_brut),
+    ville: props.professionnel?.ville ?? t('pages.superadmin.professionnel.city_unknown'),
+    registered: t('pages.superadmin.professionnel.registered_on', {
+        date: props.professionnel?.inscrit ?? '—',
+    }),
+}));
+
+/** Nombre d'avis et note moyenne de la fiche. */
+const resumeAvis = computed(() => t('pages.superadmin.professionnel.reviews_summary', {
+    count: props.activite?.nombre_avis ?? 0,
+    note: props.activite?.note_moyenne ?? '—',
+}));
+
 function reviewer(statut_validation) {
     busy.value = true;
 
@@ -53,7 +87,7 @@ function reviewer(statut_validation) {
                 pendingRefusal.value = false;
             },
             onError: () => {
-                pushToast('error', "La mise à jour du profil professionnel a échoué. Réessayez dans un instant.");
+                pushToast('error', t('pages.superadmin.professionnel.error_update'));
             },
             onFinish: () => {
                 busy.value = false;
@@ -80,19 +114,19 @@ function confirmRefusal() {
 </script>
 
 <template>
-    <Head title="Fiche du professionnel" />
+    <Head :title="t('pages.superadmin.professionnel.page_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace super administration"
-                :title="props.professionnel?.nom ?? 'Professionnel'"
-                :subtitle="`${props.professionnel?.metier ?? ''} · ${props.professionnel?.ville ?? 'Ville non renseignée'} · inscrit le ${props.professionnel?.inscrit ?? '—'}`"
+                :eyebrow="t('pages.superadmin.eyebrow')"
+                :title="props.professionnel?.nom ?? t('pages.superadmin.professionnel.title_fallback')"
+                :subtitle="sousTitre"
             >
                 <template #actions>
                     <KcButton variant="outline" :href="route('super-admin.professionnels.index')">
                         <ArrowLeft class="h-4 w-4" aria-hidden="true" />
-                        Tous les professionnels
+                        {{ t('pages.superadmin.professionnel.action_all') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -105,10 +139,10 @@ function confirmRefusal() {
                 <KcAlert
                     v-if="enAttente"
                     variant="warning"
-                    title="Profil en attente de validation"
+                    :title="t('pages.superadmin.professionnel.pending_alert_title')"
                 >
                     <p>
-                        Vérifiez les informations ci-dessous (identité, contact, localisation, prestations) avant d'approuver le profil.
+                        {{ t('pages.superadmin.professionnel.pending_alert_text') }}
                     </p>
 
                     <div class="mt-4 flex flex-wrap items-center gap-3">
@@ -120,7 +154,7 @@ function confirmRefusal() {
                             @click="valider"
                         >
                             <Check class="h-4 w-4" aria-hidden="true" />
-                            Valider le profil
+                            {{ t('pages.superadmin.professionnel.action_validate') }}
                         </KcButton>
 
                         <KcButton
@@ -130,7 +164,7 @@ function confirmRefusal() {
                             @click="requestRefusal"
                         >
                             <X class="h-4 w-4" aria-hidden="true" />
-                            Refuser le profil
+                            {{ t('pages.superadmin.professionnel.action_refuse') }}
                         </KcButton>
                     </div>
                 </KcAlert>
@@ -138,14 +172,14 @@ function confirmRefusal() {
                 <KcAlert
                     v-else
                     :variant="props.professionnel?.statut === 'valide' ? 'success' : 'error'"
-                    :title="`Profil ${props.professionnel?.statut_libelle?.toLowerCase() ?? ''}`"
+                    :title="t('pages.superadmin.professionnel.profile_status', { status: statutFiche })"
                 >
                     <p>
                         <template v-if="props.professionnel?.statut === 'valide'">
-                            Ce profil est visible par les clients. Une nouvelle validation n'est plus possible : la fiche reste consultable.
+                            {{ t('pages.superadmin.professionnel.validated_alert_text') }}
                         </template>
                         <template v-else>
-                            Ce profil a été refusé : il n'est pas visible par les clients et ne peut plus être validé.
+                            {{ t('pages.superadmin.professionnel.refused_alert_text') }}
                         </template>
                     </p>
                 </KcAlert>
@@ -153,10 +187,12 @@ function confirmRefusal() {
                 <KcAlert
                     v-if="pendingRefusal"
                     variant="error"
-                    title="Confirmer le refus ?"
+                    :title="t('pages.superadmin.professionnel.refusal_confirm_title')"
                 >
                     <p>
-                        Le profil de {{ props.professionnel?.nom }} sera refusé et ne pourra plus être validé. Cette action est irréversible.
+                        {{ t('pages.superadmin.professionnel.refusal_confirm_text', {
+                            name: props.professionnel?.nom,
+                        }) }}
                     </p>
 
                     <div class="mt-3 flex flex-wrap items-center gap-3">
@@ -167,7 +203,7 @@ function confirmRefusal() {
                             :disabled="busy"
                             @click="confirmRefusal"
                         >
-                            Confirmer le refus ?
+                            {{ t('pages.superadmin.professionnel.action_confirm_refusal') }}
                         </KcButton>
                         <KcButton
                             variant="outline"
@@ -175,7 +211,7 @@ function confirmRefusal() {
                             :disabled="busy"
                             @click="cancelRefusal"
                         >
-                            Annuler
+                            {{ t('common.cancel') }}
                         </KcButton>
                     </div>
                 </KcAlert>
@@ -184,46 +220,55 @@ function confirmRefusal() {
                     <!-- Colonne principale : le dossier complet -->
                     <div class="min-w-0 space-y-8">
 
-                        <KcCard title="Identité du compte" subtitle="Informations du compte de connexion.">
+                        <KcCard
+                            :title="t('pages.superadmin.professionnel.identity_title')"
+                            :subtitle="t('pages.superadmin.professionnel.identity_subtitle')"
+                        >
                             <div class="flex flex-wrap items-center gap-5">
                                 <KcAvatar :name="props.professionnel?.nom" :src="props.professionnel?.photo_vitrine" size="xl" />
 
                                 <dl class="grid flex-1 gap-x-8 gap-y-4 sm:grid-cols-2">
                                     <div>
-                                        <dt class="kc-label">Nom du salon</dt>
+                                        <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_salon_name') }}</dt>
                                         <dd class="mt-1 text-sm font-bold text-kc-text">{{ props.professionnel?.nom_salon ?? '—' }}</dd>
                                     </div>
                                     <div>
-                                        <dt class="kc-label">Métier</dt>
-                                        <dd class="mt-1 text-sm font-bold text-kc-text">{{ props.professionnel?.metier }}</dd>
+                                        <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_job') }}</dt>
+                                        <dd class="mt-1 text-sm font-bold text-kc-text">
+                                            {{ typeProfessionnelLabel(props.professionnel?.metier_brut) }}
+                                        </dd>
                                     </div>
                                     <div>
-                                        <dt class="kc-label">E-mail</dt>
+                                        <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_email') }}</dt>
                                         <dd class="mt-1 flex items-center gap-2 text-sm text-kc-text-body">
                                             <Mail class="h-4 w-4 shrink-0 text-kc-text-faint" aria-hidden="true" />
                                             <span class="break-all">{{ props.professionnel?.email }}</span>
                                         </dd>
                                     </div>
                                     <div>
-                                        <dt class="kc-label">Téléphone</dt>
+                                        <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_phone') }}</dt>
                                         <dd class="mt-1 flex items-center gap-2 text-sm text-kc-text-body">
                                             <Phone class="h-4 w-4 shrink-0 text-kc-text-faint" aria-hidden="true" />
                                             {{ props.professionnel?.telephone ?? '—' }}
                                         </dd>
                                     </div>
                                     <div>
-                                        <dt class="kc-label">E-mail vérifié</dt>
+                                        <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_email_verified') }}</dt>
                                         <dd class="mt-1">
                                             <KcBadge :variant="props.professionnel?.email_verifie ? 'emerald' : 'amber'" dot>
-                                                {{ props.professionnel?.email_verifie ? 'Vérifié' : 'Non vérifié' }}
+                                                {{ props.professionnel?.email_verifie
+                                                    ? t('pages.superadmin.professionnel.email_verified')
+                                                    : t('pages.superadmin.professionnel.email_not_verified') }}
                                             </KcBadge>
                                         </dd>
                                     </div>
                                     <div>
-                                        <dt class="kc-label">Compte</dt>
+                                        <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_account') }}</dt>
                                         <dd class="mt-1">
                                             <KcBadge :variant="props.professionnel?.actif ? 'emerald' : 'rose'" dot>
-                                                {{ props.professionnel?.actif ? 'Actif' : 'Suspendu' }}
+                                                {{ props.professionnel?.actif
+                                                    ? t('pages.superadmin.professionnel.account_active')
+                                                    : t('pages.superadmin.professionnel.account_suspended') }}
                                             </KcBadge>
                                         </dd>
                                     </div>
@@ -231,34 +276,39 @@ function confirmRefusal() {
                             </div>
                         </KcCard>
 
-                        <KcCard title="Localisation du salon" subtitle="Où le professionnel reçoit ses clients.">
+                        <KcCard
+                            :title="t('pages.superadmin.professionnel.location_title')"
+                            :subtitle="t('pages.superadmin.professionnel.location_subtitle')"
+                        >
                             <dl class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                                 <div>
-                                    <dt class="kc-label">Ville</dt>
+                                    <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_city') }}</dt>
                                     <dd class="mt-1 text-sm text-kc-text">{{ props.professionnel?.ville ?? '—' }}</dd>
                                 </div>
                                 <div>
-                                    <dt class="kc-label">Quartier</dt>
+                                    <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_district') }}</dt>
                                     <dd class="mt-1 text-sm text-kc-text">{{ props.professionnel?.quartier ?? '—' }}</dd>
                                 </div>
                                 <div>
-                                    <dt class="kc-label">Adresse du salon</dt>
+                                    <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_salon_address') }}</dt>
                                     <dd class="mt-1 text-sm text-kc-text">{{ props.professionnel?.adresse_salon ?? '—' }}</dd>
                                 </div>
                                 <div>
-                                    <dt class="kc-label">Téléphone du salon</dt>
+                                    <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_salon_phone') }}</dt>
                                     <dd class="mt-1 text-sm text-kc-text">{{ props.professionnel?.telephone_salon ?? '—' }}</dd>
                                 </div>
                                 <div>
-                                    <dt class="kc-label">Déplacements à domicile</dt>
+                                    <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_home_visits') }}</dt>
                                     <dd class="mt-1">
                                         <KcBadge :variant="props.professionnel?.accepte_domicile ? 'emerald' : 'stone'" dot>
-                                            {{ props.professionnel?.accepte_domicile ? 'Accepte' : 'Salon uniquement' }}
+                                            {{ props.professionnel?.accepte_domicile
+                                                ? t('pages.superadmin.professionnel.home_accepted')
+                                                : t('pages.superadmin.professionnel.home_salon_only') }}
                                         </KcBadge>
                                     </dd>
                                 </div>
                                 <div>
-                                    <dt class="kc-label">Adresse du compte</dt>
+                                    <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_account_address') }}</dt>
                                     <dd class="mt-1 flex items-start gap-2 text-sm text-kc-text">
                                         <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-kc-text-faint" aria-hidden="true" />
                                         {{ props.professionnel?.adresse ?? '—' }}
@@ -267,30 +317,36 @@ function confirmRefusal() {
                             </dl>
                         </KcCard>
 
-                        <KcCard title="Présentation" subtitle="Ce que les clients lisent sur la vitrine publique.">
+                        <KcCard
+                            :title="t('pages.superadmin.professionnel.presentation_title')"
+                            :subtitle="t('pages.superadmin.professionnel.presentation_subtitle')"
+                        >
                             <p class="whitespace-pre-line text-sm leading-7 text-kc-text-body">
-                                {{ props.professionnel?.bio ?? 'Aucune présentation renseignée.' }}
+                                {{ props.professionnel?.bio ?? t('pages.superadmin.professionnel.presentation_empty') }}
                             </p>
                         </KcCard>
 
                         <KcCard
                             v-if="props.professionnel?.photos?.length"
-                            title="Galerie du salon"
-                            subtitle="Photos publiées sur la vitrine."
+                            :title="t('pages.superadmin.professionnel.gallery_title')"
+                            :subtitle="t('pages.superadmin.professionnel.gallery_subtitle')"
                         >
                             <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
                                 <img
                                     v-for="(photo, index) in props.professionnel.photos"
                                     :key="index"
                                     :src="photo"
-                                    :alt="`Photo du salon ${index + 1}`"
+                                    :alt="t('pages.superadmin.professionnel.gallery_photo_alt', { index: index + 1 })"
                                     class="aspect-[4/3] w-full rounded-lg border border-kc-border object-cover"
                                     loading="lazy"
                                 />
                             </div>
                         </KcCard>
 
-                        <KcCard title="Prestations proposées" subtitle="Catalogue visible par les clients.">
+                        <KcCard
+                            :title="t('pages.superadmin.professionnel.services_title')"
+                            :subtitle="t('pages.superadmin.professionnel.services_subtitle')"
+                        >
                             <template v-if="props.services?.length">
                                 <ul class="space-y-4">
                                     <li
@@ -307,16 +363,18 @@ function confirmRefusal() {
                                         />
                                         <div
                                             v-else
-                                            class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-kc-surface-3 text-kc-text-faint"
+                                            class="flex h-16 w-16 items-center justify-center rounded-lg bg-kc-surface-3 text-kc-text-faint"
                                         >
                                             <Scissors class="h-6 w-6" aria-hidden="true" />
                                         </div>
 
                                         <div class="min-w-0 flex-1">
                                             <p class="text-sm font-bold text-kc-text">{{ service.nom }}</p>
-                                            <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ service.description ?? 'Aucune description.' }}</p>
+                                            <p class="mt-1 text-sm leading-6 text-kc-text-muted">
+                                                {{ service.description ?? t('pages.superadmin.professionnel.service_description_empty') }}
+                                            </p>
                                             <p class="mt-1 text-xs text-kc-text-subtle">
-                                                {{ service.type }} · {{ service.duree }} min
+                                                {{ libelle(service.type) }} · {{ service.duree }} min
                                             </p>
                                         </div>
 
@@ -327,8 +385,8 @@ function confirmRefusal() {
 
                             <KcEmptyState
                                 v-else
-                                title="Aucune prestation enregistrée"
-                                description="Ce professionnel n'a encore publié aucune prestation."
+                                :title="t('pages.superadmin.professionnel.services_empty_title')"
+                                :description="t('pages.superadmin.professionnel.services_empty_description')"
                             >
                                 <template #icon>
                                     <Scissors class="h-4 w-4" aria-hidden="true" />
@@ -336,7 +394,7 @@ function confirmRefusal() {
                             </KcEmptyState>
                         </KcCard>
 
-                        <KcCard title="Avis clients" :subtitle="`${props.activite?.nombre_avis ?? 0} avis — moyenne ${props.activite?.note_moyenne ?? '—'}`">
+                        <KcCard :title="t('pages.superadmin.professionnel.reviews_title')" :subtitle="resumeAvis">
                             <template v-if="props.avis?.length">
                                 <ul class="space-y-4">
                                     <li v-for="avis in props.avis" :key="avis.id" class="rounded-lg border border-kc-border p-4">
@@ -353,7 +411,9 @@ function confirmRefusal() {
                                                 :class="etoile <= avis.note ? 'fill-current' : 'text-kc-text-faint'"
                                                 aria-hidden="true"
                                             />
-                                            <span class="sr-only">{{ avis.note }} sur 5</span>
+                                            <span class="sr-only">
+                                                {{ t('pages.superadmin.professionnel.rating_out_of_five', { note: avis.note }) }}
+                                            </span>
                                         </p>
 
                                         <p class="mt-2 text-sm leading-6 text-kc-text-body">{{ avis.commentaire ?? '—' }}</p>
@@ -363,8 +423,8 @@ function confirmRefusal() {
 
                             <KcEmptyState
                                 v-else
-                                title="Aucun avis"
-                                description="Les avis laissés par les clients s'afficheront ici."
+                                :title="t('pages.superadmin.professionnel.reviews_empty_title')"
+                                :description="t('pages.superadmin.professionnel.reviews_empty_description')"
                             >
                                 <template #icon>
                                     <Star class="h-4 w-4" aria-hidden="true" />
@@ -372,16 +432,19 @@ function confirmRefusal() {
                             </KcEmptyState>
                         </KcCard>
 
-                        <KcCard title="Réservations récentes" subtitle="Dernières demandes reçues par le professionnel.">
+                        <KcCard
+                            :title="t('pages.superadmin.professionnel.bookings_title')"
+                            :subtitle="t('pages.superadmin.professionnel.bookings_subtitle')"
+                        >
                             <template v-if="props.commandes?.length">
-                                <KcTable caption="Réservations récentes" dense>
+                                <KcTable :caption="t('pages.superadmin.professionnel.bookings_caption')" dense>
                                     <template #head>
                                         <tr>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Client</th>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Date</th>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Montant</th>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
+                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnel.col_client') }}</th>
+                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnel.col_service') }}</th>
+                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('common.date') }}</th>
+                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('common.amount') }}</th>
+                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('common.status') }}</th>
                                         </tr>
                                     </template>
 
@@ -393,13 +456,13 @@ function confirmRefusal() {
                                         <td class="px-3 py-4 text-sm font-bold text-kc-text">{{ commande.client }}</td>
                                         <td class="px-3 py-4 text-sm text-kc-text-body">
                                             {{ commande.service }}
-                                            <span class="mt-1 block text-xs text-kc-text-subtle">{{ commande.lieu }}</span>
+                                            <span class="mt-1 block text-xs text-kc-text-subtle">{{ libelle(commande.lieu) }}</span>
                                         </td>
                                         <td class="px-3 py-4 text-sm text-kc-text-muted">{{ commande.date }}</td>
                                         <td class="px-3 py-4 text-sm font-bold text-kc-text">{{ commande.montant }}</td>
                                         <td class="px-3 py-4">
-                                            <KcBadge :variant="commande.statut_variant" dot>
-                                                {{ commande.statut_libelle }}
+                                            <KcBadge :variant="statutVariant(commande.statut, 'commande')" dot>
+                                                {{ statutLabel(commande.statut, 'commande') }}
                                             </KcBadge>
                                         </td>
                                     </tr>
@@ -408,8 +471,8 @@ function confirmRefusal() {
 
                             <KcEmptyState
                                 v-else
-                                title="Aucune réservation"
-                                description="Ce professionnel n'a pas encore reçu de demande de rendez-vous."
+                                :title="t('pages.superadmin.professionnel.bookings_empty_title')"
+                                :description="t('pages.superadmin.professionnel.bookings_empty_description')"
                             >
                                 <template #icon>
                                     <CalendarDays class="h-4 w-4" aria-hidden="true" />
@@ -417,7 +480,11 @@ function confirmRefusal() {
                             </KcEmptyState>
                         </KcCard>
 
-                        <KcCard v-if="props.employes?.length" title="Employés du salon" subtitle="Comptes liés au salon.">
+                        <KcCard
+                            v-if="props.employes?.length"
+                            :title="t('pages.superadmin.professionnel.employees_title')"
+                            :subtitle="t('pages.superadmin.professionnel.employees_subtitle')"
+                        >
                             <ul class="space-y-3">
                                 <li
                                     v-for="employe in props.employes"
@@ -427,11 +494,12 @@ function confirmRefusal() {
                                     <div class="min-w-0">
                                         <p class="text-sm font-bold text-kc-text">{{ employe.nom }}</p>
                                         <p class="mt-1 text-xs text-kc-text-subtle">
-                                            {{ employe.poste ?? '—' }} · {{ employe.telephone ?? 'sans téléphone' }}
+                                            {{ employe.poste ?? '—' }} ·
+                                            {{ employe.telephone ?? t('pages.superadmin.professionnel.phone_missing') }}
                                         </p>
                                     </div>
-                                    <KcBadge :variant="employe.statut === 'actif' ? 'emerald' : 'stone'" dot>
-                                        {{ employe.statut === 'actif' ? 'Actif' : employe.statut ?? '—' }}
+                                    <KcBadge :variant="statutVariant(employe.statut, 'abonnement')" dot>
+                                        {{ statutLabel(employe.statut, 'abonnement') }}
                                     </KcBadge>
                                 </li>
                             </ul>
@@ -440,42 +508,48 @@ function confirmRefusal() {
 
                     <!-- Colonne latérale : décision et indicateurs -->
                     <div class="space-y-8">
-                        <KcCard title="Activité du professionnel" subtitle="Chiffres depuis la création du compte.">
+                        <KcCard
+                            :title="t('pages.superadmin.professionnel.activity_title')"
+                            :subtitle="t('pages.superadmin.professionnel.activity_subtitle')"
+                        >
                             <div class="grid gap-4 sm:grid-cols-2">
-                                <KcStat label="Réservations" :value="props.activite?.commandes ?? '0'" tone="neutral">
+                                <KcStat :label="t('pages.superadmin.professionnel.stat_bookings')" :value="props.activite?.commandes ?? '0'" tone="neutral">
                                     <template #icon>
                                         <CalendarDays class="h-4 w-4" aria-hidden="true" />
                                     </template>
                                 </KcStat>
 
-                                <KcStat label="Paiements encaissés" :value="props.activite?.paiements ?? '0'" tone="success">
+                                <KcStat :label="t('pages.superadmin.professionnel.stat_payments')" :value="props.activite?.paiements ?? '0'" tone="success">
                                     <template #icon>
                                         <BadgeCheck class="h-4 w-4" aria-hidden="true" />
                                     </template>
                                 </KcStat>
 
-                                <KcStat label="Montant encaissé" :value="props.activite?.montant_encaisse ?? '—'" tone="success" />
+                                <KcStat :label="t('pages.superadmin.professionnel.stat_amount')" :value="props.activite?.montant_encaisse ?? '—'" tone="success" />
 
-                                <KcStat label="Net reversé" :value="props.activite?.net_recu ?? '—'" tone="brand" />
+                                <KcStat :label="t('pages.superadmin.professionnel.stat_net')" :value="props.activite?.net_recu ?? '—'" tone="brand" />
                             </div>
 
                             <dl class="mt-5 space-y-2 border-t border-kc-border pt-4 text-sm leading-6">
                                 <div class="flex items-start justify-between gap-3">
-                                    <dt class="kc-label">Commission générée</dt>
+                                    <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_commission') }}</dt>
                                     <dd class="text-right font-bold text-kc-success">{{ props.activite?.commission_generee ?? '—' }}</dd>
                                 </div>
                                 <div class="flex items-start justify-between gap-3">
-                                    <dt class="kc-label">Note moyenne</dt>
+                                    <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_average_rating') }}</dt>
                                     <dd class="text-right text-kc-text-body">{{ props.activite?.note_moyenne ?? '—' }}</dd>
                                 </div>
                                 <div class="flex items-start justify-between gap-3">
-                                    <dt class="kc-label">Employés</dt>
+                                    <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_employees') }}</dt>
                                     <dd class="text-right text-kc-text-body">{{ props.activite?.employes ?? '0' }}</dd>
                                 </div>
                             </dl>
                         </KcCard>
 
-                        <KcCard title="Points à compléter" subtitle="Informations manquantes sur la fiche.">
+                        <KcCard
+                            :title="t('pages.superadmin.professionnel.points_title')"
+                            :subtitle="t('pages.superadmin.professionnel.points_subtitle')"
+                        >
                             <template v-if="props.points_a_completer?.length">
                                 <ul class="space-y-2">
                                     <li
@@ -483,26 +557,29 @@ function confirmRefusal() {
                                         :key="point"
                                         class="flex items-start gap-2 text-sm leading-6 text-kc-text-body"
                                     >
-                                        <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
-                                        {{ point }}
+                                        <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-kc-warning" aria-hidden="true" />
+                                        {{ libelle(point) }}
                                     </li>
                                 </ul>
 
                                 <p class="mt-4 text-xs leading-5 text-kc-text-subtle">
-                                    Le profil reste consultable par le professionnel : il peut compléter sa fiche à tout moment.
+                                    {{ t('pages.superadmin.professionnel.points_hint') }}
                                 </p>
                             </template>
 
                             <p v-else class="flex items-center gap-2 text-sm font-semibold text-kc-success">
                                 <BadgeCheck class="h-4 w-4" aria-hidden="true" />
-                                Toutes les informations essentielles sont renseignées.
+                                {{ t('pages.superadmin.professionnel.points_complete') }}
                             </p>
                         </KcCard>
 
-                        <KcCard title="Employés" subtitle="Comptes rattachés au salon.">
+                        <KcCard
+                            :title="t('pages.superadmin.professionnel.employees_card_title')"
+                            :subtitle="t('pages.superadmin.professionnel.employees_card_subtitle')"
+                        >
                             <p class="flex items-center gap-2 text-sm text-kc-text-body">
                                 <Users class="h-4 w-4 text-kc-text-faint" aria-hidden="true" />
-                                {{ props.activite?.employes ?? 0 }} employé(s) rattaché(s) au salon.
+                                {{ tc('pages.superadmin.professionnel.employees_attached', props.activite?.employes ?? 0) }}
                             </p>
                         </KcCard>
                     </div>

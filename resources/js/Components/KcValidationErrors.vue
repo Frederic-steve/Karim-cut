@@ -2,11 +2,12 @@
 import KcAlert from '@/Components/KcAlert.vue';
 import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { t } from '@/utils/i18n';
 
-defineProps({
+const props = defineProps({
     title: {
         type: String,
-        default: "Le formulaire n'a pas pu être enregistré",
+        default: null,
     },
 });
 
@@ -32,7 +33,7 @@ const messages = computed(() => {
     <KcAlert
         v-if="messages.length"
         variant="error"
-        :title="title"
+        :title="props.title ?? t('validation.title')"
         class="mb-6"
     >
         <ul class="list-disc space-y-1 pl-4">

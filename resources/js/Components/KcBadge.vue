@@ -15,7 +15,7 @@ const props = defineProps({
 
 const variantClasses = {
     neutral: 'border-kc-border bg-kc-surface-2 text-kc-text-body',
-    rose: 'border-kc-accent-border bg-kc-accent-soft text-kc-accent',
+    rose: 'border-kc-danger-border bg-kc-danger-soft text-kc-danger-strong',
     amber: 'border-kc-warning-border bg-kc-warning-soft text-kc-warning',
     emerald: 'border-kc-success-border bg-kc-success-soft text-kc-success',
     stone: 'border-kc-border-strong bg-kc-surface text-kc-text-muted',
@@ -24,11 +24,11 @@ const variantClasses = {
 
 const dotClasses = {
     neutral: 'bg-kc-text-faint',
-    rose: 'bg-rose-600',
-    amber: 'bg-amber-500',
-    emerald: 'bg-emerald-600',
+    rose: 'bg-kc-danger',
+    amber: 'bg-kc-warning',
+    emerald: 'bg-kc-success',
     stone: 'bg-kc-text-subtle',
-    dark: 'bg-amber-400',
+    dark: 'bg-kc-accent',
 };
 
 const classes = computed(() => [

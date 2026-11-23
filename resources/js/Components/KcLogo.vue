@@ -1,10 +1,11 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
+import { t } from '@/utils/i18n';
 
 defineProps({
     subtitle: {
         type: String,
-        default: 'Cameroun · beauté & style',
+        default: null,
     },
     href: {
         type: String,
@@ -32,16 +33,19 @@ const wordmarkClasses = {
     md: 'text-sm tracking-[0.13em]',
     lg: 'text-base tracking-[0.12em]',
 };
+
+// Le sous-titre par defunt est la signature de la marque, traduite.
+const defaultSubtitle = t('app.tagline');
 </script>
 
 <template>
     <component
         :is="href ? Link : 'div'"
         :href="href ?? undefined"
-        class="inline-flex w-fit items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+        class="inline-flex w-fit items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
     >
         <span
-            class="flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 via-rose-400 to-fuchsia-500 font-black text-white shadow-lg shadow-rose-950/20"
+            class="flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-kc-accent font-black text-kc-accent-contrast shadow-lg shadow-amber-950/20"
             :class="badgeClasses[size]"
             aria-hidden="true"
         >
@@ -56,11 +60,11 @@ const wordmarkClasses = {
                 KARIM CUT
             </span>
             <span
-                v-if="subtitle"
+                v-if="subtitle ?? defaultSubtitle"
                 class="mt-1 block text-[9px] uppercase tracking-[0.2em]"
                 :class="inverted ? 'text-white/70' : 'text-kc-text-subtle'"
             >
-                {{ subtitle }}
+                {{ subtitle ?? defaultSubtitle }}
             </span>
         </span>
     </component>

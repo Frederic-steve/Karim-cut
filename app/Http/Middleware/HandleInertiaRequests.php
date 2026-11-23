@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\NotificationFeed;
+use App\Support\Translations;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,7 +41,24 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
             ],
             'notificationsSummary' => fn () => $this->notificationsSummary($request),
+            'locale' => fn () => app()->getLocale(),
+            'locales' => fn () => (array) config('app.locales', ['fr' => 'Français', 'en' => 'English']),
+            'translations' => fn () => $this->translations(),
         ];
+    }
+
+    /**
+     * Libelles de l'interface traduits.
+     *
+     * Le dictionnaire complet est la fusion de `ui.php` (chaines communes a
+     * toute l'interface : navigation, actions, statuts) et des fichiers
+     * `pages/*.php` (chaines propres a un domaine de pages).
+     *
+     * @return array<string, mixed>
+     */
+    private function translations(): array
+    {
+        return Translations::for(app()->getLocale());
     }
 
     /**

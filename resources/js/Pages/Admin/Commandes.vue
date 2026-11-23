@@ -9,24 +9,26 @@ import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcStat from '@/Components/KcStat.vue';
 import KcTable from '@/Components/KcTable.vue';
+import { t } from '@/utils/i18n';
+import { statutLabel, statutVariant } from '@/utils/statut';
 
 const props = defineProps({
     summary: Array,
     commandes: Array,
 });
 
-const STATUT_VARIANTS = {
-    'validé': 'emerald',
-    'validée': 'emerald',
-    'en attente': 'amber',
-    'confirmée': 'rose',
-    'terminée': 'emerald',
-    'annulée': 'stone',
-    'refusé': 'rose',
-};
+/**
+ * Libelles produits par le serveur (indicateurs synthetiques).
+ *
+ * Les controleurs historiques renvoient un libelle en francais : il est
+ * traduit via le dictionnaire, la cle restant le libelle d'origine.
+ */
+function libelle(valeur) {
+    const cle = `pages.admin.libelles.${valeur}`;
 
-function statutVariant(statut) {
-    return STATUT_VARIANTS[String(statut ?? '').trim().toLowerCase()] ?? 'neutral';
+    const traduit = t(cle);
+
+    return traduit === cle ? valeur : traduit;
 }
 
 /**
@@ -55,19 +57,19 @@ function montantLabel(montant) {
 </script>
 
 <template>
-    <Head title="Commandes" />
+    <Head :title="t('pages.admin.commandes.page_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace administration"
-                title="Commandes"
-                subtitle="Suivez toutes les réservations clients, leurs prestataires et leur état d'avancement."
+                :eyebrow="t('pages.admin.eyebrow')"
+                :title="t('pages.admin.commandes.title')"
+                :subtitle="t('pages.admin.commandes.subtitle')"
             >
                 <template #actions>
                     <KcButton variant="outline" :href="route('admin.dashboard')">
                         <LayoutDashboard class="h-4 w-4" aria-hidden="true" />
-                        Retour au tableau de bord
+                        {{ t('pages.admin.commandes.action_back') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -75,11 +77,11 @@ function montantLabel(montant) {
 
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <section class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-label="Indicateurs des commandes">
+                <section class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" :aria-label="t('pages.admin.commandes.aria_stats')">
                     <KcStat
                         v-for="item in props.summary"
                         :key="item.label"
-                        :label="item.label"
+                        :label="libelle(item.label)"
                         :value="item.value"
                         tone="brand"
                     >
@@ -89,20 +91,20 @@ function montantLabel(montant) {
                     </KcStat>
                 </section>
 
-                <section class="mt-10" aria-label="Liste des commandes">
+                <section class="mt-10" :aria-label="t('pages.admin.commandes.aria_list')">
                     <template v-if="props.commandes && props.commandes.length">
                         <!-- Version tableau : à partir de md -->
                         <div class="hidden md:block">
-                            <KcTable caption="Commandes enregistrées">
+                            <KcTable :caption="t('pages.admin.commandes.caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Référence</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Client</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestataire</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Date</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Montant</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.admin.commandes.col_reference') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.admin.commandes.col_client') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.admin.commandes.col_service') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.admin.commandes.col_provider') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.admin.commandes.col_date') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.admin.commandes.col_amount') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.admin.commandes.col_status') }}</th>
                                     </tr>
                                 </template>
 
@@ -112,7 +114,9 @@ function montantLabel(montant) {
                                     class="align-top transition hover:bg-kc-surface-2"
                                 >
                                     <td class="px-4 py-4">
-                                        <span class="text-sm font-black text-kc-text">#{{ commande.id }}</span>
+                                        <span class="text-sm font-black text-kc-text">
+                                            {{ t('pages.admin.commandes.order_number', { id: commande.id }) }}
+                                        </span>
                                     </td>
                                     <td class="px-4 py-4 text-sm font-bold text-kc-text">{{ commande.client }}</td>
                                     <td class="px-4 py-4 text-sm leading-6 text-kc-text-muted">{{ commande.service }}</td>
@@ -120,8 +124,8 @@ function montantLabel(montant) {
                                     <td class="px-4 py-4 text-sm text-kc-text-subtle">{{ commande.date }}</td>
                                     <td class="px-4 py-4 text-sm font-black text-kc-text">{{ montantLabel(commande.montant) }}</td>
                                     <td class="px-4 py-4">
-                                        <KcBadge :variant="statutVariant(commande.statut)" dot>
-                                            {{ commande.statut }}
+                                        <KcBadge :variant="statutVariant(commande.statut_brut, 'commande')" dot>
+                                            {{ statutLabel(commande.statut_brut, 'commande') }}
                                         </KcBadge>
                                     </td>
                                 </tr>
@@ -138,29 +142,31 @@ function montantLabel(montant) {
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
                                         <p class="text-base font-black text-kc-text">{{ commande.client }}</p>
-                                        <p class="mt-1 text-xs text-kc-text-subtle">Commande #{{ commande.id }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">
+                                            {{ t('pages.admin.commandes.order_number', { id: commande.id }) }}
+                                        </p>
                                     </div>
 
-                                    <KcBadge :variant="statutVariant(commande.statut)" dot>
-                                        {{ commande.statut }}
+                                    <KcBadge :variant="statutVariant(commande.statut_brut, 'commande')" dot>
+                                        {{ statutLabel(commande.statut_brut, 'commande') }}
                                     </KcBadge>
                                 </div>
 
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">Prestation</dt>
+                                        <dt class="kc-label">{{ t('pages.admin.commandes.col_service') }}</dt>
                                         <dd class="text-right text-kc-text-body">{{ commande.service }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">Prestataire</dt>
+                                        <dt class="kc-label">{{ t('pages.admin.commandes.col_provider') }}</dt>
                                         <dd class="text-right text-kc-text-body">{{ commande.prestataire }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">Date</dt>
+                                        <dt class="kc-label">{{ t('pages.admin.commandes.col_date') }}</dt>
                                         <dd class="text-right text-kc-text-subtle">{{ commande.date }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">Montant</dt>
+                                        <dt class="kc-label">{{ t('pages.admin.commandes.col_amount') }}</dt>
                                         <dd class="text-right font-black text-kc-text">{{ montantLabel(commande.montant) }}</dd>
                                     </div>
                                 </dl>
@@ -170,8 +176,8 @@ function montantLabel(montant) {
 
                     <KcEmptyState
                         v-else
-                        title="Aucune commande"
-                        description="Les réservations clients apparaîtront ici dès la première commande enregistrée."
+                        :title="t('pages.admin.commandes.empty_title')"
+                        :description="t('pages.admin.commandes.empty_description')"
                     >
                         <template #icon>
                             <ClipboardList class="h-4 w-4" aria-hidden="true" />
@@ -179,7 +185,7 @@ function montantLabel(montant) {
                         <template #action>
                             <KcButton :href="route('admin.dashboard')" variant="primary" size="lg">
                                 <LayoutDashboard class="h-4 w-4" aria-hidden="true" />
-                                Retour au tableau de bord
+                                {{ t('pages.admin.commandes.action_back') }}
                             </KcButton>
                         </template>
                     </KcEmptyState>

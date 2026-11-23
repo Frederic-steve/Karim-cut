@@ -24,7 +24,7 @@ const editingId = ref(null);
 const pendingDeletion = ref(null);
 const deletingId = ref(null);
 
-const fieldClass = 'w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10';
+const fieldClass = 'w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10';
 
 const form = useForm({
     nom: '',
@@ -278,7 +278,7 @@ function scrollForm() {
                                 Aucune prestation enregistrée : ajoutez d’abord des prestations à votre catalogue.
                             </p>
 
-                            <p v-if="form.errors.services" class="mt-2 text-sm text-kc-accent">
+                            <p v-if="form.errors.services" class="mt-2 text-sm text-kc-danger">
                                 {{ form.errors.services }}
                             </p>
                         </fieldset>
@@ -434,7 +434,7 @@ function scrollForm() {
                                                 type="button"
                                                 :title="`Modifier ${employe.nom}`"
                                                 :aria-label="`Modifier ${employe.nom}`"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
                                                 @click="edit(employe)"
                                             >
                                                 <Pencil class="h-4 w-4" aria-hidden="true" />
@@ -444,7 +444,7 @@ function scrollForm() {
                                                 :title="`Supprimer ${employe.nom}`"
                                                 :aria-label="`Supprimer ${employe.nom}`"
                                                 :disabled="deletingId !== null"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20 disabled:opacity-60"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20 disabled:opacity-60"
                                                 @click="requestDeletion(employe)"
                                             >
                                                 <Trash2 class="h-4 w-4" aria-hidden="true" />

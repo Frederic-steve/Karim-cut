@@ -55,7 +55,7 @@ function onChange() {
             :aria-label="label || undefined"
             :disabled="disabled"
             class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition duration-base ease-brand disabled:cursor-not-allowed disabled:opacity-50"
-            :class="modelValue ? 'bg-rose-600' : 'bg-kc-border-strong'"
+            :class="modelValue ? 'bg-kc-accent' : 'bg-kc-border-strong'"
             @click="onChange"
         >
             <span

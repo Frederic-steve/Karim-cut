@@ -10,44 +10,42 @@ import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcRating from '@/Components/KcRating.vue';
 import { noteNumerique } from '@/utils/note';
+import { t } from '@/utils/i18n';
+import { statutLabel, statutVariant } from '@/utils/statut';
 
 const props = defineProps({
     prestataires: Array,
 });
 
-const STATUT_VARIANTS = {
-    'validé': 'emerald',
-    'validée': 'emerald',
-    'en attente': 'amber',
-    'confirmée': 'rose',
-    'terminée': 'emerald',
-    'annulée': 'stone',
-    'refusé': 'rose',
-};
-
-function statutVariant(statut) {
-    return STATUT_VARIANTS[String(statut ?? '').trim().toLowerCase()] ?? 'neutral';
-}
-
 /**
- * Le backend renvoie la note au format francais ("4,9") ou null.
+ * Libelles produits par le serveur (metier du professionnel).
+ *
+ * Les controleurs historiques renvoient un libelle en francais : il est
+ * traduit via le dictionnaire, la cle restant le libelle d'origine.
  */
+function libelle(valeur) {
+    const cle = `pages.admin.libelles.${valeur}`;
+
+    const traduit = t(cle);
+
+    return traduit === cle ? valeur : traduit;
+}
 </script>
 
 <template>
-    <Head title="Prestataires" />
+    <Head :title="t('pages.admin.prestataires.page_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace administration"
-                title="Prestataires"
-                subtitle="Le réseau des professionnels KARIM CUT : villes, spécialités et notes clients."
+                :eyebrow="t('pages.admin.eyebrow')"
+                :title="t('pages.admin.prestataires.title')"
+                :subtitle="t('pages.admin.prestataires.subtitle')"
             >
                 <template #actions>
                     <KcButton variant="outline" :href="route('admin.dashboard')">
                         <LayoutDashboard class="h-4 w-4" aria-hidden="true" />
-                        Retour au tableau de bord
+                        {{ t('pages.admin.prestataires.action_back') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -55,7 +53,7 @@ function statutVariant(statut) {
 
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <section aria-label="Annuaire des prestataires">
+                <section :aria-label="t('pages.admin.prestataires.aria_directory')">
                     <div
                         v-if="props.prestataires && props.prestataires.length"
                         class="grid gap-5 md:grid-cols-2 xl:grid-cols-3"
@@ -78,26 +76,28 @@ function statutVariant(statut) {
                                         {{ prestataire.ville }}
                                     </p>
 
-                                    <p class="mt-0.5 text-sm leading-6 text-kc-text-subtle">{{ prestataire.type }}</p>
+                                    <p class="mt-0.5 text-sm leading-6 text-kc-text-subtle">{{ libelle(prestataire.type) }}</p>
                                 </div>
 
-                                <KcBadge :variant="statutVariant(prestataire.statut)" dot>
-                                    {{ prestataire.statut }}
+                                <KcBadge :variant="statutVariant(prestataire.statut_brut, 'validation')" dot>
+                                    {{ statutLabel(prestataire.statut_brut, 'validation') }}
                                 </KcBadge>
                             </div>
 
                             <div class="mt-5 border-t border-kc-border pt-4">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <span class="kc-label">Note</span>
+                                    <span class="kc-label">{{ t('rating.label') }}</span>
 
                                     <KcRating
                                         v-if="noteNumerique(prestataire.note) !== null"
                                         :note="noteNumerique(prestataire.note)"
                                         :count="prestataire.nombre_avis"
                                         size="sm"
-                                        label="Note"
+                                        :label="t('rating.label')"
                                     />
-                                    <span v-else class="text-sm text-kc-text-subtle">Aucun avis</span>
+                                    <span v-else class="text-sm text-kc-text-subtle">
+                                        {{ t('pages.admin.prestataires.no_review') }}
+                                    </span>
                                 </div>
 
                                 <p v-if="prestataire.quartier" class="mt-3 text-xs text-kc-text-subtle">
@@ -105,7 +105,7 @@ function statutVariant(statut) {
                                 </p>
 
                                 <p v-if="prestataire.inscrit_le" class="mt-1 text-xs text-kc-text-subtle">
-                                    Inscrit le {{ prestataire.inscrit_le }}
+                                    {{ t('pages.admin.prestataires.registered_on', { date: prestataire.inscrit_le }) }}
                                 </p>
                             </div>
                         </KcCard>
@@ -113,8 +113,8 @@ function statutVariant(statut) {
 
                     <KcEmptyState
                         v-else
-                        title="Aucun prestataire"
-                        description="Les professionnels inscrits sur la plateforme apparaîtront ici."
+                        :title="t('pages.admin.prestataires.empty_title')"
+                        :description="t('pages.admin.prestataires.empty_description')"
                     >
                         <template #icon>
                             <Store class="h-4 w-4" aria-hidden="true" />
@@ -122,7 +122,7 @@ function statutVariant(statut) {
                         <template #action>
                             <KcButton :href="route('admin.dashboard')" variant="primary" size="lg">
                                 <LayoutDashboard class="h-4 w-4" aria-hidden="true" />
-                                Retour au tableau de bord
+                                {{ t('pages.admin.prestataires.action_back') }}
                             </KcButton>
                         </template>
                     </KcEmptyState>

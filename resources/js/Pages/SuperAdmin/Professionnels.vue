@@ -12,6 +12,8 @@ import KcPagination from '@/Components/KcPagination.vue';
 import KcSelect from '@/Components/KcSelect.vue';
 import KcStat from '@/Components/KcStat.vue';
 import KcTable from '@/Components/KcTable.vue';
+import { t } from '@/utils/i18n';
+import { statutLabel, statutVariant } from '@/utils/statut';
 
 const props = defineProps({
     professionnels: Object,
@@ -22,12 +24,26 @@ const props = defineProps({
 const form = useForm({ ...props.filters });
 const page = usePage();
 
-const STATUT_OPTIONS = [
-    { value: '', label: 'Tous les statuts' },
-    { value: 'en_attente', label: 'En attente' },
-    { value: 'valide', label: 'Validés' },
-    { value: 'refuse', label: 'Refusés' },
-];
+const STATUT_OPTIONS = computed(() => [
+    { value: '', label: t('pages.superadmin.professionnels.filter_all_statuses') },
+    { value: 'en_attente', label: t('status.validation.en_attente') },
+    { value: 'valide', label: t('pages.superadmin.professionnels.filter_validated') },
+    { value: 'refuse', label: t('pages.superadmin.professionnels.filter_refused') },
+]);
+
+/**
+ * Libelles produits par le serveur (metier du professionnel).
+ *
+ * Les controleurs historiques renvoient un libelle en francais : il est
+ * traduit via le dictionnaire, la cle restant le libelle d'origine.
+ */
+function libelle(valeur) {
+    const cle = `pages.superadmin.libelles.${valeur}`;
+
+    const traduit = t(cle);
+
+    return traduit === cle ? valeur : traduit;
+}
 
 const paginationParams = computed(() => ({
     q: form.q ?? '',
@@ -44,19 +60,19 @@ function search() {
 </script>
 
 <template>
-    <Head title="Gestion des professionnels" />
+    <Head :title="t('pages.superadmin.professionnels.page_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace super administration"
-                title="Professionnels"
-                subtitle="Consultez la fiche complète d'un professionnel avant de valider ou de refuser son profil."
+                :eyebrow="t('pages.superadmin.eyebrow')"
+                :title="t('pages.superadmin.professionnels.title')"
+                :subtitle="t('pages.superadmin.professionnels.subtitle')"
             >
                 <template #actions>
                     <KcButton variant="outline" :href="route('super-admin.dashboard')">
                         <LayoutDashboard class="h-4 w-4" aria-hidden="true" />
-                        Tableau de bord
+                        {{ t('pages.superadmin.professionnels.action_dashboard') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -65,26 +81,26 @@ function search() {
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
 
-                <section class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" aria-label="Statistiques des professionnels">
-                    <KcStat label="Professionnels" :value="props.summary.total" tone="brand">
+                <section class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" :aria-label="t('pages.superadmin.professionnels.aria_stats')">
+                    <KcStat :label="t('pages.superadmin.professionnels.stat_total')" :value="props.summary.total" tone="brand">
                         <template #icon>
                             <Store class="h-4 w-4" aria-hidden="true" />
                         </template>
                     </KcStat>
 
-                    <KcStat label="En attente de validation" :value="props.summary.en_attente" tone="warning">
+                    <KcStat :label="t('pages.superadmin.professionnels.stat_pending')" :value="props.summary.en_attente" tone="warning">
                         <template #icon>
                             <Search class="h-4 w-4" aria-hidden="true" />
                         </template>
                     </KcStat>
 
-                    <KcStat label="Profils validés" :value="props.summary.valides" tone="success">
+                    <KcStat :label="t('pages.superadmin.professionnels.stat_validated')" :value="props.summary.valides" tone="success">
                         <template #icon>
                             <CheckCircle2 class="h-4 w-4" aria-hidden="true" />
                         </template>
                     </KcStat>
 
-                    <KcStat label="Profils refusés" :value="props.summary.refuses" tone="danger">
+                    <KcStat :label="t('pages.superadmin.professionnels.stat_refused')" :value="props.summary.refuses" tone="danger">
                         <template #icon>
                             <XCircle class="h-4 w-4" aria-hidden="true" />
                         </template>
@@ -99,8 +115,8 @@ function search() {
                         v-model="form.q"
                         id="professionnels-recherche"
                         type="search"
-                        label="Rechercher un professionnel"
-                        placeholder="Nom du salon, nom du compte ou e-mail"
+                        :label="t('pages.superadmin.professionnels.search_label')"
+                        :placeholder="t('pages.superadmin.professionnels.search_placeholder')"
                         :error="fieldError('q')"
                     >
                         <template #icon>
@@ -111,31 +127,31 @@ function search() {
                     <KcSelect
                         v-model="form.statut"
                         id="professionnels-statut"
-                        label="Statut de validation"
+                        :label="t('pages.superadmin.professionnels.filter_status_label')"
                         :options="STATUT_OPTIONS"
                         :error="fieldError('statut')"
                     />
 
                     <KcButton type="submit" variant="primary" size="lg">
                         <Search class="h-4 w-4" aria-hidden="true" />
-                        Filtrer
+                        {{ t('common.filter') }}
                     </KcButton>
                 </form>
 
-                <section aria-label="Liste des professionnels">
+                <section :aria-label="t('pages.superadmin.professionnels.aria_list')">
                     <template v-if="props.professionnels.data && props.professionnels.data.length">
                         <!-- Version tableau : à partir de md -->
                         <div class="hidden md:block">
-                            <KcTable caption="Professionnels de la plateforme">
+                            <KcTable :caption="t('pages.superadmin.professionnels.caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Professionnel</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Métier</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Ville</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestations</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Inscrit le</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Fiche</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_professional') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_job') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_city') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_services') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_registered') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('common.status') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_profile') }}</th>
                                     </tr>
                                 </template>
 
@@ -148,13 +164,13 @@ function search() {
                                         <p class="text-sm font-bold text-kc-text">{{ provider.nom }}</p>
                                         <p class="mt-1 text-xs text-kc-text-subtle">{{ provider.email }}</p>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ provider.metier }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ libelle(provider.metier) }}</td>
                                     <td class="px-4 py-4 text-sm text-kc-text-muted">{{ provider.ville ?? '—' }}</td>
                                     <td class="px-4 py-4 text-sm text-kc-text-muted">{{ provider.services }}</td>
                                     <td class="px-4 py-4 text-sm text-kc-text-muted">{{ provider.inscrit }}</td>
                                     <td class="px-4 py-4">
-                                        <KcBadge :variant="provider.statut_variant" dot>
-                                            {{ provider.statut_libelle }}
+                                        <KcBadge :variant="statutVariant(provider.statut, 'validation')" dot>
+                                            {{ statutLabel(provider.statut, 'validation') }}
                                         </KcBadge>
                                     </td>
                                     <td class="px-4 py-4 text-right">
@@ -165,7 +181,7 @@ function search() {
                                             :href="route('super-admin.professionnels.show', provider.id)"
                                         >
                                             <Eye class="h-4 w-4" aria-hidden="true" />
-                                            Consulter
+                                            {{ t('pages.superadmin.professionnels.action_view') }}
                                         </KcButton>
                                     </td>
                                 </tr>
@@ -185,26 +201,26 @@ function search() {
                                         <p class="mt-1 break-all text-xs text-kc-text-subtle">{{ provider.email }}</p>
                                     </div>
 
-                                    <KcBadge :variant="provider.statut_variant" dot>
-                                        {{ provider.statut_libelle }}
-                                    </KcBadge>
+                                    <KcBadge :variant="statutVariant(provider.statut, 'validation')" dot>
+                                        {{ statutLabel(provider.statut, 'validation') }}
+                                    </KBadge>
                                 </div>
 
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">Métier</dt>
-                                        <dd class="text-right text-kc-text-body">{{ provider.metier }}</dd>
+                                        <dt class="kc-label">{{ t('pages.superadmin.professionnels.col_job') }}</dt>
+                                        <dd class="text-right text-kc-text-body">{{ libelle(provider.metier) }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">Ville</dt>
+                                        <dt class="kc-label">{{ t('pages.superadmin.professionnels.col_city') }}</dt>
                                         <dd class="text-right text-kc-text-muted">{{ provider.ville ?? '—' }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">Prestations</dt>
+                                        <dt class="kc-label">{{ t('pages.superadmin.professionnels.col_services') }}</dt>
                                         <dd class="text-right text-kc-text-muted">{{ provider.services }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">Inscrit le</dt>
+                                        <dt class="kc-label">{{ t('pages.superadmin.professionnels.col_registered') }}</dt>
                                         <dd class="text-right text-kc-text-muted">{{ provider.inscrit }}</dd>
                                     </div>
                                 </dl>
@@ -218,7 +234,7 @@ function search() {
                                         :href="route('super-admin.professionnels.show', provider.id)"
                                     >
                                         <Eye class="h-4 w-4" aria-hidden="true" />
-                                        Consulter la fiche
+                                        {{ t('pages.superadmin.professionnels.action_view_profile') }}
                                     </KcButton>
                                 </div>
                             </article>
@@ -227,8 +243,8 @@ function search() {
 
                     <KcEmptyState
                         v-else
-                        title="Aucun professionnel trouvé"
-                        description="Aucun professionnel ne correspond aux filtres sélectionnés. Modifiez votre recherche."
+                        :title="t('pages.superadmin.professionnels.empty_title')"
+                        :description="t('pages.superadmin.professionnels.empty_description')"
                     >
                         <template #icon>
                             <Store class="h-4 w-4" aria-hidden="true" />

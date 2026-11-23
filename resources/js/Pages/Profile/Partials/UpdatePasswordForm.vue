@@ -3,6 +3,7 @@ import KcButton from '@/Components/KcButton.vue';
 import KcInput from '@/Components/KcInput.vue';
 import { useForm } from '@inertiajs/vue3';
 import { BadgeCheck, KeyRound, LockKeyhole, ShieldCheck } from 'lucide-vue-next';
+import { t } from '@/utils/i18n';
 
 const form = useForm({
     current_password: '',
@@ -31,9 +32,9 @@ const updatePassword = () => {
 <template>
     <section>
         <header>
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">Sécurité</p>
-            <h2 class="mt-2 text-xl font-black leading-tight text-kc-text">Mot de passe</h2>
-            <p class="mt-2 text-sm leading-6 text-kc-text-muted">Utilisez un mot de passe long et aléatoire afin de garder votre compte en sécurité.</p>
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">{{ t('pages.auth.profile.security_eyebrow') }}</p>
+            <h2 class="mt-2 text-xl font-black leading-tight text-kc-text">{{ t('pages.auth.profile.security_title') }}</h2>
+            <p class="mt-2 text-sm leading-6 text-kc-text-muted">{{ t('pages.auth.profile.security_subtitle') }}</p>
         </header>
 
         <form @submit.prevent="updatePassword" class="mt-6 space-y-6">
@@ -42,7 +43,7 @@ const updatePassword = () => {
                 v-model="form.current_password"
                 type="password"
                 name="current_password"
-                label="Mot de passe actuel"
+                :label="t('pages.auth.profile.current_password_label')"
                 autocomplete="current-password"
                 required
                 :error="form.errors.current_password"
@@ -57,7 +58,7 @@ const updatePassword = () => {
                 v-model="form.password"
                 type="password"
                 name="password"
-                label="Nouveau mot de passe"
+                :label="t('pages.auth.profile.new_password_label')"
                 autocomplete="new-password"
                 required
                 :error="form.errors.password"
@@ -72,7 +73,7 @@ const updatePassword = () => {
                 v-model="form.password_confirmation"
                 type="password"
                 name="password_confirmation"
-                label="Confirmer le nouveau mot de passe"
+                :label="t('pages.auth.profile.new_password_confirmation_label')"
                 autocomplete="new-password"
                 required
                 :error="form.errors.password_confirmation"
@@ -84,7 +85,7 @@ const updatePassword = () => {
 
             <div class="flex flex-wrap items-center gap-4">
                 <KcButton type="submit" variant="primary" :loading="form.processing">
-                    {{ form.processing ? 'Enregistrement…' : 'Enregistrer' }}
+                    {{ form.processing ? t('pages.auth.profile.saving') : t('pages.auth.profile.save') }}
                 </KcButton>
 
                 <Transition
@@ -98,7 +99,7 @@ const updatePassword = () => {
                         class="flex items-center gap-1.5 text-sm font-bold text-kc-success"
                     >
                         <BadgeCheck class="h-4 w-4" aria-hidden="true" />
-                        Mot de passe mis à jour.
+                        {{ t('pages.auth.profile.password_updated') }}
                     </p>
                 </Transition>
             </div>

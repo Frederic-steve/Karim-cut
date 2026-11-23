@@ -5,6 +5,7 @@ import KcInput from '@/Components/KcInput.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { BadgeCheck, Mail, UserRound } from 'lucide-vue-next';
 import { onMounted } from 'vue';
+import { t } from '@/utils/i18n';
 
 defineProps({
     mustVerifyEmail: {
@@ -30,9 +31,9 @@ onMounted(() => {
 <template>
     <section>
         <header>
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">Informations personnelles</p>
-            <h2 class="mt-2 text-xl font-black leading-tight text-kc-text">Profil et adresse e-mail</h2>
-            <p class="mt-2 text-sm leading-6 text-kc-text-muted">Mettez à jour les informations de votre compte et votre adresse e-mail.</p>
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">{{ t('pages.auth.profile.information_eyebrow') }}</p>
+            <h2 class="mt-2 text-xl font-black leading-tight text-kc-text">{{ t('pages.auth.profile.information_title') }}</h2>
+            <p class="mt-2 text-sm leading-6 text-kc-text-muted">{{ t('pages.auth.profile.information_subtitle') }}</p>
         </header>
 
         <form
@@ -44,7 +45,7 @@ onMounted(() => {
                 v-model="form.name"
                 type="text"
                 name="name"
-                label="Nom complet"
+                :label="t('pages.auth.profile.name_label')"
                 autocomplete="name"
                 required
                 :error="form.errors.name"
@@ -59,7 +60,7 @@ onMounted(() => {
                 v-model="form.email"
                 type="email"
                 name="email"
-                label="Adresse e-mail"
+                :label="t('pages.auth.profile.email_label')"
                 autocomplete="username"
                 required
                 :error="form.errors.email"
@@ -72,27 +73,27 @@ onMounted(() => {
             <KcAlert
                 v-if="mustVerifyEmail && user.email_verified_at === null"
                 variant="warning"
-                title="Adresse e-mail non vérifiée"
+                :title="t('pages.auth.profile.unverified_title')"
             >
-                Votre adresse e-mail n'est pas encore vérifiée.
+                {{ t('pages.auth.profile.unverified_message') }}
                 <Link
                     :href="route('verification.send')"
                     method="post"
                     as="button"
-                    class="font-bold text-kc-accent underline decoration-rose-300 underline-offset-4 transition hover:text-kc-text"
+                    class="font-bold text-kc-accent underline decoration-kc-accent-border underline-offset-4 transition hover:text-kc-text"
                 >
-                    Cliquez ici pour renvoyer l'e-mail de vérification.
+                    {{ t('pages.auth.profile.resend_verification') }}
                 </Link>
 
                 <p v-show="status === 'verification-link-sent'" class="mt-2 flex items-center gap-1.5 font-bold text-kc-success">
                     <BadgeCheck class="h-4 w-4" aria-hidden="true" />
-                    Un nouveau lien de vérification a été envoyé à votre adresse e-mail.
+                    {{ t('pages.auth.profile.verification_sent') }}
                 </p>
             </KcAlert>
 
             <div class="flex flex-wrap items-center gap-4">
                 <KcButton type="submit" variant="primary" :loading="form.processing">
-                    {{ form.processing ? 'Enregistrement…' : 'Enregistrer' }}
+                    {{ form.processing ? t('pages.auth.profile.saving') : t('pages.auth.profile.save') }}
                 </KcButton>
 
                 <Transition
@@ -106,7 +107,7 @@ onMounted(() => {
                         class="flex items-center gap-1.5 text-sm font-bold text-kc-success"
                     >
                         <BadgeCheck class="h-4 w-4" aria-hidden="true" />
-                        Modifications enregistrées.
+                        {{ t('pages.auth.profile.saved') }}
                     </p>
                 </Transition>
             </div>

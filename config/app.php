@@ -82,6 +82,22 @@ return [
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Supported Locales
+    |--------------------------------------------------------------------------
+    |
+    | Langues proposées à l'utilisateur. La liste est la source de vérité :
+    | le sélecteur de langue, le middleware de locale et la validation de
+    | la route de changement de langue s'appuient tous dessus.
+    |
+    */
+
+    'locales' => [
+        'fr' => 'Français',
+        'en' => 'English',
+    ],
+
     'faker_locale' => env('APP_FAKER_LOCALE', 'fr_FR'),
 
     'currency' => [

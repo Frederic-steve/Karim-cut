@@ -6,6 +6,7 @@ import KcInput from '@/Components/KcInput.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { KeyRound, Mail, Send } from 'lucide-vue-next';
 import { onMounted } from 'vue';
+import { t } from '@/utils/i18n';
 
 defineProps({
     status: {
@@ -28,22 +29,22 @@ onMounted(() => {
 
 <template>
     <GuestLayout>
-        <Head title="Mot de passe oublié" />
+        <Head :title="t('pages.auth.forgot_password.page_title')" />
 
         <div class="auth-reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">Récupération du compte</p>
-            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">Mot de passe oublié ?</h2>
-            <p class="mt-3 text-sm leading-6 text-kc-text-muted">Indiquez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">{{ t('pages.auth.forgot_password.eyebrow') }}</p>
+            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">{{ t('pages.auth.forgot_password.title') }}</h2>
+            <p class="mt-3 text-sm leading-6 text-kc-text-muted">{{ t('pages.auth.forgot_password.subtitle') }}</p>
         </div>
 
-        <KcAlert v-if="status" variant="success" title="E-mail envoyé" class="mt-6">
+        <KcAlert v-if="status" variant="success" :title="t('pages.auth.forgot_password.success_title')" class="mt-6">
             {{ status }}
         </KcAlert>
 
         <KcAlert
             v-if="Object.keys(form.errors).length"
             variant="error"
-            title="Envoi impossible"
+            :title="t('pages.auth.forgot_password.error_title')"
             class="mt-6"
         >
             <ul class="list-disc space-y-1 pl-4">
@@ -57,8 +58,8 @@ onMounted(() => {
                 v-model="form.email"
                 type="email"
                 name="email"
-                label="Adresse e-mail"
-                placeholder="vous@exemple.com"
+                :label="t('pages.auth.forgot_password.email_label')"
+                :placeholder="t('pages.auth.forgot_password.email_placeholder')"
                 autocomplete="username"
                 required
                 :error="form.errors.email"
@@ -70,12 +71,12 @@ onMounted(() => {
 
             <KcButton type="submit" variant="primary" size="lg" class="w-full" :loading="form.processing">
                 <Send class="h-4 w-4" aria-hidden="true" />
-                {{ form.processing ? 'Envoi en cours…' : 'Envoyer le lien de réinitialisation' }}
+                {{ form.processing ? t('pages.auth.forgot_password.submitting') : t('pages.auth.forgot_password.submit') }}
             </KcButton>
 
             <p class="flex items-center justify-center gap-2 text-xs text-kc-text-subtle">
                 <KeyRound class="h-4 w-4" aria-hidden="true" />
-                Le lien est valable quelques minutes seulement.
+                {{ t('pages.auth.forgot_password.hint') }}
             </p>
         </form>
     </GuestLayout>

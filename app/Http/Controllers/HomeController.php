@@ -35,10 +35,10 @@ class HomeController extends Controller
 
         return Inertia::render('Home', [
             'stats' => [
-                ['label' => 'Professionnels actifs', 'value' => (string) $prestataires->count()],
-                ['label' => 'Prestations publiées', 'value' => (string) $prestataires->sum(fn ($p) => $p->services->count())],
-                ['label' => 'Réservations', 'value' => (string) Commande::count()],
-                ['label' => 'Clients accompagnés', 'value' => (string) User::where('role', 'client')->count()],
+                ['label' => Libelle::libelle('professionnels_actifs'), 'value' => (string) $prestataires->count()],
+                ['label' => Libelle::libelle('prestations_publiees'), 'value' => (string) $prestataires->sum(fn ($p) => $p->services->count())],
+                ['label' => Libelle::libelle('reservations'), 'value' => (string) Commande::count()],
+                ['label' => Libelle::libelle('clients_accompagnes'), 'value' => (string) User::where('role', 'client')->count()],
             ],
             'categories' => $this->categories($prestataires),
             'villes' => $this->villes(),

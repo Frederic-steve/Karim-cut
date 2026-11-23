@@ -73,7 +73,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                         :href="route(backRoute)"
                         aria-label="Retour aux commandes"
                         title="Retour aux commandes"
-                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
                     >
                         <ArrowLeft class="h-4 w-4" aria-hidden="true" />
                     </Link>
@@ -158,7 +158,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                                 placeholder="Écrire un message…"
                                 :aria-invalid="form.errors.contenu ? 'true' : 'false'"
                                 :aria-describedby="form.errors.contenu ? 'contenu-erreur' : undefined"
-                                class="block w-full resize-y rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm leading-6 text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
+                                class="block w-full resize-y rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm leading-6 text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10"
                                 @focus="isTyping = true"
                                 @blur="isTyping = false"
                             ></textarea>

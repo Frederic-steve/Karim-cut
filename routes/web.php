@@ -8,6 +8,7 @@ use App\Http\Controllers\EmployeController;
 use App\Http\Controllers\EmployeDashboardController;
 use App\Http\Controllers\FavorisController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessagerieController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaiementController;
@@ -26,6 +27,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+
+// Langue de l'interface (disponible pour tous les visiteurs, connectes ou non).
+Route::post('/langue', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::get('/professionnels', [ClientDashboardController::class, 'recherche'])->name('client.recherche');
 Route::get('/professionnels/{prestataire}', [ClientDashboardController::class, 'showPrestataire'])->name('client.prestataire.show');

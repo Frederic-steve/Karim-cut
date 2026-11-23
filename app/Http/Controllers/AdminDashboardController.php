@@ -33,21 +33,21 @@ class AdminDashboardController extends Controller
 
         return Inertia::render('Admin/Dashboard', [
             'stats' => [
-                ['label' => 'Professionnels', 'value' => (string) User::where('role', 'prestataire')->count()],
-                ['label' => 'Clients', 'value' => (string) User::where('role', 'client')->count()],
-                ['label' => 'Réservations', 'value' => (string) Commande::count()],
+                ['label' => Libelle::libelle('professionnels'), 'value' => (string) User::where('role', 'prestataire')->count()],
+                ['label' => Libelle::libelle('clients'), 'value' => (string) User::where('role', 'client')->count()],
+                ['label' => Libelle::libelle('reservations'), 'value' => (string) Commande::count()],
                 [
-                    'label' => 'Chiffre d’affaires encaissé',
+                    'label' => Libelle::libelle('chiffre_affaires_encaisse'),
                     'value' => CurrencyFormatter::format(
                         (int) Paiement::whereIn('statut', Paiement::STATUTS_PAYES)->sum('montant')
                     ),
                 ],
                 [
-                    'label' => 'Réservations aujourd’hui',
+                    'label' => Libelle::libelle('reservations_aujourdhui'),
                     'value' => (string) Commande::whereDate('date_rendez_vous', Carbon::today())->count(),
                 ],
                 [
-                    'label' => 'Fiches à valider',
+                    'label' => Libelle::libelle('fiches_a_valider'),
                     'value' => (string) PrestataireProfile::where('statut_validation', 'en_attente')->count(),
                 ],
             ],
@@ -101,11 +101,11 @@ class AdminDashboardController extends Controller
 
         return Inertia::render('Admin/Commandes', [
             'summary' => [
-                ['label' => 'Réservations aujourd’hui', 'value' => (string) Commande::whereDate('date_rendez_vous', Carbon::today())->count()],
-                ['label' => 'Confirmées', 'value' => (string) Commande::where('statut', Commande::STATUT_CONFIRMEE)->count()],
-                ['label' => 'En attente', 'value' => (string) Commande::where('statut', Commande::STATUT_EN_ATTENTE)->count()],
-                ['label' => 'Annulées', 'value' => (string) Commande::where('statut', Commande::STATUT_ANNULEE)->count()],
-                ['label' => 'Total reservations', 'value' => (string) Commande::count()],
+                ['label' => Libelle::libelle('reservations_aujourdhui'), 'value' => (string) Commande::whereDate('date_rendez_vous', Carbon::today())->count()],
+                ['label' => Libelle::libelle('confirmees'), 'value' => (string) Commande::where('statut', Commande::STATUT_CONFIRMEE)->count()],
+                ['label' => Libelle::libelle('en_attente'), 'value' => (string) Commande::where('statut', Commande::STATUT_EN_ATTENTE)->count()],
+                ['label' => Libelle::libelle('annulees'), 'value' => (string) Commande::where('statut', Commande::STATUT_ANNULEE)->count()],
+                ['label' => Libelle::libelle('total_reservations'), 'value' => (string) Commande::count()],
             ],
             'commandes' => $commandes->map(fn (Commande $commande) => [
                 'id' => $commande->id,

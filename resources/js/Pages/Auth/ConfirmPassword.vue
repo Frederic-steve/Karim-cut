@@ -6,6 +6,7 @@ import KcInput from '@/Components/KcInput.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LockKeyhole, ShieldCheck } from 'lucide-vue-next';
 import { onMounted } from 'vue';
+import { t } from '@/utils/i18n';
 
 const form = useForm({
     password: '',
@@ -24,18 +25,18 @@ onMounted(() => {
 
 <template>
     <GuestLayout>
-        <Head title="Confirmation du mot de passe" />
+        <Head :title="t('pages.auth.confirm_password.page_title')" />
 
         <div class="auth-reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">Zone sécurisée</p>
-            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">Confirmez votre mot de passe.</h2>
-            <p class="mt-3 text-sm leading-6 text-kc-text-muted">Cette partie de l'application est protégée. Merci de confirmer votre mot de passe pour continuer.</p>
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">{{ t('pages.auth.confirm_password.eyebrow') }}</p>
+            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">{{ t('pages.auth.confirm_password.title') }}</h2>
+            <p class="mt-3 text-sm leading-6 text-kc-text-muted">{{ t('pages.auth.confirm_password.subtitle') }}</p>
         </div>
 
         <KcAlert
             v-if="Object.keys(form.errors).length"
             variant="error"
-            title="Confirmation impossible"
+            :title="t('pages.auth.confirm_password.error_title')"
             class="mt-6"
         >
             <ul class="list-disc space-y-1 pl-4">
@@ -49,7 +50,7 @@ onMounted(() => {
                 v-model="form.password"
                 type="password"
                 name="password"
-                label="Mot de passe"
+                :label="t('pages.auth.confirm_password.password_label')"
                 autocomplete="current-password"
                 required
                 :error="form.errors.password"
@@ -61,7 +62,7 @@ onMounted(() => {
 
             <KcButton type="submit" variant="primary" size="lg" class="w-full" :loading="form.processing">
                 <ShieldCheck class="h-4 w-4" aria-hidden="true" />
-                {{ form.processing ? 'Confirmation…' : 'Confirmer' }}
+                {{ form.processing ? t('pages.auth.confirm_password.submitting') : t('pages.auth.confirm_password.submit') }}
             </KcButton>
         </form>
     </GuestLayout>

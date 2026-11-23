@@ -190,7 +190,7 @@ class EmployeDashboardController extends Controller
     {
         return [
             'id' => $commande->id,
-            'client' => $commande->client?->name ?? 'Client supprimé',
+            'client' => $commande->client?->name ?? Libelle::libelle('client_supprime'),
             'client_telephone' => $commande->client?->phone,
             'service' => $commande->nom_service,
             'lieu' => $commande->lieu_prestation ?? 'salon',

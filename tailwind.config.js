@@ -4,8 +4,8 @@ import forms from '@tailwindcss/forms';
 /**
  * Design System KARIM-CUT.
  *
- * Identite : creme chaud, encre chaude (stone), accents rose et ambre.
- * Typographie : Figtree (interface) + Fraunces (titres display).
+ * Identite : ardoise froide (slate) + or premium, mode sombre natif.
+ * Typographie : Inter (interface) + Fraunces (titres display).
  *
  * @type {import('tailwindcss').Config}
  */
@@ -23,7 +23,7 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
                 display: ['Fraunces', 'Georgia', 'Cambria', 'Times New Roman', 'serif'],
             },
 
@@ -38,10 +38,13 @@ export default {
             colors: {
                 kc: {
                     // Couleurs de marque (invariables).
-                    ink: '#241d19',
+                    ink: '#1E293B',
                     rose: '#e11d48',
                     amber: '#f59e0b',
                     plum: '#a21caf',
+
+                    // Or premium : suit le theme (or clair en mode sombre).
+                    gold: 'rgb(var(--kc-accent) / <alpha-value>)',
 
                     // Fonds.
                     cream: 'rgb(var(--kc-bg) / <alpha-value>)',
@@ -70,6 +73,9 @@ export default {
                     'accent-soft': 'rgb(var(--kc-accent-soft) / <alpha-value>)',
                     'accent-border': 'rgb(var(--kc-accent-border) / <alpha-value>)',
 
+                    // Texte pose sur un aplat or (bouton principal).
+                    'accent-contrast': 'rgb(var(--kc-accent-contrast) / <alpha-value>)',
+
                     // Succes.
                     success: 'rgb(var(--kc-success) / <alpha-value>)',
                     'success-strong': 'rgb(var(--kc-success-strong) / <alpha-value>)',
@@ -82,6 +88,12 @@ export default {
                     'warning-soft': 'rgb(var(--kc-warning-soft) / <alpha-value>)',
                     'warning-border': 'rgb(var(--kc-warning-border) / <alpha-value>)',
 
+                    // Erreur (destructive) : distincte de l'accent premium.
+                    danger: 'rgb(var(--kc-danger) / <alpha-value>)',
+                    'danger-strong': 'rgb(var(--kc-danger-strong) / <alpha-value>)',
+                    'danger-soft': 'rgb(var(--kc-danger-soft) / <alpha-value>)',
+                    'danger-border': 'rgb(var(--kc-danger-border) / <alpha-value>)',
+
                     // Surfaces inversees (boutons « fonce », pastilles pleines).
                     inverse: 'rgb(var(--kc-inverse) / <alpha-value>)',
                     'inverse-text': 'rgb(var(--kc-inverse-text) / <alpha-value>)',
@@ -93,12 +105,12 @@ export default {
             },
 
             boxShadow: {
-                xs: '0 1px 2px 0 rgb(36 29 25 / 0.05)',
-                card: '0 1px 2px 0 rgb(36 29 25 / 0.04), 0 8px 24px -12px rgb(36 29 25 / 0.12)',
-                raised: '0 12px 32px -16px rgb(36 29 25 / 0.22)',
-                floating: '0 20px 48px -20px rgb(36 29 25 / 0.28)',
-                premium: '0 24px 60px -24px rgba(36, 29, 25, 0.28)',
-                brand: '0 10px 24px -10px rgb(225 29 72 / 0.35)',
+                xs: '0 1px 2px 0 rgb(15 23 42 / 0.05)',
+                card: '0 1px 2px 0 rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12)',
+                raised: '0 12px 32px -16px rgb(15 23 42 / 0.22)',
+                floating: '0 20px 48px -20px rgb(15 23 42 / 0.28)',
+                premium: '0 24px 60px -24px rgba(15, 23, 42, 0.28)',
+                brand: '0 10px 24px -10px rgb(184 150 46 / 0.35)',
             },
 
             borderRadius: {

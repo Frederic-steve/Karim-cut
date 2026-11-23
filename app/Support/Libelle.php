@@ -6,11 +6,16 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
 /**
- * Libelles metier en francais,partages par le backend et le frontend.
+ * Libelles metier partages par le backend et le frontend.
  *
- * Centralise les traductions des statuts, metiers et moyens de paiement
- * afin que l'interface n'affiche plus de valeur brute en base
- * (« salon_beaute », « confirmee », « mobile_money »).
+ * Les libelles d'etat (statuts, metiers, moyens de paiement) sont lus dans
+ * le dictionnaire `lang/{fr,en}/ui.php` : le meme fichier alimente les
+ * reponses Inertia et le rendu PHP. La langue active est celle posee par le
+ * middleware `SetLocale` ; en console (taches de fond, notifications) c'est
+ * la langue par defaut de l'application (`fr`).
+ *
+ * Les valeurs francaises sont identiques a celles de la version precedente :
+ * les libelles ont ete deplaces, pas reecrits.
  */
 class Libelle
 {
@@ -20,10 +25,10 @@ class Libelle
     public static function statutValidation(?string $statut): string
     {
         return match ($statut) {
-            'valide' => 'Validé',
-            'refuse' => 'Refusé',
-            'en_attente' => 'En attente',
-            default => 'Non renseigné',
+            'valide' => self::t('ui.status.validation.valide', 'Validé'),
+            'refuse' => self::t('ui.status.validation.refuse', 'Refusé'),
+            'en_attente' => self::t('ui.status.validation.en_attente', 'En attente'),
+            default => self::t('ui.status.validation.non_renseigne', 'Non renseigné'),
         };
     }
 
@@ -46,11 +51,11 @@ class Libelle
     public static function typeProfessionnel(?string $type): string
     {
         return match ($type) {
-            'coiffeur' => 'Coiffeur',
-            'coiffeuse' => 'Coiffeuse',
-            'barbier' => 'Barbier',
-            'salon_beaute' => 'Salon de beauté',
-            default => 'Professionnel',
+            'coiffeur' => self::t('ui.type_professionnel.coiffeur', 'Coiffeur'),
+            'coiffeuse' => self::t('ui.type_professionnel.coiffeuse', 'Coiffeuse'),
+            'barbier' => self::t('ui.type_professionnel.barbier', 'Barbier'),
+            'salon_beaute' => self::t('ui.type_professionnel.salon_beaute', 'Salon de beauté'),
+            default => self::t('ui.type_professionnel.default', 'Professionnel'),
         };
     }
 
@@ -60,13 +65,13 @@ class Libelle
     public static function statutCommande(?string $statut): string
     {
         return match ($statut) {
-            'en_attente' => 'En attente',
-            'confirmee' => 'Confirmée',
-            'refusee' => 'Refusée',
-            'terminee' => 'Terminée',
-            'no_show' => 'Client absent',
-            'annulee' => 'Annulée',
-            default => 'En attente',
+            'en_attente' => self::t('ui.status.commande.en_attente', 'En attente'),
+            'confirmee' => self::t('ui.status.commande.confirmee', 'Confirmée'),
+            'refusee' => self::t('ui.status.commande.refusee', 'Refusée'),
+            'terminee' => self::t('ui.status.commande.terminee', 'Terminée'),
+            'no_show' => self::t('ui.status.commande.no_show', 'Client absent'),
+            'annulee' => self::t('ui.status.commande.annulee', 'Annulée'),
+            default => self::t('ui.status.commande.en_attente', 'En attente'),
         };
     }
 
@@ -92,13 +97,13 @@ class Libelle
     public static function moyenPaiement(?string $moyen): string
     {
         return match ($moyen) {
-            'mobile_money' => 'Mobile Money',
-            'orange_money' => 'Orange Money',
-            'mtn_momo' => 'MTN MoMo',
-            'cash', 'especes' => 'Espèces',
-            'virement' => 'Virement bancaire',
-            'carte' => 'Carte bancaire',
-            default => 'Mobile Money',
+            'mobile_money' => self::t('ui.moyen_paiement.mobile_money', 'Mobile Money'),
+            'orange_money' => self::t('ui.moyen_paiement.orange_money', 'Orange Money'),
+            'mtn_momo' => self::t('ui.moyen_paiement.mtn_momo', 'MTN MoMo'),
+            'cash', 'especes' => self::t('ui.moyen_paiement.cash', 'Espèces'),
+            'virement' => self::t('ui.moyen_paiement.virement', 'Virement bancaire'),
+            'carte' => self::t('ui.moyen_paiement.carte', 'Carte bancaire'),
+            default => self::t('ui.moyen_paiement.default', 'Mobile Money'),
         };
     }
 
@@ -108,9 +113,9 @@ class Libelle
     public static function statutVirement(?string $statut): string
     {
         return match ($statut) {
-            'a_virer' => 'À virer',
-            'vire' => 'Viré',
-            default => 'À virer',
+            'a_virer' => self::t('ui.status.virement.a_virer', 'À virer'),
+            'vire' => self::t('ui.status.virement.vire', 'Viré'),
+            default => self::t('ui.status.virement.a_virer', 'À virer'),
         };
     }
 
@@ -127,18 +132,71 @@ class Libelle
     }
 
     /**
+     * Libelle lisible du statut d'un abonnement.
+     */
+    public static function statutAbonnement(?string $statut): string
+    {
+        return match ($statut) {
+            'actif' => self::libelle('actif', 'Actif'),
+            'en_attente' => self::libelle('en_attente_validation', 'En attente de validation'),
+            'refuse' => self::libelle('refuse', 'Refusé'),
+            'expire' => self::libelle('expire', 'Expiré'),
+            default => $statut ?? '',
+        };
+    }
+
+    /**
      * Libelle lisible du canal de collecte d'un paiement.
      */
     public static function canalPaiement(?string $canal): string
     {
         return match ($canal) {
-            'collecteur' => 'Via la plateforme',
-            default => 'Direct',
+            'collecteur' => self::t('ui.status.canal.collecteur', 'Via la plateforme'),
+            default => self::t('ui.status.canal.direct', 'Direct'),
         };
     }
 
     /**
-     * Date lisible en francais (aucun mois abrege en anglais).
+     * Libelle d'interface produit par le serveur (statistiques, tendances).
+     *
+     * Ces libelles sont lus dans `lang/{fr,en}/ui.php` comme les statuts :
+     * le serveur produit la chaine dans la langue active, la page l'affiche
+     * telle quelle. Un repli francais garantit un affichage lisible meme si
+     * la cle n'a pas encore ete traduite.
+     */
+    public static function libelle(string $cle, string $repli = ''): string
+    {
+        $valeur = trans('ui.libelles.'.$cle);
+
+        if (is_string($valeur) && $valeur !== '') {
+            return $valeur;
+        }
+
+        return $repli !== '' ? $repli : $cle;
+    }
+
+    /**
+     * Jour de la semaine traduit (planning du professionnel).
+     */
+    public static function jour(int $numero): string
+    {
+        $jours = [
+            1 => 'lundi',
+            2 => 'mardi',
+            3 => 'mercredi',
+            4 => 'jeudi',
+            5 => 'vendredi',
+            6 => 'samedi',
+            7 => 'dimanche',
+        ];
+
+        $cle = $jours[$numero] ?? 'lundi';
+
+        return self::t('ui.jours.'.$cle, 'Lundi');
+    }
+
+    /**
+     * Date lisible (aucun mois abrege en anglais).
      */
     public static function date(?CarbonInterface $date, string $format = 'd M Y'): string
     {
@@ -152,7 +210,7 @@ class Libelle
     }
 
     /**
-     * Date et heure lisibles en francais.
+     * Date et heure lisibles.
      */
     public static function dateHeure(?CarbonInterface $date): string
     {
@@ -160,6 +218,19 @@ class Libelle
             return '—';
         }
 
-        return self::date($date, 'd M Y').' à '.self::date($date, 'H:i');
+        return self::date($date, 'd M Y').' '.self::t('ui.date.at', 'à').' '.self::date($date, 'H:i');
+    }
+
+    /**
+     * Lit une chaine traduite, avec une valeur de repli.
+     *
+     * Le repli garantit un libelle lisible meme si la cle est absente du
+     * dictionnaire (cle ajoutee a moitie, fichier de langue incomplet).
+     */
+    private static function t(string $cle, string $repli): string
+    {
+        $valeur = trans($cle);
+
+        return is_string($valeur) && $valeur !== '' ? $valeur : $repli;
     }
 }

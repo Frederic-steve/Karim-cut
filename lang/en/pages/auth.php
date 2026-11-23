@@ -1,0 +1,156 @@
+<?php
+
+/**
+ * Authentication and profile page labels (English).
+ *
+ * The structure is identical to `lang/fr/pages/auth.php`: a missing key in
+ * English automatically falls back to French. Keys are used from the front
+ * end via `t('pages.auth.<domain>.<key>')`.
+ *
+ * Form validation errors are not listed here: Laravel translates them
+ * (`lang/en/validation.php`) and sends them as they are.
+ */
+return [
+    'login' => [
+        'page_title' => 'Sign in',
+        'eyebrow' => 'Your KARIM CUT space',
+        'title' => 'Welcome back.',
+        'subtitle' => 'Sign in to pick up your appointments, your favourite professionals and your services.',
+        'success_title' => 'All set',
+        'error_title' => 'Unable to sign in',
+        'email_label' => 'Email address',
+        'email_placeholder' => 'you@example.com',
+        'password_label' => 'Password',
+        'forgot_password' => 'Forgot your password?',
+        'remember' => 'Keep me signed in',
+        'secure_access' => 'Secure access',
+        'submit' => 'Sign in',
+        'submitting' => 'Signing in…',
+        'no_account' => 'No account yet?',
+        'create_account' => 'Create an account',
+    ],
+
+    'register' => [
+        'page_title' => 'Create an account',
+        'eyebrow' => 'Join KARIM CUT',
+        'title' => 'One account, your space.',
+        'subtitle' => 'Choose your profile to enjoy KARIM CUT or to grow your professional activity.',
+        'error_title' => 'Unable to register',
+        'legend' => 'I want to create an account',
+        'client_title' => 'Client',
+        'client_description' => 'Book your appointments and track your services.',
+        'professional_title' => 'Professional',
+        'professional_description' => 'Showcase your salon, your services and your schedule.',
+        'job_label' => 'Your trade',
+        'job_placeholder' => 'Choose a speciality',
+        'job_coiffeur' => 'Hairdresser',
+        'job_coiffeuse' => 'Hairdresser',
+        'job_barbier' => 'Barber',
+        'job_salon' => 'Salon / beauty professional',
+        'home_services_label' => 'I also offer home services',
+        'name_label' => 'Full name',
+        'name_placeholder' => 'e.g. Amina Njoya',
+        'email_label' => 'Email address',
+        'email_placeholder' => 'you@example.com',
+        'password_label' => 'Password',
+        'password_confirmation_label' => 'Confirm the password',
+        'submit' => 'Create my account',
+        'submitting' => 'Creating your account…',
+        'has_account' => 'Already have an account?',
+        'login_link' => 'Sign in',
+    ],
+
+    'forgot_password' => [
+        'page_title' => 'Forgot password',
+        'eyebrow' => 'Account recovery',
+        'title' => 'Forgot your password?',
+        'subtitle' => 'Enter your email address: we will send you a link to choose a new password.',
+        'success_title' => 'Email sent',
+        'error_title' => 'Unable to send',
+        'email_label' => 'Email address',
+        'email_placeholder' => 'you@example.com',
+        'submit' => 'Send the reset link',
+        'submitting' => 'Sending…',
+        'hint' => 'The link is only valid for a few minutes.',
+    ],
+
+    'reset_password' => [
+        'page_title' => 'New password',
+        'eyebrow' => 'Account security',
+        'title' => 'Choose a new password.',
+        'subtitle' => 'A long and unique password protects your account and your appointments.',
+        'error_title' => 'Unable to reset',
+        'email_label' => 'Email address',
+        'password_label' => 'New password',
+        'password_confirmation_label' => 'Confirm the password',
+        'submit' => 'Reset the password',
+        'submitting' => 'Saving…',
+    ],
+
+    'confirm_password' => [
+        'page_title' => 'Password confirmation',
+        'eyebrow' => 'Secure area',
+        'title' => 'Confirm your password.',
+        'subtitle' => 'This part of the application is protected. Please confirm your password to continue.',
+        'error_title' => 'Unable to confirm',
+        'password_label' => 'Password',
+        'submit' => 'Confirm',
+        'submitting' => 'Confirming…',
+    ],
+
+    'verify_email' => [
+        'page_title' => 'Email verification',
+        'eyebrow' => 'Account verification',
+        'title' => 'Confirm your email address.',
+        'subtitle' => 'Thank you for signing up! Before you start, click the link we just sent you to verify your email address. If you did not receive it, we will send you a new one.',
+        'success_title' => 'Verification link sent',
+        'success_message' => 'A new verification link has been sent to the email address provided during sign-up.',
+        'error_title' => 'Unable to send',
+        'submit' => 'Resend the verification link',
+        'submitting' => 'Sending…',
+        'hint' => 'Remember to check your spam folder.',
+        'logout' => 'Sign out',
+    ],
+
+    'profile' => [
+        'page_title' => 'My profile',
+        'eyebrow' => 'Personal space',
+        'title' => 'My profile',
+        'subtitle' => 'Manage your personal information, your password and the deletion of your account.',
+
+        'information_eyebrow' => 'Personal information',
+        'information_title' => 'Profile and email address',
+        'information_subtitle' => 'Update your account information and your email address.',
+        'name_label' => 'Full name',
+        'email_label' => 'Email address',
+        'unverified_title' => 'Email address not verified',
+        'unverified_message' => 'Your email address has not been verified yet.',
+        'resend_verification' => 'Click here to resend the verification email.',
+        'verification_sent' => 'A new verification link has been sent to your email address.',
+        'save' => 'Save',
+        'saving' => 'Saving…',
+        'saved' => 'Changes saved.',
+
+        'security_eyebrow' => 'Security',
+        'security_title' => 'Password',
+        'security_subtitle' => 'Use a long and random password to keep your account secure.',
+        'current_password_label' => 'Current password',
+        'new_password_label' => 'New password',
+        'new_password_confirmation_label' => 'Confirm the new password',
+        'password_updated' => 'Password updated.',
+
+        'danger_eyebrow' => 'Sensitive area',
+        'danger_title' => 'Delete the account',
+        'danger_subtitle' => 'Once your account is deleted, all your resources and data are permanently erased. Before that, download any information you want to keep.',
+        'irreversible_title' => 'Irreversible action',
+        'irreversible_message' => 'This deletion is permanent: your appointments, your messages and your profile will be lost.',
+        'delete_account' => 'Delete my account',
+        'delete_modal_title' => 'Do you really want to delete your account?',
+        'delete_modal_message' => 'Once your account is deleted, all its resources and data are permanently erased. Enter your password to confirm the permanent deletion of your account.',
+        'delete_password_label' => 'Password',
+        'delete_password_placeholder' => 'Your password',
+        'cancel' => 'Cancel',
+        'delete_confirm' => 'Delete the account',
+        'deleting' => 'Deleting…',
+    ],
+];

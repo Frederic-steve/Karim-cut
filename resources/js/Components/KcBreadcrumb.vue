@@ -1,6 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import { ChevronRight } from 'lucide-vue-next';
+import { t } from '@/utils/i18n';
 
 /**
  * Fil d'Ariane.
@@ -17,7 +18,7 @@ defineProps({
 </script>
 
 <template>
-    <nav aria-label="Fil d'Ariane" class="min-w-0">
+    <nav :aria-label="t('breadcrumb.label')" class="min-w-0">
         <ol class="flex flex-wrap items-center gap-1.5 text-xs text-kc-text-subtle">
             <li v-for="(item, index) in items" :key="item.label" class="flex items-center gap-1.5">
                 <ChevronRight v-if="index > 0" class="h-3.5 w-3.5 text-kc-text-faint" aria-hidden="true" />
