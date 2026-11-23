@@ -4,7 +4,6 @@ namespace App\Support;
 
 use App\Models\Review;
 use App\Models\User;
-use Illuminate\Support\Str;
 
 /**
  * Construction de la fiche publique d'un prestataire.
@@ -45,6 +44,7 @@ class PrestataireFiche
                     'id' => $service->id,
                     'nom' => $service->nom_service,
                     'description' => $service->description ?? 'Prestation premium proposée par le professionnel.',
+                    'image' => ImageFichier::url($service->image),
                     'prix' => (float) $service->prix,
                     'duree' => $service->duree_minutes.' min',
                     'type' => $service->type_service,
@@ -55,13 +55,7 @@ class PrestataireFiche
 
     public static function photoUrl(?string $path): ?string
     {
-        if (! $path) {
-            return null;
-        }
-
-        return Str::startsWith($path, ['http://', 'https://'])
-            ? $path
-            : asset('storage/'.ltrim($path, '/'));
+        return ImageFichier::url($path);
     }
 
     /**

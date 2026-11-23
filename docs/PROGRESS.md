@@ -7,6 +7,84 @@
 
 ## Dernière intervention
 
+**Date : 22/11/2026**
+**Type :** **Illustrations des prestations** (complément métier demandé par le responsable :
+« pour chaque prestation on puisse ajouter une image d'illustration de la prestation avec un petit
+détails dont la description, le prix, le lieu et bien d'autres »).
+**Portée :** 1 migration additive (`services.image`), 1 classe de support créée
+(`App\Support\ImageFichier`), 1 composant front créé (`KcCartePrestation.vue`), 1 contrôleur
+modifié, 1 modèle modifié, 2 contrôleurs de lecture modifiés (`HomeController`,
+`App\Support\PrestataireFiche`), 5 pages Vue modifiées, 1 fichier de test créé (7 tests),
+5 documents mis à jour.
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.**
+
+### Tâches terminées
+
+- [x] **Colonne `services.image`** — migration
+      `2026_11_21_160000_add_image_to_services_table.php`, **additive** et **nullable** :
+      les prestations existantes ne sont pas modifiées. Appliquée sur la base de développement
+      (`php artisan migrate --force` → `DONE`).
+- [x] **Envoi de l'illustration** — `PrestataireDashboardController` : champ « Illustration de la
+      prestation » (JPEG/PNG/WebP, 5 Mo), remplacement de l'image, retrait explicite
+      (`supprimer_image`), suppression du fichier sur le disque quand il devient inutile.
+      **Contrôle du type MIME réel** (signature du fichier) en plus de la règle de validation.
+- [x] **Support `App\Support\ImageFichier`** — source unique : liste blanche des types MIME,
+      vérification, URL publique, suppression. `PrestataireFiche::photoUrl()` s'y appuie.
+- [x] **Espace prestataire — « Mes prestations »** — champ d'illustration avec aperçu local,
+      retrait / annulation du retrait, vignette dans le tableau (≥ `md`) et dans les cartes
+      (mobile). L'envoi passe par `resources/js/utils/formulaire.js` : requête simple sans
+      fichier, `POST` + `_method` avec fichier.
+- [x] **Carte partagée `KcCartePrestation.vue`** — illustration, description, prix, lieu et
+      durée. Utilisée sur la fiche publique, l'aperçu privé et la page d'accueil : une seule
+      présentation de la prestation dans toute l'application.
+- [x] **Page d'accueil** — la section « Prestations » utilise désormais la carte partagée.
+- [x] **Nettoyage des fichiers** — l'illustration remplacée, retirée ou supprimée avec sa
+      prestation est effacée du disque public.
+- [x] **Tests** — `tests/Feature/IllustrationsPrestationTest.php` : 7 cas (enregistrement,
+      remplacement + suppression de l'ancien fichier, retrait, refus d'un fichier qui n'est pas
+      une image, isolation entre professionnels, suppression de la prestation, exposition de
+      l'URL dans la fiche publique).
+
+### Vérifications
+
+`php artisan test` ✅ **140 tests / 760 assertions** (133 + 7 nouveaux, 43,84 s) ·
+`php artisan migrate --force` ✅ (migration **additive**, aucune donnée supprimée ni modifiée) ·
+`vendor/bin/pint --test` ✅ **propre** · `npm run build` ✅ (chunk `Services-D_59IK4M.js`) ·
+**Parcours navigateur** ✅ (Chrome headless via CDP) — formulaire « Mes prestations » avec
+illustration : `POST` `multipart/form-data` → enregistrement ; fichier retrouvé sur le disque
+(`prestataires/9/prestations/7/…png`, servi en **200 `image/png`**) ; illustration affichée dans
+« Mes prestations », l'aperçu privé, la fiche publique `/professionnels/9` et la page d'accueil ;
+aucune erreur de validation.
+
+### Limites assumées
+
+- L'illustration est **facultative** : une prestation sans image affiche une icône.
+- **Une seule image** par prestation (pas de galerie) : la galerie du salon couvre déjà le
+  besoin de plusieurs visuels.
+- La page de réservation (`Client/Reservation.vue`) n'affiche pas encore la vignette : le choix
+  de la prestation y reste en liste simple (à traiter avec les vagues suivantes).
+
+### Problèmes rencontrés
+
+- **Premier test en échec** — la regle `prix` est `integer` alors que la fabrique produit un
+  decimal (`prix` est un `decimal(10,2)`) : le test transmettait `12345.67` et la validation
+  rejetait la saisie. Le test transmet desormais un entier, comme le fait le formulaire.
+- **Encodage de la page d'accueil** — « À domicile » y etait affiche `Ã domicile` (double
+  encodage UTF-8 heredite d'une edition precedente). Corrige en supprimant le libelle en dur, des
+ ormais produit par la carte partagee.
+- **Serveur de developpement du port 8080 hors service** — le processus `php -S` lance avec le
+  routeur `server.php` (fichier absent du depot) repondait `Failed opening required
+  'server.php'` a **toutes** les requetes : plus aucun cookie de session, plus aucune connexion
+  possible. Le processus existant n'a pas ete arrete (il appartient a l'environnement du
+  responsable) : la verification navigateur a utilise une **instance dediee sur le port 8081**,
+  lancee depuis `public/` avec le routeur du framework
+  (`vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`). La commande
+  erronee est signalee dans `docs/ARCHITECTURE.md` (section 6).
+
+---
+
+## Intervention précédente — Correctif : envois des formulaires avec fichiers (21/11/2026)
+
 **Date : 21/11/2026**
 **Type :** **Correctif — envois des formulaires avec fichiers** (fiche du salon et fiche employé).
 **Portée :** 1 utilitaire front créé (`resources/js/utils/formulaire.js`), 2 pages Vue modifiées
@@ -576,10 +654,10 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 |---|---|
 | Stack | Laravel 12.69.3 · PHP 8.2.12 · Inertia 2.0.28 · Vue 3.5.43 · Tailwind 3.4.19 · Vite 7.3.7 |
 | Base de dev | MySQL/MariaDB 10.4.32 (XAMPP), base `karim_cut_db` |
-| Migrations | 25 fichiers, ✅ **plus aucune vide** (5 reconstituées) |
+| Migrations | 26 fichiers, ✅ **plus aucune vide** (5 reconstituées) |
 | Modèles | 12 fichiers, ✅ **plus aucun vide** (4 reconstitués) |
-| Tests | ✅ **133 tests / 715 assertions — tous verts** (vérifié le 21/11/2026) |
-| Build front | `npm run build` ✅ (vérifié le 21/11/2026) |
+| Tests | ✅ **140 tests / 760 assertions — tous verts** (vérifié le 22/11/2026) |
+| Build front | `npm run build` ✅ (vérifié le 22/11/2026) |
 | Formatage | ✅ `vendor/bin/pint --test` **propre** (70 fichiers remis aux normes le 18/11/2026) |
 | Composants Vue | 72 fichiers `.vue`, ✅ **tous compilent** (82 avant ménage, 14 fichiers morts supprimés le 18/11/2026, 1 page ajoutée le 19/11/2026, 3 pages ajoutées le 21/11/2026) |
 | Design System | ✅ **29 composants `Kc*`** + tokens Tailwind dédiés |
@@ -674,6 +752,24 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ---
 
 ## Fichiers modifiés lors de cette intervention
+
+### Illustrations des prestations (22/11/2026)
+
+| Fichier | Action |
+|---|---|
+| `database/migrations/2026_11_21_160000_add_image_to_services_table.php` | **créé** — colonne `services.image` nullable (additive) |
+| `app/Support/ImageFichier.php` | **créé** — types MIME autorisés, vérification réelle du fichier, URL publique, suppression |
+| `app/Models/Service.php` | modifié — `image` dans `$fillable` |
+| `app/Http/Controllers/PrestataireDashboardController.php` | modifié — champ `image`, remplacement, retrait (`supprimer_image`), suppression du fichier |
+| `app/Support/PrestataireFiche.php` | modifié — `image` dans le catalogue public, `photoUrl()` délégué à `ImageFichier` |
+| `app/Http/Controllers/HomeController.php` | modifié — `image` dans les prestations vedettes |
+| `resources/js/Components/KcCartePrestation.vue` | **créé** — carte partagée (illustration, description, prix, lieu, durée) |
+| `resources/js/Pages/Prestataire/Services.vue` | modifié — champ « Illustration de la prestation », aperçu, retrait, vignettes |
+| `resources/js/Pages/Client/PrestataireProfil.vue` | modifié — carte partagée |
+| `resources/js/Pages/Prestataire/Apercu.vue` | modifié — carte partagée |
+| `resources/js/Pages/Home.vue` | modifié — carte partagée (et libellé « À domicile » corrigé) |
+| `tests/Feature/IllustrationsPrestationTest.php` | **créé** — 7 tests / 45 assertions |
+| `docs/{ARCHITECTURE,CHANGELOG,DATABASE,FEATURES,PROGRESS}.md` | modifiés |
 
 ### Correctif — envois des formulaires avec fichiers (21/11/2026)
 
@@ -1058,6 +1154,11 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | `vendor/bin/pint --test` (21/11/2026, correctif multipart) | ✅ **propre** |
 | Reproduction HTTP du défaut (21/11/2026, `curl`) | ✅ `PATCH` multipart → **405** + message nommant `_method` ; `POST` + `_method=PATCH` → **302** ; `PATCH` urlencoded → **302** |
 | Parcours navigateur (21/11/2026, Chrome headless via CDP, serveur Apache `localhost:8080`) | ✅ sans fichier → `PATCH` `application/json` → **200** ; avec photo → `POST` `multipart/form-data` → **200**, photo enregistrée sur le disque et en base ; **aucune** erreur de validation |
+| `php artisan test --filter=IllustrationsPrestationTest` (22/11/2026) | ✅ **7 tests / 45 assertions — tous verts** |
+| `php artisan test` (22/11/2026, illustrations des prestations) | ✅ **140 tests / 760 assertions — tous verts** (133 + 7 nouveaux, 43,84 s) |
+| `php artisan migrate --force` (22/11/2026) | ✅ `2026_11_21_160000_add_image_to_services_table` → **DONE** (migration additive) |
+| `npm run build` (22/11/2026, illustrations des prestations) | ✅ succès — chunk `Services-D_59IK4M.js` |
+| `vendor/bin/pint --test` (22/11/2026, illustrations des prestations) | ✅ **propre** |
 
 ---
 
@@ -1129,6 +1230,11 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Quotas dans `config/abonnements.php` | Les limites des offres sont une donnée de configuration, pas une constante : elles sont modifiables sans toucher au code. |
 | Statistiques calculées par requête, pas sur la page affichée | Les statistiques du professionnel portaient sur une collection tronquée à 5 éléments : elles doivent porter sur l'ensemble des paiements. |
 | Serveur Vite forcé sur `127.0.0.1` (IPv4) | Les navigateurs **rejettent** une adresse IPv6 littérale (`http://[::1]:5173`) comme source de CSP : les scripts étaient bloqués et la page d'accueil s'affichait en blanc. La CSP déduit désormais les origines de `public/hot` et écarte toute origine non conforme. |
+| Colonne `services.image` **nullable et additive** | Les prestations existantes n'ont pas d'illustration : la migration ne touche aucune ligne et l'illustration reste facultative. |
+| Vérification du type MIME **réel** (signature du fichier) et pas seulement de l'extension | La règle `image` de Laravel s'appuie sur le type déclaré par le client ; `ImageFichier::verifier()` contrôle en plus la signature réelle du fichier. |
+| Suppression du fichier remplacé, retiré ou supprimé avec la prestation | Le disque public ne doit pas accumuler de fichiers orphelins : l'ancien fichier est effacé dès que l'illustration change. |
+| Un **composant partagé** `KcCartePrestation` pour les trois écrans | La fiche publique, l'aperçu privé et la page d'accueil dupliquaient le même bloc : une seule présentation garantit la cohérence (illustration, description, prix, lieu, durée). |
+| Le lieu est déduit du type de prestation (`salon` / `domicile`) | La prestation ne porte qu'un seul lieu d'exécution ; « À domicile » ou « Au salon » en découle, sans champ supplémentaire. |
 | Entrée Vite unique (`@vite(['resources/js/app.js'])`) | La page courante n'a pas à être déclarée comme entrée : le glob `import.meta.glob()` de `app.js` suffit à résoudre les pages Inertia. Un chunk redondant par page en moins. |
 | Suppression des 14 fichiers Vue morts, **après** vérification des imports | Le code mort gêne la maintenance ; mais un composant apparemment inutilisé peut être importé par un autre (`Modal.vue` ← `DeleteUserForm.vue` ← `Profile/Edit.vue`). La suppression n'a été validée qu'**après** `npm run build` vert. |
 | `KcSkeleton` et `KcTabs` conservés malgré leur absence d'usage | Ce sont des composants du **Design System** documenté (`docs/ARCHITECTURE.md` §4.1) : le design system est une bibliothèque, pas seulement un ensemble de composants utilisés. |

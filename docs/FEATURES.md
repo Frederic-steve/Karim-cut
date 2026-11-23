@@ -77,6 +77,15 @@ confirmation de mot de passe, vérification de l'email.
 
 - CRUD complet côté prestataire (`/prestataire/services`) : nom, description, prix, durée, type
   (`salon` / `domicile`).
+- ✅ **Ajouté le 22/11/2026** — **illustration de la prestation** : chaque prestation peut porter une
+  image (JPEG/PNG/WebP, 5 Mo maximum, facultative). Elle est téléversée depuis l'espace
+  « Mes prestations » (aperçu local, remplacement, retrait explicite), stockée sur le disque `public`
+  (`prestataires/{id}/prestations/{service_id}`), **supprimée du disque** quand elle est remplacée,
+  retirée ou que la prestation est supprimée, et affichée avec la **description, le prix, le lieu et
+  la durée** sur la fiche publique du professionnel, son aperçu privé et la page d'accueil
+  (composant partagé `KcCartePrestation`). La base ne conserve que le chemin du fichier ; le type
+  MIME est vérifié sur la signature réelle du fichier. Vérifié par
+  `tests/Feature/IllustrationsPrestationTest.php` (7 cas).
 - ⚠️ Pas de catégories, pas de variantes de prestation, pas de rattachement à un employé.
 - ✅ **Corrigé le 18/11/2026 (chantier 2)** — **les quotas des plans sont appliqués** : l'offre
   gratuite limite à **5 prestations** (`App\Support\PlanLimites`, valeurs dans

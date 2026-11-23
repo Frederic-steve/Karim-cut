@@ -103,6 +103,13 @@ Laravel 12 (routes/web.php)
   message, dans les deux sens), `PaymentRecordedNotification` (→ professionnel),
   `NewReviewNotification` et `PrestataireValidationNotification`.
 - Build : `npm run dev` (Vite) / `npm run build` → `public/build`.
+- Présentation d'une prestation : `resources/js/Components/KcCartePrestation.vue` — **source unique**
+  de l'affichage d'une prestation (illustration, description, prix, lieu, durée). Elle est utilisée
+  sur la fiche publique, l'aperçu privé du professionnel et la page d'accueil.
+- Images téléversées : disque `public`, dossier `prestataires/{id}/prestations/{service_id}` pour les
+  illustrations de prestation (`prestataires/{id}/couverture` et `prestataires/{id}/galerie` pour la
+  vitrine du salon). La base ne stocke que le **chemin relatif** ; l'URL publique est calculée à
+  l'affichage par `App\Support\ImageFichier::url()`.
 - Les **12 composants Breeze** restés en anglais (`ApplicationLogo`, `Checkbox`, `DangerButton`,
   `Dropdown`, `DropdownLink`, `InputError`, `InputLabel`, `NavLink`, `PrimaryButton`,
   `ResponsiveNavLink`, `SecondaryButton`, `TextInput`) ont été **supprimés le 18/11/2026** : aucun
@@ -178,6 +185,7 @@ Règles d'usage :
 | `App\Support\ReservationBooking` | **Chantier 2** — création et reprogrammation d'une réservation (planning, capacité, montant, commission figée) |
 | `App\Support\ReservationPlanning` | **Chantier 2** — lecture du planning d'un professionnel (jour ouvert, fenêtre, durée occupée) |
 | `App\Support\PlanLimites` | **Chantier 2** — quotas applicables d'après l'offre en cours du professionnel |
+| `App\Support\ImageFichier` | **22/11/2026** — traitement des images téléversées (types MIME autorisés, vérification réelle du fichier, URL publique, suppression du fichier) |
 
 Les quatre premières classes ont été introduites avec la refonte UI (17/11/2026) pour **supprimer les
 valeurs codées en dur** (notes « 4,9 », statistiques « 147 prestataires ») qui figuraient dans les
@@ -201,7 +209,7 @@ tourné** : il n'y a donc pas de fenêtre d'erreur visible entre deux exécution
 
 ## 5. Base de données
 
-- 25 migrations (5 d'entre elles ont été **vides** et ont été reconstituées, voir `docs/PROGRESS.md`).
+- 26 migrations (5 d'entre elles ont été **vides** et ont été reconstituées, voir `docs/PROGRESS.md`).
 - 25 tables dans la base de développement MySQL (`karim_cut_db`).
 - Tests : SQLite `:memory:` (`phpunit.xml`), jamais la base de développement.
 - Devise : XAF / FCFA, 0 décimale.
@@ -266,6 +274,14 @@ Détail table par table : `docs/DATABASE.md`.
     `getRealMethod()` (méthode transportée), pas `getMethod()` (qui renvoie la méthode usurpée,
     c'est-à-dire la forme attendue). PHP 8.4 lèverait la contrainte côté serveur ; l'application
     n'en dépend pas.
+14. ✅ **Ajouté le 22/11/2026** — **illustrations des prestations** : la table `services` porte une
+    colonne `image` **nullable** (migration additive). L'illustration est téléversée par le
+    professionnel dans l'espace « Mes prestations », stockée sur le disque `public`
+    (`prestataires/{id}/prestations/{service_id}`) et **supprimée du disque** quand elle est
+    remplacée, retirée ou que la prestation est supprimée — aucun fichier orphelin. Le type MIME
+    est vérifié sur la **signature réelle** du fichier (`ImageFichier::verifier()`), en plus des
+    règles de validation. L'envoi emprunte le même chemin que les autres fichiers
+    (`resources/js/utils/formulaire.js` : `POST` + `_method` quand un fichier est présent).
 
 > ⚠️ **Performance en développement** : sur cette machine, l'**OPcache de XAMPP est désactivé**
 > (`;zend_extension=opcache` commenté dans `C:\xampp\php\php.ini`) : chaque requête re-analyse tout
@@ -273,10 +289,12 @@ Détail table par table : `docs/DATABASE.md`.
 > `max_execution_time` (60 s) → **erreur 500**. Le serveur intégré est de plus **mono-thread**.
 > Pour les vérifications navigateur, lancer le serveur avec l'OPcache activé **sans modifier le
 > `php.ini` hors dépôt** :
-> `php -d zend_extension=opcache -d opcache.enable=1 -S 127.0.0.1:8080 -t public server.php`
-> (temps de réponse mesuré : **16–83 ms** au lieu de ~5 s). Un correctif durable consiste à
-> décommenter `zend_extension=opcache` dans le `php.ini` de XAMPP et à passer `APP_DEBUG=false`
-> hors développement.
+> `cd public && php -d zend_extension=opcache -d opcache.enable=1 -S 127.0.0.1:8081 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`
+> (temps de réponse mesuré : **16–83 ms** au lieu de ~5 s). Le routeur est le fichier
+> `resources/server.php` du framework : le nom court `server.php` ne correspond à aucun fichier du
+> dépôt et fait échouer **toutes** les requêtes (`Failed opening required 'server.php'`). Un
+> correctif durable consiste à décommenter `zend_extension=opcache` dans le `php.ini` de XAMPP et à
+> passer `APP_DEBUG=false` hors développement.
 
 > ✅ **Corrigé le 20/11/2026** — **isolation de l'environnement du processus** :
 > `bootstrap/app.php` appelle `Env::disablePutenv()`. Sous Apache XAMPP (`mpm_winnt`, 150 threads

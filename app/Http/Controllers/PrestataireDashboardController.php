@@ -8,10 +8,12 @@ use App\Models\Service;
 use App\Models\User;
 use App\Notifications\ReservationStatusNotification;
 use App\Support\CurrencyFormatter;
+use App\Support\ImageFichier;
 use App\Support\Libelle;
 use App\Support\PlanLimites;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -135,6 +137,7 @@ class PrestataireDashboardController extends Controller
                 'id' => $service->id,
                 'nom' => $service->nom_service,
                 'description' => $service->description,
+                'image' => ImageFichier::url($service->image),
                 'duree' => $service->duree_minutes,
                 'prix' => (int) round((float) $service->prix),
                 'prix_formate' => CurrencyFormatter::format($service->prix),
@@ -159,7 +162,10 @@ class PrestataireDashboardController extends Controller
             ])->withInput();
         }
 
-        $user->services()->create($this->validateService($request));
+        $validated = $this->validateService($request);
+
+        $service = $user->services()->create(Arr::except($validated, ['image', 'supprimer_image']));
+        $this->enregistrerIllustration($request, $service, $user->id);
 
         return back()->with('success', 'La prestation a été ajoutée.');
     }
@@ -169,7 +175,10 @@ class PrestataireDashboardController extends Controller
         /** @var User $user */
         $user = Auth::user();
         $service = $user->services()->findOrFail($service->id);
-        $service->update($this->validateService($request));
+
+        $validated = $this->validateService($request);
+        $service->update(Arr::except($validated, ['image', 'supprimer_image']));
+        $this->enregistrerIllustration($request, $service, $user->id);
 
         return back()->with('success', 'La prestation a été mise à jour.');
     }
@@ -178,9 +187,52 @@ class PrestataireDashboardController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $user->services()->findOrFail($service->id)->delete();
+        $service = $user->services()->findOrFail($service->id);
+
+        // L'illustration est un fichier sur le disque : elle est supprimee avec
+        // la prestation, sinon le stockagePublic accumule les orphelins.
+        ImageFichier::supprimer($service->image);
+        $service->delete();
 
         return back()->with('success', 'La prestation a été supprimée.');
+    }
+
+    /**
+     * Enregistre l'illustration d'une prestation.
+     *
+     * Trois cas :
+     * - un fichier est envoye : il remplace l'illustration precedente ;
+     * - `supprimer_image` est vrai : l'illustration est retiree ;
+     * - aucun fichier et aucun retrait demande : l'illustration est conservee.
+     */
+    private function enregistrerIllustration(Request $request, Service $service, int $prestataireId): void
+    {
+        $ancienne = $service->image;
+
+        if ($request->boolean('supprimer_image')) {
+            $service->update(['image' => null]);
+            ImageFichier::supprimer($ancienne);
+
+            return;
+        }
+
+        if (! $request->hasFile('image')) {
+            return;
+        }
+
+        $fichier = $request->file('image');
+        ImageFichier::verifier($fichier, 'image');
+
+        $chemin = $fichier->store(
+            'prestataires/'.$prestataireId.'/prestations/'.$service->id,
+            'public'
+        );
+
+        $service->update(['image' => $chemin]);
+
+        if ($ancienne && $ancienne !== $chemin) {
+            ImageFichier::supprimer($ancienne);
+        }
     }
 
     private function validateService(Request $request): array
@@ -188,6 +240,8 @@ class PrestataireDashboardController extends Controller
         $validated = $request->validate([
             'nom_service' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'supprimer_image' => ['nullable', 'boolean'],
             'prix' => ['required', 'integer', 'min:1', 'max:100000000'],
             'duree_minutes' => ['required', 'integer', 'min:5', 'max:1440'],
             'type_service' => ['required', Rule::in(['salon', 'domicile'])],

@@ -4,13 +4,12 @@ import KcBadge from '@/Components/KcBadge.vue';
 import KcBreadcrumb from '@/Components/KcBreadcrumb.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
+import KcCartePrestation from '@/Components/KcCartePrestation.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcRating from '@/Components/KcRating.vue';
-import KcTable from '@/Components/KcTable.vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import { formatCurrency } from '@/utils/currency';
-import { ArrowLeft, Clock, Heart, Home, MapPin, MapPinned, MessageSquare, Phone, Scissors, Star } from 'lucide-vue-next';
+import { ArrowLeft, Heart, Home, MapPin, MapPinned, MessageSquare, Phone, Scissors, Star } from 'lucide-vue-next';
 import { noteNumerique } from '@/utils/note';
 
 const props = defineProps({
@@ -66,10 +65,6 @@ const noteGlobale = computed(() => noteNumerique(props.prestataire?.note));
 
 function noteAvis(avisItem) {
     return noteNumerique(avisItem?.note);
-}
-
-function typeService(service) {
-    return service?.type === 'domicile' ? 'À domicile' : 'Au salon';
 }
 
 /**
@@ -256,64 +251,18 @@ function basculerFavori() {
                         </span>
                     </div>
 
-                    <!-- Version mobile : une carte par prestation. -->
-                    <KcCard v-if="services.length" :padded="false" class="md:hidden">
-                        <div class="divide-y divide-stone-200">
-                            <article v-for="service in services" :key="service.id" class="px-5 py-5">
-                                <div class="flex items-start justify-between gap-4">
-                                    <div class="min-w-0">
-                                        <h3 class="font-black text-stone-900">{{ service.nom }}</h3>
-                                        <p class="mt-1 inline-flex items-center gap-1.5 text-sm text-stone-500">
-                                            <Clock class="h-4 w-4" aria-hidden="true" />
-                                            {{ service.duree }}
-                                        </p>
-                                    </div>
-                                    <span class="shrink-0 text-right font-black text-stone-900">
-                                        {{ formatCurrency(service.prix) }}
-                                    </span>
-                                </div>
-                                <p v-if="service.description" class="mt-2 text-sm leading-6 text-stone-600">
-                                    {{ service.description }}
-                                </p>
-                                <div class="mt-3">
-                                    <KcBadge :variant="service.type === 'domicile' ? 'amber' : 'rose'">
-                                        {{ typeService(service) }}
-                                    </KcBadge>
-                                </div>
-                            </article>
-                        </div>
-                    </KcCard>
-
-                    <!-- Version tablette et plus : tableau des prestations. -->
-                    <div v-if="services.length" class="hidden md:block">
-                        <KcTable dense caption="Prestations proposées par ce professionnel">
-                            <template #head>
-                                <tr>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestation</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Durée</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Lieu</th>
-                                    <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-stone-500">Prix</th>
-                                </tr>
-                            </template>
-
-                            <tr v-for="service in services" :key="service.id" class="align-top">
-                                <td class="px-4 py-4">
-                                    <p class="font-black text-stone-900">{{ service.nom }}</p>
-                                    <p v-if="service.description" class="mt-1 max-w-sm text-xs leading-5 text-stone-600">
-                                        {{ service.description }}
-                                    </p>
-                                </td>
-                                <td class="px-4 py-4 text-sm text-stone-700">{{ service.duree }}</td>
-                                <td class="px-4 py-4">
-                                    <KcBadge :variant="service.type === 'domicile' ? 'amber' : 'rose'">
-                                        {{ typeService(service) }}
-                                    </KcBadge>
-                                </td>
-                                <td class="px-4 py-4 text-right text-sm font-black text-stone-900">
-                                    {{ formatCurrency(service.prix) }}
-                                </td>
-                            </tr>
-                        </KcTable>
+                    <!-- Une carte par prestation : illustration, description, prix, lieu, durée. -->
+                    <div v-if="services.length" class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                        <KcCartePrestation
+                            v-for="service in services"
+                            :key="service.id"
+                            :nom="service.nom"
+                            :description="service.description"
+                            :image="service.image"
+                            :prix="service.prix"
+                            :duree="service.duree"
+                            :lieu="service.type"
+                        />
                     </div>
 
                     <KcEmptyState

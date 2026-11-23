@@ -1,8 +1,9 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Pencil, Plus, Scissors, Trash2, X } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { ImagePlus, Pencil, Plus, Scissors, Trash2, X } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, ref } from 'vue';
+import { soumettreFormulaire } from '@/utils/formulaire.js';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
@@ -22,16 +23,40 @@ const props = defineProps({
 const editingId = ref(null);
 const pendingDeletion = ref(null);
 const deletingId = ref(null);
-const form = useForm({ nom_service: '', description: '', prix: '', duree_minutes: 30, type_service: 'salon' });
+const form = useForm({
+    nom_service: '',
+    description: '',
+    image: null,
+    supprimer_image: false,
+    prix: '',
+    duree_minutes: 30,
+    type_service: 'salon',
+});
 
 const fieldClass = 'w-full rounded-lg border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 shadow-sm outline-none transition placeholder:text-stone-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10';
 
 const catalogue = computed(() => props.services ?? []);
 
+// Illustration saisie en cours (apercu local) et illustration deja
+// enregistree pour la prestation en cours de modification.
+const apercuImage = ref(null);
+const imageExistante = ref(null);
+
+function revokeApercu() {
+    if (apercuImage.value) {
+        URL.revokeObjectURL(apercuImage.value);
+        apercuImage.value = null;
+    }
+}
+
+onBeforeUnmount(revokeApercu);
+
 function resetForm() {
     form.reset();
     form.clearErrors();
     editingId.value = null;
+    imageExistante.value = null;
+    revokeApercu();
 }
 
 function edit(service) {
@@ -41,8 +66,38 @@ function edit(service) {
     form.prix = service.prix;
     form.duree_minutes = service.duree;
     form.type_service = service.type;
+    form.image = null;
+    form.supprimer_image = false;
+    imageExistante.value = service.image ?? null;
+    revokeApercu();
 }
 
+function choisirImage(event) {
+    const file = event.target.files?.[0] ?? null;
+    form.image = file;
+    form.supprimer_image = false;
+    revokeApercu();
+
+    if (file) {
+        apercuImage.value = URL.createObjectURL(file);
+    }
+}
+
+function retirerImage() {
+    form.image = null;
+    form.supprimer_image = true;
+    revokeApercu();
+}
+
+function annulerRetraitImage() {
+    form.supprimer_image = false;
+}
+
+/**
+ * L'illustration est un fichier : l'envoi passe par le helper, qui transporte
+ * la requete en POST avec le champ `_method` (contrainte PHP : un corps
+ * multipart n'est analyse que pour un POST).
+ */
 function save() {
     const options = {
         preserveScroll: true,
@@ -52,8 +107,16 @@ function save() {
         },
     };
 
-    if (editingId.value) form.patch(route('prestataire.services.update', editingId.value), options);
-    else form.post(route('prestataire.services.store'), options);
+    if (editingId.value) {
+        soumettreFormulaire(form, route('prestataire.services.update', editingId.value), {
+            ...options,
+            method: 'PATCH',
+        });
+
+        return;
+    }
+
+    soumettreFormulaire(form, route('prestataire.services.store'), { ...options, method: 'POST' });
 }
 
 /**
@@ -151,7 +214,7 @@ function focusForm() {
                         </div>
                     </template>
 
-                    <form id="formulaire-prestation" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" @submit.prevent="save">
+                    <form id="formulaire-prestation" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" enctype="multipart/form-data" @submit.prevent="save">
                         <KcField
                             label="Nom du service"
                             for="nom_service"
@@ -241,6 +304,50 @@ function focusForm() {
                             ></textarea>
                         </KcField>
 
+                        <div class="md:col-span-2 xl:col-span-3">
+                            <div class="grid gap-5 sm:grid-cols-[12rem_1fr] sm:items-center">
+                                <div class="aspect-[4/3] overflow-hidden rounded-lg bg-stone-100">
+                                    <img v-if="apercuImage" :src="apercuImage" alt="Aperçu de l'illustration" class="h-full w-full object-cover" />
+                                    <img v-else-if="imageExistante && !form.supprimer_image" :src="imageExistante" alt="Illustration actuelle de la prestation" class="h-full w-full object-cover" />
+                                    <div v-else class="flex h-full items-center justify-center text-stone-400">
+                                        <ImagePlus class="h-5 w-5" aria-hidden="true" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <KcField label="Illustration de la prestation" for="image" :error="form.errors.image">
+                                        <input
+                                            id="image"
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            class="block w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-sm text-stone-600 shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:text-sm file:font-bold file:text-stone-700 hover:file:bg-stone-200"
+                                            @change="choisirImage"
+                                        />
+                                    </KcField>
+
+                                    <p class="mt-2 text-xs text-stone-500">
+                                        JPEG, PNG ou WebP, 5 Mo maximum. L'illustration est affichee sur votre fiche publique et sur la page d'accueil.
+                                    </p>
+
+                                    <button
+                                        v-if="imageExistante && !form.supprimer_image"
+                                        type="button"
+                                        class="mt-3 text-xs font-bold text-rose-700 underline underline-offset-4 transition hover:text-rose-800"
+                                        @click="retirerImage"
+                                    >
+                                        Retirer l'illustration
+                                    </button>
+                                    <button
+                                        v-else-if="form.supprimer_image"
+                                        type="button"
+                                        class="mt-3 text-xs font-bold text-stone-600 underline underline-offset-4 transition hover:text-stone-900"
+                                        @click="annulerRetraitImage"
+                                    >
+                                        Annuler le retrait
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="flex items-end">
                             <KcButton type="submit" variant="primary" :loading="form.processing" :disabled="form.processing">
                                 <Plus v-if="!editingId && !form.processing" class="h-4 w-4" aria-hidden="true" />
@@ -306,10 +413,26 @@ function focusForm() {
 
                                 <tr v-for="service in catalogue" :key="service.id" class="align-top">
                                     <td class="px-4 py-4">
-                                        <p class="text-sm font-black text-stone-900">{{ service.nom }}</p>
-                                        <p v-if="service.description" class="mt-1 max-w-sm text-sm leading-6 text-stone-600">
-                                            {{ service.description }}
-                                        </p>
+                                        <div class="flex items-start gap-3">
+                                            <div class="h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-stone-100">
+                                                <img
+                                                    v-if="service.image"
+                                                    :src="service.image"
+                                                    :alt="`Illustration de ${service.nom}`"
+                                                    class="h-full w-full object-cover"
+                                                    loading="lazy"
+                                                />
+                                                <div v-else class="flex h-full items-center justify-center text-stone-300">
+                                                    <ImagePlus class="h-4 w-4" aria-hidden="true" />
+                                                </div>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <p class="text-sm font-black text-stone-900">{{ service.nom }}</p>
+                                                <p v-if="service.description" class="mt-1 max-w-sm text-sm leading-6 text-stone-600">
+                                                    {{ service.description }}
+                                                </p>
+                                            </div>
+                                        </div>
                                     </td>
                                     <td class="px-4 py-4 text-sm text-stone-700">{{ service.duree }} min</td>
                                     <td class="px-4 py-4">
@@ -350,38 +473,53 @@ function focusForm() {
                             <article
                                 v-for="service in catalogue"
                                 :key="service.id"
-                                class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                                class="overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm"
                             >
-                                <div class="flex flex-wrap items-start justify-between gap-3">
-                                    <h3 class="text-base font-black text-stone-900">{{ service.nom }}</h3>
-                                    <span class="text-sm font-black text-stone-900">{{ service.prix_formate }}</span>
+                                <div class="aspect-[16/10] w-full overflow-hidden bg-stone-100">
+                                    <img
+                                        v-if="service.image"
+                                        :src="service.image"
+                                        :alt="`Illustration de ${service.nom}`"
+                                        class="h-full w-full object-cover"
+                                        loading="lazy"
+                                    />
+                                    <div v-else class="flex h-full items-center justify-center text-stone-300">
+                                        <ImagePlus class="h-6 w-6" aria-hidden="true" />
+                                    </div>
                                 </div>
 
-                                <p v-if="service.description" class="mt-2 text-sm leading-6 text-stone-600">
-                                    {{ service.description }}
-                                </p>
+                                <div class="p-5">
+                                    <div class="flex flex-wrap items-start justify-between gap-3">
+                                        <h3 class="text-base font-black text-stone-900">{{ service.nom }}</h3>
+                                        <span class="text-sm font-black text-stone-900">{{ service.prix_formate }}</span>
+                                    </div>
 
-                                <div class="mt-3 flex flex-wrap items-center gap-3">
-                                    <span class="text-xs text-stone-500">{{ service.duree }} min</span>
-                                    <KcBadge :variant="service.type === 'domicile' ? 'amber' : 'rose'">
-                                        {{ typeLabel(service.type) }}
-                                    </KcBadge>
-                                </div>
+                                    <p v-if="service.description" class="mt-2 text-sm leading-6 text-stone-600">
+                                        {{ service.description }}
+                                    </p>
 
-                                <div class="mt-4 flex items-center gap-2">
-                                    <KcButton variant="outline" size="sm" @click="edit(service)">
-                                        <Pencil class="h-4 w-4" aria-hidden="true" />
-                                        Modifier
-                                    </KcButton>
-                                    <KcButton
-                                        variant="danger"
-                                        size="sm"
-                                        :disabled="deletingId !== null"
-                                        @click="requestDeletion(service)"
-                                    >
-                                        <Trash2 class="h-4 w-4" aria-hidden="true" />
-                                        Supprimer
-                                    </KcButton>
+                                    <div class="mt-3 flex flex-wrap items-center gap-3">
+                                        <span class="text-xs text-stone-500">{{ service.duree }} min</span>
+                                        <KcBadge :variant="service.type === 'domicile' ? 'amber' : 'rose'">
+                                            {{ typeLabel(service.type) }}
+                                        </KcBadge>
+                                    </div>
+
+                                    <div class="mt-4 flex items-center gap-2">
+                                        <KcButton variant="outline" size="sm" @click="edit(service)">
+                                            <Pencil class="h-4 w-4" aria-hidden="true" />
+                                            Modifier
+                                        </KcButton>
+                                        <KcButton
+                                            variant="danger"
+                                            size="sm"
+                                            :disabled="deletingId !== null"
+                                            @click="requestDeletion(service)"
+                                        >
+                                            <Trash2 class="h-4 w-4" aria-hidden="true" />
+                                            Supprimer
+                                        </KcButton>
+                                    </div>
                                 </div>
                             </article>
                         </div>

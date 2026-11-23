@@ -7,6 +7,7 @@ use App\Models\PrestataireProfile;
 use App\Models\Review;
 use App\Models\Service;
 use App\Models\User;
+use App\Support\ImageFichier;
 use App\Support\Libelle;
 use App\Support\NoteAvis;
 use App\Support\PrestataireFiche;
@@ -133,6 +134,7 @@ class HomeController extends Controller
                 'id' => $service->id,
                 'nom' => $service->nom_service,
                 'description' => $service->description,
+                'image' => ImageFichier::url($service->image),
                 'prix' => (float) $service->prix,
                 'duree' => $service->duree_minutes,
                 'lieu' => $service->type_service,

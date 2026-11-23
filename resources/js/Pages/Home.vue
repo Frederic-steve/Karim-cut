@@ -1,6 +1,7 @@
 <script setup>
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
+import KcCartePrestation from '@/Components/KcCartePrestation.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcLogo from '@/Components/KcLogo.vue';
 import KcRating from '@/Components/KcRating.vue';
@@ -224,19 +225,16 @@ function searchInCategory(libelle) {
                     <h2 class="mt-3 font-display text-3xl font-semibold leading-tight text-stone-900 sm:text-4xl">Des services clairs, des prix affichés</h2>
 
                     <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        <li v-for="prestation in prestations" :key="prestation.id" class="flex flex-col rounded-lg border border-stone-200 bg-white p-5 shadow-sm">
-                            <div class="flex items-start justify-between gap-3">
-                                <h3 class="text-base font-black text-stone-900">{{ prestation.nom }}</h3>
-                                <span class="shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-800">
-                                    {{ prestation.lieu === 'domicile' ? 'Ã domicile' : 'En salon' }}
-                                </span>
-                            </div>
-                            <p class="mt-2 text-sm leading-6 text-stone-600">{{ prestation.description }}</p>
-                            <p class="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">{{ prestation.prestataire }}</p>
-                            <div class="mt-4 flex items-center justify-between gap-3 border-t border-stone-100 pt-4">
-                                <span class="text-sm font-bold text-stone-900">{{ formatCurrency(prestation.prix) }}</span>
-                                <span v-if="prestation.duree" class="text-xs font-medium text-stone-500">{{ prestation.duree }} min</span>
-                            </div>
+                        <li v-for="prestation in prestations" :key="prestation.id">
+                            <KcCartePrestation
+                                :nom="prestation.nom"
+                                :description="prestation.description"
+                                :image="prestation.image"
+                                :prix="prestation.prix"
+                                :duree="prestation.duree"
+                                :lieu="prestation.lieu"
+                                :prestataire="prestation.prestataire"
+                            />
                         </li>
                     </ul>
                 </div>

@@ -79,6 +79,7 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 | prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
 | nom_service | varchar(255) | non | — |
 | description | text | oui | — |
+| image | varchar(255) | oui | — — **ajouté le 22/11/2026** (illustration de la prestation, chemin relatif sur le disque `public`) |
 | prix | decimal(10,2) | non | — |
 | duree_minutes | int unsigned | non | — |
 | type_service | varchar(255) | non | `salon` (`salon`/`domicile`) |
@@ -211,6 +212,19 @@ employé est autorisé à réaliser.
 
 > Un employé **sans** ligne dans ce pivot est autorisé à **toutes** les prestations du salon : le
 > pivot est un filtre, pas une liste blanche obligatoire.
+
+### `services.image` — ✅ ajoutée le 22/11/2026 (illustrations des prestations)
+Migration `2026_11_21_160000_add_image_to_services_table.php` — **additive**, une seule colonne
+nullable, aucune ligne existante modifiée.
+
+| Colonne | Type | Null | Défaut |
+|---|---|---|---|
+| image | varchar(255) | oui | — |
+
+> La colonne contient un **chemin relatif** vers le fichier stocké sur le disque `public`
+> (`prestataires/{id}/prestations/{service_id}/...`). L'URL publique est calculée au moment de
+> l'affichage (`App\Support\ImageFichier::url()`), jamais stockée en base : un changement de
+> dossier de stockage ne demande pas de mise à jour des données.
 
 ## 2. Tables framework
 `password_reset_tokens`, `sessions` (user_id indexé **sans** FK), `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `telescope_entries`, `telescope_entries_tags`, `telescope_monitoring`, `migrations`.

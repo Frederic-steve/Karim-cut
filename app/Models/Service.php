@@ -25,6 +25,7 @@ class Service extends Model
         'prestataire_id',
         'nom_service',
         'description',
+        'image',
         'prix',
         'duree_minutes',
         'type_service',
@@ -41,8 +42,9 @@ class Service extends Model
     }
 
     /**
-     * Le catalogue est rattaché au prestataire via `prestataire_id` ; `commandes` ne référence
-     * pas la prestation (seul `nom_service` est recopié en texte sur la commande).
-     * La relation `commandes` sera rétablie sur `service_id` au chantier 2.
+     * Le catalogue est rattaché au prestataire via `prestataire_id`.
+     *
+     * Une commande reference la prestation par `service_id` (chantier 2) ; le
+     * `nom_service` reste fige sur la commande pour l'historique.
      */
 }

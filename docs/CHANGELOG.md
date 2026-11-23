@@ -2,6 +2,58 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Illustrations des prestations (22/11/2026)
+
+**Demande :** « pour chaque prestation on puisse ajouter une image d'illustration de la prestation
+avec un petit détails dont la description, le prix, le lieu et bien d'autres ».
+
+### Ajouté
+
+- **Colonne `services.image`** (migration **additive**, nullable) — chaque prestation peut porter
+  une image d'illustration (résultat attendu, coiffure, soin…). Le fichier est stocké sur le
+  disque `public` dans `prestataires/{id}/prestations/{prestation}`.
+- **Espace prestataire — « Mes prestations »** — champ « Illustration de la prestation » avec
+  aperçu local, remplacement et retrait de l'image ; vignette dans la liste des prestations
+  (tableau ≥ `md`, cartes en dessous). L'envoi passe par
+  `resources/js/utils/formulaire.js` : requête simple sans fichier, `POST` + `_method` avec
+  fichier (contrainte PHP sur les corps multipart).
+- **Nouvelle carte de prestation `KcCartePrestation`** — source unique de présentation d'une
+  prestation : illustration, description, prix, lieu et durée. Utilisée sur :
+  - la **fiche publique** du professionnel (`/professionnels/{id}`) ;
+  - l'**aperçu privé** du professionnel ;
+  - la **page d'accueil** (section « Prestations »).
+- **Support applicatif `App\Support\ImageFichier`** — source unique pour la liste blanche des
+  types MIME, la vérification du **type MIME réel** (signature du fichier), l'URL publique et la
+  suppression d'un fichier devenu inutile. `PrestataireFiche::photoUrl()` s'appuie désormais
+  dessus.
+- **Nettoyage des fichiers** — l'illustration remplacée, retirée ou supprimée avec sa prestation
+  est effacée du disque : le stockage public n'accumule pas de fichiers orphelins.
+
+### Corrigé
+
+- **Encodage de la page d'accueil** — « À domicile » y était affiché `Ã domicile` (double
+  encodage UTF-8). Corrigé en supprimant le libellé en dur (il est désormais produit par la
+  carte partagée).
+
+### Vérifications
+
+- `php artisan test` ✅ **140 tests / 760 assertions** (dont 7 nouveaux dans
+  `tests/Feature/IllustrationsPrestationTest.php`).
+- `php artisan migrate --force` ✅ (migration **additive** : aucune donnée existante modifiée).
+- `vendor/bin/pint --test` ✅ · `npm run build` ✅.
+- **Parcours navigateur** (Chrome headless via CDP, serveur de développement sur `127.0.0.1:8081`)
+  ✅ : envoi du formulaire avec fichier → **`POST` `multipart/form-data`** → enregistrement ;
+  fichier retrouvé sur le disque (`prestataires/9/prestations/7/…png`) et servi en **200
+  `image/png`** ; illustration affichée dans « Mes prestations » (vignette), l'aperçu privé, la
+  fiche publique `/professionnels/9` et la page d'accueil ; **aucune** erreur de validation.
+
+### Limites assumées
+
+- L'illustration est **facultative** : les prestations existantes n'en ont pas, la carte affiche
+  alors une icône à la place.
+- **Une seule image** par prestation (pas de galerie) : la galerie du salon (`prestataires_profiles.photos`)
+  couvre déjà le besoin de plusieurs visuels.
+
 ## [Non publié] — Correctif : envois de formulaires avec fichiers (21/11/2026)
 
 **Symptôme :** sur la fiche du salon (espace prestataire), le formulaire était refusé
