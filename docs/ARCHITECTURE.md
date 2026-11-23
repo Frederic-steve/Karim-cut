@@ -64,7 +64,7 @@ Laravel 12 (routes/web.php)
 | Prestataire | `auth`, `verified`, `role:prestataire` | `/prestataire/*` | `PrestataireDashboardController`, `PrestataireProfileController`, `EmployeController` |
 | Employé | `auth`, `role:employe` | `/employe/*` | `EmployeDashboardController` |
 | Admin salon | `auth`, `verified`, `role:admin` | `/admin/*` | `AdminDashboardController` |
-| Super Admin | `auth`, `verified`, `role:super_admin` | `/super-admin/*` | `SuperAdminDashboardController` |
+| Super Admin | `auth`, `verified`, `role:super_admin` | `/super-admin/*` | `SuperAdminDashboardController`, `SuperAdminProfessionnelController`, `SuperAdminPaiementController`, `SuperAdminReglageController` |
 
 - La redirection après connexion est faite par la route `/dashboard` (`routes/web.php:34`), qui aiguille selon `Auth::user()->role`.
 - Le rôle est stocké dans `users.role` (chaîne libre : `client`, `prestataire`, `employe`, `admin`, `super_admin`).
@@ -74,6 +74,10 @@ Laravel 12 (routes/web.php)
 - Les règles d'accès sont portées par les **Policies** (`app/Policies`), discoverables automatiquement
   par Laravel ; `Controller` utilise `AuthorizesRequests` et les contrôleurs délèguent via
   `$this->authorize(...)`.
+- **Routes Super Admin** (`routes/web.php`, préfixe `/super-admin`, middleware
+  `auth` + `role:super_admin`) : `dashboard`, `professionnels.index`, `professionnels.show`,
+  `professionnels.validation`, `paiements`, `commission.update`, `reglages`, `reglages.update`,
+  `abonnements`, `utilisateurs`.
 
 ## 4. Frontend
 
@@ -101,7 +105,10 @@ Laravel 12 (routes/web.php)
   en héritent — `ReservationRequestedNotification` (→ professionnel),
   `ReservationStatusNotification` (→ client), `NewMessageNotification` (→ interlocuteur d'un
   message, dans les deux sens), `PaymentRecordedNotification` (→ professionnel),
-  `NewReviewNotification` et `PrestataireValidationNotification`.
+  `NewReviewNotification`, `PrestataireValidationNotification` (→ professionnel, canal `mail`
+  activé) et `NouveauProfessionnelNotification` (→ Super Admin, canal `mail` activé).
+  La classe de base accepte un **second canal `mail` optionnel** (`$avecEmail`) : les
+  notifications existantes restent sur le canal `database` seul.
 - Build : `npm run dev` (Vite) / `npm run build` → `public/build`.
 - Présentation d'une prestation : `resources/js/Components/KcCartePrestation.vue` — **source unique**
   de l'affichage d'une prestation (illustration, description, prix, lieu, durée). Elle est utilisée
@@ -186,6 +193,8 @@ Règles d'usage :
 | `App\Support\ReservationPlanning` | **Chantier 2** — lecture du planning d'un professionnel (jour ouvert, fenêtre, durée occupée) |
 | `App\Support\PlanLimites` | **Chantier 2** — quotas applicables d'après l'offre en cours du professionnel |
 | `App\Support\ImageFichier` | **22/11/2026** — traitement des images téléversées (types MIME autorisés, vérification réelle du fichier, URL publique, suppression du fichier) |
+| `App\Support\ReglagesPlateforme` | **23/11/2026** — source unique des réglages de la plateforme (commission, numéro Orange Money, numéro MTN MoMo, e-mail d'administration) ; stockage dans la table `settings`, sans migration |
+| `App\Support\Notificateur` | **23/11/2026** — envoi de notification tolérant aux pannes du transport e-mail (échec journalisé, action métier préservée) |
 
 Les quatre premières classes ont été introduites avec la refonte UI (17/11/2026) pour **supprimer les
 valeurs codées en dur** (notes « 4,9 », statistiques « 147 prestataires ») qui figuraient dans les
@@ -282,6 +291,24 @@ Détail table par table : `docs/DATABASE.md`.
     est vérifié sur la **signature réelle** du fichier (`ImageFichier::verifier()`), en plus des
     règles de validation. L'envoi emprunte le même chemin que les autres fichiers
     (`resources/js/utils/formulaire.js` : `POST` + `_method` quand un fichier est présent).
+15. ✅ **Ajouté le 23/11/2026 — espace Super Admin** : trois contrôleurs dédiés
+    (`SuperAdminProfessionnelController` : liste + fiche, `SuperAdminPaiementController` : suivi des
+    encaissements et des commissions, `SuperAdminReglageController` : coordonnées de collecte) et
+    deux classes de support (`ReglagesPlateforme`, `Notificateur`). La **validation d'un compte
+    professionnel passe désormais par la consultation de la fiche** : les boutons de validation ne
+    sont plus sur le tableau de bord.
+16. ✅ **Corrigé le 23/11/2026 — écouteurs dupliqués.** Laravel 11+ **découvre automatiquement**
+    les écouteurs du dossier `app/Listeners` (`$shouldDiscoverEvents = true` dans
+    `Illuminate\Foundation\Support\Providers\EventServiceProvider`) : un `Event::listen()` explicite
+    sur un écouteur déjà découvert l'enrôle **deux fois** (vérifiable par `php artisan event:list`).
+    `App\Listeners\NotifierSuperAdmins` n'est donc **pas** enregistré manuellement dans
+    `AppServiceProvider`.
+17. ✅ **Corrigé le 23/11/2026 — inscription bloquée par un SMTP en panne.** L'e-mail de
+    vérification du compte est envoyé par l'écouteur du framework
+    (`Illuminate\Auth\Listeners\SendEmailVerificationNotification`) et son exception remontait en
+    **HTTP 500**. `App\Models\User` redéfinit `sendEmailVerificationNotification()` : la panne est
+    journalisée (`Log::warning`) et l'inscription aboutit. `App\Support\Notificateur` applique la
+    même tolérance aux notifications métier.
 
 > ⚠️ **Performance en développement** : sur cette machine, l'**OPcache de XAMPP est désactivé**
 > (`;zend_extension=opcache` commenté dans `C:\xampp\php\php.ini`) : chaque requête re-analyse tout

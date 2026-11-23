@@ -224,6 +224,19 @@ confirmation de mot de passe, vérification de l'email.
   `ReservationStatusNotification` couvre désormais les statuts `refusee`, `annulee`, `terminee` et
   `no_show`.)
 - ⚠️ Pas de diffusion programmée, pas d'intégration WhatsApp (spec §39).
+- ✅ **Ajouté le 23/11/2026 — notifications Super Admin ↔ professionnel** (interne **et** e-mail) :
+  - **Inscription d'un professionnel** → notification au Super Admin
+    (`NouveauProfessionnelNotification`) avec un lien vers sa fiche ; l'écouteur
+    `App\Listeners\NotifierSuperAdmins` écoute l'événement `Registered` (découverte automatique
+    des écouteurs Laravel — pas d'enregistrement explicite, qui aurait enrôlé l'écouteur **deux
+    fois**).
+  - **Validation ou refus** → notification au professionnel
+    (`PrestataireValidationNotification`), lien vers son dashboard.
+  - Les envois sont **tolérants aux pannes SMTP** : `App\Support\Notificateur` journalise l'échec
+    (`Log::warning`) sans faire échouer l'action métier, et `User::sendEmailVerificationNotification()`
+    fait de même pour l'e-mail de vérification du compte.
+  - ⚠️ L'e-mail n'est réellement expédié que si le SMTP est configuré : le transport par défaut de
+    `config/mail.php` est `log`. La notification **interne** (cloche) fonctionne toujours.
 
 ## 12. Dashboards (spec §35, §36, §37) ⚠️
 
@@ -272,6 +285,16 @@ confirmation de mot de passe, vérification de l'email.
   entre la commande et le paiement.
 - ⚠️ Seule la commission **globale** existe : pas de commission par professionnel, par catégorie,
   par abonnement ni par campagne (spec §21).
+- ✅ **Ajouté le 23/11/2026** — **suivi des commissions par le Super Admin** : page
+  `/super-admin/paiements` (montant encaissé, commissions perçues, net reversé, nombre de
+  transactions, ventilation mensuelle, filtres référence / statut / moyen de paiement).
+- ✅ **Ajouté le 23/11/2026** — **coordonnées de collecte de la plateforme** : page
+  `/super-admin/reglages` où le Super Admin saisit son **numéro Orange Money** et son **numéro MTN
+  Mobile Money** (plus l'e-mail d'administration de la plateforme). Les valeurs sont stockées dans
+  la table `settings` via `App\Support\ReglagesPlateforme` — **aucune migration nécessaire**.
+- ⚠️ Le **retrait des commissions reste manuel** : aucun lien avec les **API marchandes MTN ou
+  Orange** n'est établi. La plateforme ne déclenche aucun transfert automatique ; le Super Admin
+  encaisse sur son numéro puis reverse au professionnel.
 
 ## 15. Fonctionnalités du cahier des charges ❌ absentes
 
@@ -443,3 +466,50 @@ une route (vérifié par recherche des imports orphelins).
   (spec §18).
 - L'employé ne gère ni la messagerie, ni les paiements, ni le catalogue : son espace est limité à
   l'agenda et aux statuts des réservations qui lui sont confiées.
+
+## 19. Espace Super Admin — fiche, paiements, réglages (23/11/2026) ✅ (vague A)
+
+> Complète les points 1, 2, 3 et 6 de la demande en six points du responsable. Les points **4**
+> (mode sombre / clair) et **5** (paiement client via le numéro de la plateforme) **ne sont pas
+> implémentés**.
+
+### 19.1 Fiche du professionnel consultée avant validation (point 1)
+
+- **Page `/super-admin/professionnels/{id}`** (`SuperAdmin/Professionnel.vue`) : identité (avatar,
+  e-mail, téléphone, vérification, activation), localisation, présentation, galerie, prestations
+  (prix et durée), avis et note moyenne, réservations récentes, employés, **activité financière**
+  (commandes, paiements, montant encaissé, net reversé, commission générée) et **points à
+  compléter** (informations manquantes : quartier, prestations, photo de vitrine…).
+- Les boutons **« Valider le profil » / « Refuser le profil »** vivent **sur la fiche**, jamais sur
+  la liste ni sur le tableau de bord. Le refus exige une confirmation explicite.
+- Le tableau de bord ne propose plus qu'un lien **« Consulter la fiche »** : la validation ne peut
+  plus se faire sans avoir vu le dossier.
+- Garde-fous : un compte qui n'est pas de rôle `prestataire` ou qui n'a pas de profil professionnel
+  renvoie un **404** ; un utilisateur non `super_admin` reçoit un **403**.
+
+### 19.2 Menus de gestion (point 2)
+
+- **Navigation Super Admin** : Tableau de bord, **Professionnels**, **Paiements**, **Réglages**,
+  Utilisateurs, Abonnements.
+- **`/super-admin/paiements`** : suivi des encaissements et des commissions (§14).
+- **`/super-admin/reglages`** : numéro Orange Money, numéro MTN MoMo, e-mail d'administration et
+  taux de commission.
+- **`/super-admin/professionnels`** : liste filtrable par recherche et par statut, avec compteurs.
+
+### 19.3 Tableau de bord refait dans la charte graphique (point 3)
+
+- `SuperAdmin/Dashboard.vue` réécrit avec le Design System v2 : six KPI (`KcStat`), section
+  « Profils à vérifier », encarts « Commission plateforme » et « Coordonnées de collecte », dernier
+  tableau des paiements encaissés, réservations de la plateforme. Le tableau de bord ne valide plus
+  aucun compte directement.
+
+### 19.4 Limites assumées
+
+- Le **mode sombre / clair** (point 4) n'est pas implémenté : l'application reste en thème clair.
+- Le **paiement client par le numéro de la plateforme** (point 5) n'est pas implémenté : le
+  parcours de paiement existant n'affiche pas encore les coordonnées de collecte de la plateforme,
+  et le reversement au professionnel n'est pas automatique.
+- Les **e-mails** de notification ne partent que si le SMTP est configuré (transport par défaut :
+  `log`) ; les notifications internes sont, elles, toujours créées.
+- La fiche porte sur le compte `users` de rôle `prestataire` : un compte sans profil professionnel
+  n'a pas de fiche.

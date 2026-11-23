@@ -21,5 +21,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
+
+        // Les ecouteurs du dossier `app/Listeners` sont decouverts
+        // automatiquement par Laravel : aucun enregistrement manuel n'est
+        // necessaire (un enregistrement explicite les enrollerait deux fois).
     }
 }

@@ -16,6 +16,9 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SuperAdminAbonnementController;
 use App\Http\Controllers\SuperAdminDashboardController;
+use App\Http\Controllers\SuperAdminPaiementController;
+use App\Http\Controllers\SuperAdminProfessionnelController;
+use App\Http\Controllers\SuperAdminReglageController;
 use App\Http\Controllers\SuperAdminUserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -129,8 +132,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('super-admin.')->group(function () {
     Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
+    // Fiches professionnelles : la fiche est consultee avant toute validation.
+    Route::get('/professionnels', [SuperAdminProfessionnelController::class, 'index'])->name('professionnels.index');
+    Route::get('/professionnels/{prestataire}', [SuperAdminProfessionnelController::class, 'show'])->name('professionnels.show');
     Route::patch('/professionnels/{prestataire}/validation', [SuperAdminDashboardController::class, 'updatePrestataireValidation'])->name('professionnels.validation');
+    // Paiements, commissions et reglages financiers de la plateforme.
+    Route::get('/paiements', [SuperAdminPaiementController::class, 'index'])->name('paiements');
     Route::patch('/commission', [SuperAdminDashboardController::class, 'updateCommission'])->name('commission.update');
+    Route::get('/reglages', [SuperAdminReglageController::class, 'index'])->name('reglages');
+    Route::patch('/reglages', [SuperAdminReglageController::class, 'update'])->name('reglages.update');
     Route::get('/abonnements', [SuperAdminAbonnementController::class, 'index'])->name('abonnements');
     Route::patch('/abonnements/{abonnement}', [SuperAdminAbonnementController::class, 'update'])->name('abonnements.update');
     Route::get('/utilisateurs', [SuperAdminUserController::class, 'index'])->name('utilisateurs');

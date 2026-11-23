@@ -2,6 +2,95 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Espace Super Admin : fiche, paiements, réglages, notifications (23/11/2026)
+
+**Demande :** six points du responsable — consulter la fiche avant de valider un compte
+professionnel, ajouter des menus de gestion des paiements / commissions / réglages, renvoyer la
+charte graphique du tableau de bord, ajouter le mode sombre / clair, permettre le paiement client
+par le numéro de la plateforme avec commission prélevée, et notifier le Super Admin à
+l'inscription d'un professionnel comme le professionnel à la validation de son compte.
+
+> **Vague livrée ici : les points 1, 2, 3 et 6.** Les points **4** (mode sombre / clair) et **5**
+> (paiement client via le collecteur de la plateforme) **ne sont pas implémentés** et ne sont pas
+> décrits comme faits dans la documentation.
+
+### Ajouté
+
+- **Fiche du professionnel (`/super-admin/professionnels/{id}`)** — la validation d'un compte
+  professionnel passe désormais **par la consultation de la fiche** : identité, localisation,
+  présentation, galerie, prestations, avis, réservations récentes, employés, activité financière
+  (commandes, paiements, montant encaissé, net reversé, commission générée, note moyenne) et
+  **points à compléter** (informations manquantes). Les boutons « Valider / Refuser » ont été
+  **retirés du tableau de bord** : le tableau de bord ne propose plus que le lien « Consulter la
+  fiche ».
+- **Liste des professionnels (`/super-admin/professionnels`)** — recherche par nom / e-mail /
+  ville, filtre par statut (`en_attente`, `valide`, `refuse`), compteurs (total, en attente,
+  validés, refusés), pagination.
+- **Suivi des paiements (`/super-admin/paiements`)** — nouveau menu : montant encaissé, commissions
+  perçues, net reversé, nombre de transactions, ventilation mensuelle, filtres (référence, statut,
+  moyen de paiement), tableau (référence, client, professionnel, montant, commission, net,
+  statut, date) et cartes mobiles.
+- **Réglages de la plateforme (`/super-admin/reglages`)** — nouveau menu : **numéro Orange Money**,
+  **numéro MTN Mobile Money** et **e-mail d'administration** de la plateforme, plus le taux de
+  commission. Le Super Admin renseigne le(s) numéro(s) sur lesquels il retire ses commissions.
+- **Support `App\Support\ReglagesPlateforme`** — source unique des réglages de la plateforme
+  (commission, numéros de collecte, e-mail d'administration). Les valeurs sont stockées dans la
+  table `settings` (clé/valeur) : **aucune migration n'est nécessaire**. Une valeur vide vaut
+  « non renseigné » ; aucune clé n'est jamais supprimée.
+- **Support `App\Support\Notificateur`** — envoi de notification **tolérant aux pannes** : un
+  transport e-mail défaillant est journalisé (`Log::warning`) au lieu de faire échouer l'action
+  métier (inscription, validation).
+- **Notifications d'inscription et de validation** :
+  - `NouveauProfessionnelNotification` → **Super Admin** (interne + e-mail) dès qu'un
+    professionnel crée son compte, avec un lien vers sa fiche ;
+  - `PrestataireValidationNotification` → **professionnel** (interne + e-mail) dès que le Super
+    Admin valide ou refuse son compte.
+  - `App\Listeners\NotifierSuperAdmins` écoute l'événement `Registered` (découverte automatique
+    des écouteurs par Laravel : aucun `Event::listen` explicite, qui aurait enrôlé l'écouteur
+    **deux fois**).
+- **Canal `mail` optionnel sur `KcNotification`** — la classe de base accepte un second canal
+  (e-mail) sans casser les notifications existantes, qui restent sur le canal `database` seul.
+- **Tableau de bord Super Admin refait** dans la charte graphique v2 (`Kc*`) : six KPI, section
+  « Profils à vérifier » (lien vers la fiche), encart « Commission plateforme », encart
+  « Coordonnées de collecte », dernier tableau des paiements encaissés, réservations de la
+  plateforme.
+- **Navigation Super Admin** enrichie : Tableau de bord, **Professionnels**, **Paiements**,
+  **Réglages**, Utilisateurs, Abonnements.
+
+### Corrigé
+
+- **Double notification au Super Admin** — l'écouteur `NotifierSuperAdmins` était enregistré deux
+  fois (découverte automatique **et** `Event::listen` explicite dans `AppServiceProvider`) : deux
+  notifications étaient créées pour une seule inscription. L'enregistrement explicite a été
+  supprimé.
+- **Inscription bloquée par un SMTP en panne** — l'e-mail de vérification du compte était envoyé
+  par l'écouteur du framework et son exception remontait en **HTTP 500**. `User` redéfinit
+  désormais `sendEmailVerificationNotification()` : la panne est journalisée, l'inscription aboutit.
+- **`AppServiceProvider`** ne déclare plus qu'un `Vite::prefetch(concurrency: 3)`.
+
+### Vérifications
+
+- `php artisan test` ✅ **158 tests / 919 assertions** (140 + 18 nouveaux, 2 min 54 s) —
+  dont `SuperAdminProfessionnelTest` (6), `SuperAdminReglageTest` (4), `SuperAdminPaiementTest` (3)
+  et `NotificationInscriptionProfessionnelTest` (5).
+- `vendor/bin/pint --test` ✅ **propre**.
+- `npm run build` ✅ (nouveaux chunks `Professionnels`, `Professionnel`, `Paiements`, `Reglages`).
+- **Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.**
+
+### Limites assumées
+
+- **Les envois d'e-mail ne partent pas tant que le SMTP n'est pas configuré** : le transport par
+  défaut de `config/mail.php` est `log`. Les notifications sont bien **créées en base** et
+  visibles dans la cloche ; l'e-mail exige de renseigner `MAIL_MAILER`, `MAIL_HOST`,
+  `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` et `MAIL_FROM_ADDRESS` dans `.env`.
+- **Le retrait des commissions reste manuel** : le Super Admin saisit le numéro Orange Money /
+  MTN MoMo de la plateforme, mais **aucune API marchande MTN ou Orange n'est connectée** — la
+  plateforme ne déclenche aucun transfert automatique.
+- La liste des professionnels porte sur le compte `users` de rôle `prestataire` ; un compte sans
+  profil professionnel n'apparaît pas dans la fiche (404 sur `/super-admin/professionnels/{id}`).
+- Le taux de commission reste **global** : pas de commission par professionnel, par catégorie,
+  par abonnement ni par campagne.
+
 ## [Non publié] — Illustrations des prestations (22/11/2026)
 
 **Demande :** « pour chaque prestation on puisse ajouter une image d'illustration de la prestation

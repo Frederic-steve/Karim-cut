@@ -147,6 +147,19 @@ Cycle de statut (spec §15) : `en_attente` → `confirmee` → `terminee` (ou `n
 ### `settings`
 `id`, `key` varchar **unique**, `value` text, timestamps.
 
+Table clé/valeur utilisée pour les réglages de la plateforme. **Aucune migration n'est nécessaire**
+pour ajouter un réglage : la clé est créée à la première écriture.
+
+| Clé | Contenu | Défaut | Écrit par |
+|---|---|---|---|
+| `commission_plateforme` | taux de commission en pourcentage (nombre) | `5` | Super Admin (`/super-admin/reglages`) |
+| `numero_orange_money` | numéro Orange Money de collecte de la plateforme | *(vide)* | Super Admin (`/super-admin/reglages`) |
+| `numero_mtn_momo` | numéro MTN Mobile Money de collecte de la plateforme | *(vide)* | Super Admin (`/super-admin/reglages`) |
+| `email_administration` | e-mail d'administration de la plateforme | *(vide)* | Super Admin (`/super-admin/reglages`) |
+
+> Une valeur vide vaut « non renseigné » : **aucune clé n'est jamais supprimée** (voir
+> `App\Support\ReglagesPlateforme::enregistrerTexte()`).
+
 ### `notifications`
 Table standard Laravel : `id` uuid PK, `type`, `notifiable_type`/`notifiable_id` (morph, indexé), `data` text, `read_at`, timestamps.
 

@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
@@ -15,17 +16,26 @@ use Illuminate\Notifications\Notification;
  * table `notifications` est exprimée à la seconde : sans ce marqueur, deux
  * notifications créées dans la même seconde sont ordonnées de façon arbitraire
  * par la base (l'ordre de la cloche devient aléatoire).
+ *
+ * Le canal `mail` est optionnel : une notification l'active en passant
+ * `$avecEmail` a `true` et en surchargeant `emailPayload()`. L'e-mail est
+ * alors envoye en plus de la notification interne.
  */
 abstract class KcNotification extends Notification
 {
     use Queueable;
 
     /**
+     * Le canal `mail` est-il active en plus du canal `database` ?
+     */
+    protected bool $avecEmail = false;
+
+    /**
      * Get the notification's delivery channels.
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return $this->avecEmail ? ['database', 'mail'] : ['database'];
     }
 
     /**
@@ -46,9 +56,52 @@ abstract class KcNotification extends Notification
     }
 
     /**
+     * Version e-mail de la notification.
+     *
+     * Par defaut, le titre et le message de la notification interne sont
+     * repris : seules les notifications qui demandent une mise en forme
+     * particuliere surchargent cette methode.
+     *
+     * @return array<string, mixed>
+     */
+    public function toMail(object $notifiable): MailMessage
+    {
+        $payload = $this->payload();
+        $email = $this->emailPayload();
+
+        $message = (new MailMessage)
+            ->subject($email['subject'] ?? ($payload['title'] ?? 'KARIM CUT'))
+            ->greeting($email['greeting'] ?? 'Bonjour')
+            ->line($email['message'] ?? ($payload['message'] ?? ''));
+
+        foreach ((array) ($email['lines'] ?? []) as $ligne) {
+            $message->line($ligne);
+        }
+
+        if (! empty($email['action_url'])) {
+            $message->action(
+                $email['action_text'] ?? 'Ouvrir KARIM CUT',
+                $email['action_url'],
+            );
+        }
+
+        return $message->salutation($email['salutation'] ?? "L'équipe KARIM CUT");
+    }
+
+    /**
      * Contenu propre à la notification.
      *
      * @return array<string, mixed>
      */
     abstract protected function payload(): array;
+
+    /**
+     * Contenu propre à l'e-mail (sujet, message, action).
+     *
+     * @return array<string, mixed>
+     */
+    protected function emailPayload(): array
+    {
+        return [];
+    }
 }

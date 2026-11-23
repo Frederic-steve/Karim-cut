@@ -7,6 +7,57 @@
 
 ## Dernière intervention
 
+**Date : 23/11/2026**
+**Type :** **Espace Super Admin** (vague A sur la demande en six points du responsable : fiche
+consultée avant validation, menus paiements / commissions / réglages, charte graphique du tableau
+de bord, mode sombre / clair, paiement client par le numéro de la plateforme, notifications
+d'inscription et de validation).
+**Portée :** 3 contrôleurs créés, 2 notifications créées, 1 écouteur créé, 2 classes de support
+créées, 1 modèle modifié, 1 provider modifié, 1 contrôleur modifié, 5 routes ajoutées, 5 pages Vue
+créées ou modifiées, 1 layout modifié, 4 fichiers de test créés (18 tests).
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.**
+**Vague livrée : points 1, 2, 3 et 6.** Les points **4** (mode sombre / clair) et **5** (paiement
+client via le collecteur de la plateforme) restent **à faire**.
+
+### Tâches terminées
+
+- [x] **Point 1 — fiche du professionnel consultée avant validation**
+      `SuperAdminProfessionnelController::show()` : identité, localisation, présentation, galerie,
+      prestations, avis, réservations, employés, activité et **points à compléter**. Les boutons
+      « Valider / Refuser » ont été **retirés du tableau de bord** : seule la fiche permet de
+      valider ou refuser.
+- [x] **Point 2 — menus de gestion des paiements, des commissions et des réglages**
+      `SuperAdminProfessionnelController` (liste), `SuperAdminPaiementController` (suivi des
+      paiements et des commissions), `SuperAdminReglageController` (numéro Orange Money, numéro
+      MTN MoMo, e-mail d'administration, taux de commission). Les valeurs sont stockées dans la
+      table `settings` : **aucune migration**. Navigation enrichie dans `AuthenticatedLayout.vue`.
+- [x] **Point 3 — charte graphique du tableau de bord refaite**
+      `SuperAdmin/Dashboard.vue` réécrit avec le Design System v2 (`KcPageHeader`, `KcStat`,
+      `KcTable`, `KcCard`, `KcBadge`, `KcButton`) : six KPI, profils à vérifier, commission
+      plateforme, coordonnées de collecte, derniers paiements, réservations.
+- [x] **Point 6 — notifications dans les deux sens**
+      inscription d'un professionnel → notification **interne + e-mail** au Super Admin
+      (`NouveauProfessionnelNotification`) ; validation ou refus → notification **interne + e-mail**
+      au professionnel (`PrestataireValidationNotification`). Envois tolérants aux pannes SMTP
+      (`App\Support\Notificateur`, `User::sendEmailVerificationNotification()`).
+
+### Vérifications
+
+`php artisan test` ✅ **158 tests / 919 assertions** (2 min 54 s) ·
+`vendor/bin/pint --test` ✅ **propre** · `npm run build` ✅.
+**Aucune commande destructrice. Aucune donnée supprimée.**
+
+### Limites assumées
+
+- Les **e-mails** ne sont pas réellement envoyés tant que le SMTP n'est pas configuré (transport par
+  défaut : `log`). Les notifications internes, elles, sont bien créées.
+- Le **retrait des commissions est manuel** : aucun lien avec les API marchandes MTN / Orange.
+- Les points **4** et **5** de la demande ne sont **pas implémentés**.
+
+---
+
+## Intervention précédente — Illustrations des prestations (22/11/2026)
+
 **Date : 22/11/2026**
 **Type :** **Illustrations des prestations** (complément métier demandé par le responsable :
 « pour chaque prestation on puisse ajouter une image d'illustration de la prestation avec un petit
@@ -656,8 +707,8 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Base de dev | MySQL/MariaDB 10.4.32 (XAMPP), base `karim_cut_db` |
 | Migrations | 26 fichiers, ✅ **plus aucune vide** (5 reconstituées) |
 | Modèles | 12 fichiers, ✅ **plus aucun vide** (4 reconstitués) |
-| Tests | ✅ **140 tests / 760 assertions — tous verts** (vérifié le 22/11/2026) |
-| Build front | `npm run build` ✅ (vérifié le 22/11/2026) |
+| Tests | ✅ **158 tests / 919 assertions — tous verts** (vérifié le 23/11/2026) |
+| Build front | `npm run build` ✅ (vérifié le 23/11/2026) |
 | Formatage | ✅ `vendor/bin/pint --test` **propre** (70 fichiers remis aux normes le 18/11/2026) |
 | Composants Vue | 72 fichiers `.vue`, ✅ **tous compilent** (82 avant ménage, 14 fichiers morts supprimés le 18/11/2026, 1 page ajoutée le 19/11/2026, 3 pages ajoutées le 21/11/2026) |
 | Design System | ✅ **29 composants `Kc*`** + tokens Tailwind dédiés |
@@ -752,6 +803,35 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ---
 
 ## Fichiers modifiés lors de cette intervention
+
+### Espace Super Admin — fiche, paiements, réglages, notifications (23/11/2026)
+
+| Fichier | Action |
+|---|---|
+| `app/Support/ReglagesPlateforme.php` | **créé** — source unique des réglages de la plateforme (commission, numéros Orange Money / MTN MoMo, e-mail d'administration) ; stockage dans `settings`, **aucune migration** |
+| `app/Support/Notificateur.php` | **créé** — envoi de notification tolérant aux pannes SMTP (journalisé, non bloquant) |
+| `app/Http/Controllers/SuperAdminProfessionnelController.php` | **créé** — liste des professionnels + fiche complète (points à compléter) |
+| `app/Http/Controllers/SuperAdminPaiementController.php` | **créé** — suivi des paiements, des commissions et du net reversé |
+| `app/Http/Controllers/SuperAdminReglageController.php` | **créé** — coordonnées de collecte et e-mail d'administration |
+| `app/Listeners/NotifierSuperAdmins.php` | **créé** — notification au Super Admin à l'inscription d'un professionnel (écouteur découvert automatiquement par Laravel) |
+| `app/Notifications/NouveauProfessionnelNotification.php` | **créé** — notification interne + e-mail au Super Admin |
+| `app/Notifications/KcNotification.php` | modifié — canal `mail` optionnel, charge utile e-mail |
+| `app/Notifications/PrestataireValidationNotification.php` | modifié — canal `mail` activé, lien vers le dashboard professionnel |
+| `app/Http/Controllers/SuperAdminDashboardController.php` | modifié — commission et coordonnées via `ReglagesPlateforme`, notification de validation tolérante |
+| `app/Models/User.php` | modifié — `sendEmailVerificationNotification()` tolérant aux pannes SMTP |
+| `app/Providers/AppServiceProvider.php` | modifié — retrait de l'enregistrement explicite de l'écouteur (doublon) |
+| `routes/web.php` | modifié — 5 routes `super-admin` (professionnels, fiche, paiements, réglages, mise à jour des réglages) |
+| `resources/js/Pages/SuperAdmin/Dashboard.vue` | modifié — charte graphique v2 réorganisée, validation déplacée vers la fiche |
+| `resources/js/Pages/SuperAdmin/Professionnels.vue` | **créé** — liste des professionnels |
+| `resources/js/Pages/SuperAdmin/Professionnel.vue` | **créé** — fiche du professionnel (validation / refus) |
+| `resources/js/Pages/SuperAdmin/Paiements.vue` | **créé** — suivi des paiements et des commissions |
+| `resources/js/Pages/SuperAdmin/Reglages.vue` | **créé** — réglages de la plateforme |
+| `resources/js/Layouts/AuthenticatedLayout.vue` | modifié — navigation Super Admin enrichie |
+| `tests/Feature/SuperAdminProfessionnelTest.php` | **créé** — 6 tests |
+| `tests/Feature/SuperAdminReglageTest.php` | **créé** — 4 tests |
+| `tests/Feature/SuperAdminPaiementTest.php` | **créé** — 3 tests |
+| `tests/Feature/NotificationInscriptionProfessionnelTest.php` | **créé** — 5 tests |
+| `docs/{ARCHITECTURE,CHANGELOG,DATABASE,FEATURES,PROGRESS}.md` | modifiés |
 
 ### Illustrations des prestations (22/11/2026)
 
@@ -1092,6 +1172,10 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 
 | Commande | Résultat |
 |---|---|
+| `php artisan test --filter="SuperAdminProfessionnelTest\|SuperAdminReglageTest\|SuperAdminPaiementTest\|NotificationInscriptionProfessionnelTest"` (23/11/2026) | ✅ **18 tests / 159 assertions — tous verts** (8,8 s) |
+| `php artisan test` (23/11/2026, espace Super Admin) | ✅ **158 tests / 919 assertions — tous verts** (2 min 54 s) |
+| `vendor/bin/pint --test` (23/11/2026) | ✅ **propre** (1 fichier remis aux normes : `tests/Feature/NotificationInscriptionProfessionnelTest.php`) |
+| `npm run build` (23/11/2026, espace Super Admin) | ✅ succès — chunks `Professionnels`, `Professionnel`, `Paiements`, `Reglages` |
 | `php artisan test` (17/11/2026, après refonte) | ✅ **52 tests / 257 assertions — tous verts** (50,67 s sur machine peu chargée ; 404 s sur machine saturée) |
 | `npm run build` (17/11/2026) | ✅ succès — 4 min 51 s, manifeste complet (une entrée par page) |
 | Compilation des 80 SFC (`check-sfc`) | ✅ **80/80 OK**, 0 erreur |

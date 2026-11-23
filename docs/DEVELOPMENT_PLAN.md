@@ -301,6 +301,21 @@ Par ordre du « Priorité de développement » (spec §45) :
 
 ---
 
+## Demande Super Admin en six points (23/11/2026)
+
+Suivi dédié, distinct du chantier 4 (le chantier 4 reste le référentiel cahier des charges).
+
+| Point | Demande | État |
+|---|---|---|
+| 1 | Consulter la fiche avant de valider un compte professionnel | ✅ **livré le 23/11/2026** — fiche `/super-admin/professionnels/{id}`, validation déplacée du tableau de bord vers la fiche |
+| 2 | Menus de gestion des paiements, des commissions et des réglages | ✅ **livré le 23/11/2026** — pages `/super-admin/paiements` et `/super-admin/reglages` (numéro Orange Money, numéro MTN MoMo, e-mail d'administration, taux de commission) |
+| 3 | Renvoyer la charte graphique du tableau de bord et réorganiser | ✅ **livré le 23/11/2026** — `SuperAdmin/Dashboard.vue` réécrit au Design System v2 |
+| 4 | Mode sombre / clair dans tout le système | 🔄 **à faire** — thème persistant (cookie / `localStorage`), bascule dans la barre supérieure, variantes `dark:` sur les tokens Tailwind et les composants `Kc*`. À faire **en dernier** pour couvrir toutes les pages d'un coup |
+| 5 | Paiement client par le numéro de la plateforme, commission prélevée, reversement automatique au professionnel | 🔄 **à faire** — parcours « collecteur plateforme » : affichage du numéro de collecte (Orange Money / MTN MoMo) au client, déclaration du paiement, calcul automatique de la commission, reversement du net au professionnel. **Contrainte** : les API marchandes MTN / Orange ne sont pas connectées → le reversement sera **déclaratif et tracé**, pas un virement automatique |
+| 6 | Notification au Super Admin à l'inscription d'un professionnel, notification au professionnel à la validation | ✅ **livré le 23/11/2026** — notification interne + e-mail dans les deux sens, tolérante aux pannes SMTP |
+
+---
+
 ## Chantier 5 — Qualité, outillage et exploitation
 
 | # | Action | Détail |

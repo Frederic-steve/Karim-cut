@@ -10,6 +10,8 @@ use App\Models\User;
 use App\Notifications\PrestataireValidationNotification;
 use App\Support\CurrencyFormatter;
 use App\Support\Libelle;
+use App\Support\Notificateur;
+use App\Support\ReglagesPlateforme;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -27,15 +29,17 @@ class SuperAdminDashboardController extends Controller
 
         return Inertia::render('SuperAdmin/Dashboard', [
             'stats' => [
-                ['label' => 'Clients', 'value' => (string) User::query()->where('role', 'client')->count()],
-                ['label' => 'Prestataires', 'value' => (string) User::query()->where('role', 'prestataire')->count()],
-                ['label' => 'En attente de validation', 'value' => (string) PrestataireProfile::query()->where('statut_validation', 'en_attente')->count()],
-                ['label' => 'Commandes ce mois', 'value' => (string) Commande::query()->where('created_at', '>=', $monthStart)->count()],
-                ['label' => 'Paiements encaissés ce mois', 'value' => CurrencyFormatter::format((clone $paymentsThisMonth)->sum('montant'))],
-                ['label' => 'Commissions ce mois', 'value' => CurrencyFormatter::format((clone $paymentsThisMonth)->sum('commission'))],
+                ['label' => 'Clients', 'value' => (string) User::query()->where('role', 'client')->count(), 'tone' => 'neutral'],
+                ['label' => 'Prestataires', 'value' => (string) User::query()->where('role', 'prestataire')->count(), 'tone' => 'brand'],
+                ['label' => 'En attente de validation', 'value' => (string) PrestataireProfile::query()->where('statut_validation', 'en_attente')->count(), 'tone' => 'warning'],
+                ['label' => 'Commandes ce mois', 'value' => (string) Commande::query()->where('created_at', '>=', $monthStart)->count(), 'tone' => 'neutral'],
+                ['label' => 'Paiements encaissés ce mois', 'value' => CurrencyFormatter::format((clone $paymentsThisMonth)->sum('montant')), 'tone' => 'success'],
+                ['label' => 'Commissions ce mois', 'value' => CurrencyFormatter::format((clone $paymentsThisMonth)->sum('commission')), 'tone' => 'success'],
             ],
             // Le taux est lu comme un nombre : la colonne du reglage est un texte.
-            'commissionRate' => Setting::numericFor('commission_plateforme', 5.0),
+            'commissionRate' => ReglagesPlateforme::commission(),
+            // Reglages financiers de la plateforme (commission, numeros collecteurs).
+            'reglages' => ReglagesPlateforme::tous(),
             'recentPayments' => Paiement::query()
                 ->with(['client', 'prestataire.prestataireProfile'])
                 ->whereIn('statut', Paiement::STATUTS_PAYES)
@@ -105,7 +109,12 @@ class SuperAdminDashboardController extends Controller
 
         $profile->update(['statut_validation' => $validated['statut_validation']]);
 
-        $prestataire->notify(new PrestataireValidationNotification($validated['statut_validation'] === 'valide'));
+        // La notification interne est creee avant l'e-mail : si le transport
+        // mail echoue, le professionnel est quand meme prevenu dans la cloche.
+        Notificateur::envoyer(
+            $prestataire,
+            new PrestataireValidationNotification($validated['statut_validation'] === 'valide'),
+        );
 
         return back()->with('success', $validated['statut_validation'] === 'valide'
             ? 'Le profil professionnel a été validé.'
@@ -125,7 +134,7 @@ class SuperAdminDashboardController extends Controller
         $valeur = rtrim(rtrim(number_format($taux, 2, '.', ''), '0'), '.');
 
         Setting::query()->updateOrCreate(
-            ['key' => 'commission_plateforme'],
+            ['key' => ReglagesPlateforme::CLE_COMMISSION],
             ['value' => $valeur],
         );
 

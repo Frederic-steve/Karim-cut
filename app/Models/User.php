@@ -4,12 +4,15 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -157,5 +160,24 @@ class User extends Authenticatable implements MustVerifyEmail
     public function ficheEmploye(): HasOne
     {
         return $this->hasOne(Employee::class, 'user_id');
+    }
+
+    /**
+     * Envoi de l'e-mail de verification tolerant aux pannes du transport.
+     *
+     * Un serveur SMTP indisponible ne doit pas empecher la creation du
+     * compte : l'utilisateur peut redemander l'e-mail de verification depuis
+     * l'ecran de connexion.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        try {
+            $this->notify(new VerifyEmail);
+        } catch (Throwable $exception) {
+            Log::warning('E-mail de verification non delivree', [
+                'user_id' => $this->id,
+                'erreur' => $exception->getMessage(),
+            ]);
+        }
     }
 }
