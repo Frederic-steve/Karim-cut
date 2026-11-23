@@ -99,23 +99,23 @@ function statutVariant(statut) {
                         <KcTable caption="Réservations qui vous sont confiées">
                             <template #head>
                                 <tr>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Client</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestation</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Date</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
-                                    <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-stone-500">Actions</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Client</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Date</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
+                                    <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Actions</th>
                                 </tr>
                             </template>
 
                             <tr v-for="commande in reservations" :key="commande.id" class="align-top">
                                 <td class="px-4 py-4">
-                                    <p class="text-sm font-black text-stone-900">{{ commande.client }}</p>
-                                    <p v-if="commande.client_telephone" class="text-xs text-stone-500">
+                                    <p class="text-sm font-black text-kc-text">{{ commande.client }}</p>
+                                    <p v-if="commande.client_telephone" class="text-xs text-kc-text-subtle">
                                         {{ commande.client_telephone }}
                                     </p>
                                 </td>
-                                <td class="px-4 py-4 text-sm text-stone-700">{{ commande.service }}</td>
-                                <td class="px-4 py-4 text-sm text-stone-700">{{ commande.date_heure }}</td>
+                                <td class="px-4 py-4 text-sm text-kc-text-body">{{ commande.service }}</td>
+                                <td class="px-4 py-4 text-sm text-kc-text-body">{{ commande.date_heure }}</td>
                                 <td class="px-4 py-4">
                                     <KcBadge :variant="statutVariant(commande.statut)" dot>
                                         {{ commande.statut_libelle }}
@@ -137,7 +137,7 @@ function statutVariant(statut) {
                                             {{ libelleAction(action) }}
                                         </KcButton>
                                     </div>
-                                    <span v-else class="text-xs text-stone-400">—</span>
+                                    <span v-else class="text-xs text-kc-text-faint">—</span>
                                 </td>
                             </tr>
                         </KcTable>
@@ -147,8 +147,8 @@ function statutVariant(statut) {
                         <KcCard v-for="commande in reservations" :key="commande.id">
                             <div class="flex items-start justify-between gap-3">
                                 <div>
-                                    <p class="text-sm font-black text-stone-900">{{ commande.client }}</p>
-                                    <p class="text-xs text-stone-500">{{ commande.service }}</p>
+                                    <p class="text-sm font-black text-kc-text">{{ commande.client }}</p>
+                                    <p class="text-xs text-kc-text-subtle">{{ commande.service }}</p>
                                 </div>
 
                                 <KcBadge :variant="statutVariant(commande.statut)" dot>
@@ -156,9 +156,9 @@ function statutVariant(statut) {
                                 </KcBadge>
                             </div>
 
-                            <p class="mt-3 text-sm text-stone-600">{{ commande.date_heure }}</p>
+                            <p class="mt-3 text-sm text-kc-text-muted">{{ commande.date_heure }}</p>
 
-                            <div v-if="commande.actions.length" class="mt-4 flex flex-wrap gap-2 border-t border-stone-200 pt-4">
+                            <div v-if="commande.actions.length" class="mt-4 flex flex-wrap gap-2 border-t border-kc-border pt-4">
                                 <KcButton
                                     v-for="action in commande.actions"
                                     :key="action"

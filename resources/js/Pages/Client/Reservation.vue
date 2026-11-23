@@ -173,7 +173,7 @@ function firstError(errors, key) {
 
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <div class="mb-8 rounded-lg border border-stone-200 bg-white p-5 shadow-card">
+                <div class="mb-8 rounded-lg border border-kc-border bg-kc-surface p-5 shadow-card">
                     <KcStepper :steps="steps" :current="currentStep" />
                 </div>
 
@@ -202,17 +202,17 @@ function firstError(errors, key) {
                                 :aria-disabled="!accepteDomicile(service) ? 'true' : undefined"
                                 class="w-full rounded-lg border p-4 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
                                 :class="String(form.service_id) === String(service.id)
-                                    ? 'border-rose-500 bg-rose-50'
+                                    ? 'border-rose-500 bg-kc-accent-soft'
                                     : accepteDomicile(service)
-                                        ? 'border-stone-200 bg-white hover:border-rose-300'
-                                        : 'cursor-not-allowed border-stone-200 bg-stone-50 opacity-60'"
+                                        ? 'border-kc-border bg-kc-surface hover:border-kc-accent-border'
+                                        : 'cursor-not-allowed border-kc-border bg-kc-surface-2 opacity-60'"
                                 @click="setService(service)"
                             >
                                 <div class="flex items-center justify-between gap-3">
-                                    <span class="text-sm font-black text-stone-900">{{ service.nom }}</span>
-                                    <span class="text-sm font-black text-stone-900">{{ formatCurrency(service.prix) }}</span>
+                                    <span class="text-sm font-black text-kc-text">{{ service.nom }}</span>
+                                    <span class="text-sm font-black text-kc-text">{{ formatCurrency(service.prix) }}</span>
                                 </div>
-                                <p class="mt-1.5 inline-flex flex-wrap items-center gap-1.5 text-sm text-stone-500">
+                                <p class="mt-1.5 inline-flex flex-wrap items-center gap-1.5 text-sm text-kc-text-subtle">
                                     <Clock class="h-4 w-4" aria-hidden="true" />
                                     {{ service.duree }} min ·
                                     <Store v-if="service.type !== 'domicile'" class="h-4 w-4" aria-hidden="true" />
@@ -221,13 +221,13 @@ function firstError(errors, key) {
                                 </p>
                                 <p
                                     v-if="service.type === 'domicile' && !accepteDomicile(service)"
-                                    class="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-stone-500"
+                                    class="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle"
                                 >
                                     Déplacements à domicile non proposés
                                 </p>
                                 <p
                                     v-else-if="String(form.service_id) === String(service.id)"
-                                    class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-rose-700"
+                                    class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-kc-accent"
                                 >
                                     <Check class="h-4 w-4" aria-hidden="true" />
                                     Prestation sélectionnée
@@ -245,7 +245,7 @@ function firstError(errors, key) {
                             </template>
                         </KcEmptyState>
 
-                        <p v-if="form.errors.service_id" class="mt-3 text-sm text-rose-700">
+                        <p v-if="form.errors.service_id" class="mt-3 text-sm text-kc-accent">
                             {{ firstError(form.errors, 'service_id') }}
                         </p>
                     </KcCard>
@@ -253,8 +253,8 @@ function firstError(errors, key) {
                     <KcCard title="Votre rendez-vous" subtitle="Date, adresse et total estimé">
                         <form class="space-y-5" @submit.prevent="submit">
                             <fieldset v-if="employesAutorises.length">
-                                <legend class="text-sm font-bold text-stone-900">Qui réalise la prestation ?</legend>
-                                <p class="mt-1 text-xs text-stone-500">
+                                <legend class="text-sm font-bold text-kc-text">Qui réalise la prestation ?</legend>
+                                <p class="mt-1 text-xs text-kc-text-subtle">
                                     Choisissez le collaborateur du salon qui réalisera la prestation.
                                 </p>
 
@@ -266,8 +266,8 @@ function firstError(errors, key) {
                                         :aria-pressed="String(form.employee_id) === String(employe.id)"
                                         class="flex w-full items-center gap-3 rounded-lg border p-3 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
                                         :class="String(form.employee_id) === String(employe.id)
-                                            ? 'border-rose-500 bg-rose-50'
-                                            : 'border-stone-200 bg-white hover:border-rose-300'"
+                                            ? 'border-rose-500 bg-kc-accent-soft'
+                                            : 'border-kc-border bg-kc-surface hover:border-kc-accent-border'"
                                         @click="setEmploye(employe)"
                                     >
                                         <img
@@ -278,26 +278,26 @@ function firstError(errors, key) {
                                         />
                                         <span
                                             v-else
-                                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-stone-100 text-xs font-black text-stone-600"
+                                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-kc-surface-3 text-xs font-black text-kc-text-muted"
                                             aria-hidden="true"
                                         >
                                             {{ employe.nom.slice(0, 2).toUpperCase() }}
                                         </span>
 
                                         <span class="min-w-0 flex-1">
-                                            <span class="block text-sm font-black text-stone-900">{{ employe.nom }}</span>
-                                            <span class="block text-xs text-stone-500">{{ employe.poste }}</span>
+                                            <span class="block text-sm font-black text-kc-text">{{ employe.nom }}</span>
+                                            <span class="block text-xs text-kc-text-subtle">{{ employe.poste }}</span>
                                         </span>
 
                                         <Check
                                             v-if="String(form.employee_id) === String(employe.id)"
-                                            class="h-4 w-4 shrink-0 text-rose-600"
+                                            class="h-4 w-4 shrink-0 text-kc-accent"
                                             aria-hidden="true"
                                         />
                                     </button>
                                 </div>
 
-                                <p v-if="form.errors.employee_id" class="mt-2 text-sm text-rose-700">
+                                <p v-if="form.errors.employee_id" class="mt-2 text-sm text-kc-accent">
                                     {{ firstError(form.errors, 'employee_id') }}
                                 </p>
                             </fieldset>
@@ -327,7 +327,7 @@ function firstError(errors, key) {
                                         required
                                         maxlength="500"
                                         placeholder="Quartier, rue, repère…"
-                                        class="w-full rounded-lg border-stone-300 bg-white px-4 py-3 text-sm leading-6 text-stone-900 shadow-sm outline-none transition placeholder:text-stone-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
+                                        class="w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm leading-6 text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
                                     ></textarea>
                                 </KcField>
 
@@ -344,7 +344,7 @@ function firstError(errors, key) {
                                         type="number"
                                         min="0"
                                         step="1"
-                                        class="w-full rounded-lg border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 shadow-sm outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
+                                        class="w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
                                     />
                                 </KcField>
                             </template>

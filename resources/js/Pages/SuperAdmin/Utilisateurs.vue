@@ -145,7 +145,7 @@ function confirmStatusChange() {
                 </section>
 
                 <form
-                    class="grid gap-5 rounded-lg border border-stone-200 bg-white p-6 shadow-sm lg:grid-cols-[minmax(0,1fr)_16rem_auto] lg:items-end"
+                    class="grid gap-5 rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm lg:grid-cols-[minmax(0,1fr)_16rem_auto] lg:items-end"
                     @submit.prevent="search"
                 >
                     <KcInput
@@ -157,7 +157,7 @@ function confirmStatusChange() {
                         :error="fieldError('q')"
                     >
                         <template #icon>
-                            <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                            <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                         </template>
                     </KcInput>
 
@@ -214,27 +214,27 @@ function confirmStatusChange() {
                             <KcTable caption="Comptes de la plateforme">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Compte</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Rôle</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Téléphone</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Créé le</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">État</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-stone-500">Action</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Compte</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Rôle</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Téléphone</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Créé le</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">État</th>
+                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Action</th>
                                     </tr>
                                 </template>
 
                                 <tr
                                     v-for="user in props.utilisateurs.data"
                                     :key="user.id"
-                                    class="align-top transition hover:bg-stone-50"
+                                    class="align-top transition hover:bg-kc-surface-2"
                                 >
                                     <td class="px-4 py-4">
-                                        <p class="text-sm font-bold text-stone-900">{{ user.prestataire ?? user.name }}</p>
-                                        <p class="mt-1 text-xs text-stone-500">{{ user.email }}</p>
+                                        <p class="text-sm font-bold text-kc-text">{{ user.prestataire ?? user.name }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ user.email }}</p>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-stone-700">{{ roleLabel(user.role) }}</td>
-                                    <td class="px-4 py-4 text-sm text-stone-600">{{ user.phone ?? '—' }}</td>
-                                    <td class="px-4 py-4 text-sm text-stone-600">{{ user.inscrit_le }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ roleLabel(user.role) }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-muted">{{ user.phone ?? '—' }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-muted">{{ user.inscrit_le }}</td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="user.actif ? 'emerald' : 'rose'" dot>
                                             {{ user.actif ? 'Actif' : 'Suspendu' }}
@@ -253,7 +253,7 @@ function confirmStatusChange() {
                                             <Check v-else class="h-4 w-4" aria-hidden="true" />
                                             {{ user.actif ? 'Suspendre' : 'Réactiver' }}
                                         </KcButton>
-                                        <span v-else class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-label text-stone-500">
+                                        <span v-else class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-label text-kc-text-subtle">
                                             <ShieldCheck class="h-4 w-4" aria-hidden="true" />
                                             Protégé
                                         </span>
@@ -267,12 +267,12 @@ function confirmStatusChange() {
                             <article
                                 v-for="user in props.utilisateurs.data"
                                 :key="user.id"
-                                class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-base font-black text-stone-900">{{ user.prestataire ?? user.name }}</p>
-                                        <p class="mt-1 break-all text-xs text-stone-500">{{ user.email }}</p>
+                                        <p class="text-base font-black text-kc-text">{{ user.prestataire ?? user.name }}</p>
+                                        <p class="mt-1 break-all text-xs text-kc-text-subtle">{{ user.email }}</p>
                                     </div>
 
                                     <KcBadge :variant="user.actif ? 'emerald' : 'rose'" dot>
@@ -283,15 +283,15 @@ function confirmStatusChange() {
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Rôle</dt>
-                                        <dd class="text-right text-stone-700">{{ roleLabel(user.role) }}</dd>
+                                        <dd class="text-right text-kc-text-body">{{ roleLabel(user.role) }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Téléphone</dt>
-                                        <dd class="text-right text-stone-600">{{ user.phone ?? '—' }}</dd>
+                                        <dd class="text-right text-kc-text-muted">{{ user.phone ?? '—' }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Créé le</dt>
-                                        <dd class="text-right text-stone-600">{{ user.inscrit_le }}</dd>
+                                        <dd class="text-right text-kc-text-muted">{{ user.inscrit_le }}</dd>
                                     </div>
                                 </dl>
 
@@ -308,7 +308,7 @@ function confirmStatusChange() {
                                         <Check v-else class="h-4 w-4" aria-hidden="true" />
                                         {{ user.actif ? 'Suspendre' : 'Réactiver' }}
                                     </KcButton>
-                                    <span v-else class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-label text-stone-500">
+                                    <span v-else class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-label text-kc-text-subtle">
                                         <ShieldCheck class="h-4 w-4" aria-hidden="true" />
                                         Protégé
                                     </span>

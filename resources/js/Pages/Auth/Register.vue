@@ -35,9 +35,9 @@ onMounted(() => {
         <Head title="Créer un compte" />
 
         <div class="auth-reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-rose-700">Rejoignez KARIM CUT</p>
-            <h2 class="mt-3 text-3xl font-black leading-tight text-stone-900 sm:text-4xl">Un compte, votre espace.</h2>
-            <p class="mt-3 text-sm leading-6 text-stone-600">Choisissez votre profil pour profiter de KARIM CUT ou développer votre activité professionnelle.</p>
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">Rejoignez KARIM CUT</p>
+            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">Un compte, votre espace.</h2>
+            <p class="mt-3 text-sm leading-6 text-kc-text-muted">Choisissez votre profil pour profiter de KARIM CUT ou développer votre activité professionnelle.</p>
         </div>
 
         <KcAlert
@@ -53,42 +53,42 @@ onMounted(() => {
 
         <form class="mt-8 space-y-5" @submit.prevent="submit">
             <fieldset>
-                <legend class="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">Je souhaite créer un compte</legend>
+                <legend class="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">Je souhaite créer un compte</legend>
 
                 <div class="grid gap-3 sm:grid-cols-2">
                     <label
-                        class="flex cursor-pointer items-start gap-3 rounded-lg border bg-white p-4 transition"
-                        :class="form.account_type === 'client' ? 'border-rose-500 bg-rose-50 shadow-sm' : 'border-stone-300 hover:border-stone-400'"
+                        class="flex cursor-pointer items-start gap-3 rounded-lg border bg-kc-surface p-4 transition"
+                        :class="form.account_type === 'client' ? 'border-rose-500 bg-kc-accent-soft shadow-sm' : 'border-kc-border-strong hover:border-kc-border-strong'"
                     >
-                        <input v-model="form.account_type" type="radio" name="account_type" value="client" class="mt-0.5 h-4 w-4 shrink-0 border-stone-300 text-rose-600 focus:ring-rose-500" />
+                        <input v-model="form.account_type" type="radio" name="account_type" value="client" class="mt-0.5 h-4 w-4 shrink-0 border-kc-border-strong text-kc-accent focus:ring-rose-500" />
                         <span>
-                            <span class="flex items-center gap-2 text-sm font-bold text-stone-900">
-                                <UserRound class="h-4 w-4 text-rose-700" aria-hidden="true" />
+                            <span class="flex items-center gap-2 text-sm font-bold text-kc-text">
+                                <UserRound class="h-4 w-4 text-kc-accent" aria-hidden="true" />
                                 Client
                             </span>
-                            <span class="mt-1 block text-xs leading-5 text-stone-600">Réservez vos rendez-vous et suivez vos prestations.</span>
+                            <span class="mt-1 block text-xs leading-5 text-kc-text-muted">Réservez vos rendez-vous et suivez vos prestations.</span>
                         </span>
                     </label>
 
                     <label
-                        class="flex cursor-pointer items-start gap-3 rounded-lg border bg-white p-4 transition"
-                        :class="form.account_type === 'prestataire' ? 'border-rose-500 bg-rose-50 shadow-sm' : 'border-stone-300 hover:border-stone-400'"
+                        class="flex cursor-pointer items-start gap-3 rounded-lg border bg-kc-surface p-4 transition"
+                        :class="form.account_type === 'prestataire' ? 'border-rose-500 bg-kc-accent-soft shadow-sm' : 'border-kc-border-strong hover:border-kc-border-strong'"
                     >
-                        <input v-model="form.account_type" type="radio" name="account_type" value="prestataire" class="mt-0.5 h-4 w-4 shrink-0 border-stone-300 text-rose-600 focus:ring-rose-500" />
+                        <input v-model="form.account_type" type="radio" name="account_type" value="prestataire" class="mt-0.5 h-4 w-4 shrink-0 border-kc-border-strong text-kc-accent focus:ring-rose-500" />
                         <span>
-                            <span class="flex items-center gap-2 text-sm font-bold text-stone-900">
-                                <Scissors class="h-4 w-4 text-rose-700" aria-hidden="true" />
+                            <span class="flex items-center gap-2 text-sm font-bold text-kc-text">
+                                <Scissors class="h-4 w-4 text-kc-accent" aria-hidden="true" />
                                 Professionnel
                             </span>
-                            <span class="mt-1 block text-xs leading-5 text-stone-600">Présentez votre salon, vos prestations et votre planning.</span>
+                            <span class="mt-1 block text-xs leading-5 text-kc-text-muted">Présentez votre salon, vos prestations et votre planning.</span>
                         </span>
                     </label>
                 </div>
 
-                <p v-if="form.errors.account_type" class="mt-2 text-sm text-rose-700">{{ form.errors.account_type }}</p>
+                <p v-if="form.errors.account_type" class="mt-2 text-sm text-kc-accent">{{ form.errors.account_type }}</p>
             </fieldset>
 
-            <div v-if="form.account_type === 'prestataire'" class="space-y-5 rounded-lg border border-amber-200 bg-amber-50/60 p-4">
+            <div v-if="form.account_type === 'prestataire'" class="space-y-5 rounded-lg border border-kc-warning-border bg-kc-warning-soft/60 p-4">
                 <KcSelect
                     id="type_professionnel"
                     v-model="form.type_professionnel"
@@ -165,9 +165,9 @@ onMounted(() => {
             </KcButton>
         </form>
 
-        <p class="mt-7 text-center text-sm text-stone-600">
+        <p class="mt-7 text-center text-sm text-kc-text-muted">
             Vous avez déjà un compte ?
-            <Link :href="route('login')" class="ml-1 font-bold text-rose-700 underline decoration-rose-200 underline-offset-4 transition hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+            <Link :href="route('login')" class="ml-1 font-bold text-kc-accent underline decoration-rose-200 underline-offset-4 transition hover:text-kc-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
                 Se connecter
             </Link>
         </p>

@@ -137,7 +137,7 @@ function startingPrice(prestataire) {
             </KcPageHeader>
 
             <form
-                class="mt-8 grid gap-4 rounded-lg border border-stone-200 bg-white p-5 shadow-card sm:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr_auto]"
+                class="mt-8 grid gap-4 rounded-lg border border-kc-border bg-kc-surface p-5 shadow-card sm:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr_auto]"
                 @submit.prevent="search"
             >
                 <KcInput
@@ -158,7 +158,7 @@ function startingPrice(prestataire) {
                     :error="fieldError('ville')"
                 >
                     <template #icon>
-                        <MapPin class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                        <MapPin class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                     </template>
                 </KcInput>
 
@@ -205,7 +205,7 @@ function startingPrice(prestataire) {
             <!-- Version mobile : une carte par professionnel. -->
             <div v-if="hasResults" class="mt-5 grid gap-4 md:hidden">
                 <KcCard v-for="prestataire in results" :key="prestataire.id" :padded="false">
-                    <div v-if="prestataire.photo_vitrine" class="aspect-[16/9] overflow-hidden bg-stone-100">
+                    <div v-if="prestataire.photo_vitrine" class="aspect-[16/9] overflow-hidden bg-kc-surface-3">
                         <img
                             :src="prestataire.photo_vitrine"
                             :alt="`Salon ${prestataire.nom}`"
@@ -217,10 +217,10 @@ function startingPrice(prestataire) {
                     <div class="p-5">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <h2 class="font-display text-lg font-black leading-tight text-stone-900">
+                                <h2 class="font-display text-lg font-black leading-tight text-kc-text">
                                     {{ prestataire.nom }}
                                 </h2>
-                                <p class="mt-1 text-sm capitalize text-stone-500">
+                                <p class="mt-1 text-sm capitalize text-kc-text-subtle">
                                     {{ specialite(prestataire) }} · {{ prestataire.ville }}
                                 </p>
                             </div>
@@ -232,11 +232,11 @@ function startingPrice(prestataire) {
                                     :count="prestataire.nombre_avis ?? null"
                                     size="sm"
                                 />
-                                <span v-else class="text-sm text-stone-500">Aucun avis</span>
+                                <span v-else class="text-sm text-kc-text-subtle">Aucun avis</span>
                             </div>
                         </div>
 
-                        <p class="mt-3 line-clamp-3 text-sm leading-6 text-stone-600">
+                        <p class="mt-3 line-clamp-3 text-sm leading-6 text-kc-text-muted">
                             {{ prestataire.bio }}
                         </p>
 
@@ -250,8 +250,8 @@ function startingPrice(prestataire) {
                             </KcBadge>
                         </div>
 
-                        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
-                            <span class="text-sm font-bold text-stone-900">
+                        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-kc-border pt-4">
+                            <span class="text-sm font-bold text-kc-text">
                                 <template v-if="startingPrice(prestataire)">
                                     À partir de {{ startingPrice(prestataire) }}
                                 </template>
@@ -275,13 +275,13 @@ function startingPrice(prestataire) {
                 <KcTable caption="Liste des professionnels correspondant à votre recherche">
                     <template #head>
                         <tr>
-                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Professionnel</th>
-                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Ville</th>
-                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Spécialité</th>
-                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Note</th>
-                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestations</th>
-                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Tarifs</th>
-                            <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-stone-500">Action</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Professionnel</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Ville</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Spécialité</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Note</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestations</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Tarifs</th>
+                            <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Action</th>
                         </tr>
                     </template>
 
@@ -296,15 +296,15 @@ function startingPrice(prestataire) {
                                     class="h-12 w-12 shrink-0 rounded-lg object-cover"
                                 />
                                 <div class="min-w-0">
-                                    <p class="font-black leading-tight text-stone-900">{{ prestataire.nom }}</p>
-                                    <p class="mt-1 line-clamp-2 max-w-xs text-xs leading-5 text-stone-500">
+                                    <p class="font-black leading-tight text-kc-text">{{ prestataire.nom }}</p>
+                                    <p class="mt-1 line-clamp-2 max-w-xs text-xs leading-5 text-kc-text-subtle">
                                         {{ prestataire.bio }}
                                     </p>
                                 </div>
                             </div>
                         </td>
-                        <td class="px-4 py-4 text-sm capitalize text-stone-700">{{ prestataire.ville }}</td>
-                        <td class="px-4 py-4 text-sm text-stone-700">{{ specialite(prestataire) }}</td>
+                        <td class="px-4 py-4 text-sm capitalize text-kc-text-body">{{ prestataire.ville }}</td>
+                        <td class="px-4 py-4 text-sm text-kc-text-body">{{ specialite(prestataire) }}</td>
                         <td class="px-4 py-4">
                             <KcRating
                                 v-if="noteDe(prestataire) !== null"
@@ -312,7 +312,7 @@ function startingPrice(prestataire) {
                                 :count="prestataire.nombre_avis ?? null"
                                 size="sm"
                             />
-                            <span v-else class="text-sm text-stone-500">Aucun avis</span>
+                            <span v-else class="text-sm text-kc-text-subtle">Aucun avis</span>
                         </td>
                         <td class="px-4 py-4">
                             <div v-if="services(prestataire).length" class="flex flex-wrap gap-1.5">
@@ -325,14 +325,14 @@ function startingPrice(prestataire) {
                                 </KcBadge>
                                 <span
                                     v-if="servicesRestants(prestataire) > 0"
-                                    class="inline-flex items-center rounded-full bg-stone-100 px-2.5 py-1 text-2xs font-bold text-stone-600"
+                                    class="inline-flex items-center rounded-full bg-kc-surface-3 px-2.5 py-1 text-2xs font-bold text-kc-text-muted"
                                 >
                                     +{{ servicesRestants(prestataire) }}
                                 </span>
                             </div>
-                            <span v-else class="text-sm text-stone-500">Services sur devis</span>
+                            <span v-else class="text-sm text-kc-text-subtle">Services sur devis</span>
                         </td>
-                        <td class="px-4 py-4 text-sm font-bold text-stone-900">
+                        <td class="px-4 py-4 text-sm font-bold text-kc-text">
                             <template v-if="startingPrice(prestataire)">
                                 À partir de {{ startingPrice(prestataire) }}
                             </template>

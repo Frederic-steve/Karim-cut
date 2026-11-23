@@ -2,9 +2,105 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Tokens semantiques du theme.
+ *
+ * Chaque couleur de l'interface passe par une variable CSS : le theme clair
+ * et le theme sombre ne declenchent donc que deux jeux de valeurs, et non une
+ * copie de chaque classe utilitaire dans les 75 fichiers .vue.
+ */
 @layer base {
     :root {
         --speed: 220ms;
+
+        /* Fonds */
+        --kc-bg: 251 250 247; /* creme de la marque */
+        --kc-sand: 241 238 232;
+        --kc-surface: 255 255 255;
+        --kc-surface-2: 250 249 247;
+        --kc-surface-3: 245 245 244;
+        --kc-surface-4: 231 229 228;
+
+        /* Bordures */
+        --kc-border: 231 229 228;
+        --kc-border-soft: 245 245 244;
+        --kc-border-strong: 212 212 216;
+
+        /* Textes */
+        --kc-text: 28 25 23;
+        --kc-text-strong: 41 37 36;
+        --kc-text-body: 68 64 60;
+        --kc-text-muted: 87 83 78;
+        --kc-text-subtle: 120 113 108;
+        --kc-text-faint: 168 162 158;
+
+        /* Accent principal */
+        --kc-accent: 190 18 60;
+        --kc-accent-strong: 159 18 57;
+        --kc-accent-soft: 255 241 242;
+        --kc-accent-border: 254 205 211;
+
+        /* Succes */
+        --kc-success: 4 120 87;
+        --kc-success-strong: 6 78 59;
+        --kc-success-soft: 236 253 245;
+        --kc-success-border: 167 243 208;
+
+        /* Alerte */
+        --kc-warning: 180 83 9;
+        --kc-warning-strong: 120 53 15;
+        --kc-warning-soft: 255 251 235;
+        --kc-warning-border: 253 230 138;
+
+        /* Surfaces inversees */
+        --kc-inverse: 28 25 23;
+        --kc-inverse-text: 255 255 255;
+        --kc-inverse-hover: 68 64 60;
+
+        /* Focus */
+        --kc-focus: 28 25 23;
+    }
+
+    /* Theme sombre : memes roles, valeurs inversees. */
+    .dark {
+        --kc-bg: 20 18 16;
+        --kc-sand: 35 31 28;
+        --kc-surface: 30 26 24;
+        --kc-surface-2: 38 33 30;
+        --kc-surface-3: 46 40 36;
+        --kc-surface-4: 58 50 45;
+
+        --kc-border: 55 48 44;
+        --kc-border-soft: 44 38 35;
+        --kc-border-strong: 77 67 61;
+
+        --kc-text: 245 240 235;
+        --kc-text-strong: 231 227 222;
+        --kc-text-body: 214 205 199;
+        --kc-text-muted: 179 170 163;
+        --kc-text-subtle: 154 145 138;
+        --kc-text-faint: 138 130 124;
+
+        --kc-accent: 251 113 133;
+        --kc-accent-strong: 254 205 211;
+        --kc-accent-soft: 59 20 34;
+        --kc-accent-border: 136 32 56;
+
+        --kc-success: 52 211 153;
+        --kc-success-strong: 110 231 183;
+        --kc-success-soft: 6 46 35;
+        --kc-success-border: 6 95 70;
+
+        --kc-warning: 251 191 36;
+        --kc-warning-strong: 253 224 71;
+        --kc-warning-soft: 55 38 6;
+        --kc-warning-border: 120 74 6;
+
+        --kc-inverse: 245 240 235;
+        --kc-inverse-text: 20 18 16;
+        --kc-inverse-hover: 231 227 222;
+
+        --kc-focus: 245 240 235;
     }
 
     html {
@@ -12,8 +108,13 @@
         scroll-behavior: smooth;
     }
 
+    /* Les controles natifs (calendrier, curseurs) suivent le theme. */
+    html.dark {
+        color-scheme: dark;
+    }
+
     body {
-        @apply bg-kc-cream text-stone-900 antialiased;
+        @apply bg-kc-cream text-kc-text antialiased;
     }
 
     /* Les titres "display" utilisent la police serif de la marque. */
@@ -38,43 +139,48 @@
     }
 
     ::-webkit-scrollbar-track {
-        @apply bg-stone-100;
+        @apply bg-kc-surface-3;
     }
 
     ::-webkit-scrollbar-thumb {
-        @apply rounded-full bg-stone-300;
+        @apply rounded-full bg-kc-border-strong;
     }
 
     ::-webkit-scrollbar-thumb:hover {
-        @apply bg-stone-400;
+        @apply bg-kc-text-subtle;
     }
 }
 
 @layer components {
     /* Lien discret : cible tactile confortable, focus visible. */
     .kc-link {
-        @apply rounded transition duration-fast ease-out hover:text-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40;
+        @apply rounded transition duration-fast ease-out hover:text-kc-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40;
     }
 
     /* Etiquette de sur-titre, utilisee par KcPageHeader et les sections. */
     .kc-eyebrow {
-        @apply text-xs font-bold uppercase tracking-eyebrow text-rose-700;
+        @apply text-xs font-bold uppercase tracking-eyebrow text-kc-accent;
     }
 
     /* Libelle de formulaire. */
     .kc-label {
-        @apply text-xs font-bold uppercase tracking-label text-stone-500;
+        @apply text-xs font-bold uppercase tracking-label text-kc-text-subtle;
     }
 
     /* Squelette de chargement. */
     .kc-skeleton {
-        @apply relative overflow-hidden rounded-lg bg-stone-200/70;
+        @apply relative overflow-hidden rounded-lg bg-kc-surface-3/70;
     }
 
     .kc-skeleton::after {
         @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent;
         content: '';
         animation: kc-shimmer 1.6s infinite;
+    }
+
+    /* Le balayage du squelette reste lisible sur fond sombre. */
+    .dark .kc-skeleton::after {
+        @apply via-white/20;
     }
 }
 

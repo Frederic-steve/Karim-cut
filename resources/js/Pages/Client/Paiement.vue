@@ -132,27 +132,27 @@ function payer() {
 
                 <template v-else>
                     <!-- Récapitulatif de la commande -->
-                    <section class="rounded-lg border border-stone-200 bg-white p-6 shadow-sm">
-                        <h2 class="text-lg font-black text-stone-900">{{ commande.service }}</h2>
-                        <p class="mt-1 text-sm text-stone-600">{{ commande.prestataire }}</p>
-                        <p class="mt-1 text-sm text-stone-500">{{ commande.date }}</p>
+                    <section class="rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm">
+                        <h2 class="text-lg font-black text-kc-text">{{ commande.service }}</h2>
+                        <p class="mt-1 text-sm text-kc-text-muted">{{ commande.prestataire }}</p>
+                        <p class="mt-1 text-sm text-kc-text-subtle">{{ commande.date }}</p>
 
-                        <dl class="mt-6 space-y-3 border-t border-stone-200 pt-6 text-sm">
+                        <dl class="mt-6 space-y-3 border-t border-kc-border pt-6 text-sm">
                             <div class="flex items-start justify-between gap-4">
-                                <dt class="text-stone-600">Montant de la prestation</dt>
-                                <dd class="text-right font-black text-stone-900">{{ montantLabel(props.montant) }}</dd>
+                                <dt class="text-kc-text-muted">Montant de la prestation</dt>
+                                <dd class="text-right font-black text-kc-text">{{ montantLabel(props.montant) }}</dd>
                             </div>
                             <div class="flex items-start justify-between gap-4">
-                                <dt class="text-stone-600">
+                                <dt class="text-kc-text-muted">
                                     Commission plateforme ({{ props.taux_commission }} %)
                                 </dt>
-                                <dd class="text-right font-bold text-amber-700">
+                                <dd class="text-right font-bold text-kc-warning">
                                     − {{ montantLabel(props.commission) }}
                                 </dd>
                             </div>
-                            <div class="flex items-start justify-between gap-4 border-t border-stone-200 pt-3">
-                                <dt class="font-bold text-stone-900">Reversé au professionnel</dt>
-                                <dd class="text-right font-black text-emerald-700">
+                            <div class="flex items-start justify-between gap-4 border-t border-kc-border pt-3">
+                                <dt class="font-bold text-kc-text">Reversé au professionnel</dt>
+                                <dd class="text-right font-black text-kc-success">
                                     {{ montantLabel(props.montant_net) }}
                                 </dd>
                             </div>
@@ -161,8 +161,8 @@ function payer() {
 
                     <form class="space-y-6" @submit.prevent="payer">
                         <!-- Choix du canal -->
-                        <section class="rounded-lg border border-stone-200 bg-white p-6 shadow-sm">
-                            <h2 class="text-base font-black text-stone-900">1. Choisissez votre moyen de paiement</h2>
+                        <section class="rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm">
+                            <h2 class="text-base font-black text-kc-text">1. Choisissez votre moyen de paiement</h2>
 
                             <KcSelect
                                 v-model="form.canal"
@@ -177,16 +177,16 @@ function payer() {
 
                             <div
                                 v-if="canalChoisi"
-                                class="mt-4 flex items-center gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4"
+                                class="mt-4 flex items-center gap-3 rounded-lg border border-kc-accent-border bg-kc-accent-soft p-4"
                             >
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-rose-700">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-kc-surface text-kc-accent">
                                     <Banknote class="h-5 w-5" aria-hidden="true" />
                                 </span>
                                 <div class="min-w-0">
-                                    <p class="text-xs font-bold uppercase tracking-[0.12em] text-rose-700">
+                                    <p class="text-xs font-bold uppercase tracking-[0.12em] text-kc-accent">
                                         Transférez {{ montantLabel(props.montant) }} au
                                     </p>
-                                    <p class="mt-1 text-xl font-black tracking-tight text-rose-900">
+                                    <p class="mt-1 text-xl font-black tracking-tight text-kc-accent-strong">
                                         {{ canalChoisi.numero }}
                                     </p>
                                 </div>
@@ -194,8 +194,8 @@ function payer() {
                         </section>
 
                         <!-- Déclaration du règlement -->
-                        <section class="rounded-lg border border-stone-200 bg-white p-6 shadow-sm">
-                            <h2 class="text-base font-black text-stone-900">2. Déclarez votre transfert</h2>
+                        <section class="rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm">
+                            <h2 class="text-base font-black text-kc-text">2. Déclarez votre transfert</h2>
 
                             <KcInput
                                 v-model="form.reference_transaction"
@@ -218,7 +218,7 @@ function payer() {
                                     J'ai effectué le transfert de {{ montantLabel(props.montant) }} sur le numéro
                                     de la plateforme et je confirme cette déclaration.
                                 </KcCheckbox>
-                                <p v-if="fieldError('confirmation')" class="mt-1 text-sm text-rose-700">
+                                <p v-if="fieldError('confirmation')" class="mt-1 text-sm text-kc-accent">
                                     {{ fieldError('confirmation') }}
                                 </p>
                             </div>

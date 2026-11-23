@@ -200,35 +200,35 @@ function submitReschedule(commande) {
                         <KcTable caption="Liste de vos réservations">
                             <template #head>
                                 <tr>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                         Professionnel
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                         Prestation
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                         Date
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                         Statut
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                         Montant
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-right text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                    <th scope="col" class="px-4 py-3 text-right text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                         Actions
                                     </th>
                                 </tr>
                             </template>
 
                             <tr v-for="commande in reservations" :key="commande.id">
-                                <td class="px-4 py-4 text-sm font-bold text-stone-900">
+                                <td class="px-4 py-4 text-sm font-bold text-kc-text">
                                     {{ commande.prestataire }}
                                 </td>
-                                <td class="px-4 py-4 text-sm leading-6 text-stone-600">
+                                <td class="px-4 py-4 text-sm leading-6 text-kc-text-muted">
                                     {{ commande.service }}
                                 </td>
-                                <td class="px-4 py-4 text-sm text-stone-500">
+                                <td class="px-4 py-4 text-sm text-kc-text-subtle">
                                     {{ commande.date }}
                                 </td>
                                 <td class="px-4 py-4">
@@ -236,7 +236,7 @@ function submitReschedule(commande) {
                                         {{ statutLabel(commande) }}
                                     </KcBadge>
                                 </td>
-                                <td class="px-4 py-4 text-sm font-black text-stone-900">
+                                <td class="px-4 py-4 text-sm font-black text-kc-text">
                                     {{ montantLabel(commande.montant) }}
                                 </td>
                                 <td class="px-4 py-4 text-right">
@@ -289,13 +289,13 @@ function submitReschedule(commande) {
                                         @submit.prevent="submitReschedule(commande)"
                                     >
                                         <label class="text-left">
-                                            <span class="block text-xs font-bold uppercase tracking-[0.12em] text-stone-500">Nouvelle date</span>
+                                            <span class="block text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">Nouvelle date</span>
                                             <input
                                                 v-model="rescheduleDate"
                                                 type="date"
                                                 required
                                                 :min="new Date().toISOString().slice(0, 10)"
-                                                class="mt-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
+                                                class="mt-1 rounded-lg border border-kc-border-strong bg-kc-surface px-3 py-2 text-sm text-kc-text focus:border-kc-focus focus:outline-none focus:ring-2 focus:ring-kc-focus/20"
                                             />
                                         </label>
                                         <KcButton
@@ -327,22 +327,22 @@ function submitReschedule(commande) {
                         <article
                             v-for="commande in reservations"
                             :key="commande.id"
-                            class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                            class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                         >
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h2 class="text-base font-black text-stone-900">{{ commande.prestataire }}</h2>
+                                <h2 class="text-base font-black text-kc-text">{{ commande.prestataire }}</h2>
                                 <KcBadge :variant="statutVariant(commande.statut)" dot>
                                     {{ statutLabel(commande) }}
                                 </KcBadge>
                             </div>
 
-                            <p class="mt-2 inline-flex flex-wrap items-center gap-1.5 text-sm text-stone-500">
+                            <p class="mt-2 inline-flex flex-wrap items-center gap-1.5 text-sm text-kc-text-subtle">
                                 <CalendarClock class="h-4 w-4" aria-hidden="true" />
                                 {{ commande.service }} • {{ commande.date }}
                             </p>
 
-                            <p class="mt-3 inline-flex items-center gap-2 text-base font-black text-stone-900">
-                                <ReceiptText class="h-4 w-4 text-stone-500" aria-hidden="true" />
+                            <p class="mt-3 inline-flex items-center gap-2 text-base font-black text-kc-text">
+                                <ReceiptText class="h-4 w-4 text-kc-text-subtle" aria-hidden="true" />
                                 {{ montantLabel(commande.montant) }}
                             </p>
 
@@ -395,13 +395,13 @@ function submitReschedule(commande) {
                                 @submit.prevent="submitReschedule(commande)"
                             >
                                 <label class="flex-1">
-                                    <span class="block text-xs font-bold uppercase tracking-[0.12em] text-stone-500">Nouvelle date</span>
+                                    <span class="block text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">Nouvelle date</span>
                                     <input
                                         v-model="rescheduleDate"
                                         type="date"
                                         required
                                         :min="new Date().toISOString().slice(0, 10)"
-                                        class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
+                                        class="mt-1 w-full rounded-lg border border-kc-border-strong bg-kc-surface px-3 py-2 text-sm text-kc-text focus:border-kc-focus focus:outline-none focus:ring-2 focus:ring-kc-focus/20"
                                     />
                                 </label>
                                 <KcButton

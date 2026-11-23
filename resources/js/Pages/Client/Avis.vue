@@ -125,12 +125,12 @@ function publish(commande) {
                             <article
                                 v-for="commande in commandesAReviewer"
                                 :key="commande.id"
-                                class="rounded-lg border border-stone-200 p-5"
+                                class="rounded-lg border border-kc-border p-5"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-sm font-black text-stone-900">{{ commande.prestataire }}</p>
-                                        <p class="mt-1 inline-flex items-center gap-1.5 text-sm text-stone-500">
+                                        <p class="text-sm font-black text-kc-text">{{ commande.prestataire }}</p>
+                                        <p class="mt-1 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                             <CalendarClock class="h-4 w-4" aria-hidden="true" />
                                             {{ commande.service }} • {{ commande.date }}
                                         </p>
@@ -153,11 +153,11 @@ function publish(commande) {
                                         />
                                         <p
                                             v-if="firstError(formFor(commande).errors, 'note')"
-                                            class="mt-2 text-sm font-medium text-rose-700"
+                                            class="mt-2 text-sm font-medium text-kc-accent"
                                         >
                                             {{ firstError(formFor(commande).errors, 'note') }}
                                         </p>
-                                        <p v-else class="mt-2 text-xs text-stone-500">
+                                        <p v-else class="mt-2 text-xs text-kc-text-subtle">
                                             De 1 (à revoir) à 5 (excellent).
                                         </p>
                                     </fieldset>
@@ -216,22 +216,22 @@ function publish(commande) {
                             <article
                                 v-for="review in avisPublies"
                                 :key="review.id"
-                                class="rounded-lg border border-stone-200 p-5"
+                                class="rounded-lg border border-kc-border p-5"
                             >
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <p class="text-sm font-black text-stone-900">{{ review.prestataire }}</p>
+                                    <p class="text-sm font-black text-kc-text">{{ review.prestataire }}</p>
                                     <KcRating
                                         v-if="noteNumerique(review.note) !== null"
                                         :note="noteNumerique(review.note)"
                                         size="sm"
                                         label="Note"
                                     />
-                                    <span v-else class="text-sm text-stone-500">Note non renseignée</span>
+                                    <span v-else class="text-sm text-kc-text-subtle">Note non renseignée</span>
                                 </div>
-                                <p class="mt-2 text-sm leading-6 text-stone-600">
+                                <p class="mt-2 text-sm leading-6 text-kc-text-muted">
                                     {{ review.commentaire || 'Sans commentaire.' }}
                                 </p>
-                                <p class="mt-2 inline-flex items-center gap-1.5 text-xs text-stone-500">
+                                <p class="mt-2 inline-flex items-center gap-1.5 text-xs text-kc-text-subtle">
                                     <CircleCheck class="h-4 w-4" aria-hidden="true" />
                                     {{ review.date }}
                                 </p>

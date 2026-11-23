@@ -39,19 +39,19 @@ const toneClasses = {
     brand: 'bg-gradient-to-r from-rose-600 to-amber-500',
     success: 'bg-emerald-500',
     warning: 'bg-amber-500',
-    neutral: 'bg-stone-400',
+    neutral: 'bg-kc-text-faint',
 };
 </script>
 
 <template>
     <div>
         <div v-if="label" class="mb-2 flex items-center justify-between gap-3">
-            <p class="text-xs font-bold text-stone-700">{{ label }}</p>
-            <p class="text-xs font-bold text-stone-900">{{ percent }} %</p>
+            <p class="text-xs font-bold text-kc-text-body">{{ label }}</p>
+            <p class="text-xs font-bold text-kc-text">{{ percent }} %</p>
         </div>
 
         <div
-            class="h-2 w-full overflow-hidden rounded-full bg-stone-200"
+            class="h-2 w-full overflow-hidden rounded-full bg-kc-surface-4"
             role="progressbar"
             :aria-valuenow="percent"
             aria-valuemin="0"

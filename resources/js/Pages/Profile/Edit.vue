@@ -30,7 +30,7 @@ defineProps({
 
         <div class="bg-kc-cream">
             <div class="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <div class="rounded-lg border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
+                <div class="rounded-lg border border-kc-border bg-kc-surface p-4 shadow-sm sm:p-8">
                     <UpdateProfileInformationForm
                         :must-verify-email="mustVerifyEmail"
                         :status="status"
@@ -38,11 +38,11 @@ defineProps({
                     />
                 </div>
 
-                <div class="rounded-lg border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
+                <div class="rounded-lg border border-kc-border bg-kc-surface p-4 shadow-sm sm:p-8">
                     <UpdatePasswordForm class="max-w-xl" />
                 </div>
 
-                <div class="rounded-lg border border-rose-200 bg-white p-4 shadow-sm sm:p-8">
+                <div class="rounded-lg border border-kc-accent-border bg-kc-surface p-4 shadow-sm sm:p-8">
                     <DeleteUserForm class="max-w-xl" />
                 </div>
             </div>

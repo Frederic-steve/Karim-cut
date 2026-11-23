@@ -51,14 +51,14 @@ const wordmarkClasses = {
         <span class="leading-none">
             <span
                 class="block font-black"
-                :class="[wordmarkClasses[size], inverted ? 'text-white' : 'text-stone-900']"
+                :class="[wordmarkClasses[size], inverted ? 'text-white' : 'text-kc-text']"
             >
                 KARIM CUT
             </span>
             <span
                 v-if="subtitle"
                 class="mt-1 block text-[9px] uppercase tracking-[0.2em]"
-                :class="inverted ? 'text-white/70' : 'text-stone-500'"
+                :class="inverted ? 'text-white/70' : 'text-kc-text-subtle'"
             >
                 {{ subtitle }}
             </span>

@@ -86,13 +86,13 @@ function markAsRead(notification) {
                     <article
                         v-for="notification in props.notifications"
                         :key="notification.id"
-                        class="rounded-lg border bg-white p-5 shadow-sm transition sm:p-6"
-                        :class="notification.read ? 'border-stone-200' : 'border-rose-200'"
+                        class="rounded-lg border bg-kc-surface p-5 shadow-sm transition sm:p-6"
+                        :class="notification.read ? 'border-kc-border' : 'border-kc-accent-border'"
                     >
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <h2 class="text-sm font-black text-stone-900">{{ notification.title }}</h2>
-                                <p class="mt-1 text-sm leading-6 text-stone-600">{{ notification.message }}</p>
+                                <h2 class="text-sm font-black text-kc-text">{{ notification.title }}</h2>
+                                <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ notification.message }}</p>
                             </div>
                             <KcBadge v-if="!notification.read" variant="rose" dot>
                                 Nouveau
@@ -102,8 +102,8 @@ function markAsRead(notification) {
                             </KcBadge>
                         </div>
 
-                        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
-                            <p class="text-xs text-stone-500">{{ notification.created_at }}</p>
+                        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-kc-border pt-4">
+                            <p class="text-xs text-kc-text-subtle">{{ notification.created_at }}</p>
 
                             <div class="flex flex-wrap items-center gap-2">
                                 <KcButton

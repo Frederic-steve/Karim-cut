@@ -39,9 +39,9 @@ onMounted(() => {
         <Head title="Connexion" />
 
         <div class="auth-reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-rose-700">Votre espace KARIM CUT</p>
-            <h2 class="mt-3 text-3xl font-black leading-tight text-stone-900 sm:text-4xl">Heureux de vous revoir.</h2>
-            <p class="mt-3 text-sm leading-6 text-stone-600">Connectez-vous pour retrouver vos rendez-vous, vos professionnels favoris et vos prestations.</p>
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">Votre espace KARIM CUT</p>
+            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">Heureux de vous revoir.</h2>
+            <p class="mt-3 text-sm leading-6 text-kc-text-muted">Connectez-vous pour retrouver vos rendez-vous, vos professionnels favoris et vos prestations.</p>
         </div>
 
         <KcAlert v-if="status" variant="success" title="C'est fait" class="mt-6">
@@ -72,7 +72,7 @@ onMounted(() => {
                 :error="form.errors.email"
             >
                 <template #icon>
-                    <Mail class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                    <Mail class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                 </template>
             </KcInput>
 
@@ -88,14 +88,14 @@ onMounted(() => {
                     :error="form.errors.password"
                 >
                     <template #icon>
-                        <LockKeyhole class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                        <LockKeyhole class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                     </template>
                 </KcInput>
 
                 <div v-if="canResetPassword" class="mt-2 flex justify-end">
                     <Link
                         :href="route('password.request')"
-                        class="text-xs font-bold uppercase tracking-[0.12em] text-rose-700 underline decoration-rose-200 underline-offset-4 transition hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                        class="text-xs font-bold uppercase tracking-[0.12em] text-kc-accent underline decoration-rose-200 underline-offset-4 transition hover:text-kc-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                     >
                         Mot de passe oublié ?
                     </Link>
@@ -105,8 +105,8 @@ onMounted(() => {
             <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
                 <KcCheckbox id="remember" v-model="form.remember" name="remember" label="Rester connecté" />
 
-                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
-                    <ShieldCheck class="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                    <ShieldCheck class="h-4 w-4 text-kc-success" aria-hidden="true" />
                     Accès sécurisé
                 </span>
             </div>
@@ -117,9 +117,9 @@ onMounted(() => {
             </KcButton>
         </form>
 
-        <p class="mt-8 text-center text-sm text-stone-600">
+        <p class="mt-8 text-center text-sm text-kc-text-muted">
             Pas encore de compte ?
-            <Link :href="route('register')" class="ml-1 font-bold text-rose-700 underline decoration-rose-200 underline-offset-4 transition hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+            <Link :href="route('register')" class="ml-1 font-bold text-kc-accent underline decoration-rose-200 underline-offset-4 transition hover:text-kc-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
                 Créer un compte
             </Link>
         </p>

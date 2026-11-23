@@ -1,10 +1,11 @@
 <script setup>
 import KcLogo from '@/Components/KcLogo.vue';
+import KcThemeToggle from '@/Components/KcThemeToggle.vue';
 import KcToaster from '@/Components/KcToaster.vue';
 </script>
 
 <template>
-    <div class="min-h-screen bg-kc-cream text-stone-900">
+    <div class="min-h-screen bg-kc-cream text-kc-text">
         <div class="grid min-h-screen lg:grid-cols-[1.02fr_0.98fr]">
             <aside class="relative isolate flex min-h-[340px] overflow-hidden bg-kc-ink text-white lg:min-h-screen">
                 <div
@@ -30,11 +31,15 @@ import KcToaster from '@/Components/KcToaster.vue';
                         </div>
                     </div>
 
-                    <p class="hidden text-xs text-stone-300 lg:block">© {{ new Date().getFullYear() }} KARIM CUT</p>
+                    <p class="hidden text-xs text-stone-400 lg:block">© {{ new Date().getFullYear() }} KARIM CUT</p>
                 </div>
             </aside>
 
-            <main class="flex min-h-[calc(100vh-340px)] items-center justify-center px-6 py-12 sm:px-10 lg:min-h-screen lg:px-14 lg:py-16">
+            <main class="relative flex min-h-[calc(100vh-340px)] items-center justify-center px-6 py-12 sm:px-10 lg:min-h-screen lg:px-14 lg:py-16">
+                <div class="absolute right-5 top-5">
+                    <KcThemeToggle />
+                </div>
+
                 <div class="w-full max-w-md">
                     <slot />
                 </div>

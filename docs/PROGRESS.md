@@ -8,6 +8,67 @@
 ## Dernière intervention
 
 **Date : 23/11/2026**
+**Type :** **Mode sombre / clair dans tout le système** (vague B — point 4 de la demande en six points
+du responsable : « Ajouter le mode sombre/clair dans tout le système »).
+**Portée :** 1 composant front créé, 1 utilitaire front créé, 4 fichiers de configuration modifiés
+(`tailwind.config.js`, `resources/css/app.css`, `resources/views/app.blade.php`,
+`resources/js/app.js`), **75 fichiers Vue modifiés**, 7 documents mis à jour.
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée. Aucune migration.**
+**Vague livrée : point 4.** Les six points de la demande sont désormais implémentés.
+
+### Tâches terminées
+
+- [x] **Jetons sémantiques de couleur** — la palette n'est plus écrite en dur dans les composants.
+      `tailwind.config.js` passe en `darkMode: 'class'` et étend la palette `kc.*` de jetons
+      sémantiques (`surface`, `surface-2/3/4`, `border`, `border-soft`, `border-strong`, `text`,
+      `text-strong`, `text-body`, `text-muted`, `text-subtle`, `text-faint`, `accent`,
+      `accent-strong`, `accent-soft`, `accent-border`, `success`, `warning`, `inverse`,
+      `inverse-text`, `inverse-hover`, `focus`). Chaque jeton pointe vers une **variable CSS** sous
+      forme de triplet RGB (`rgb(var(--kc-x) / <alpha-value>)`), ce qui conserve les modificateurs
+      d'opacité de Tailwind.
+- [x] **Déclaration des valeurs** — `resources/css/app.css` : les triplets sont déclarés une fois
+      pour le thème clair (`:root`) et une fois pour le thème sombre (`.dark`), avec
+      `html.dark { color-scheme: dark }`. Le corps de page, l'anneau de focus, les skeletons et le
+      lien d'évitement utilisent désormais les jetons.
+- [x] **Bascule de thème** — `resources/js/utils/theme.js` (`theme`, `toggleTheme()`, `applyTheme()`,
+      `initTheme()`, `THEME_STORAGE_KEY = 'kc-theme'`) et `resources/js/Components/KcThemeToggle.vue`
+      (bouton icône, `aria-label` décrivant l'action, variante `inverted` pour les surfaces
+      toujours sombres).
+- [x] **Pas de flash au chargement** — `resources/views/app.blade.php` pose la classe `dark` sur
+      `<html>` **avant le premier rendu** (script inline lisant `localStorage`, avec repli sur
+      `prefers-color-scheme`) ; `resources/js/app.js` appelle `initTheme()` au démarrage.
+- [x] **Points d'entrée de la bascule** — barre supérieure de l'espace connecté, en-tête public,
+      écran de connexion (bouton en haut à droite) et page d'accueil (variante `inverted`, sur le
+      bandeau photographique).
+- [x] **Reprise des 75 fichiers Vue** — les fonds, textes, bordures et états passent des littéraux
+      (`stone-50`, `stone-200`, `rose-50`, `white/70`…) aux jetons sémantiques. Les **couleurs de
+      marque** (rose `rose-600`, ambre `amber-500`, prune) sont **inchangées**.
+- [x] **Surfaces toujours sombres préservées** — bandeau et pied de page de l'accueil, panneau
+      latéral de l'écran de connexion, voiles des tiroirs (`KcDrawer`) et des modales (`Modal.vue`),
+      carte de synthèse d'une réservation : ces surfaces conservent volontairement leurs couleurs
+      littérales pour rester lisibles dans les deux thèmes.
+
+### Vérifications
+
+`npm run build` ✅ (1 min 15 s, aucune erreur) · `vendor/bin/phpunit` ✅ **177 tests / 1044
+assertions** (1 min 13 s, code de sortie 0) · `vendor/bin/pint --test` ✅ **propre** ·
+contrôle du CSS compilé : le bloc `.dark{--kc-bg: …}` est bien émis dans
+`public/build/assets/app-*.css` · recherche des couleurs résiduelles dans `resources/` : **seules
+subsistent les littéraux intentionnels** (voiles, dégradés de marque, `text-white` sur surfaces
+sombres, aplats rose / émeraude / ambre).
+
+### Limites assumées
+
+- La préférence de thème est **stockée dans le navigateur** (`localStorage`, clé `kc-theme`) : elle
+  n'est ni synchronisée entre appareils, ni rattachée au compte utilisateur.
+- Le thème s'applique **côté client** ; la couleur de fond déclarée par le serveur reste claire.
+  Sans conséquence : la page est rendue par Vue.
+
+---
+
+## Intervention précédente — Collecteur de paiements de la plateforme (23/11/2026)
+
+**Date : 23/11/2026**
 **Type :** **Collecteur de paiements de la plateforme** (vague C — point 5 de la demande en six points
 du responsable : « Pour les clients devrait payer un service ou un prestataire via le numéro de la
 plateforme qui soustrait sa commission et envoyer le reste dans le compte du professionnel automatique
@@ -16,7 +77,8 @@ et à l'instant de la transaction »).
 3 notifications créées, 2 contrôleurs créés, 4 contrôleurs modifiés, 4 routes ajoutées, 2 pages Vue
 créées, 5 pages Vue modifiées, 1 layout modifié, 1 fichier de test créé (19 tests).
 **Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.**
-**Vague livrée : point 5.** Le point **4** (mode sombre / clair) reste **à faire**.
+**Vague livrée : point 5.** Le point **4** (mode sombre / clair) était alors **à faire** : il a été
+livré dans la vague B du même jour (cf. « Dernière intervention »).
 
 ### Tâches terminées
 
@@ -69,7 +131,8 @@ base de développement : **29 migrations / 26 tables** vérifiées.
   Ce n'est **pas** un virement Mobile Money automatique.
 - Les **e-mails** ne sont pas réellement envoyés tant que le SMTP n'est pas configuré (transport par
   défaut : `log`). Les notifications internes, elles, sont bien créées.
-- Le point **4** (mode sombre / clair) de la demande n'est **pas implémenté**.
+- Le point **4** (mode sombre / clair) de la demande **n'était pas implémenté** à ce stade : il a
+  été livré dans la vague B du même jour (cf. « Dernière intervention »).
 
 ---
 

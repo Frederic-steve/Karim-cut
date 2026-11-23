@@ -34,7 +34,7 @@ const form = useForm({
 const visiblePhotos = computed(() => (props.profile.photos ?? []).filter((photo) => !form.supprimer_photos.includes(photo.path)));
 const galleryRemaining = computed(() => Math.max(0, 8 - visiblePhotos.value.length - form.photos.length));
 
-const fieldClass = 'w-full rounded-lg border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 shadow-sm outline-none transition placeholder:text-stone-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10';
+const fieldClass = 'w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10';
 
 const coverPreviewUrl = ref(null);
 
@@ -155,7 +155,7 @@ function saveProfile() {
                     <Link
                         :href="props.profile.statut_validation === 'valide' ? route('client.prestataire.show', page.props.auth.user.id) : route('prestataire.profil.apercu')"
                         :target="props.profile.statut_validation === 'valide' ? '_blank' : undefined"
-                        class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm font-bold text-stone-700 shadow-sm transition hover:bg-stone-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-stone-500/20"
+                        class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-kc-border-strong bg-kc-surface px-4 py-2.5 text-sm font-bold text-kc-text-body shadow-sm transition hover:bg-kc-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
                     >
                         {{ props.profile.statut_validation === 'valide' ? 'Voir le profil public' : "Aperçu de ma fiche" }}
                     </Link>
@@ -196,10 +196,10 @@ function saveProfile() {
                             v-for="step in completionSteps"
                             :key="step.label"
                             class="flex items-center gap-2 text-sm"
-                            :class="step.done ? 'text-emerald-700' : 'text-stone-600'"
+                            :class="step.done ? 'text-kc-success' : 'text-kc-text-muted'"
                         >
                             <Check v-if="step.done" class="h-4 w-4 shrink-0" aria-hidden="true" />
-                            <CircleDashed v-else class="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
+                            <CircleDashed v-else class="h-4 w-4 shrink-0 text-kc-text-faint" aria-hidden="true" />
                             <span>{{ step.label }}</span>
                         </li>
                     </ul>
@@ -267,7 +267,7 @@ function saveProfile() {
                                         label="J’accepte les rendez-vous à domicile"
                                     />
                                 </div>
-                                <p v-if="form.errors.accepte_domicile" class="mt-2 text-sm text-rose-700">
+                                <p v-if="form.errors.accepte_domicile" class="mt-2 text-sm text-kc-accent">
                                     {{ form.errors.accepte_domicile }}
                                 </p>
                             </div>
@@ -295,10 +295,10 @@ function saveProfile() {
                     <KcCard>
                         <template #header>
                             <div class="flex items-start gap-3">
-                                <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+                                <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-kc-accent" aria-hidden="true" />
                                 <div>
-                                    <h2 class="text-lg font-black leading-tight text-stone-900">Localisation du salon</h2>
-                                    <p class="mt-1 text-sm leading-6 text-stone-600">Ces informations aideront les clients à trouver votre établissement.</p>
+                                    <h2 class="text-lg font-black leading-tight text-kc-text">Localisation du salon</h2>
+                                    <p class="mt-1 text-sm leading-6 text-kc-text-muted">Ces informations aideront les clients à trouver votre établissement.</p>
                                 </div>
                             </div>
                         </template>
@@ -363,20 +363,20 @@ function saveProfile() {
                     <KcCard>
                         <template #header>
                             <div class="flex items-start gap-3">
-                                <Camera class="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+                                <Camera class="mt-0.5 h-4 w-4 shrink-0 text-kc-accent" aria-hidden="true" />
                                 <div>
-                                    <h2 class="text-lg font-black leading-tight text-stone-900">Photos du salon</h2>
-                                    <p class="mt-1 text-sm leading-6 text-stone-600">JPEG, PNG ou WebP · 5 Mo maximum par image · 8 photos dans la galerie.</p>
+                                    <h2 class="text-lg font-black leading-tight text-kc-text">Photos du salon</h2>
+                                    <p class="mt-1 text-sm leading-6 text-kc-text-muted">JPEG, PNG ou WebP · 5 Mo maximum par image · 8 photos dans la galerie.</p>
                                 </div>
                             </div>
                         </template>
 
                         <div class="space-y-6">
                             <div class="grid gap-5 sm:grid-cols-[12rem_1fr] sm:items-center">
-                                <div class="aspect-[4/3] overflow-hidden rounded-lg bg-stone-100">
+                                <div class="aspect-[4/3] overflow-hidden rounded-lg bg-kc-surface-3">
                                     <img v-if="coverPreviewUrl" :src="coverPreviewUrl" alt="Aperçu de la couverture" class="h-full w-full object-cover" />
                                     <img v-else-if="props.profile.photo_vitrine && !form.supprimer_photo_vitrine" :src="props.profile.photo_vitrine" alt="Photo de couverture du salon" class="h-full w-full object-cover" />
-                                    <div v-else class="flex h-full items-center justify-center text-stone-400">
+                                    <div v-else class="flex h-full items-center justify-center text-kc-text-faint">
                                         <Store class="h-4 w-4" aria-hidden="true" />
                                     </div>
                                 </div>
@@ -386,33 +386,33 @@ function saveProfile() {
                                             id="photo_vitrine"
                                             type="file"
                                             accept="image/jpeg,image/png,image/webp"
-                                            class="block w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-sm text-stone-600 shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:text-sm file:font-bold file:text-stone-700 hover:file:bg-stone-200"
+                                            class="block w-full rounded-lg border border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text-muted shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-kc-surface-3 file:px-3 file:py-2 file:text-sm file:font-bold file:text-kc-text-body hover:file:bg-kc-surface-4"
                                             @change="chooseCoverPhoto"
                                         />
                                     </KcField>
 
-                                    <button v-if="props.profile.photo_vitrine && !form.supprimer_photo_vitrine" type="button" class="mt-3 text-xs font-bold text-rose-700 underline underline-offset-4 transition hover:text-rose-800" @click="removeCoverPhoto">
+                                    <button v-if="props.profile.photo_vitrine && !form.supprimer_photo_vitrine" type="button" class="mt-3 text-xs font-bold text-kc-accent underline underline-offset-4 transition hover:text-kc-accent-strong" @click="removeCoverPhoto">
                                         Retirer la photo principale
                                     </button>
-                                    <button v-else-if="form.supprimer_photo_vitrine" type="button" class="mt-3 text-xs font-bold text-stone-600 underline underline-offset-4 transition hover:text-stone-900" @click="cancelCoverRemoval">
+                                    <button v-else-if="form.supprimer_photo_vitrine" type="button" class="mt-3 text-xs font-bold text-kc-text-muted underline underline-offset-4 transition hover:text-kc-text" @click="cancelCoverRemoval">
                                         Annuler le retrait
                                     </button>
                                 </div>
                             </div>
 
-                            <div class="border-t border-stone-200 pt-6">
+                            <div class="border-t border-kc-border pt-6">
                                 <div class="flex flex-wrap items-center justify-between gap-3">
                                     <div>
-                                        <h3 class="text-sm font-black text-stone-900">Galerie</h3>
-                                        <p class="mt-1 text-xs text-stone-500">{{ visiblePhotos.length }} photo(s) enregistrée(s) · {{ galleryRemaining }} emplacement(s) libre(s)</p>
+                                        <h3 class="text-sm font-black text-kc-text">Galerie</h3>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ visiblePhotos.length }} photo(s) enregistrée(s) · {{ galleryRemaining }} emplacement(s) libre(s)</p>
                                     </div>
-                                    <ImagePlus class="h-4 w-4 text-rose-700" aria-hidden="true" />
+                                    <ImagePlus class="h-4 w-4 text-kc-accent" aria-hidden="true" />
                                 </div>
 
                                 <div v-if="visiblePhotos.length" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                                    <figure v-for="photo in visiblePhotos" :key="photo.path" class="group relative aspect-square overflow-hidden rounded-lg bg-stone-100">
+                                    <figure v-for="photo in visiblePhotos" :key="photo.path" class="group relative aspect-square overflow-hidden rounded-lg bg-kc-surface-3">
                                         <img :src="photo.url" alt="Photo du salon" class="h-full w-full object-cover" />
-                                        <button type="button" aria-label="Retirer une photo de la galerie" title="Retirer cette photo" class="absolute right-2 top-2 rounded-lg bg-white/90 p-2 text-stone-700 shadow transition hover:text-rose-700" @click="removePhoto(photo.path)">
+                                        <button type="button" aria-label="Retirer une photo de la galerie" title="Retirer cette photo" class="absolute right-2 top-2 rounded-lg bg-kc-surface/90 p-2 text-kc-text-body shadow transition hover:text-kc-accent" @click="removePhoto(photo.path)">
                                             <Trash2 class="h-4 w-4" aria-hidden="true" />
                                         </button>
                                     </figure>
@@ -430,13 +430,13 @@ function saveProfile() {
                                 </KcEmptyState>
 
                                 <div v-if="form.supprimer_photos.length" class="mt-3 flex flex-wrap gap-2">
-                                    <button v-for="(path, index) in form.supprimer_photos" :key="path" type="button" :aria-label="`Annuler la suppression de la photo ${index + 1}`" class="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-3 py-1 text-xs font-bold text-rose-800 transition hover:bg-rose-100" @click="undoRemovePhoto(path)">
+                                    <button v-for="(path, index) in form.supprimer_photos" :key="path" type="button" :aria-label="`Annuler la suppression de la photo ${index + 1}`" class="inline-flex items-center gap-1 rounded-lg bg-kc-accent-soft px-3 py-1 text-xs font-bold text-kc-accent-strong transition hover:bg-kc-accent-soft" @click="undoRemovePhoto(path)">
                                         Photo marquée pour suppression
                                         <X class="h-4 w-4" aria-hidden="true" />
                                     </button>
                                 </div>
 
-                                <p v-if="form.errors.supprimer_photos" class="mt-3 text-sm text-rose-700">
+                                <p v-if="form.errors.supprimer_photos" class="mt-3 text-sm text-kc-accent">
                                     {{ form.errors.supprimer_photos }}
                                 </p>
 
@@ -448,19 +448,19 @@ function saveProfile() {
                                             accept="image/jpeg,image/png,image/webp"
                                             multiple
                                             :disabled="galleryRemaining === 0"
-                                            class="block w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-sm text-stone-600 shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:text-sm file:font-bold file:text-stone-700 hover:file:bg-stone-200 disabled:opacity-50"
+                                            class="block w-full rounded-lg border border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text-muted shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-kc-surface-3 file:px-3 file:py-2 file:text-sm file:font-bold file:text-kc-text-body hover:file:bg-kc-surface-4 disabled:opacity-50"
                                             @change="choosePhotos"
                                         />
                                     </KcField>
-                                    <p v-if="form.photos.length" class="mt-2 text-xs text-stone-500">{{ form.photos.map((photo) => photo.name).join(' · ') }}</p>
-                                    <p v-for="(photo, index) in form.photos" :key="`${photo.name}-${index}`" class="mt-1 text-xs text-rose-700">{{ form.errors[`photos.${index}`] }}</p>
+                                    <p v-if="form.photos.length" class="mt-2 text-xs text-kc-text-subtle">{{ form.photos.map((photo) => photo.name).join(' · ') }}</p>
+                                    <p v-for="(photo, index) in form.photos" :key="`${photo.name}-${index}`" class="mt-1 text-xs text-kc-accent">{{ form.errors[`photos.${index}`] }}</p>
                                 </div>
                             </div>
                         </div>
                     </KcCard>
 
                     <div class="flex flex-col-reverse justify-between gap-4 sm:flex-row sm:items-center">
-                        <p class="text-xs text-stone-500">En enregistrant, votre fiche publique sera mise à jour.</p>
+                        <p class="text-xs text-kc-text-subtle">En enregistrant, votre fiche publique sera mise à jour.</p>
                         <KcButton type="submit" variant="primary" size="lg" :loading="form.processing" :disabled="form.processing">
                             <Save v-if="!form.processing" class="h-4 w-4" aria-hidden="true" />
                             {{ form.processing ? 'Enregistrement…' : 'Enregistrer la fiche' }}

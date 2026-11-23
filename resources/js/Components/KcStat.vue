@@ -31,19 +31,19 @@ const props = defineProps({
 });
 
 const valueClasses = {
-    neutral: 'text-stone-900',
-    brand: 'text-rose-800',
-    success: 'text-emerald-700',
-    warning: 'text-amber-700',
-    danger: 'text-rose-700',
+    neutral: 'text-kc-text',
+    brand: 'text-kc-accent-strong',
+    success: 'text-kc-success',
+    warning: 'text-kc-warning',
+    danger: 'text-kc-accent',
 };
 
 const iconClasses = {
-    neutral: 'bg-stone-100 text-stone-600',
-    brand: 'bg-rose-50 text-rose-700',
-    success: 'bg-emerald-50 text-emerald-700',
-    warning: 'bg-amber-50 text-amber-700',
-    danger: 'bg-rose-50 text-rose-700',
+    neutral: 'bg-kc-surface-3 text-kc-text-muted',
+    brand: 'bg-kc-accent-soft text-kc-accent',
+    success: 'bg-kc-success-soft text-kc-success',
+    warning: 'bg-kc-warning-soft text-kc-warning',
+    danger: 'bg-kc-accent-soft text-kc-accent',
 };
 
 const trendClasses = computed(() => {
@@ -52,13 +52,13 @@ const trendClasses = computed(() => {
     }
 
     return props.trend.trim().startsWith('-')
-        ? 'text-rose-700'
-        : 'text-emerald-700';
+        ? 'text-kc-accent'
+        : 'text-kc-success';
 });
 </script>
 
 <template>
-    <div class="group rounded-lg border border-stone-200 bg-white p-5 shadow-card transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-floating">
+    <div class="group rounded-lg border border-kc-border bg-kc-surface p-5 shadow-card transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-floating">
         <div class="flex items-start justify-between gap-3">
             <p class="kc-label">{{ label }}</p>
 
@@ -75,7 +75,7 @@ const trendClasses = computed(() => {
             {{ value }}
         </p>
 
-        <p v-if="hint || trend" class="mt-2 flex items-center gap-2 text-xs text-stone-500">
+        <p v-if="hint || trend" class="mt-2 flex items-center gap-2 text-xs text-kc-text-subtle">
             <span v-if="trend" class="font-bold" :class="trendClasses">{{ trend }}</span>
             <span v-if="hint">{{ hint }}</span>
         </p>

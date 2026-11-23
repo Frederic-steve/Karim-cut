@@ -31,9 +31,9 @@ const updatePassword = () => {
 <template>
     <section>
         <header>
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-rose-700">Sécurité</p>
-            <h2 class="mt-2 text-xl font-black leading-tight text-stone-900">Mot de passe</h2>
-            <p class="mt-2 text-sm leading-6 text-stone-600">Utilisez un mot de passe long et aléatoire afin de garder votre compte en sécurité.</p>
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">Sécurité</p>
+            <h2 class="mt-2 text-xl font-black leading-tight text-kc-text">Mot de passe</h2>
+            <p class="mt-2 text-sm leading-6 text-kc-text-muted">Utilisez un mot de passe long et aléatoire afin de garder votre compte en sécurité.</p>
         </header>
 
         <form @submit.prevent="updatePassword" class="mt-6 space-y-6">
@@ -48,7 +48,7 @@ const updatePassword = () => {
                 :error="form.errors.current_password"
             >
                 <template #icon>
-                    <LockKeyhole class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                    <LockKeyhole class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                 </template>
             </KcInput>
 
@@ -63,7 +63,7 @@ const updatePassword = () => {
                 :error="form.errors.password"
             >
                 <template #icon>
-                    <KeyRound class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                    <KeyRound class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                 </template>
             </KcInput>
 
@@ -78,7 +78,7 @@ const updatePassword = () => {
                 :error="form.errors.password_confirmation"
             >
                 <template #icon>
-                    <ShieldCheck class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                    <ShieldCheck class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                 </template>
             </KcInput>
 
@@ -95,7 +95,7 @@ const updatePassword = () => {
                 >
                     <p
                         v-if="form.recentlySuccessful"
-                        class="flex items-center gap-1.5 text-sm font-bold text-emerald-700"
+                        class="flex items-center gap-1.5 text-sm font-bold text-kc-success"
                     >
                         <BadgeCheck class="h-4 w-4" aria-hidden="true" />
                         Mot de passe mis à jour.

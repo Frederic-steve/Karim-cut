@@ -81,7 +81,7 @@ function filled(star) {
                 >
                     <Star
                         class="transition-colors"
-                        :class="[starClasses[size], filled(star) ? 'fill-amber-500 text-amber-600' : 'fill-stone-200 text-stone-400']"
+                        :class="[starClasses[size], filled(star) ? 'fill-amber-500 text-kc-warning' : 'fill-kc-surface-4 text-kc-text-faint']"
                         aria-hidden="true"
                     />
                 </button>
@@ -89,15 +89,15 @@ function filled(star) {
                 <Star
                     v-else
                     class="shrink-0"
-                    :class="[starClasses[size], filled(star) ? 'fill-amber-500 text-amber-600' : 'fill-stone-200 text-stone-400']"
+                    :class="[starClasses[size], filled(star) ? 'fill-amber-500 text-kc-warning' : 'fill-kc-surface-4 text-kc-text-faint']"
                     aria-hidden="true"
                 />
             </template>
         </div>
 
-        <span v-if="readonly && note" class="text-sm font-bold text-stone-900">{{ noteAffichée }}</span>
+        <span v-if="readonly && note" class="text-sm font-bold text-kc-text">{{ noteAffichée }}</span>
 
-        <span v-if="readonly && count !== null" class="text-xs text-stone-500">
+        <span v-if="readonly && count !== null" class="text-xs text-kc-text-subtle">
             ({{ count }} avis)
         </span>
     </div>

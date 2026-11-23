@@ -138,7 +138,7 @@ function updatePlateforme() {
                                 :error="plateformeForm.errors.numero_orange_money"
                             >
                                 <template #icon>
-                                    <Smartphone class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                                    <Smartphone class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                                 </template>
                             </KcInput>
 
@@ -152,7 +152,7 @@ function updatePlateforme() {
                                 :error="plateformeForm.errors.numero_mtn_momo"
                             >
                                 <template #icon>
-                                    <Smartphone class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                                    <Smartphone class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                                 </template>
                             </KcInput>
 

@@ -27,7 +27,7 @@ const form = useForm({
 const pendingPlan = ref(null);
 const previousOffre = ref(form.offre);
 
-const fieldClass = 'w-full rounded-lg border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 shadow-sm outline-none transition placeholder:text-stone-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10';
+const fieldClass = 'w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10';
 
 const selectedPlan = computed(() => (props.plans ?? []).find((plan) => plan.code === form.offre) ?? null);
 const hasPending = computed(() => props.current?.statut === 'en_attente');
@@ -108,11 +108,11 @@ function subscribe() {
                 >
                     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex items-start gap-3">
-                            <Clock3 v-if="props.current.statut === 'en_attente'" class="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-                            <BadgeCheck v-else class="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                            <Clock3 v-if="props.current.statut === 'en_attente'" class="mt-0.5 h-4 w-4 shrink-0 text-kc-warning" aria-hidden="true" />
+                            <BadgeCheck v-else class="mt-0.5 h-4 w-4 shrink-0 text-kc-success" aria-hidden="true" />
                             <div>
-                                <p class="text-sm font-black text-stone-900">{{ props.current.nom }} · {{ props.current.statut_label }}</p>
-                                <p class="mt-1 text-sm leading-6 text-stone-600">
+                                <p class="text-sm font-black text-kc-text">{{ props.current.nom }} · {{ props.current.statut_label }}</p>
+                                <p class="mt-1 text-sm leading-6 text-kc-text-muted">
                                     {{ props.current.montant }}<span v-if="props.current.reference"> · Réf. {{ props.current.reference }}</span>
                                 </p>
                             </div>
@@ -127,7 +127,7 @@ function subscribe() {
                     <div class="flex flex-wrap items-end justify-between gap-3">
                         <div>
                             <p class="kc-eyebrow">Formules disponibles</p>
-                            <h2 class="mt-2 font-display text-xl font-black leading-tight text-stone-900">
+                            <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">
                                 Choisissez la formule qui vous convient
                             </h2>
                         </div>
@@ -183,10 +183,10 @@ function subscribe() {
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
                                         <p class="kc-label">{{ plan.nom }}</p>
-                                        <p class="mt-2 font-display text-2xl font-black text-stone-900">
+                                        <p class="mt-2 font-display text-2xl font-black text-kc-text">
                                             {{ plan.prix_formate }}
                                         </p>
-                                        <p class="mt-1 text-xs text-stone-500">{{ plan.periode }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ plan.periode }}</p>
                                     </div>
                                     <KcBadge v-if="isCurrentPlan(plan.code)" variant="dark" dot>
                                         Formule actuelle
@@ -194,9 +194,9 @@ function subscribe() {
                                 </div>
                             </template>
 
-                            <ul class="space-y-3 px-5 py-5 text-sm leading-6 text-stone-700 sm:px-6">
+                            <ul class="space-y-3 px-5 py-5 text-sm leading-6 text-kc-text-body sm:px-6">
                                 <li v-for="avantage in plan.avantages" :key="avantage" class="flex gap-2">
-                                    <Check class="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                                    <Check class="mt-0.5 h-4 w-4 shrink-0 text-kc-success" aria-hidden="true" />
                                     <span>{{ avantage }}</span>
                                 </li>
                             </ul>
@@ -253,7 +253,7 @@ function subscribe() {
                                 </KcField>
                             </template>
 
-                            <p v-if="form.errors.offre" class="text-sm text-rose-700">{{ form.errors.offre }}</p>
+                            <p v-if="form.errors.offre" class="text-sm text-kc-accent">{{ form.errors.offre }}</p>
 
                             <KcButton type="submit" variant="primary" size="lg" :loading="form.processing" :disabled="cannotSubmit">
                                 {{ form.processing ? 'Envoi…' : selectedPlan?.prix ? `Demander ${selectedPlan.nom}` : `Activer ${selectedPlan?.nom ?? 'l’offre gratuite'}` }}
@@ -261,15 +261,15 @@ function subscribe() {
                         </form>
                     </KcCard>
 
-                    <aside class="self-start rounded-lg border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-stone-700">
-                        <h2 class="flex items-center gap-2 text-sm font-black text-stone-900">
+                    <aside class="self-start rounded-lg border border-kc-warning-border bg-kc-warning-soft p-5 text-sm leading-6 text-kc-text-body">
+                        <h2 class="flex items-center gap-2 text-sm font-black text-kc-text">
                             <ShieldCheck class="h-4 w-4" aria-hidden="true" />
                             Validation sécurisée
                         </h2>
                         <p class="mt-2">
                             Votre offre payante reste en attente tant que l’équipe KARIM CUT n’a pas vérifié la référence et confirmé la réception des fonds.
                         </p>
-                        <p class="mt-3 text-xs text-stone-600">Ne partagez jamais votre code PIN Mobile Money.</p>
+                        <p class="mt-3 text-xs text-kc-text-muted">Ne partagez jamais votre code PIN Mobile Money.</p>
                     </aside>
                 </section>
 
@@ -280,7 +280,7 @@ function subscribe() {
                                 <History class="h-4 w-4" aria-hidden="true" />
                                 Historique
                             </p>
-                            <h2 class="mt-2 font-display text-xl font-black leading-tight text-stone-900">Historique des offres</h2>
+                            <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">Historique des offres</h2>
                         </div>
                         <KcBadge variant="neutral">
                             <CreditCard class="h-3 w-3" aria-hidden="true" />
@@ -288,19 +288,19 @@ function subscribe() {
                         </KcBadge>
                     </div>
 
-                    <div class="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white px-5 shadow-sm">
+                    <div class="divide-y divide-kc-border rounded-lg border border-kc-border bg-kc-surface px-5 shadow-sm">
                         <div
                             v-for="item in props.history"
                             :key="item.id"
                             class="flex flex-wrap items-center justify-between gap-3 py-4 text-sm"
                         >
                             <div>
-                                <span class="font-bold text-stone-900">{{ item.nom }}</span>
-                                <span class="ml-3 text-stone-500">{{ item.created_at }}</span>
+                                <span class="font-bold text-kc-text">{{ item.nom }}</span>
+                                <span class="ml-3 text-kc-text-subtle">{{ item.created_at }}</span>
                             </div>
                             <div class="flex items-center gap-4">
-                                <span class="font-bold text-stone-800">{{ item.montant }}</span>
-                                <span class="text-stone-600">{{ item.statut_label }}</span>
+                                <span class="font-bold text-kc-text-strong">{{ item.montant }}</span>
+                                <span class="text-kc-text-muted">{{ item.statut_label }}</span>
                             </div>
                         </div>
                     </div>

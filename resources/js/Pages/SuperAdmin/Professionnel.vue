@@ -191,23 +191,23 @@ function confirmRefusal() {
                                 <dl class="grid flex-1 gap-x-8 gap-y-4 sm:grid-cols-2">
                                     <div>
                                         <dt class="kc-label">Nom du salon</dt>
-                                        <dd class="mt-1 text-sm font-bold text-stone-900">{{ props.professionnel?.nom_salon ?? '—' }}</dd>
+                                        <dd class="mt-1 text-sm font-bold text-kc-text">{{ props.professionnel?.nom_salon ?? '—' }}</dd>
                                     </div>
                                     <div>
                                         <dt class="kc-label">Métier</dt>
-                                        <dd class="mt-1 text-sm font-bold text-stone-900">{{ props.professionnel?.metier }}</dd>
+                                        <dd class="mt-1 text-sm font-bold text-kc-text">{{ props.professionnel?.metier }}</dd>
                                     </div>
                                     <div>
                                         <dt class="kc-label">E-mail</dt>
-                                        <dd class="mt-1 flex items-center gap-2 text-sm text-stone-700">
-                                            <Mail class="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
+                                        <dd class="mt-1 flex items-center gap-2 text-sm text-kc-text-body">
+                                            <Mail class="h-4 w-4 shrink-0 text-kc-text-faint" aria-hidden="true" />
                                             <span class="break-all">{{ props.professionnel?.email }}</span>
                                         </dd>
                                     </div>
                                     <div>
                                         <dt class="kc-label">Téléphone</dt>
-                                        <dd class="mt-1 flex items-center gap-2 text-sm text-stone-700">
-                                            <Phone class="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
+                                        <dd class="mt-1 flex items-center gap-2 text-sm text-kc-text-body">
+                                            <Phone class="h-4 w-4 shrink-0 text-kc-text-faint" aria-hidden="true" />
                                             {{ props.professionnel?.telephone ?? '—' }}
                                         </dd>
                                     </div>
@@ -235,19 +235,19 @@ function confirmRefusal() {
                             <dl class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                                 <div>
                                     <dt class="kc-label">Ville</dt>
-                                    <dd class="mt-1 text-sm text-stone-900">{{ props.professionnel?.ville ?? '—' }}</dd>
+                                    <dd class="mt-1 text-sm text-kc-text">{{ props.professionnel?.ville ?? '—' }}</dd>
                                 </div>
                                 <div>
                                     <dt class="kc-label">Quartier</dt>
-                                    <dd class="mt-1 text-sm text-stone-900">{{ props.professionnel?.quartier ?? '—' }}</dd>
+                                    <dd class="mt-1 text-sm text-kc-text">{{ props.professionnel?.quartier ?? '—' }}</dd>
                                 </div>
                                 <div>
                                     <dt class="kc-label">Adresse du salon</dt>
-                                    <dd class="mt-1 text-sm text-stone-900">{{ props.professionnel?.adresse_salon ?? '—' }}</dd>
+                                    <dd class="mt-1 text-sm text-kc-text">{{ props.professionnel?.adresse_salon ?? '—' }}</dd>
                                 </div>
                                 <div>
                                     <dt class="kc-label">Téléphone du salon</dt>
-                                    <dd class="mt-1 text-sm text-stone-900">{{ props.professionnel?.telephone_salon ?? '—' }}</dd>
+                                    <dd class="mt-1 text-sm text-kc-text">{{ props.professionnel?.telephone_salon ?? '—' }}</dd>
                                 </div>
                                 <div>
                                     <dt class="kc-label">Déplacements à domicile</dt>
@@ -259,8 +259,8 @@ function confirmRefusal() {
                                 </div>
                                 <div>
                                     <dt class="kc-label">Adresse du compte</dt>
-                                    <dd class="mt-1 flex items-start gap-2 text-sm text-stone-900">
-                                        <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
+                                    <dd class="mt-1 flex items-start gap-2 text-sm text-kc-text">
+                                        <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-kc-text-faint" aria-hidden="true" />
                                         {{ props.professionnel?.adresse ?? '—' }}
                                     </dd>
                                 </div>
@@ -268,7 +268,7 @@ function confirmRefusal() {
                         </KcCard>
 
                         <KcCard title="Présentation" subtitle="Ce que les clients lisent sur la vitrine publique.">
-                            <p class="whitespace-pre-line text-sm leading-7 text-stone-700">
+                            <p class="whitespace-pre-line text-sm leading-7 text-kc-text-body">
                                 {{ props.professionnel?.bio ?? 'Aucune présentation renseignée.' }}
                             </p>
                         </KcCard>
@@ -284,7 +284,7 @@ function confirmRefusal() {
                                     :key="index"
                                     :src="photo"
                                     :alt="`Photo du salon ${index + 1}`"
-                                    class="aspect-[4/3] w-full rounded-lg border border-stone-200 object-cover"
+                                    class="aspect-[4/3] w-full rounded-lg border border-kc-border object-cover"
                                     loading="lazy"
                                 />
                             </div>
@@ -296,31 +296,31 @@ function confirmRefusal() {
                                     <li
                                         v-for="service in props.services"
                                         :key="service.id"
-                                        class="flex flex-wrap items-start gap-4 rounded-lg border border-stone-200 p-4"
+                                        class="flex flex-wrap items-start gap-4 rounded-lg border border-kc-border p-4"
                                     >
                                         <img
                                             v-if="service.image"
                                             :src="service.image"
                                             :alt="service.nom"
-                                            class="h-16 w-16 shrink-0 rounded-lg border border-stone-200 object-cover"
+                                            class="h-16 w-16 shrink-0 rounded-lg border border-kc-border object-cover"
                                             loading="lazy"
                                         />
                                         <div
                                             v-else
-                                            class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-stone-400"
+                                            class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-kc-surface-3 text-kc-text-faint"
                                         >
                                             <Scissors class="h-6 w-6" aria-hidden="true" />
                                         </div>
 
                                         <div class="min-w-0 flex-1">
-                                            <p class="text-sm font-bold text-stone-900">{{ service.nom }}</p>
-                                            <p class="mt-1 text-sm leading-6 text-stone-600">{{ service.description ?? 'Aucune description.' }}</p>
-                                            <p class="mt-1 text-xs text-stone-500">
+                                            <p class="text-sm font-bold text-kc-text">{{ service.nom }}</p>
+                                            <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ service.description ?? 'Aucune description.' }}</p>
+                                            <p class="mt-1 text-xs text-kc-text-subtle">
                                                 {{ service.type }} · {{ service.duree }} min
                                             </p>
                                         </div>
 
-                                        <p class="text-sm font-black text-stone-900">{{ service.prix }}</p>
+                                        <p class="text-sm font-black text-kc-text">{{ service.prix }}</p>
                                     </li>
                                 </ul>
                             </template>
@@ -339,24 +339,24 @@ function confirmRefusal() {
                         <KcCard title="Avis clients" :subtitle="`${props.activite?.nombre_avis ?? 0} avis — moyenne ${props.activite?.note_moyenne ?? '—'}`">
                             <template v-if="props.avis?.length">
                                 <ul class="space-y-4">
-                                    <li v-for="avis in props.avis" :key="avis.id" class="rounded-lg border border-stone-200 p-4">
+                                    <li v-for="avis in props.avis" :key="avis.id" class="rounded-lg border border-kc-border p-4">
                                         <div class="flex flex-wrap items-center justify-between gap-2">
-                                            <p class="text-sm font-bold text-stone-900">{{ avis.auteur }}</p>
-                                            <p class="text-xs text-stone-500">{{ avis.date }}</p>
+                                            <p class="text-sm font-bold text-kc-text">{{ avis.auteur }}</p>
+                                            <p class="text-xs text-kc-text-subtle">{{ avis.date }}</p>
                                         </div>
 
-                                        <p class="mt-1 flex items-center gap-1 text-amber-600">
+                                        <p class="mt-1 flex items-center gap-1 text-kc-warning">
                                             <Star
                                                 v-for="etoile in 5"
                                                 :key="etoile"
                                                 class="h-3.5 w-3.5"
-                                                :class="etoile <= avis.note ? 'fill-current' : 'text-stone-300'"
+                                                :class="etoile <= avis.note ? 'fill-current' : 'text-kc-text-faint'"
                                                 aria-hidden="true"
                                             />
                                             <span class="sr-only">{{ avis.note }} sur 5</span>
                                         </p>
 
-                                        <p class="mt-2 text-sm leading-6 text-stone-700">{{ avis.commentaire ?? '—' }}</p>
+                                        <p class="mt-2 text-sm leading-6 text-kc-text-body">{{ avis.commentaire ?? '—' }}</p>
                                     </li>
                                 </ul>
                             </template>
@@ -377,26 +377,26 @@ function confirmRefusal() {
                                 <KcTable caption="Réservations récentes" dense>
                                     <template #head>
                                         <tr>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Client</th>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestation</th>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Date</th>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Montant</th>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
+                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Client</th>
+                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
+                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Date</th>
+                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Montant</th>
+                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
                                         </tr>
                                     </template>
 
                                     <tr
                                         v-for="commande in props.commandes"
                                         :key="commande.id"
-                                        class="align-top transition hover:bg-stone-50"
+                                        class="align-top transition hover:bg-kc-surface-2"
                                     >
-                                        <td class="px-3 py-4 text-sm font-bold text-stone-900">{{ commande.client }}</td>
-                                        <td class="px-3 py-4 text-sm text-stone-700">
+                                        <td class="px-3 py-4 text-sm font-bold text-kc-text">{{ commande.client }}</td>
+                                        <td class="px-3 py-4 text-sm text-kc-text-body">
                                             {{ commande.service }}
-                                            <span class="mt-1 block text-xs text-stone-500">{{ commande.lieu }}</span>
+                                            <span class="mt-1 block text-xs text-kc-text-subtle">{{ commande.lieu }}</span>
                                         </td>
-                                        <td class="px-3 py-4 text-sm text-stone-600">{{ commande.date }}</td>
-                                        <td class="px-3 py-4 text-sm font-bold text-stone-900">{{ commande.montant }}</td>
+                                        <td class="px-3 py-4 text-sm text-kc-text-muted">{{ commande.date }}</td>
+                                        <td class="px-3 py-4 text-sm font-bold text-kc-text">{{ commande.montant }}</td>
                                         <td class="px-3 py-4">
                                             <KcBadge :variant="commande.statut_variant" dot>
                                                 {{ commande.statut_libelle }}
@@ -422,11 +422,11 @@ function confirmRefusal() {
                                 <li
                                     v-for="employe in props.employes"
                                     :key="employe.id"
-                                    class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 p-4"
+                                    class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-kc-border p-4"
                                 >
                                     <div class="min-w-0">
-                                        <p class="text-sm font-bold text-stone-900">{{ employe.nom }}</p>
-                                        <p class="mt-1 text-xs text-stone-500">
+                                        <p class="text-sm font-bold text-kc-text">{{ employe.nom }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">
                                             {{ employe.poste ?? '—' }} · {{ employe.telephone ?? 'sans téléphone' }}
                                         </p>
                                     </div>
@@ -459,18 +459,18 @@ function confirmRefusal() {
                                 <KcStat label="Net reversé" :value="props.activite?.net_recu ?? '—'" tone="brand" />
                             </div>
 
-                            <dl class="mt-5 space-y-2 border-t border-stone-200 pt-4 text-sm leading-6">
+                            <dl class="mt-5 space-y-2 border-t border-kc-border pt-4 text-sm leading-6">
                                 <div class="flex items-start justify-between gap-3">
                                     <dt class="kc-label">Commission générée</dt>
-                                    <dd class="text-right font-bold text-emerald-700">{{ props.activite?.commission_generee ?? '—' }}</dd>
+                                    <dd class="text-right font-bold text-kc-success">{{ props.activite?.commission_generee ?? '—' }}</dd>
                                 </div>
                                 <div class="flex items-start justify-between gap-3">
                                     <dt class="kc-label">Note moyenne</dt>
-                                    <dd class="text-right text-stone-700">{{ props.activite?.note_moyenne ?? '—' }}</dd>
+                                    <dd class="text-right text-kc-text-body">{{ props.activite?.note_moyenne ?? '—' }}</dd>
                                 </div>
                                 <div class="flex items-start justify-between gap-3">
                                     <dt class="kc-label">Employés</dt>
-                                    <dd class="text-right text-stone-700">{{ props.activite?.employes ?? '0' }}</dd>
+                                    <dd class="text-right text-kc-text-body">{{ props.activite?.employes ?? '0' }}</dd>
                                 </div>
                             </dl>
                         </KcCard>
@@ -481,27 +481,27 @@ function confirmRefusal() {
                                     <li
                                         v-for="point in props.points_a_completer"
                                         :key="point"
-                                        class="flex items-start gap-2 text-sm leading-6 text-stone-700"
+                                        class="flex items-start gap-2 text-sm leading-6 text-kc-text-body"
                                     >
                                         <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
                                         {{ point }}
                                     </li>
                                 </ul>
 
-                                <p class="mt-4 text-xs leading-5 text-stone-500">
+                                <p class="mt-4 text-xs leading-5 text-kc-text-subtle">
                                     Le profil reste consultable par le professionnel : il peut compléter sa fiche à tout moment.
                                 </p>
                             </template>
 
-                            <p v-else class="flex items-center gap-2 text-sm font-semibold text-emerald-700">
+                            <p v-else class="flex items-center gap-2 text-sm font-semibold text-kc-success">
                                 <BadgeCheck class="h-4 w-4" aria-hidden="true" />
                                 Toutes les informations essentielles sont renseignées.
                             </p>
                         </KcCard>
 
                         <KcCard title="Employés" subtitle="Comptes rattachés au salon.">
-                            <p class="flex items-center gap-2 text-sm text-stone-700">
-                                <Users class="h-4 w-4 text-stone-400" aria-hidden="true" />
+                            <p class="flex items-center gap-2 text-sm text-kc-text-body">
+                                <Users class="h-4 w-4 text-kc-text-faint" aria-hidden="true" />
                                 {{ props.activite?.employes ?? 0 }} employé(s) rattaché(s) au salon.
                             </p>
                         </KcCard>

@@ -96,29 +96,29 @@ function montantLabel(montant) {
                             <KcTable caption="Commandes enregistrées">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Référence</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Client</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestation</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestataire</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Date</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Montant</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Référence</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Client</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestataire</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Date</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Montant</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
                                     </tr>
                                 </template>
 
                                 <tr
                                     v-for="commande in props.commandes"
                                     :key="commande.id"
-                                    class="align-top transition hover:bg-stone-50"
+                                    class="align-top transition hover:bg-kc-surface-2"
                                 >
                                     <td class="px-4 py-4">
-                                        <span class="text-sm font-black text-stone-900">#{{ commande.id }}</span>
+                                        <span class="text-sm font-black text-kc-text">#{{ commande.id }}</span>
                                     </td>
-                                    <td class="px-4 py-4 text-sm font-bold text-stone-900">{{ commande.client }}</td>
-                                    <td class="px-4 py-4 text-sm leading-6 text-stone-600">{{ commande.service }}</td>
-                                    <td class="px-4 py-4 text-sm leading-6 text-stone-600">{{ commande.prestataire }}</td>
-                                    <td class="px-4 py-4 text-sm text-stone-500">{{ commande.date }}</td>
-                                    <td class="px-4 py-4 text-sm font-black text-stone-900">{{ montantLabel(commande.montant) }}</td>
+                                    <td class="px-4 py-4 text-sm font-bold text-kc-text">{{ commande.client }}</td>
+                                    <td class="px-4 py-4 text-sm leading-6 text-kc-text-muted">{{ commande.service }}</td>
+                                    <td class="px-4 py-4 text-sm leading-6 text-kc-text-muted">{{ commande.prestataire }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-subtle">{{ commande.date }}</td>
+                                    <td class="px-4 py-4 text-sm font-black text-kc-text">{{ montantLabel(commande.montant) }}</td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="statutVariant(commande.statut)" dot>
                                             {{ commande.statut }}
@@ -133,12 +133,12 @@ function montantLabel(montant) {
                             <article
                                 v-for="commande in props.commandes"
                                 :key="commande.id"
-                                class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-base font-black text-stone-900">{{ commande.client }}</p>
-                                        <p class="mt-1 text-xs text-stone-500">Commande #{{ commande.id }}</p>
+                                        <p class="text-base font-black text-kc-text">{{ commande.client }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">Commande #{{ commande.id }}</p>
                                     </div>
 
                                     <KcBadge :variant="statutVariant(commande.statut)" dot>
@@ -149,19 +149,19 @@ function montantLabel(montant) {
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Prestation</dt>
-                                        <dd class="text-right text-stone-700">{{ commande.service }}</dd>
+                                        <dd class="text-right text-kc-text-body">{{ commande.service }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Prestataire</dt>
-                                        <dd class="text-right text-stone-700">{{ commande.prestataire }}</dd>
+                                        <dd class="text-right text-kc-text-body">{{ commande.prestataire }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Date</dt>
-                                        <dd class="text-right text-stone-500">{{ commande.date }}</dd>
+                                        <dd class="text-right text-kc-text-subtle">{{ commande.date }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Montant</dt>
-                                        <dd class="text-right font-black text-stone-900">{{ montantLabel(commande.montant) }}</dd>
+                                        <dd class="text-right font-black text-kc-text">{{ montantLabel(commande.montant) }}</dd>
                                     </div>
                                 </dl>
                             </article>

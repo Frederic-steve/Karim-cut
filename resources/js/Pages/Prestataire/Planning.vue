@@ -81,7 +81,7 @@ function saveSchedule() {
                         title="Journées d’ouverture"
                         :subtitle="`${nbJoursOuverts} jour(s) ouvert(s) sur 7`"
                     >
-                        <div class="divide-y divide-stone-200">
+                        <div class="divide-y divide-kc-border">
                             <div
                                 v-for="(day, index) in form.horaires"
                                 :key="day.numero"
@@ -101,9 +101,9 @@ function saveSchedule() {
                                         type="time"
                                         required
                                         :aria-label="`Ouverture ${day.jour}`"
-                                        class="rounded-lg border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 shadow-sm outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
+                                        class="rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
                                     />
-                                    <span class="text-sm text-stone-500">à</span>
+                                    <span class="text-sm text-kc-text-subtle">à</span>
                                     <label :for="`fermeture-${day.numero}`" class="sr-only">Fermeture {{ day.jour }}</label>
                                     <input
                                         :id="`fermeture-${day.numero}`"
@@ -111,17 +111,17 @@ function saveSchedule() {
                                         type="time"
                                         required
                                         :aria-label="`Fermeture ${day.jour}`"
-                                        class="rounded-lg border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 shadow-sm outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
+                                        class="rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
                                     />
                                     <p
                                         v-if="form.errors[`horaires.${index}.heure_debut`] || form.errors[`horaires.${index}.heure_fin`]"
-                                        class="basis-full text-sm text-rose-700"
+                                        class="basis-full text-sm text-kc-accent"
                                     >
                                         {{ form.errors[`horaires.${index}.heure_debut`] || form.errors[`horaires.${index}.heure_fin`] }}
                                     </p>
                                 </div>
 
-                                <p v-else class="inline-flex items-center gap-2 text-sm text-stone-500">
+                                <p v-else class="inline-flex items-center gap-2 text-sm text-kc-text-subtle">
                                     <Clock class="h-4 w-4" aria-hidden="true" />
                                     <span>Fermé</span>
                                 </p>
@@ -129,7 +129,7 @@ function saveSchedule() {
                         </div>
                     </KcCard>
 
-                    <p v-if="form.errors.horaires" class="mt-3 text-sm text-rose-700">{{ form.errors.horaires }}</p>
+                    <p v-if="form.errors.horaires" class="mt-3 text-sm text-kc-accent">{{ form.errors.horaires }}</p>
 
                     <div class="mt-6 flex justify-end">
                         <KcButton type="submit" variant="primary" size="lg" :loading="form.processing" :disabled="form.processing">

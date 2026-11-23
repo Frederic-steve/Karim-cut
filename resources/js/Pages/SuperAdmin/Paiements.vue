@@ -108,7 +108,7 @@ function search() {
                 </section>
 
                 <form
-                    class="grid gap-5 rounded-lg border border-stone-200 bg-white p-6 shadow-sm lg:grid-cols-[minmax(0,1fr)_14rem_14rem_auto] lg:items-end"
+                    class="grid gap-5 rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm lg:grid-cols-[minmax(0,1fr)_14rem_14rem_auto] lg:items-end"
                     @submit.prevent="search"
                 >
                     <KcInput
@@ -120,7 +120,7 @@ function search() {
                         :error="fieldError('q')"
                     >
                         <template #icon>
-                            <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                            <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                         </template>
                     </KcInput>
 
@@ -153,43 +153,43 @@ function search() {
                             <KcTable caption="Transactions de la plateforme">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Transaction</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Client</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Canal</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Professionnel</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Montant</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Commission</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Net</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Date</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Transaction</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Client</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Canal</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Professionnel</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Montant</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Commission</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Net</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Date</th>
                                     </tr>
                                 </template>
 
                                 <tr
                                     v-for="payment in props.paiements.data"
                                     :key="payment.id"
-                                    class="align-top transition hover:bg-stone-50"
+                                    class="align-top transition hover:bg-kc-surface-2"
                                 >
                                     <td class="px-4 py-4">
-                                        <p class="text-sm font-bold text-stone-900">{{ payment.reference }}</p>
-                                        <p class="mt-1 text-xs text-stone-500">{{ payment.moyen }}</p>
+                                        <p class="text-sm font-bold text-kc-text">{{ payment.reference }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ payment.moyen }}</p>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-stone-700">{{ payment.client }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ payment.client }}</td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="payment.canal_brut === 'collecteur' ? 'amber' : 'neutral'">
                                             {{ payment.canal }}
                                         </KcBadge>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-stone-700">{{ payment.prestataire }}</td>
-                                    <td class="px-4 py-4 text-sm font-bold text-stone-900">{{ payment.montant }}</td>
-                                    <td class="px-4 py-4 text-sm font-bold text-emerald-700">{{ payment.commission }}</td>
-                                    <td class="px-4 py-4 text-sm text-stone-600">{{ payment.net }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ payment.prestataire }}</td>
+                                    <td class="px-4 py-4 text-sm font-bold text-kc-text">{{ payment.montant }}</td>
+                                    <td class="px-4 py-4 text-sm font-bold text-kc-success">{{ payment.commission }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-muted">{{ payment.net }}</td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="payment.statut_variant" dot>
                                             {{ payment.statut_libelle }}
                                         </KcBadge>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-stone-500">{{ payment.date }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-subtle">{{ payment.date }}</td>
                                 </tr>
                             </KcTable>
                         </div>
@@ -199,12 +199,12 @@ function search() {
                             <article
                                 v-for="payment in props.paiements.data"
                                 :key="payment.id"
-                                class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-base font-black text-stone-900">{{ payment.reference }}</p>
-                                        <p class="mt-1 text-xs text-stone-500">{{ payment.client }} · {{ payment.moyen }}</p>
+                                        <p class="text-base font-black text-kc-text">{{ payment.reference }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ payment.client }} · {{ payment.moyen }}</p>
                                     </div>
 
                                     <KcBadge :variant="payment.statut_variant" dot>
@@ -215,23 +215,23 @@ function search() {
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Professionnel</dt>
-                                        <dd class="text-right text-stone-700">{{ payment.prestataire }}</dd>
+                                        <dd class="text-right text-kc-text-body">{{ payment.prestataire }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Montant</dt>
-                                        <dd class="text-right font-black text-stone-900">{{ payment.montant }}</dd>
+                                        <dd class="text-right font-black text-kc-text">{{ payment.montant }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Commission</dt>
-                                        <dd class="text-right font-bold text-emerald-700">{{ payment.commission }}</dd>
+                                        <dd class="text-right font-bold text-kc-success">{{ payment.commission }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Net</dt>
-                                        <dd class="text-right text-stone-600">{{ payment.net }}</dd>
+                                        <dd class="text-right text-kc-text-muted">{{ payment.net }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Date</dt>
-                                        <dd class="text-right text-stone-500">{{ payment.date }}</dd>
+                                        <dd class="text-right text-kc-text-subtle">{{ payment.date }}</dd>
                                     </div>
                                 </dl>
                             </article>

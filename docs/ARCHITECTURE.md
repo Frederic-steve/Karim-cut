@@ -89,6 +89,14 @@ Laravel 12 (routes/web.php)
 - Formatage des notes centralisé : `resources/js/utils/note.js` (`noteNumerique()`, `noteAffichee()`).
 - Libellés de rôle centralisés : `resources/js/utils/role.js` (`roleLabel()`, `roleBadge()`, `roleHomeRoute()`).
 - Notifications éphémères : `resources/js/utils/toaster.js` (`pushToast()`, `dismissToast()`).
+- **Thème clair / sombre** : `resources/js/utils/theme.js` est la source unique de l'état et de la
+  bascule (`theme`, `toggleTheme()`, `applyTheme()`, `initTheme()`, clé de stockage `kc-theme`).
+  Le composant d'interface est `resources/js/Components/KcThemeToggle.vue` (variante `inverted`
+  pour les surfaces toujours sombres). La préférence est **restaurée avant le premier rendu** par
+  un script inline de `resources/views/app.blade.php`, et `resources/js/app.js` appelle
+  `initTheme()` au démarrage. Les couleurs des composants ne sont pas écrites en dur : elles
+  passent par des **jetons sémantiques** dont la valeur est un triplet RGB déclaré dans `:root`
+  et dans `.dark` (`tailwind.config.js` en `darkMode: 'class'`). Détail : §4.1.1 et §6 point 18.
 - Envoi des formulaires : `resources/js/utils/formulaire.js` (`soumettreFormulaire()`) — **source
   unique** des envois de l'espace prestataire. Contrainte PHP : un corps
   `multipart/form-data` n'est analysé que pour une requête `POST`. Le helper envoie donc un
@@ -179,6 +187,44 @@ Règles d'usage :
 - Les notes affichées proviennent de `App\Support\NoteAvis` ; le backend renvoie un format français
   (« 4,9 ») → la conversion est centralisée dans `resources/js/utils/note.js`
   (`noteNumerique()` / `noteAffichee()`), utilisée par `KcRating` et par les pages.
+
+### 4.1.1 Mode sombre / clair (23/11/2026)
+
+Le thème n'est pas implémenté par des variantes `dark:` écrites à la main dans les 75 composants et
+pages Vue, mais par un **système de jetons sémantiques** : un seul endroit déclare les valeurs, et
+chaque surface ne cite qu'un jeton.
+
+**Trois couches :**
+
+| Couche | Emplacement | Rôle |
+|---|---|---|
+| Déclaration des valeurs | `resources/css/app.css` | Les triplets RGB sont déclarés une fois dans `:root` (thème clair) et une fois dans `.dark` (thème sombre) : `--kc-bg`, `--kc-surface`, `--kc-border`, `--kc-text`, `--kc-accent`, `--kc-inverse`… |
+| Exposition à Tailwind | `tailwind.config.js` | `darkMode: 'class'` ; la palette `kc.*` expose chaque variable via `rgb(var(--kc-x) / <alpha-value>)` — le motif `<alpha-value>` **conserve les modificateurs d'opacité** (`bg-kc-surface/90`) |
+| Application | `resources/js/utils/theme.js` + `KcThemeToggle.vue` | `applyTheme()` bascule la classe `dark` sur `<html>`, fixe `style.colorScheme` et persiste la préférence ; `toggleTheme()` est l'action exposée au composant |
+
+**Familles de jetons** : `surface` / `surface-2` / `surface-3` / `surface-4` (plans), `border` /
+`border-soft` / `border-strong` (traits), `text` / `text-strong` / `text-body` / `text-muted` /
+`text-subtle` / `text-faint` (poids typographiques), `accent` / `accent-strong` / `accent-soft` /
+`accent-border`, `success` / `warning` (états, chacun avec ses trois declinaisons), `inverse` /
+`inverse-text` / `inverse-hover` (surfaces pleines inversées : un bouton « sombre » devient clair en
+thème sombre au lieu de disparaître), `focus` (anneau de focus).
+
+Les **couleurs de marque** (`kc-ink`, `kc-rose`, `kc-amber`, `kc-plum`) restent **littérales** :
+elles sont identiques dans les deux thèmes, par choix graphique.
+
+⚠️ **Attention** : la palette `kc` ne comporte **pas** de clé `bg`. Les classes `bg-kc-bg` et
+`ring-offset-kc-bg` ne sont pas générées : le fond de page s'écrit `bg-kc-cream` (valeur
+`--kc-bg`) et l'anneau de focus `ring-offset-kc-cream`.
+
+**Restauration sans flash** : `resources/views/app.blade.php` pose la classe `dark` sur `<html>`
+**avant le premier rendu** (script inline lisant `localStorage['kc-theme']`, avec repli sur
+`prefers-color-scheme`). `resources/js/app.js` se contente ensuite de relire l'état du DOM.
+
+**Surfaces toujours sombres** : le bandeau photographique et le pied de page de l'accueil, le
+panneau latéral de l'écran de connexion, les voiles des tiroirs et des modales et la carte de
+synthèse d'une réservation conservent **volontairement** des couleurs littérales
+(`bg-stone-950`, `text-white`, `border-white/20`) : ces surfaces restent sombres quel que soit le
+thème, et y inverser leur palette les rendrait illisibles.
 
 ### 4.2 Support applicatif
 
@@ -312,6 +358,14 @@ Détail table par table : `docs/DATABASE.md`.
     **HTTP 500**. `App\Models\User` redéfinit `sendEmailVerificationNotification()` : la panne est
     journalisée (`Log::warning`) et l'inscription aboutit. `App\Support\Notificateur` applique la
     même tolérance aux notifications métier.
+18. ✅ **Ajouté le 23/11/2026 — mode sombre / clair.** Implémenté par **jetons sémantiques** et non
+    par des variantes `dark:` écrites à la main : `tailwind.config.js` passe en `darkMode: 'class'`
+    et expose des variables CSS (triplets RGB) via `rgb(var(--kc-x) / <alpha-value>)`, les valeurs
+    étant déclarées dans `:root` et `.dark` (`resources/css/app.css`). Conséquences : les
+    modificateurs d'opacité continuent de fonctionner (`bg-kc-surface/90`), et un changement de
+    palette ne demande qu'une ligne. **75 fichiers Vue** ont été repris. Le thème est persisté
+    dans `localStorage` (`kc-theme`) et restauré **avant le premier rendu** par un script inline de
+    `app.blade.php`. Détail : §4.1.1.
 
 > ⚠️ **Performance en développement** : sur cette machine, l'**OPcache de XAMPP est désactivé**
 > (`;zend_extension=opcache` commenté dans `C:\xampp\php\php.ini`) : chaque requête re-analyse tout

@@ -47,13 +47,13 @@ function onChange(event) {
             :value="value ?? 'on'"
             :checked="modelValue"
             :disabled="disabled"
-            class="mt-0.5 h-4 w-4 shrink-0 rounded border-stone-300 bg-white text-rose-600 shadow-sm outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+            class="mt-0.5 h-4 w-4 shrink-0 rounded border-kc-border-strong bg-kc-surface text-kc-accent shadow-sm outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/20 disabled:cursor-not-allowed disabled:opacity-60"
             @change="onChange"
         />
 
         <label
             :for="fieldId"
-            class="text-sm leading-6 text-stone-700"
+            class="text-sm leading-6 text-kc-text-body"
         >
             <slot>{{ label }}</slot>
         </label>

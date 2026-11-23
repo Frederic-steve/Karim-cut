@@ -39,7 +39,7 @@ const listeConversations = computed(() => props.conversations || []);
 
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <p class="text-xs font-bold uppercase tracking-[0.19em] text-rose-700">
+                <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">
                     Vos conversations
                 </p>
 
@@ -54,11 +54,11 @@ const listeConversations = computed(() => props.conversations || []);
                     >
                         <Link
                             :href="conversation.url"
-                            class="flex items-center justify-between gap-4 px-5 py-5 transition hover:bg-stone-50 sm:px-6"
+                            class="flex items-center justify-between gap-4 px-5 py-5 transition hover:bg-kc-surface-2 sm:px-6"
                         >
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <p class="text-base font-black leading-tight text-stone-900">
+                                    <p class="text-base font-black leading-tight text-kc-text">
                                         {{ conversation.interlocuteur }}
                                     </p>
                                     <KcBadge
@@ -69,14 +69,14 @@ const listeConversations = computed(() => props.conversations || []);
                                         {{ conversation.non_lus }} non lus
                                     </KcBadge>
                                 </div>
-                                <p class="mt-2 text-xs text-stone-500">
+                                <p class="mt-2 text-xs text-kc-text-subtle">
                                     Commande #{{ conversation.commande_id }} · {{ conversation.service }}<span v-if="conversation.date"> · {{ conversation.date }}</span>
                                 </p>
-                                <p class="mt-3 truncate text-sm leading-6 text-stone-600">
+                                <p class="mt-3 truncate text-sm leading-6 text-kc-text-muted">
                                     {{ conversation.dernier_message }}
                                 </p>
                             </div>
-                            <ArrowUpRight class="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
+                            <ArrowUpRight class="h-4 w-4 shrink-0 text-kc-text-faint" aria-hidden="true" />
                         </Link>
                     </KcCard>
                 </div>

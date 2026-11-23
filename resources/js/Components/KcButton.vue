@@ -35,10 +35,10 @@ const props = defineProps({
 const variantClasses = {
     primary:
         'bg-gradient-to-r from-rose-600 to-amber-500 text-white shadow-lg shadow-rose-900/10 hover:brightness-105 focus-visible:ring-4 focus-visible:ring-rose-500/30',
-    dark: 'bg-stone-900 text-white shadow-sm hover:bg-stone-700 focus-visible:ring-4 focus-visible:ring-stone-900/20',
+    dark: 'bg-kc-inverse text-kc-inverse-text shadow-sm hover:bg-kc-inverse-hover focus-visible:ring-4 focus-visible:ring-kc-focus/20',
     outline:
-        'border border-stone-300 bg-white text-stone-700 shadow-sm hover:bg-stone-50 focus-visible:ring-4 focus-visible:ring-stone-500/20',
-    ghost: 'bg-transparent text-stone-700 hover:bg-stone-100 focus-visible:ring-4 focus-visible:ring-stone-500/20',
+        'border border-kc-border-strong bg-kc-surface text-kc-text-body shadow-sm hover:bg-kc-surface-2 focus-visible:ring-4 focus-visible:ring-kc-focus/20',
+    ghost: 'bg-transparent text-kc-text-body hover:bg-kc-surface-3 focus-visible:ring-4 focus-visible:ring-kc-focus/20',
     danger: 'bg-rose-600 text-white shadow-sm hover:bg-rose-700 focus-visible:ring-4 focus-visible:ring-rose-500/30',
 };
 

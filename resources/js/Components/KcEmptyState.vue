@@ -12,14 +12,14 @@ defineProps({
 </script>
 
 <template>
-    <div class="flex flex-col items-center justify-center rounded-lg border border-dashed border-stone-300 bg-white px-6 py-14 text-center">
-        <div v-if="$slots.icon" class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-stone-100 text-stone-500">
+    <div class="flex flex-col items-center justify-center rounded-lg border border-dashed border-kc-border-strong bg-kc-surface px-6 py-14 text-center">
+        <div v-if="$slots.icon" class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-kc-surface-3 text-kc-text-subtle">
             <slot name="icon" />
         </div>
 
-        <h3 class="text-lg font-black text-stone-900">{{ title }}</h3>
+        <h3 class="text-lg font-black text-kc-text">{{ title }}</h3>
 
-        <p v-if="description" class="mt-2 max-w-md text-sm leading-6 text-stone-600">
+        <p v-if="description" class="mt-2 max-w-md text-sm leading-6 text-kc-text-muted">
             {{ description }}
         </p>
 

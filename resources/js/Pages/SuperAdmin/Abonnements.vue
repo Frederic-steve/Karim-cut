@@ -202,8 +202,8 @@ function confirmRefusal() {
                 <section aria-label="Formules actives" class="space-y-4">
                     <div>
                         <p class="kc-eyebrow">Offres</p>
-                        <h2 class="mt-2 text-lg font-black leading-tight text-stone-900">Formules déclarées par les professionnels</h2>
-                        <p class="mt-1 text-sm leading-6 text-stone-600">La formule en cours est mise en avant.</p>
+                        <h2 class="mt-2 text-lg font-black leading-tight text-kc-text">Formules déclarées par les professionnels</h2>
+                        <p class="mt-1 text-sm leading-6 text-kc-text-muted">La formule en cours est mise en avant.</p>
                     </div>
 
                     <div v-if="formules.length" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -213,18 +213,18 @@ function confirmRefusal() {
                             :featured="formule.actifs > 0"
                         >
                             <div class="flex flex-wrap items-start justify-between gap-3">
-                                <h3 class="text-base font-black leading-tight text-stone-900">{{ formule.nom }}</h3>
+                                <h3 class="text-base font-black leading-tight text-kc-text">{{ formule.nom }}</h3>
 
                                 <KcBadge :variant="formuleStatut(formule).variant" dot>
                                     {{ formuleStatut(formule).label }}
                                 </KcBadge>
                             </div>
 
-                            <p class="mt-3 text-sm leading-6 text-stone-600">
+                            <p class="mt-3 text-sm leading-6 text-kc-text-muted">
                                 {{ formule.total }} abonnement{{ formule.total > 1 ? 's' : '' }} au total
                             </p>
 
-                            <p class="mt-1 text-xs text-stone-500">
+                            <p class="mt-1 text-xs text-kc-text-subtle">
                                 {{ formule.actifs }} actif{{ formule.actifs > 1 ? 's' : '' }} ·
                                 {{ formule.en_attente }} en attente
                             </p>
@@ -245,8 +245,8 @@ function confirmRefusal() {
                 <section aria-label="Demandes et historique des abonnements">
                     <div class="mb-4">
                         <p class="kc-eyebrow">Modération</p>
-                        <h2 class="mt-2 text-lg font-black leading-tight text-stone-900">Demandes et historique</h2>
-                        <p class="mt-1 text-sm leading-6 text-stone-600">Vérifiez la transaction chez l’opérateur avant d’activer une formule payante.</p>
+                        <h2 class="mt-2 text-lg font-black leading-tight text-kc-text">Demandes et historique</h2>
+                        <p class="mt-1 text-sm leading-6 text-kc-text-muted">Vérifiez la transaction chez l’opérateur avant d’activer une formule payante.</p>
                     </div>
 
                     <KcAlert
@@ -285,37 +285,37 @@ function confirmRefusal() {
                             <KcTable caption="Demandes d’abonnement">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Professionnel</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Formule</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Paiement / référence</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Montant</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">État</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Demande</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-stone-500">Action</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Professionnel</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Formule</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Paiement / référence</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Montant</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">État</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Demande</th>
+                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Action</th>
                                     </tr>
                                 </template>
 
                                 <tr
                                     v-for="item in props.abonnements"
                                     :key="item.id"
-                                    class="align-top transition hover:bg-stone-50"
+                                    class="align-top transition hover:bg-kc-surface-2"
                                 >
                                     <td class="px-4 py-4">
-                                        <p class="text-sm font-bold text-stone-900">{{ item.prestataire }}</p>
-                                        <p class="mt-1 text-xs text-stone-500">{{ item.email }}</p>
+                                        <p class="text-sm font-bold text-kc-text">{{ item.prestataire }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ item.email }}</p>
                                     </td>
-                                    <td class="px-4 py-4 text-sm font-bold text-stone-800">{{ item.offre }}</td>
+                                    <td class="px-4 py-4 text-sm font-bold text-kc-text-strong">{{ item.offre }}</td>
                                     <td class="px-4 py-4">
-                                        <p class="text-sm capitalize text-stone-700">{{ item.moyen_paiement }}</p>
-                                        <p class="mt-1 break-all text-xs text-stone-500">{{ item.reference }}</p>
+                                        <p class="text-sm capitalize text-kc-text-body">{{ item.moyen_paiement }}</p>
+                                        <p class="mt-1 break-all text-xs text-kc-text-subtle">{{ item.reference }}</p>
                                     </td>
-                                    <td class="px-4 py-4 text-sm font-black text-stone-900">{{ montantLabel(item.montant) }}</td>
+                                    <td class="px-4 py-4 text-sm font-black text-kc-text">{{ montantLabel(item.montant) }}</td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="statutVariant(item.statut)" dot>
                                             {{ statutLabel(item.statut) }}
                                         </KcBadge>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-stone-500">{{ item.date }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-subtle">{{ item.date }}</td>
                                     <td class="px-4 py-4 text-right">
                                         <div v-if="item.modifiable" class="flex flex-wrap justify-end gap-2">
                                             <KcButton
@@ -340,7 +340,7 @@ function confirmRefusal() {
                                                 <span>Refuser</span>
                                             </KcButton>
                                         </div>
-                                        <span v-else class="text-xs font-bold uppercase tracking-label text-stone-500">—</span>
+                                        <span v-else class="text-xs font-bold uppercase tracking-label text-kc-text-subtle">—</span>
                                     </td>
                                 </tr>
                             </KcTable>
@@ -351,12 +351,12 @@ function confirmRefusal() {
                             <article
                                 v-for="item in props.abonnements"
                                 :key="item.id"
-                                class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-base font-black text-stone-900">{{ item.prestataire }}</p>
-                                        <p class="mt-1 break-all text-xs text-stone-500">{{ item.email }}</p>
+                                        <p class="text-base font-black text-kc-text">{{ item.prestataire }}</p>
+                                        <p class="mt-1 break-all text-xs text-kc-text-subtle">{{ item.email }}</p>
                                     </div>
 
                                     <KcBadge :variant="statutVariant(item.statut)" dot>
@@ -367,23 +367,23 @@ function confirmRefusal() {
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Formule</dt>
-                                        <dd class="text-right font-bold text-stone-800">{{ item.offre }}</dd>
+                                        <dd class="text-right font-bold text-kc-text-strong">{{ item.offre }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Paiement</dt>
-                                        <dd class="text-right capitalize text-stone-700">{{ item.moyen_paiement }}</dd>
+                                        <dd class="text-right capitalize text-kc-text-body">{{ item.moyen_paiement }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Référence</dt>
-                                        <dd class="text-right break-all text-stone-500">{{ item.reference }}</dd>
+                                        <dd class="text-right break-all text-kc-text-subtle">{{ item.reference }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Montant</dt>
-                                        <dd class="text-right font-black text-stone-900">{{ montantLabel(item.montant) }}</dd>
+                                        <dd class="text-right font-black text-kc-text">{{ montantLabel(item.montant) }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Demande</dt>
-                                        <dd class="text-right text-stone-500">{{ item.date }}</dd>
+                                        <dd class="text-right text-kc-text-subtle">{{ item.date }}</dd>
                                     </div>
                                 </dl>
 

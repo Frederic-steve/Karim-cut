@@ -31,9 +31,9 @@ onMounted(() => {
         <Head title="Mot de passe oublié" />
 
         <div class="auth-reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-rose-700">Récupération du compte</p>
-            <h2 class="mt-3 text-3xl font-black leading-tight text-stone-900 sm:text-4xl">Mot de passe oublié ?</h2>
-            <p class="mt-3 text-sm leading-6 text-stone-600">Indiquez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">Récupération du compte</p>
+            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">Mot de passe oublié ?</h2>
+            <p class="mt-3 text-sm leading-6 text-kc-text-muted">Indiquez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
         </div>
 
         <KcAlert v-if="status" variant="success" title="E-mail envoyé" class="mt-6">
@@ -64,7 +64,7 @@ onMounted(() => {
                 :error="form.errors.email"
             >
                 <template #icon>
-                    <Mail class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                    <Mail class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                 </template>
             </KcInput>
 
@@ -73,7 +73,7 @@ onMounted(() => {
                 {{ form.processing ? 'Envoi en cours…' : 'Envoyer le lien de réinitialisation' }}
             </KcButton>
 
-            <p class="flex items-center justify-center gap-2 text-xs text-stone-500">
+            <p class="flex items-center justify-center gap-2 text-xs text-kc-text-subtle">
                 <KeyRound class="h-4 w-4" aria-hidden="true" />
                 Le lien est valable quelques minutes seulement.
             </p>

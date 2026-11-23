@@ -28,17 +28,17 @@ const icons = {
 };
 
 const toneClasses = {
-    info: 'border-stone-200 bg-white text-stone-900',
-    success: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-    warning: 'border-amber-200 bg-amber-50 text-amber-900',
-    error: 'border-rose-200 bg-rose-50 text-rose-900',
+    info: 'border-kc-border bg-kc-surface text-kc-text',
+    success: 'border-kc-success-border bg-kc-success-soft text-kc-success-strong',
+    warning: 'border-kc-warning-border bg-kc-warning-soft text-kc-warning-strong',
+    error: 'border-kc-accent-border bg-kc-accent-soft text-kc-accent-strong',
 };
 
 const iconClasses = {
-    info: 'text-stone-500',
-    success: 'text-emerald-600',
-    warning: 'text-amber-600',
-    error: 'text-rose-600',
+    info: 'text-kc-text-subtle',
+    success: 'text-kc-success',
+    warning: 'text-kc-warning',
+    error: 'text-kc-accent',
 };
 
 const icon = computed(() => icons[props.variant] ?? Info);

@@ -69,16 +69,16 @@ function statutVariant(statut) {
                                 <KcAvatar :name="prestataire.nom" size="lg" />
 
                                 <div class="min-w-0 flex-1">
-                                    <h2 class="truncate text-base font-black leading-tight text-stone-900">
+                                    <h2 class="truncate text-base font-black leading-tight text-kc-text">
                                         {{ prestataire.nom }}
                                     </h2>
 
-                                    <p class="mt-1 inline-flex items-center gap-1.5 text-sm leading-6 text-stone-500">
+                                    <p class="mt-1 inline-flex items-center gap-1.5 text-sm leading-6 text-kc-text-subtle">
                                         <MapPin class="h-4 w-4 shrink-0" aria-hidden="true" />
                                         {{ prestataire.ville }}
                                     </p>
 
-                                    <p class="mt-0.5 text-sm leading-6 text-stone-500">{{ prestataire.type }}</p>
+                                    <p class="mt-0.5 text-sm leading-6 text-kc-text-subtle">{{ prestataire.type }}</p>
                                 </div>
 
                                 <KcBadge :variant="statutVariant(prestataire.statut)" dot>
@@ -86,7 +86,7 @@ function statutVariant(statut) {
                                 </KcBadge>
                             </div>
 
-                            <div class="mt-5 border-t border-stone-200 pt-4">
+                            <div class="mt-5 border-t border-kc-border pt-4">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <span class="kc-label">Note</span>
 
@@ -97,14 +97,14 @@ function statutVariant(statut) {
                                         size="sm"
                                         label="Note"
                                     />
-                                    <span v-else class="text-sm text-stone-500">Aucun avis</span>
+                                    <span v-else class="text-sm text-kc-text-subtle">Aucun avis</span>
                                 </div>
 
-                                <p v-if="prestataire.quartier" class="mt-3 text-xs text-stone-500">
+                                <p v-if="prestataire.quartier" class="mt-3 text-xs text-kc-text-subtle">
                                     {{ prestataire.quartier }}
                                 </p>
 
-                                <p v-if="prestataire.inscrit_le" class="mt-1 text-xs text-stone-500">
+                                <p v-if="prestataire.inscrit_le" class="mt-1 text-xs text-kc-text-subtle">
                                     Inscrit le {{ prestataire.inscrit_le }}
                                 </p>
                             </div>

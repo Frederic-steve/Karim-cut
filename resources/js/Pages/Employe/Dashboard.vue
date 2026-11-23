@@ -121,7 +121,7 @@ function statutVariant(statut) {
                 </div>
 
                 <section>
-                    <h2 class="text-lg font-black leading-tight text-stone-900">Mes prochains rendez-vous</h2>
+                    <h2 class="text-lg font-black leading-tight text-kc-text">Mes prochains rendez-vous</h2>
 
                     <template v-if="rendezVous.length">
                         <div class="mt-4 grid gap-4 lg:grid-cols-2">
@@ -129,7 +129,7 @@ function statutVariant(statut) {
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
                                         <p class="kc-eyebrow">{{ commande.service }}</p>
-                                        <h3 class="mt-1 font-display text-lg font-black leading-tight text-stone-900">
+                                        <h3 class="mt-1 font-display text-lg font-black leading-tight text-kc-text">
                                             {{ commande.client }}
                                         </h3>
                                     </div>
@@ -139,7 +139,7 @@ function statutVariant(statut) {
                                     </KcBadge>
                                 </div>
 
-                                <div class="mt-3 space-y-1.5 text-sm text-stone-600">
+                                <div class="mt-3 space-y-1.5 text-sm text-kc-text-muted">
                                     <p class="inline-flex items-center gap-2">
                                         <CalendarDays class="h-4 w-4" aria-hidden="true" />
                                         {{ commande.date_heure }}
@@ -151,7 +151,7 @@ function statutVariant(statut) {
                                     </p>
                                 </div>
 
-                                <div v-if="commande.actions.length" class="mt-4 flex flex-wrap gap-2 border-t border-stone-200 pt-4">
+                                <div v-if="commande.actions.length" class="mt-4 flex flex-wrap gap-2 border-t border-kc-border pt-4">
                                     <KcButton
                                         v-for="action in commande.actions"
                                         :key="action"
@@ -183,17 +183,17 @@ function statutVariant(statut) {
                 </section>
 
                 <section v-if="termines.length">
-                    <h2 class="text-lg font-black leading-tight text-stone-900">Prestations récentes</h2>
+                    <h2 class="text-lg font-black leading-tight text-kc-text">Prestations récentes</h2>
 
-                    <ul class="mt-4 divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white shadow-card">
+                    <ul class="mt-4 divide-y divide-kc-border rounded-lg border border-kc-border bg-kc-surface shadow-card">
                         <li
                             v-for="commande in termines"
                             :key="commande.id"
                             class="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
                         >
                             <div>
-                                <p class="text-sm font-black text-stone-900">{{ commande.client }}</p>
-                                <p class="text-xs text-stone-500">
+                                <p class="text-sm font-black text-kc-text">{{ commande.client }}</p>
+                                <p class="text-xs text-kc-text-subtle">
                                     {{ commande.service }} · {{ commande.date_heure }}
                                 </p>
                             </div>

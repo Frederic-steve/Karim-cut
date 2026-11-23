@@ -92,7 +92,7 @@ function search() {
                 </section>
 
                 <form
-                    class="grid gap-5 rounded-lg border border-stone-200 bg-white p-6 shadow-sm lg:grid-cols-[minmax(0,1fr)_16rem_auto] lg:items-end"
+                    class="grid gap-5 rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm lg:grid-cols-[minmax(0,1fr)_16rem_auto] lg:items-end"
                     @submit.prevent="search"
                 >
                     <KcInput
@@ -104,7 +104,7 @@ function search() {
                         :error="fieldError('q')"
                     >
                         <template #icon>
-                            <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                            <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                         </template>
                     </KcInput>
 
@@ -129,29 +129,29 @@ function search() {
                             <KcTable caption="Professionnels de la plateforme">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Professionnel</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Métier</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Ville</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestations</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Inscrit le</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-stone-500">Fiche</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Professionnel</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Métier</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Ville</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestations</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Inscrit le</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
+                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Fiche</th>
                                     </tr>
                                 </template>
 
                                 <tr
                                     v-for="provider in props.professionnels.data"
                                     :key="provider.id"
-                                    class="align-top transition hover:bg-stone-50"
+                                    class="align-top transition hover:bg-kc-surface-2"
                                 >
                                     <td class="px-4 py-4">
-                                        <p class="text-sm font-bold text-stone-900">{{ provider.nom }}</p>
-                                        <p class="mt-1 text-xs text-stone-500">{{ provider.email }}</p>
+                                        <p class="text-sm font-bold text-kc-text">{{ provider.nom }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ provider.email }}</p>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-stone-700">{{ provider.metier }}</td>
-                                    <td class="px-4 py-4 text-sm text-stone-600">{{ provider.ville ?? '—' }}</td>
-                                    <td class="px-4 py-4 text-sm text-stone-600">{{ provider.services }}</td>
-                                    <td class="px-4 py-4 text-sm text-stone-600">{{ provider.inscrit }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ provider.metier }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-muted">{{ provider.ville ?? '—' }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-muted">{{ provider.services }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-muted">{{ provider.inscrit }}</td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="provider.statut_variant" dot>
                                             {{ provider.statut_libelle }}
@@ -177,12 +177,12 @@ function search() {
                             <article
                                 v-for="provider in props.professionnels.data"
                                 :key="provider.id"
-                                class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-base font-black text-stone-900">{{ provider.nom }}</p>
-                                        <p class="mt-1 break-all text-xs text-stone-500">{{ provider.email }}</p>
+                                        <p class="text-base font-black text-kc-text">{{ provider.nom }}</p>
+                                        <p class="mt-1 break-all text-xs text-kc-text-subtle">{{ provider.email }}</p>
                                     </div>
 
                                     <KcBadge :variant="provider.statut_variant" dot>
@@ -193,19 +193,19 @@ function search() {
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Métier</dt>
-                                        <dd class="text-right text-stone-700">{{ provider.metier }}</dd>
+                                        <dd class="text-right text-kc-text-body">{{ provider.metier }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Ville</dt>
-                                        <dd class="text-right text-stone-600">{{ provider.ville ?? '—' }}</dd>
+                                        <dd class="text-right text-kc-text-muted">{{ provider.ville ?? '—' }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Prestations</dt>
-                                        <dd class="text-right text-stone-600">{{ provider.services }}</dd>
+                                        <dd class="text-right text-kc-text-muted">{{ provider.services }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Inscrit le</dt>
-                                        <dd class="text-right text-stone-600">{{ provider.inscrit }}</dd>
+                                        <dd class="text-right text-kc-text-muted">{{ provider.inscrit }}</dd>
                                     </div>
                                 </dl>
 

@@ -109,17 +109,17 @@ function statutVariant(statut) {
                                 <KcTable dense caption="Prochains rendez-vous">
                                     <template #head>
                                         <tr>
-                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Client</th>
-                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestation</th>
-                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Rendez-vous</th>
-                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
+                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Client</th>
+                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
+                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Rendez-vous</th>
+                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
                                         </tr>
                                     </template>
 
                                     <tr v-for="rdv in rendezVous" :key="rdv.id" class="align-top">
-                                        <td class="px-4 py-4 text-sm font-bold text-stone-900">{{ rdv.client }}</td>
-                                        <td class="px-4 py-4 text-sm leading-6 text-stone-600">{{ rdv.service }}</td>
-                                        <td class="px-4 py-4 text-sm text-stone-700">{{ rdv.heure ?? '—' }}</td>
+                                        <td class="px-4 py-4 text-sm font-bold text-kc-text">{{ rdv.client }}</td>
+                                        <td class="px-4 py-4 text-sm leading-6 text-kc-text-muted">{{ rdv.service }}</td>
+                                        <td class="px-4 py-4 text-sm text-kc-text-body">{{ rdv.heure ?? '—' }}</td>
                                         <td class="px-4 py-4">
                                             <KcBadge :variant="statutVariant(rdv.statut)" dot>
                                                 {{ rdv.statut ?? '—' }}
@@ -134,16 +134,16 @@ function statutVariant(statut) {
                                 <article
                                     v-for="rdv in rendezVous"
                                     :key="rdv.id"
-                                    class="rounded-lg border border-stone-200 bg-white p-4"
+                                    class="rounded-lg border border-kc-border bg-kc-surface p-4"
                                 >
                                     <div class="flex flex-wrap items-start justify-between gap-3">
-                                        <p class="text-sm font-bold text-stone-900">{{ rdv.client }}</p>
+                                        <p class="text-sm font-bold text-kc-text">{{ rdv.client }}</p>
                                         <KcBadge :variant="statutVariant(rdv.statut)" dot>
                                             {{ rdv.statut ?? '—' }}
                                         </KcBadge>
                                     </div>
-                                    <p class="mt-1 text-sm leading-6 text-stone-500">{{ rdv.service }}</p>
-                                    <p class="mt-1 text-sm text-stone-600">{{ rdv.heure ?? '—' }}</p>
+                                    <p class="mt-1 text-sm leading-6 text-kc-text-subtle">{{ rdv.service }}</p>
+                                    <p class="mt-1 text-sm text-kc-text-muted">{{ rdv.heure ?? '—' }}</p>
                                 </article>
                             </div>
                         </template>
@@ -170,13 +170,13 @@ function statutVariant(statut) {
                             <li
                                 v-for="service in prestations"
                                 :key="service.nom"
-                                class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 p-4"
+                                class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-kc-border p-4"
                             >
                                 <div class="min-w-0">
-                                    <p class="text-sm font-bold text-stone-900">{{ service.nom }}</p>
-                                    <p class="mt-1 text-sm leading-6 text-stone-500">{{ service.type }}</p>
+                                    <p class="text-sm font-bold text-kc-text">{{ service.nom }}</p>
+                                    <p class="mt-1 text-sm leading-6 text-kc-text-subtle">{{ service.type }}</p>
                                 </div>
-                                <span class="text-sm font-black text-stone-900">{{ service.prix }}</span>
+                                <span class="text-sm font-black text-kc-text">{{ service.prix }}</span>
                             </li>
                         </ul>
 

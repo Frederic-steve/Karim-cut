@@ -117,6 +117,25 @@ php artisan tinker --execute="echo count(App\Support\CollecteurPlateforme::canau
 manuellement** par le Super Admin depuis `/super-admin/reversements` : les API marchandes
 MTN / Orange Money ne sont pas connectées. Voir `docs/FEATURES.md` §20.
 
+### 2.9 Mode sombre / clair (aucune configuration)
+
+Le thème clair / sombre est **livré et fonctionnel sans réglage** : ni migration, ni variable
+d'environnement, ni clé de configuration à ajouter.
+
+- La préférence est stockée dans le **navigateur** (`localStorage`, clé `kc-theme`) : elle n'est ni
+  synchronisée entre appareils, ni rattachée au compte utilisateur. Effacer les données de site
+  restaure le thème clair.
+- Au premier affichage, l'application suit la **préférence du système**
+  (`prefers-color-scheme`). La bascule est disponible dans la barre supérieure (espace connecté),
+  dans l'en-tête public, sur l'écran de connexion et sur la page d'accueil.
+- La restauration se fait **avant le premier rendu** : il n'y a pas de « flash » clair en thème
+  sombre. Si le stockage du navigateur est indisponible, le thème clair s'applique par défaut, sans
+  erreur.
+
+> Après une modification de `resources/css/app.css` ou de `tailwind.config.js`, relancer
+> `npm run build` (ou `npm run dev`) : les variables CSS du thème sombre ne sont prises en compte
+> qu'au build.
+
 ## 3. Tests
 
 ```bash

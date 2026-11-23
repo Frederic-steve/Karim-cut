@@ -10,6 +10,9 @@ import forms from '@tailwindcss/forms';
  * @type {import('tailwindcss').Config}
  */
 export default {
+    // Theme sombre pilote par la classe `dark` posee sur <html> (voir resources/js/utils/theme.js).
+    darkMode: 'class',
+
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',
@@ -24,14 +27,68 @@ export default {
                 display: ['Fraunces', 'Georgia', 'Cambria', 'Times New Roman', 'serif'],
             },
 
+            /**
+             * Couleurs de la marque + tokens semantiques du theme.
+             *
+             * Les tokens semantiques (surface, text, border, accent...) sont des variables CSS
+             * declarees dans resources/css/app.css : leur valeur change avec la classe `dark`.
+             * Un composant utilise donc `bg-kc-surface` / `text-kc-text` au lieu de `bg-white` /
+             * `text-stone-900`, et le mode sombre s'applique sans dupliquer les classes.
+             */
             colors: {
                 kc: {
-                    cream: '#fbfaf7',
+                    // Couleurs de marque (invariables).
                     ink: '#241d19',
                     rose: '#e11d48',
                     amber: '#f59e0b',
-                    sand: '#f1eee8',
                     plum: '#a21caf',
+
+                    // Fonds.
+                    cream: 'rgb(var(--kc-bg) / <alpha-value>)',
+                    sand: 'rgb(var(--kc-sand) / <alpha-value>)',
+                    surface: 'rgb(var(--kc-surface) / <alpha-value>)',
+                    'surface-2': 'rgb(var(--kc-surface-2) / <alpha-value>)',
+                    'surface-3': 'rgb(var(--kc-surface-3) / <alpha-value>)',
+                    'surface-4': 'rgb(var(--kc-surface-4) / <alpha-value>)',
+
+                    // Bordures.
+                    border: 'rgb(var(--kc-border) / <alpha-value>)',
+                    'border-soft': 'rgb(var(--kc-border-soft) / <alpha-value>)',
+                    'border-strong': 'rgb(var(--kc-border-strong) / <alpha-value>)',
+
+                    // Textes.
+                    text: 'rgb(var(--kc-text) / <alpha-value>)',
+                    'text-strong': 'rgb(var(--kc-text-strong) / <alpha-value>)',
+                    'text-body': 'rgb(var(--kc-text-body) / <alpha-value>)',
+                    'text-muted': 'rgb(var(--kc-text-muted) / <alpha-value>)',
+                    'text-subtle': 'rgb(var(--kc-text-subtle) / <alpha-value>)',
+                    'text-faint': 'rgb(var(--kc-text-faint) / <alpha-value>)',
+
+                    // Accent principal (rose).
+                    accent: 'rgb(var(--kc-accent) / <alpha-value>)',
+                    'accent-strong': 'rgb(var(--kc-accent-strong) / <alpha-value>)',
+                    'accent-soft': 'rgb(var(--kc-accent-soft) / <alpha-value>)',
+                    'accent-border': 'rgb(var(--kc-accent-border) / <alpha-value>)',
+
+                    // Succes.
+                    success: 'rgb(var(--kc-success) / <alpha-value>)',
+                    'success-strong': 'rgb(var(--kc-success-strong) / <alpha-value>)',
+                    'success-soft': 'rgb(var(--kc-success-soft) / <alpha-value>)',
+                    'success-border': 'rgb(var(--kc-success-border) / <alpha-value>)',
+
+                    // Alerte.
+                    warning: 'rgb(var(--kc-warning) / <alpha-value>)',
+                    'warning-strong': 'rgb(var(--kc-warning-strong) / <alpha-value>)',
+                    'warning-soft': 'rgb(var(--kc-warning-soft) / <alpha-value>)',
+                    'warning-border': 'rgb(var(--kc-warning-border) / <alpha-value>)',
+
+                    // Surfaces inversees (boutons « fonce », pastilles pleines).
+                    inverse: 'rgb(var(--kc-inverse) / <alpha-value>)',
+                    'inverse-text': 'rgb(var(--kc-inverse-text) / <alpha-value>)',
+                    'inverse-hover': 'rgb(var(--kc-inverse-hover) / <alpha-value>)',
+
+                    // Anneau de focus (contour des champs en cours de saisie).
+                    focus: 'rgb(var(--kc-focus) / <alpha-value>)',
                 },
             },
 

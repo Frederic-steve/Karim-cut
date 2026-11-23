@@ -131,8 +131,8 @@ function statIcon(label) {
                         <template #header>
                             <div class="flex w-full flex-wrap items-center justify-between gap-3">
                                 <div>
-                                    <h2 class="text-lg font-black leading-tight text-stone-900">Prestataires à valider</h2>
-                                    <p class="mt-1 text-sm leading-6 text-stone-600">Les profils en attente d'approbation</p>
+                                    <h2 class="text-lg font-black leading-tight text-kc-text">Prestataires à valider</h2>
+                                    <p class="mt-1 text-sm leading-6 text-kc-text-muted">Les profils en attente d'approbation</p>
                                 </div>
                                 <KcButton :href="route('admin.prestataires')" variant="ghost" size="sm">
                                     Voir tout
@@ -144,14 +144,14 @@ function statIcon(label) {
                             <article
                                 v-for="prestataire in props.prestataires"
                                 :key="prestataire.id ?? prestataire.nom"
-                                class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 p-4 transition hover:border-rose-200"
+                                class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-kc-border p-4 transition hover:border-kc-accent-border"
                             >
                                 <div class="flex min-w-0 items-center gap-3">
                                     <KcAvatar :name="prestataire.nom" size="sm" />
 
                                     <div class="min-w-0">
-                                        <p class="truncate text-sm font-bold text-stone-900">{{ prestataire.nom }}</p>
-                                        <p class="mt-1 text-sm leading-6 text-stone-500">
+                                        <p class="truncate text-sm font-bold text-kc-text">{{ prestataire.nom }}</p>
+                                        <p class="mt-1 text-sm leading-6 text-kc-text-subtle">
                                             {{ prestataire.ville }} • {{ prestataire.type }}
                                         </p>
                                     </div>
@@ -165,7 +165,7 @@ function statIcon(label) {
                                         size="sm"
                                         label="Note"
                                     />
-                                    <p v-else class="text-xs text-stone-500">Aucun avis</p>
+                                    <p v-else class="text-xs text-kc-text-subtle">Aucun avis</p>
 
                                     <KcBadge :variant="statutVariant(prestataire.statut)" dot>
                                         {{ prestataire.statut }}
@@ -189,8 +189,8 @@ function statIcon(label) {
                         <template #header>
                             <div class="flex w-full flex-wrap items-center justify-between gap-3">
                                 <div>
-                                    <h2 class="text-lg font-black leading-tight text-stone-900">Réservations récentes</h2>
-                                    <p class="mt-1 text-sm leading-6 text-stone-600">Les dernières commandes enregistrées</p>
+                                    <h2 class="text-lg font-black leading-tight text-kc-text">Réservations récentes</h2>
+                                    <p class="mt-1 text-sm leading-6 text-kc-text-muted">Les dernières commandes enregistrées</p>
                                 </div>
                                 <KcButton :href="route('admin.commandes')" variant="ghost" size="sm">
                                     Tout voir
@@ -202,20 +202,20 @@ function statIcon(label) {
                             <article
                                 v-for="order in props.recentOrders"
                                 :key="order.id ?? order.client + order.service"
-                                class="rounded-lg border border-stone-200 p-4 transition hover:border-rose-200"
+                                class="rounded-lg border border-kc-border p-4 transition hover:border-kc-accent-border"
                             >
                                 <div class="flex flex-wrap items-center justify-between gap-3">
-                                    <p class="text-sm font-bold text-stone-900">{{ order.client }}</p>
+                                    <p class="text-sm font-bold text-kc-text">{{ order.client }}</p>
                                     <KcBadge :variant="statutVariant(order.statut)" dot>
                                         {{ order.statut }}
                                     </KcBadge>
                                 </div>
 
-                                <p class="mt-2 text-sm leading-6 text-stone-600">{{ order.service }} • {{ order.prestataire }}</p>
+                                <p class="mt-2 text-sm leading-6 text-kc-text-muted">{{ order.service }} • {{ order.prestataire }}</p>
 
-                                <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-500">
+                                <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-kc-text-subtle">
                                     <p v-if="order.date">{{ order.date }}</p>
-                                    <p class="text-sm font-black text-stone-900">{{ montantLabel(order.montant) }}</p>
+                                    <p class="text-sm font-black text-kc-text">{{ montantLabel(order.montant) }}</p>
                                 </div>
                             </article>
                         </div>

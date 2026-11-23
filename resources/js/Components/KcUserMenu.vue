@@ -84,7 +84,7 @@ onBeforeUnmount(() => {
         <button
             ref="trigger"
             type="button"
-            class="flex items-center gap-2 rounded-full border border-stone-200 bg-white py-1 pl-1 pr-2 transition hover:border-stone-300 hover:bg-stone-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+            class="flex items-center gap-2 rounded-full border border-kc-border bg-kc-surface py-1 pl-1 pr-2 transition hover:border-kc-border-strong hover:bg-kc-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
             :aria-expanded="open"
             aria-haspopup="true"
             :aria-label="`Menu du profil de ${user?.name ?? 'utilisateur'}`"
@@ -97,12 +97,12 @@ onBeforeUnmount(() => {
                 {{ initial }}
             </span>
 
-            <span class="hidden max-w-[10rem] truncate text-sm font-bold text-stone-800 sm:block">
+            <span class="hidden max-w-[10rem] truncate text-sm font-bold text-kc-text-strong sm:block">
                 {{ user?.name }}
             </span>
 
             <ChevronDown
-                class="hidden h-4 w-4 shrink-0 text-stone-500 transition sm:block"
+                class="hidden h-4 w-4 shrink-0 text-kc-text-subtle transition sm:block"
                 :class="open ? 'rotate-180' : ''"
                 aria-hidden="true"
             />
@@ -118,9 +118,9 @@ onBeforeUnmount(() => {
         >
             <div
                 v-if="open"
-                class="absolute right-0 z-dropdown mt-2 w-72 overflow-hidden rounded-xl border border-stone-200 bg-white shadow-floating"
+                class="absolute right-0 z-dropdown mt-2 w-72 overflow-hidden rounded-xl border border-kc-border bg-kc-surface shadow-floating"
             >
-                <div class="flex items-start gap-3 border-b border-stone-200 bg-stone-50 px-4 py-4">
+                <div class="flex items-start gap-3 border-b border-kc-border bg-kc-surface-2 px-4 py-4">
                     <span
                         class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 via-rose-400 to-fuchsia-500 text-sm font-black text-white"
                         aria-hidden="true"
@@ -129,8 +129,8 @@ onBeforeUnmount(() => {
                     </span>
 
                     <span class="min-w-0 flex-1">
-                        <span class="block truncate text-sm font-black text-stone-900">{{ user?.name }}</span>
-                        <span class="mt-0.5 block truncate text-xs text-stone-500">{{ user?.email }}</span>
+                        <span class="block truncate text-sm font-black text-kc-text">{{ user?.name }}</span>
+                        <span class="mt-0.5 block truncate text-xs text-kc-text-subtle">{{ user?.email }}</span>
                         <span class="mt-2 block">
                             <KcBadge :variant="badge.variant" dot>{{ badge.label }}</KcBadge>
                         </span>
@@ -140,19 +140,19 @@ onBeforeUnmount(() => {
                 <div class="p-2">
                     <Link
                         :href="path(homeRoute)"
-                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-stone-50 hover:text-stone-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-kc-text-body transition hover:bg-kc-surface-2 hover:text-kc-text focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
                         @click="close"
                     >
-                        <LayoutDashboard class="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
+                        <LayoutDashboard class="h-4 w-4 shrink-0 text-kc-text-faint" aria-hidden="true" />
                         Mon espace
                     </Link>
 
                     <Link
                         :href="path('profile.edit')"
-                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-stone-50 hover:text-stone-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-kc-text-body transition hover:bg-kc-surface-2 hover:text-kc-text focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
                         @click="close"
                     >
-                        <UserRound class="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
+                        <UserRound class="h-4 w-4 shrink-0 text-kc-text-faint" aria-hidden="true" />
                         Mon profil
                     </Link>
 
@@ -160,7 +160,7 @@ onBeforeUnmount(() => {
                         :href="path('logout')"
                         method="post"
                         as="button"
-                        class="mt-1 flex w-full items-center gap-3 rounded-lg border-t border-stone-100 px-3 py-2.5 text-left text-sm font-medium text-rose-700 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                        class="mt-1 flex w-full items-center gap-3 rounded-lg border-t border-kc-border-soft px-3 py-2.5 text-left text-sm font-medium text-kc-accent transition hover:bg-kc-accent-soft focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
                     >
                         <LogOut class="h-4 w-4 shrink-0" aria-hidden="true" />
                         Déconnexion

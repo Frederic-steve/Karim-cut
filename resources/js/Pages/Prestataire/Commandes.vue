@@ -33,11 +33,11 @@ const STATUT_VARIANTS = {
  * Actions proposees par le serveur, en fonction du statut de la commande.
  */
 const ACTIONS = {
-    confirmee: { label: 'Confirmer', icon: Check, classes: 'bg-stone-900 hover:bg-stone-700' },
-    refusee: { label: 'Refuser', icon: X, classes: 'bg-rose-600 hover:bg-rose-700' },
-    annulee: { label: 'Annuler', icon: X, classes: 'bg-stone-500 hover:bg-stone-600' },
-    terminee: { label: 'Prestation terminée', icon: CheckCircle2, classes: 'bg-emerald-600 hover:bg-emerald-700' },
-    no_show: { label: 'Client absent', icon: UserX, classes: 'bg-stone-700 hover:bg-stone-800' },
+    confirmee: { label: 'Confirmer', icon: Check, classes: 'bg-kc-inverse text-kc-inverse-text hover:bg-kc-inverse-hover' },
+    refusee: { label: 'Refuser', icon: X, classes: 'bg-rose-600 text-white hover:bg-rose-700' },
+    annulee: { label: 'Annuler', icon: X, classes: 'bg-kc-text-subtle text-kc-inverse-text hover:bg-kc-text-muted' },
+    terminee: { label: 'Prestation terminée', icon: CheckCircle2, classes: 'bg-emerald-600 text-white hover:bg-emerald-700' },
+    no_show: { label: 'Client absent', icon: UserX, classes: 'bg-kc-text-body text-kc-inverse-text hover:bg-kc-text-strong' },
 };
 
 function statutLabel(commande) {
@@ -150,30 +150,30 @@ function confirmRefusal() {
                         <KcTable caption="Réservations reçues">
                             <template #head>
                                 <tr>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Client</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestation</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Rendez-vous</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Lieu</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Montant</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
-                                    <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-stone-500">Actions</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Client</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Rendez-vous</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Lieu</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Montant</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
+                                    <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Actions</th>
                                 </tr>
                             </template>
 
                             <tr v-for="commande in reservations" :key="commande.id" class="align-top">
                                 <td class="px-4 py-4">
-                                    <p class="text-sm font-black text-stone-900">{{ commande.client }}</p>
-                                    <p class="mt-1 text-xs text-stone-500">Réservation #{{ commande.id }}</p>
+                                    <p class="text-sm font-black text-kc-text">{{ commande.client }}</p>
+                                    <p class="mt-1 text-xs text-kc-text-subtle">Réservation #{{ commande.id }}</p>
                                 </td>
-                                <td class="px-4 py-4 text-sm leading-6 text-stone-600">{{ commande.service }}</td>
-                                <td class="px-4 py-4 text-sm text-stone-700">{{ commande.date ?? '—' }}</td>
+                                <td class="px-4 py-4 text-sm leading-6 text-kc-text-muted">{{ commande.service }}</td>
+                                <td class="px-4 py-4 text-sm text-kc-text-body">{{ commande.date ?? '—' }}</td>
                                 <td class="px-4 py-4">
-                                    <p class="text-sm text-stone-700">{{ lieuLabel(commande.lieu) }}</p>
-                                    <p v-if="commande.adresse" class="mt-1 max-w-xs text-xs leading-5 text-stone-500">
+                                    <p class="text-sm text-kc-text-body">{{ lieuLabel(commande.lieu) }}</p>
+                                    <p v-if="commande.adresse" class="mt-1 max-w-xs text-xs leading-5 text-kc-text-subtle">
                                         {{ commande.adresse }}
                                     </p>
                                 </td>
-                                <td class="px-4 py-4 text-sm font-black text-stone-900">{{ commande.montant }}</td>
+                                <td class="px-4 py-4 text-sm font-black text-kc-text">{{ commande.montant }}</td>
                                 <td class="px-4 py-4">
                                     <KcBadge :variant="statutVariant(commande.statut)" dot>
                                         {{ statutLabel(commande) }}
@@ -196,7 +196,7 @@ function confirmRefusal() {
                                                 :title="ACTIONS[action].label"
                                                 :aria-label="ACTIONS[action].label"
                                                 :disabled="busyId !== null"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-white shadow-sm transition focus:outline-none focus-visible:ring-4 focus-visible:ring-stone-900/20 disabled:opacity-60"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg shadow-sm transition focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20 disabled:opacity-60"
                                                 :class="ACTIONS[action].classes"
                                                 @click="action === 'refusee' ? requestRefusal(commande) : updateStatus(commande, action)"
                                             >
@@ -214,35 +214,35 @@ function confirmRefusal() {
                         <article
                             v-for="commande in reservations"
                             :key="commande.id"
-                            class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                            class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                         >
                             <div class="flex flex-wrap items-start justify-between gap-3">
                                 <div class="min-w-0">
-                                    <p class="text-base font-black text-stone-900">{{ commande.client }}</p>
-                                    <p class="mt-1 text-xs text-stone-500">Réservation #{{ commande.id }}</p>
+                                    <p class="text-base font-black text-kc-text">{{ commande.client }}</p>
+                                    <p class="mt-1 text-xs text-kc-text-subtle">Réservation #{{ commande.id }}</p>
                                 </div>
                                 <KcBadge :variant="statutVariant(commande.statut)" dot>
                                     {{ statutLabel(commande) }}
                                 </KcBadge>
                             </div>
 
-                            <p class="mt-3 text-sm leading-6 text-stone-600">{{ commande.service }}</p>
+                            <p class="mt-3 text-sm leading-6 text-kc-text-muted">{{ commande.service }}</p>
 
-                            <p class="mt-2 inline-flex items-center gap-1.5 text-sm text-stone-500">
+                            <p class="mt-2 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                 <CalendarClock class="h-4 w-4" aria-hidden="true" />
                                 {{ commande.date ?? '—' }}
                             </p>
 
-                            <p class="mt-1 inline-flex items-center gap-1.5 text-sm text-stone-500">
+                            <p class="mt-1 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                 <MapPin class="h-4 w-4" aria-hidden="true" />
                                 {{ lieuLabel(commande.lieu) }}
                             </p>
 
-                            <p v-if="commande.adresse" class="mt-1 text-sm leading-6 text-stone-600">
+                            <p v-if="commande.adresse" class="mt-1 text-sm leading-6 text-kc-text-muted">
                                 {{ commande.adresse }}
                             </p>
 
-                            <p class="mt-3 text-lg font-black text-stone-900">{{ commande.montant }}</p>
+                            <p class="mt-3 text-lg font-black text-kc-text">{{ commande.montant }}</p>
 
                             <div class="mt-4 flex flex-wrap items-center gap-2">
                                 <KcButton

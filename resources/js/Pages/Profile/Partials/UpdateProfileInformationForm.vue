@@ -30,9 +30,9 @@ onMounted(() => {
 <template>
     <section>
         <header>
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-rose-700">Informations personnelles</p>
-            <h2 class="mt-2 text-xl font-black leading-tight text-stone-900">Profil et adresse e-mail</h2>
-            <p class="mt-2 text-sm leading-6 text-stone-600">Mettez à jour les informations de votre compte et votre adresse e-mail.</p>
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">Informations personnelles</p>
+            <h2 class="mt-2 text-xl font-black leading-tight text-kc-text">Profil et adresse e-mail</h2>
+            <p class="mt-2 text-sm leading-6 text-kc-text-muted">Mettez à jour les informations de votre compte et votre adresse e-mail.</p>
         </header>
 
         <form
@@ -50,7 +50,7 @@ onMounted(() => {
                 :error="form.errors.name"
             >
                 <template #icon>
-                    <UserRound class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                    <UserRound class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                 </template>
             </KcInput>
 
@@ -65,7 +65,7 @@ onMounted(() => {
                 :error="form.errors.email"
             >
                 <template #icon>
-                    <Mail class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                    <Mail class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                 </template>
             </KcInput>
 
@@ -79,12 +79,12 @@ onMounted(() => {
                     :href="route('verification.send')"
                     method="post"
                     as="button"
-                    class="font-bold text-rose-700 underline decoration-rose-300 underline-offset-4 transition hover:text-stone-900"
+                    class="font-bold text-kc-accent underline decoration-rose-300 underline-offset-4 transition hover:text-kc-text"
                 >
                     Cliquez ici pour renvoyer l'e-mail de vérification.
                 </Link>
 
-                <p v-show="status === 'verification-link-sent'" class="mt-2 flex items-center gap-1.5 font-bold text-emerald-700">
+                <p v-show="status === 'verification-link-sent'" class="mt-2 flex items-center gap-1.5 font-bold text-kc-success">
                     <BadgeCheck class="h-4 w-4" aria-hidden="true" />
                     Un nouveau lien de vérification a été envoyé à votre adresse e-mail.
                 </p>
@@ -103,7 +103,7 @@ onMounted(() => {
                 >
                     <p
                         v-if="form.recentlySuccessful"
-                        class="flex items-center gap-1.5 text-sm font-bold text-emerald-700"
+                        class="flex items-center gap-1.5 text-sm font-bold text-kc-success"
                     >
                         <BadgeCheck class="h-4 w-4" aria-hidden="true" />
                         Modifications enregistrées.

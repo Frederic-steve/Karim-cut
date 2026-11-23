@@ -350,6 +350,12 @@ le champ `_token` était vide → **réponse 419 Token Mismatch**. Les deux fonc
   voit et ne modifie que les réservations qui lui sont **confiées** (vérification de
   `employee_id` + de l'assignation du compte). Le rôle `employe` est **fail-closed** comme les
   autres (`User::ROLES`), et la contrainte `chk_users_role` aligne le SGBD sur la liste des rôles.
+- ✅ **23/11/2026 — préférence de thème** : la préférence clair / sombre est stockée dans
+  `localStorage` sous la clé `kc-theme`. Elle ne contient **aucune donnée sensible** (un seul mot :
+  `light` ou `dark`), n'est **pas transmise au serveur** et n'est **pas rattachée au compte
+  utilisateur** : elle est propre à l'appareil et au navigateur. Le script de restauration de
+  `resources/views/app.blade.php` est encadré par un `try/catch` : si le stockage est indisponible
+  (navigation privée, quota atteint), le thème clair reste la valeur par défaut sans erreur.
 
 ## 9. Gestion des erreurs et journalisation — ✅ CORRIGÉ (chantier 1)
 

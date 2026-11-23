@@ -146,29 +146,29 @@ function montantLabel(montant) {
                             <KcTable caption="Historique de vos encaissements">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Client</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestation</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Date</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Moyen</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Montant</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Net</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Reversement</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Client</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Date</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Moyen</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Montant</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Net</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Reversement</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
                                     </tr>
                                 </template>
 
                                 <tr v-for="paiement in reglements" :key="paiement.id" class="align-top">
-                                    <td class="px-4 py-4 text-sm font-bold text-stone-900">{{ paiement.client }}</td>
-                                    <td class="px-4 py-4 text-sm leading-6 text-stone-600">{{ paiement.service }}</td>
-                                    <td class="px-4 py-4 text-sm text-stone-500">{{ paiement.date }}</td>
-                                    <td class="px-4 py-4 text-sm text-stone-600">{{ paiement.moyen }}</td>
-                                    <td class="px-4 py-4 text-sm font-black text-stone-900">{{ montantLabel(paiement.montant) }}</td>
-                                    <td class="px-4 py-4 text-sm font-bold text-emerald-700">{{ montantLabel(paiement.net) }}</td>
+                                    <td class="px-4 py-4 text-sm font-bold text-kc-text">{{ paiement.client }}</td>
+                                    <td class="px-4 py-4 text-sm leading-6 text-kc-text-muted">{{ paiement.service }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-subtle">{{ paiement.date }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-muted">{{ paiement.moyen }}</td>
+                                    <td class="px-4 py-4 text-sm font-black text-kc-text">{{ montantLabel(paiement.montant) }}</td>
+                                    <td class="px-4 py-4 text-sm font-bold text-kc-success">{{ montantLabel(paiement.net) }}</td>
                                     <td class="px-4 py-4">
                                         <KcBadge v-if="paiement.virement_libelle" :variant="paiement.virement_variant" dot>
                                             {{ paiement.virement_libelle }}
                                         </KcBadge>
-                                        <span v-else class="text-xs text-stone-400">—</span>
+                                        <span v-else class="text-xs text-kc-text-faint">—</span>
                                     </td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="statutVariant(paiement.statut)" dot>
@@ -184,36 +184,36 @@ function montantLabel(montant) {
                             <article
                                 v-for="paiement in reglements"
                                 :key="paiement.id"
-                                class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
-                                    <p class="text-base font-black text-stone-900">{{ paiement.client }}</p>
+                                    <p class="text-base font-black text-kc-text">{{ paiement.client }}</p>
                                     <KcBadge :variant="statutVariant(paiement.statut)" dot>
                                         {{ statutLabel(paiement.statut) }}
                                     </KcBadge>
                                 </div>
 
-                                <p class="mt-2 text-sm leading-6 text-stone-600">{{ paiement.service }}</p>
+                                <p class="mt-2 text-sm leading-6 text-kc-text-muted">{{ paiement.service }}</p>
 
-                                <p class="mt-2 inline-flex items-center gap-1.5 text-sm text-stone-500">
+                                <p class="mt-2 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                     <CalendarClock class="h-4 w-4" aria-hidden="true" />
                                     {{ paiement.date }}
                                 </p>
 
-                                <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-label text-stone-500">
+                                <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-label text-kc-text-subtle">
                                     <Banknote class="h-4 w-4" aria-hidden="true" />
                                     {{ paiement.moyen }}
                                 </p>
 
-                                <p class="mt-3 text-lg font-black text-stone-900">
+                                <p class="mt-3 text-lg font-black text-kc-text">
                                     {{ montantLabel(paiement.montant) }}
                                 </p>
 
-                                <p class="mt-1 text-sm text-emerald-700">
+                                <p class="mt-1 text-sm text-kc-success">
                                     Net : {{ montantLabel(paiement.net) }}
                                 </p>
 
-                                <p v-if="paiement.virement_libelle" class="mt-1 text-xs uppercase tracking-label text-stone-500">
+                                <p v-if="paiement.virement_libelle" class="mt-1 text-xs uppercase tracking-label text-kc-text-subtle">
                                     Reversement : {{ paiement.virement_libelle }}
                                 </p>
                             </article>
@@ -236,11 +236,11 @@ function montantLabel(montant) {
                     </KcEmptyState>
                 </KcCard>
 
-                <div class="mt-8 flex items-center gap-3 rounded-lg border border-stone-200 bg-white p-5 shadow-sm">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-700">
+                <div class="mt-8 flex items-center gap-3 rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-kc-accent-soft text-kc-accent">
                         <ReceiptText class="h-4 w-4" aria-hidden="true" />
                     </span>
-                    <p class="text-sm leading-6 text-stone-600">
+                    <p class="text-sm leading-6 text-kc-text-muted">
                         Besoin d’un détail sur un règlement ? Contactez l’équipe KARIM CUT depuis votre messagerie.
                     </p>
                 </div>

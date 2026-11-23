@@ -29,7 +29,7 @@ function select(value) {
 
 <template>
     <div>
-        <div class="flex gap-1 overflow-x-auto border-b border-stone-200" role="tablist">
+        <div class="flex gap-1 overflow-x-auto border-b border-kc-border" role="tablist">
             <button
                 v-for="tab in tabs"
                 :key="tab.value"
@@ -38,15 +38,15 @@ function select(value) {
                 :aria-selected="active === tab.value"
                 class="relative shrink-0 px-4 py-3 text-sm font-bold transition duration-base"
                 :class="active === tab.value
-                    ? 'text-stone-900 after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-rose-600'
-                    : 'text-stone-500 hover:text-stone-800'"
+                    ? 'text-kc-text after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-rose-600'
+                    : 'text-kc-text-subtle hover:text-kc-text-strong'"
                 @click="select(tab.value)"
             >
                 {{ tab.label }}
 
                 <span
                     v-if="tab.count !== undefined && tab.count !== null"
-                    class="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-bold text-stone-600"
+                    class="ml-2 rounded-full bg-kc-surface-3 px-2 py-0.5 text-[11px] font-bold text-kc-text-muted"
                 >
                     {{ tab.count }}
                 </span>

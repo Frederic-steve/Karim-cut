@@ -21,17 +21,17 @@ defineProps({
 
 <template>
     <section
-        class="rounded-lg border border-stone-200 bg-white"
+        class="rounded-lg border border-kc-border bg-kc-surface"
         :class="featured ? 'shadow-xl shadow-stone-900/5' : 'shadow-sm'"
     >
         <header
             v-if="$slots.header || title || subtitle"
-            class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 px-5 py-4 sm:px-6"
+            class="flex flex-wrap items-start justify-between gap-3 border-b border-kc-border px-5 py-4 sm:px-6"
         >
             <slot name="header">
                 <div>
-                    <h2 v-if="title" class="text-lg font-black leading-tight text-stone-900">{{ title }}</h2>
-                    <p v-if="subtitle" class="mt-1 text-sm leading-6 text-stone-600">{{ subtitle }}</p>
+                    <h2 v-if="title" class="text-lg font-black leading-tight text-kc-text">{{ title }}</h2>
+                    <p v-if="subtitle" class="mt-1 text-sm leading-6 text-kc-text-muted">{{ subtitle }}</p>
                 </div>
             </slot>
         </header>
@@ -42,7 +42,7 @@ defineProps({
 
         <footer
             v-if="$slots.footer"
-            class="border-t border-stone-200 bg-stone-50 px-5 py-4 sm:px-6"
+            class="border-t border-kc-border bg-kc-surface-2 px-5 py-4 sm:px-6"
         >
             <slot name="footer" />
         </footer>

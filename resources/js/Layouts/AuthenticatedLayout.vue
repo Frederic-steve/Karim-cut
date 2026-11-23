@@ -3,6 +3,7 @@ import { computed, inject, ref } from 'vue';
 import KcDrawer from '@/Components/KcDrawer.vue';
 import KcLogo from '@/Components/KcLogo.vue';
 import KcNotificationBell from '@/Components/KcNotificationBell.vue';
+import KcThemeToggle from '@/Components/KcThemeToggle.vue';
 import KcToaster from '@/Components/KcToaster.vue';
 import KcUserMenu from '@/Components/KcUserMenu.vue';
 import KcValidationErrors from '@/Components/KcValidationErrors.vue';
@@ -115,9 +116,9 @@ function isNavigationActive(item) {
 </script>
 
 <template>
-    <div class="min-h-screen bg-kc-cream text-stone-900">
+    <div class="min-h-screen bg-kc-cream text-kc-text">
         <!-- Barre supérieure : navigation, notifications et profil -->
-        <header class="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur-sm">
+        <header class="sticky top-0 z-40 border-b border-kc-border bg-kc-surface/95 backdrop-blur-sm">
             <div class="mx-auto flex h-16 max-w-[1600px] items-center gap-3 px-4 sm:px-6 lg:px-8">
                 <KcLogo
                     :href="route(homeRoute)"
@@ -135,7 +136,7 @@ function isNavigationActive(item) {
                         :key="item.route"
                         :href="route(item.route)"
                         class="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
-                        :class="isNavigationActive(item) ? 'bg-rose-50 text-rose-800' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'"
+                        :class="isNavigationActive(item) ? 'bg-kc-accent-soft text-kc-accent-strong' : 'text-kc-text-muted hover:bg-kc-surface-3 hover:text-kc-text'"
                         :aria-current="isNavigationActive(item) ? 'page' : undefined"
                     >
                         <component :is="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -146,7 +147,7 @@ function isNavigationActive(item) {
                 <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
                     <button
                         type="button"
-                        class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 text-sm font-bold text-stone-700 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30 xl:hidden"
+                        class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-kc-border-strong bg-kc-surface px-3 text-sm font-bold text-kc-text-body transition hover:bg-kc-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30 xl:hidden"
                         :aria-expanded="showingNavigationDropdown"
                         aria-controls="navigation-mobile"
                         @click="showingNavigationDropdown = true"
@@ -157,6 +158,8 @@ function isNavigationActive(item) {
                     </button>
 
                     <KcNotificationBell />
+
+                    <KcThemeToggle />
 
                     <KcUserMenu :user="user" :role="role" />
                 </div>
@@ -177,7 +180,7 @@ function isNavigationActive(item) {
                     :key="item.route"
                     :href="route(item.route)"
                     class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
-                    :class="isNavigationActive(item) ? 'bg-rose-50 text-rose-800' : 'text-stone-700 hover:bg-stone-50'"
+                    :class="isNavigationActive(item) ? 'bg-kc-accent-soft text-kc-accent-strong' : 'text-kc-text-body hover:bg-kc-surface-2'"
                     :aria-current="isNavigationActive(item) ? 'page' : undefined"
                     @click="showingNavigationDropdown = false"
                 >
@@ -188,7 +191,7 @@ function isNavigationActive(item) {
         </KcDrawer>
 
         <!-- En-tête de page -->
-        <header v-if="$slots.header" class="border-b border-stone-200 bg-white">
+        <header v-if="$slots.header" class="border-b border-kc-border bg-kc-surface">
             <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
                 <slot name="header" />
             </div>

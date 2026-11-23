@@ -89,15 +89,15 @@ onBeforeUnmount(() => {
                 <div class="absolute inset-0 bg-stone-950/45 backdrop-blur-sm" @click="close" />
 
                 <div
-                    class="absolute inset-y-0 flex w-[86%] max-w-sm flex-col bg-white shadow-floating"
+                    class="absolute inset-y-0 flex w-[86%] max-w-sm flex-col bg-kc-surface shadow-floating"
                     :class="side === 'left' ? 'left-0 animate-slide-in-left' : 'right-0 animate-fade-in-down'"
                 >
-                    <div class="flex items-center justify-between gap-3 border-b border-stone-200 px-5 py-4">
-                        <p class="text-base font-black text-stone-900">{{ title }}</p>
+                    <div class="flex items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
+                        <p class="text-base font-black text-kc-text">{{ title }}</p>
 
                         <button
                             type="button"
-                            class="rounded-lg p-2 text-stone-500 transition hover:bg-stone-100 hover:text-stone-900"
+                            class="rounded-lg p-2 text-kc-text-subtle transition hover:bg-kc-surface-3 hover:text-kc-text"
                             aria-label="Fermer le menu"
                             @click="close"
                         >
@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
                         <slot />
                     </div>
 
-                    <div v-if="$slots.footer" class="border-t border-stone-200 px-5 py-4">
+                    <div v-if="$slots.footer" class="border-t border-kc-border px-5 py-4">
                         <slot name="footer" />
                     </div>
                 </div>

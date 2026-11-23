@@ -28,9 +28,9 @@ const verificationLinkSent = computed(
         <Head title="Vérification de l'adresse e-mail" />
 
         <div class="auth-reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-rose-700">Vérification du compte</p>
-            <h2 class="mt-3 text-3xl font-black leading-tight text-stone-900 sm:text-4xl">Confirmez votre adresse e-mail.</h2>
-            <p class="mt-3 text-sm leading-6 text-stone-600">Merci pour votre inscription ! Avant de commencer, cliquez sur le lien que nous venons de vous envoyer pour vérifier votre adresse e-mail. Si vous ne l'avez pas reçu, nous vous en renvoyons un nouveau.</p>
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">Vérification du compte</p>
+            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">Confirmez votre adresse e-mail.</h2>
+            <p class="mt-3 text-sm leading-6 text-kc-text-muted">Merci pour votre inscription ! Avant de commencer, cliquez sur le lien que nous venons de vous envoyer pour vérifier votre adresse e-mail. Si vous ne l'avez pas reçu, nous vous en renvoyons un nouveau.</p>
         </div>
 
         <KcAlert v-if="verificationLinkSent" variant="success" title="Lien de vérification envoyé" class="mt-6">
@@ -54,17 +54,17 @@ const verificationLinkSent = computed(
                 {{ form.processing ? 'Envoi en cours…' : 'Renvoyer le lien de vérification' }}
             </KcButton>
 
-            <p class="flex items-center gap-2 text-xs text-stone-500">
+            <p class="flex items-center gap-2 text-xs text-kc-text-subtle">
                 <MailCheck class="h-4 w-4" aria-hidden="true" />
                 Pensez à vérifier vos courriers indésirables.
             </p>
 
-            <div class="border-t border-stone-200 pt-5 text-center">
+            <div class="border-t border-kc-border pt-5 text-center">
                 <Link
                     :href="route('logout')"
                     method="post"
                     as="button"
-                    class="text-sm font-bold text-stone-600 underline decoration-stone-300 underline-offset-4 transition hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                    class="text-sm font-bold text-kc-text-muted underline decoration-kc-border-strong underline-offset-4 transition hover:text-kc-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                 >
                     Se déconnecter
                 </Link>

@@ -2,6 +2,60 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Mode sombre / clair dans tout le système (23/11/2026)
+
+**Demande :** point 4 de la demande en six points — « Ajouter le mode sombre/clair dans tout le
+système ».
+
+> **Vague livrée ici : le point 4.** Les six points de la demande sont désormais implémentés.
+
+### Ajouté
+
+- **Thème clair / sombre dans toute l'application** — bascule accessible depuis la barre supérieure
+  (espace connecté), l'en-tête public et l'écran de connexion, plus une bascule sur la page
+  d'accueil. Le choix est **conservé sur l'appareil** et **restitué au prochain affichage**, sans
+  « flash » de thème clair en thème sombre.
+- **Composant `KcThemeToggle.vue`** — bouton d'une seule icône (soleil / lune), avec un libellé
+  `aria-label` qui décrit l'action et non l'état (« Activer le thème sombre »). Une variante
+  `inverted` est prévue pour les surfaces toujours sombres (bandeau de l'accueil).
+- **Utilitaire `resources/js/utils/theme.js`** — source unique de l'état du thème
+  (`theme`, `toggleTheme()`, `applyTheme()`, `initTheme()`) et de la clé de stockage
+  (`kc-theme`).
+- **Jetons sémantiques de couleur** — la palette n'est plus écrite en dur dans les composants :
+  chaque surface utilise un jeton (`bg-kc-surface`, `text-kc-text-muted`, `border-kc-border`,
+  `bg-kc-accent-soft`…), dont la valeur réelle change selon le thème. Les couleurs de **marque**
+  (rose, ambre, prune) restent inchangées.
+
+### Modifié
+
+- `tailwind.config.js` — `darkMode: 'class'` et palette `kc.*` étendue aux jetons sémantiques
+  (surfaces, bordures, textes, accents, états, inverse).
+- `resources/css/app.css` — les valeurs des jetons sont déclarées une fois pour le thème clair
+  (`:root`) et une fois pour le thème sombre (`.dark`), sous forme de triplets RGB. Le corps de
+  page, le focus, les skeletons et le lien d'évitement utilisent désormais les jetons.
+- `resources/views/app.blade.php` — script **avant le premier rendu** : la classe `dark` est posée
+  sur `<html>` d'après la préférence enregistrée (ou la préférence système), ce qui évite l'affichage
+  flash en clair.
+- `resources/js/app.js` — `initTheme()` est appelé au démarrage de l'application.
+- **75 composants et pages Vue** — les couleurs de fond, de texte, de bordure et d'état passent
+  des littéraux (`stone-50`, `stone-200`, `rose-50`, `white/70`…) aux jetons sémantiques.
+- Les **surfaces toujours sombres** (bandeau et pied de page de l'accueil, panneau latéral de
+  l'écran de connexion, voiles des tiroirs et des modales, carte de synthèse d'une réservation)
+  conservent volontairement leurs couleurs littérales : elles restent lisibles dans les deux
+  thèmes.
+
+### Vérifications
+
+`npm run build` ✅ · `vendor/bin/phpunit` ✅ **177 tests / 1044 assertions** ·
+`vendor/bin/pint --test` ✅ **propre**.
+
+### Limites assumées
+
+- La préférence de thème est **stockée dans le navigateur** (`localStorage`, clé `kc-theme`) : elle
+  n'est ni synchronisée entre appareils, ni attachée au compte utilisateur.
+- Le thème est appliqué **côté client** ; la couleur de fond déclarée par le serveur reste claire.
+  C'est sans conséquence : la page est rendue par Vue.
+
 ## [Non publié] — Collecteur de paiements de la plateforme (23/11/2026)
 
 **Demande :** point 5 de la demande en six points — « Pour les clients devrait payer un service ou un

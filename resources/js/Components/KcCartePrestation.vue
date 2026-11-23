@@ -34,8 +34,8 @@ const lieuLabel = computed(() => (props.lieu === 'domicile' ? 'À domicile' : 'A
 </script>
 
 <template>
-    <article class="flex h-full flex-col overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm">
-        <div class="relative aspect-[16/10] w-full overflow-hidden bg-stone-100">
+    <article class="flex h-full flex-col overflow-hidden rounded-lg border border-kc-border bg-kc-surface shadow-sm">
+        <div class="relative aspect-[16/10] w-full overflow-hidden bg-kc-surface-3">
             <img
                 v-if="image"
                 :src="image"
@@ -43,30 +43,30 @@ const lieuLabel = computed(() => (props.lieu === 'domicile' ? 'À domicile' : 'A
                 class="h-full w-full object-cover"
                 loading="lazy"
             />
-            <div v-else class="flex h-full items-center justify-center text-stone-300">
+            <div v-else class="flex h-full items-center justify-center text-kc-text-faint">
                 <Scissors class="h-8 w-8" aria-hidden="true" />
             </div>
         </div>
 
         <div class="flex flex-1 flex-col p-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
-                <h3 class="font-black leading-tight text-stone-900">{{ nom }}</h3>
+                <h3 class="font-black leading-tight text-kc-text">{{ nom }}</h3>
                 <KcBadge :variant="lieu === 'domicile' ? 'amber' : 'rose'">
                     {{ lieuLabel }}
                 </KcBadge>
             </div>
 
-            <p v-if="description" class="mt-2 line-clamp-3 text-sm leading-6 text-stone-600">
+            <p v-if="description" class="mt-2 line-clamp-3 text-sm leading-6 text-kc-text-muted">
                 {{ description }}
             </p>
 
-            <p v-if="prestataire" class="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+            <p v-if="prestataire" class="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                 {{ prestataire }}
             </p>
 
-            <div class="mt-auto flex items-center justify-between gap-3 border-t border-stone-100 pt-4">
-                <span class="text-sm font-black text-stone-900">{{ prixFormate }}</span>
-                <span v-if="dureeLabel" class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500">
+            <div class="mt-auto flex items-center justify-between gap-3 border-t border-kc-border-soft pt-4">
+                <span class="text-sm font-black text-kc-text">{{ prixFormate }}</span>
+                <span v-if="dureeLabel" class="inline-flex items-center gap-1.5 text-xs font-medium text-kc-text-subtle">
                     <Clock class="h-3.5 w-3.5" aria-hidden="true" />
                     {{ dureeLabel }}
                 </span>

@@ -112,12 +112,12 @@ const maxWidthClass = computed(() => {
             >
                 <div
                     v-show="show"
-                    class="mb-6 transform overflow-hidden rounded-lg border border-stone-200 bg-white shadow-premium transition-all sm:mx-auto sm:w-full"
+                    class="mb-6 transform overflow-hidden rounded-lg border border-kc-border bg-kc-surface shadow-premium transition-all sm:mx-auto sm:w-full"
                     :class="maxWidthClass"
                 >
                     <div
                         v-if="$slots.header"
-                        class="border-b border-stone-200 px-5 py-4 sm:px-6"
+                        class="border-b border-kc-border px-5 py-4 sm:px-6"
                     >
                         <slot name="header" />
                     </div>

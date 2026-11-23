@@ -165,8 +165,8 @@ function montantLabel(montant) {
                         <template #header>
                             <div class="flex w-full flex-wrap items-center justify-between gap-3">
                                 <div>
-                                    <h2 class="text-lg font-black leading-tight text-stone-900">Notifications récentes</h2>
-                                    <p class="mt-1 text-sm leading-6 text-stone-600">Les dernières infos de vos prestataires</p>
+                                    <h2 class="text-lg font-black leading-tight text-kc-text">Notifications récentes</h2>
+                                    <p class="mt-1 text-sm leading-6 text-kc-text-muted">Les dernières infos de vos prestataires</p>
                                 </div>
                                 <KcButton :href="route('notifications.index')" variant="ghost" size="sm">
                                     Voir tout
@@ -178,11 +178,11 @@ function montantLabel(montant) {
                             <article
                                 v-for="notification in props.notifications"
                                 :key="notification.id"
-                                class="rounded-lg border border-stone-200 bg-stone-50 p-4"
+                                class="rounded-lg border border-kc-border bg-kc-surface-2 p-4"
                             >
-                                <p class="text-sm font-bold text-stone-900">{{ notification.title }}</p>
-                                <p class="mt-1 text-sm leading-6 text-stone-600">{{ notification.message }}</p>
-                                <p class="mt-2 text-xs text-stone-500">{{ notification.created_at }}</p>
+                                <p class="text-sm font-bold text-kc-text">{{ notification.title }}</p>
+                                <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ notification.message }}</p>
+                                <p class="mt-2 text-xs text-kc-text-subtle">{{ notification.created_at }}</p>
                             </article>
                         </div>
 
@@ -201,8 +201,8 @@ function montantLabel(montant) {
                         <template #header>
                             <div class="flex w-full flex-wrap items-center justify-between gap-3">
                                 <div>
-                                    <h2 class="text-lg font-black leading-tight text-stone-900">Mes prochaines réservations</h2>
-                                    <p class="mt-1 text-sm leading-6 text-stone-600">Vos rendez-vous à venir</p>
+                                    <h2 class="text-lg font-black leading-tight text-kc-text">Mes prochaines réservations</h2>
+                                    <p class="mt-1 text-sm leading-6 text-kc-text-muted">Vos rendez-vous à venir</p>
                                 </div>
                                 <KcButton :href="route('client.commandes')" variant="ghost" size="sm">
                                     Voir tout
@@ -214,16 +214,16 @@ function montantLabel(montant) {
                             <article
                                 v-for="commande in props.commandes"
                                 :key="commande.id"
-                                class="rounded-lg border border-stone-200 p-4"
+                                class="rounded-lg border border-kc-border p-4"
                             >
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <p class="text-sm font-bold text-stone-900">{{ commande.prestataire }}</p>
+                                    <p class="text-sm font-bold text-kc-text">{{ commande.prestataire }}</p>
                                     <KcBadge :variant="statutVariant(commande.statut)" dot>
                                         {{ statutLabel(commande.statut) }}
                                     </KcBadge>
                                 </div>
-                                <p class="mt-2 text-sm leading-6 text-stone-600">{{ commande.service }} • {{ commande.date }}</p>
-                                <p class="mt-2 text-sm font-black text-stone-900">{{ montantLabel(commande.montant) }}</p>
+                                <p class="mt-2 text-sm leading-6 text-kc-text-muted">{{ commande.service }} • {{ commande.date }}</p>
+                                <p class="mt-2 text-sm font-black text-kc-text">{{ montantLabel(commande.montant) }}</p>
                             </article>
                         </div>
 
@@ -253,14 +253,14 @@ function montantLabel(montant) {
                             <article
                                 v-for="prestataire in props.prestataires"
                                 :key="prestataire.id"
-                                class="rounded-lg border border-stone-200 p-4 transition hover:border-rose-200"
+                                class="rounded-lg border border-kc-border p-4 transition hover:border-kc-accent-border"
                             >
                                 <div class="flex items-start gap-3">
                                     <KcAvatar :name="prestataire.nom" :src="prestataire.photo_vitrine" size="sm" />
 
                                     <div class="min-w-0 flex-1">
-                                        <p class="truncate text-sm font-bold text-stone-900">{{ prestataire.nom }}</p>
-                                        <p class="mt-1 inline-flex items-center gap-1.5 text-sm text-stone-500">
+                                        <p class="truncate text-sm font-bold text-kc-text">{{ prestataire.nom }}</p>
+                                        <p class="mt-1 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                             <Store class="h-4 w-4" aria-hidden="true" />
                                             {{ prestataire.ville }}
                                         </p>
@@ -275,7 +275,7 @@ function montantLabel(montant) {
                                         size="sm"
                                         label="Note"
                                     />
-                                    <p v-else class="text-sm text-stone-500">
+                                    <p v-else class="text-sm text-kc-text-subtle">
                                         Aucun avis pour le moment
                                     </p>
                                 </div>

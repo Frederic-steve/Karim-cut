@@ -24,7 +24,7 @@ const editingId = ref(null);
 const pendingDeletion = ref(null);
 const deletingId = ref(null);
 
-const fieldClass = 'w-full rounded-lg border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 shadow-sm outline-none transition placeholder:text-stone-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10';
+const fieldClass = 'w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10';
 
 const form = useForm({
     nom: '',
@@ -170,17 +170,17 @@ function scrollForm() {
                     <template #header>
                         <div class="flex w-full flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h2 class="text-lg font-black leading-tight text-stone-900">
+                                <h2 class="text-lg font-black leading-tight text-kc-text">
                                     {{ editingId ? 'Modifier l’employé' : 'Ajouter un employé' }}
                                 </h2>
-                                <p class="mt-1 text-sm leading-6 text-stone-600">Nom, poste et prestations autorisées.</p>
+                                <p class="mt-1 text-sm leading-6 text-kc-text-muted">Nom, poste et prestations autorisées.</p>
                             </div>
                             <button
                                 v-if="editingId"
                                 type="button"
                                 title="Annuler la modification"
                                 aria-label="Annuler la modification"
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 shadow-sm transition hover:bg-stone-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-stone-500/20"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:bg-kc-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
                                 @click="resetForm"
                             >
                                 <X class="h-4 w-4" aria-hidden="true" />
@@ -247,7 +247,7 @@ function scrollForm() {
                                 name="photo"
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
-                                class="block w-full rounded-lg border-stone-300 bg-white px-4 py-3 text-sm text-stone-600 shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:text-sm file:font-bold file:text-stone-700 hover:file:bg-stone-200"
+                                class="block w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text-muted shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-kc-surface-3 file:px-3 file:py-2 file:text-sm file:font-bold file:text-kc-text-body hover:file:bg-kc-surface-4"
                                 @change="onPhotoChange"
                             />
                             <img
@@ -259,8 +259,8 @@ function scrollForm() {
                         </KcField>
 
                         <fieldset class="md:col-span-2 xl:col-span-3">
-                            <legend class="text-sm font-bold text-stone-900">Prestations autorisées</legend>
-                            <p class="mt-1 text-xs text-stone-500">
+                            <legend class="text-sm font-bold text-kc-text">Prestations autorisées</legend>
+                            <p class="mt-1 text-xs text-kc-text-subtle">
                                 Aucune prestation cochée : l’employé peut réaliser toutes les prestations du salon.
                             </p>
 
@@ -274,18 +274,18 @@ function scrollForm() {
                                 />
                             </div>
 
-                            <p v-else class="mt-3 text-sm text-stone-500">
+                            <p v-else class="mt-3 text-sm text-kc-text-subtle">
                                 Aucune prestation enregistrée : ajoutez d’abord des prestations à votre catalogue.
                             </p>
 
-                            <p v-if="form.errors.services" class="mt-2 text-sm text-rose-700">
+                            <p v-if="form.errors.services" class="mt-2 text-sm text-kc-accent">
                                 {{ form.errors.services }}
                             </p>
                         </fieldset>
 
                         <div class="md:col-span-2 xl:col-span-3">
-                            <p class="text-sm font-bold text-stone-900">Accès à l’espace employé (facultatif)</p>
-                            <p class="mt-1 text-xs text-stone-500">
+                            <p class="text-sm font-bold text-kc-text">Accès à l’espace employé (facultatif)</p>
+                            <p class="mt-1 text-xs text-kc-text-subtle">
                                 Renseignez une adresse e-mail et un mot de passe pour que la personne puisse consulter son agenda et les réservations qui lui sont confiées.
                             </p>
 
@@ -343,7 +343,7 @@ function scrollForm() {
 
                 <section>
                     <div class="flex flex-wrap items-end justify-between gap-3">
-                        <h2 class="text-lg font-black leading-tight text-stone-900">Mon équipe</h2>
+                        <h2 class="text-lg font-black leading-tight text-kc-text">Mon équipe</h2>
                         <KcBadge variant="neutral">{{ catalogue.length }}</KcBadge>
                     </div>
 
@@ -383,11 +383,11 @@ function scrollForm() {
                             <KcTable caption="Liste de vos employés">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Employé</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestations</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Accès</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-stone-500">Actions</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Employé</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestations</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Accès</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
+                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Actions</th>
                                     </tr>
                                 </template>
 
@@ -402,24 +402,24 @@ function scrollForm() {
                                             />
                                             <span
                                                 v-else
-                                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-stone-100 text-xs font-black text-stone-600"
+                                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-kc-surface-3 text-xs font-black text-kc-text-muted"
                                                 aria-hidden="true"
                                             >
                                                 {{ employe.nom.slice(0, 2).toUpperCase() }}
                                             </span>
                                             <div>
-                                                <p class="text-sm font-black text-stone-900">{{ employe.nom }}</p>
-                                                <p class="text-xs text-stone-500">
+                                                <p class="text-sm font-black text-kc-text">{{ employe.nom }}</p>
+                                                <p class="text-xs text-kc-text-subtle">
                                                     {{ employe.poste }}<template v-if="employe.telephone"> · {{ employe.telephone }}</template>
                                                 </p>
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-stone-700">
+                                    <td class="px-4 py-4 text-sm text-kc-text-body">
                                         <template v-if="employe.toutes_prestations">Toutes les prestations</template>
                                         <template v-else>{{ employe.services.length }} prestation(s)</template>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-stone-700">
+                                    <td class="px-4 py-4 text-sm text-kc-text-body">
                                         <template v-if="employe.a_un_compte">Compte créé</template>
                                         <template v-else>Sans accès personnel</template>
                                     </td>
@@ -434,7 +434,7 @@ function scrollForm() {
                                                 type="button"
                                                 :title="`Modifier ${employe.nom}`"
                                                 :aria-label="`Modifier ${employe.nom}`"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 shadow-sm transition hover:border-rose-300 hover:text-rose-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20"
                                                 @click="edit(employe)"
                                             >
                                                 <Pencil class="h-4 w-4" aria-hidden="true" />
@@ -444,7 +444,7 @@ function scrollForm() {
                                                 :title="`Supprimer ${employe.nom}`"
                                                 :aria-label="`Supprimer ${employe.nom}`"
                                                 :disabled="deletingId !== null"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 shadow-sm transition hover:border-rose-300 hover:text-rose-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20 disabled:opacity-60"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20 disabled:opacity-60"
                                                 @click="requestDeletion(employe)"
                                             >
                                                 <Trash2 class="h-4 w-4" aria-hidden="true" />
@@ -460,7 +460,7 @@ function scrollForm() {
                             <article
                                 v-for="employe in catalogue"
                                 :key="employe.id"
-                                class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="flex items-center gap-3">
@@ -471,8 +471,8 @@ function scrollForm() {
                                             class="h-10 w-10 rounded-full object-cover"
                                         />
                                         <div>
-                                            <h3 class="text-base font-black text-stone-900">{{ employe.nom }}</h3>
-                                            <p class="text-xs text-stone-500">{{ employe.poste }}</p>
+                                            <h3 class="text-base font-black text-kc-text">{{ employe.nom }}</h3>
+                                            <p class="text-xs text-kc-text-subtle">{{ employe.poste }}</p>
                                         </div>
                                     </div>
                                     <KcBadge :variant="statutVariant(employe.statut)" dot>
@@ -480,7 +480,7 @@ function scrollForm() {
                                     </KcBadge>
                                 </div>
 
-                                <p class="mt-3 text-sm text-stone-600">
+                                <p class="mt-3 text-sm text-kc-text-muted">
                                     <template v-if="employe.toutes_prestations">Toutes les prestations</template>
                                     <template v-else>{{ employe.services.length }} prestation(s) autorisée(s)</template>
                                 </p>

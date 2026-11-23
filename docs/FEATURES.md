@@ -580,3 +580,38 @@ une route (vérifié par recherche des imports orphelins).
   reste « à virer » et l'administration complète la destination au moment du virement.
 - Le canal proposé au client dépend des **réglages** : sans numéro renseigné dans
   `/super-admin/reglages`, le parcours par le collecteur n'est pas disponible.
+
+## 21. Mode sombre / clair (23/11/2026) ✅ (vague B — point 4)
+
+- **Bascule accessible partout** — `KcThemeToggle.vue` (bouton d'une seule icône : soleil quand le
+  thème est sombre, lune quand il est clair) est présent dans la barre supérieure de l'espace
+  connecté, dans l'en-tête public, sur l'écran de connexion et sur la page d'accueil. Son
+  `aria-label` décrit l'action (« Activer le thème sombre ») et non l'état, et son `title` reprend
+  le même libellé.
+- **Persistance sur l'appareil** — la préférence est enregistrée dans `localStorage` sous la clé
+  `kc-theme`, par `resources/js/utils/theme.js` (`applyTheme()`, `toggleTheme()`). La source unique
+  de l'état est ce module ; aucun composant ne gère sa propre couleur de fond.
+- **Aucun flash au chargement** — un script inline de `resources/views/app.blade.php` lit la
+  préférence enregistrée (avec repli sur `prefers-color-scheme`) et pose la classe `dark` sur
+  `<html>` **avant le premier rendu**. La page ne s'affiche donc jamais brièvement en clair.
+- **Jetons sémantiques plutôt que variantes `dark:`** — les couleurs des surfaces, textes,
+  bordures et états ne sont plus écrites en dur dans les composants : chacune utilise un jeton
+  (`bg-kc-surface`, `text-kc-text-muted`, `border-kc-border`, `bg-kc-accent-soft`…). La valeur
+  réelle est une **variable CSS** (triplet RGB) déclarée une fois pour le thème clair (`:root`) et
+  une fois pour le thème sombre (`.dark`) dans `resources/css/app.css`, exposée par
+  `tailwind.config.js` en `darkMode: 'class'`. **75 fichiers Vue** ont été repris sur cette base.
+- **Couleurs de marque inchangées** — rose (`rose-600`), ambre (`amber-500`) et prune restent
+  littéraux : elles sont identiques dans les deux thèmes.
+- **Surfaces toujours sombres** — bandeau et pied de page de l'accueil, panneau latéral de l'écran
+  de connexion, voiles des tiroirs et des modales, carte de synthèse d'une réservation : ces
+  surfaces conservent volontairement leurs couleurs littérales, afin de rester lisibles quel que
+  soit le thème.
+
+### 21.1 Limites assumées
+
+- La préférence est **strictement locale au navigateur** : elle n'est ni rattachée au compte
+  utilisateur, ni synchronisée entre appareils.
+- Le thème s'applique **côté client** ; la couleur de fond déclarée par le serveur reste claire.
+  Sans conséquence : les pages sont rendues par Vue.
+- Aucun réglage supplémentaire n'est nécessaire : il n'y a **ni migration, ni variable
+  d'environnement, ni clé de configuration** à ajouter.

@@ -14,20 +14,20 @@ const props = defineProps({
 });
 
 const variantClasses = {
-    neutral: 'border-stone-200 bg-stone-50 text-stone-700',
-    rose: 'border-rose-200 bg-rose-50 text-rose-700',
-    amber: 'border-amber-200 bg-amber-50 text-amber-700',
-    emerald: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-    stone: 'border-stone-300 bg-white text-stone-600',
-    dark: 'border-stone-950 bg-stone-950 text-white',
+    neutral: 'border-kc-border bg-kc-surface-2 text-kc-text-body',
+    rose: 'border-kc-accent-border bg-kc-accent-soft text-kc-accent',
+    amber: 'border-kc-warning-border bg-kc-warning-soft text-kc-warning',
+    emerald: 'border-kc-success-border bg-kc-success-soft text-kc-success',
+    stone: 'border-kc-border-strong bg-kc-surface text-kc-text-muted',
+    dark: 'border-kc-inverse bg-kc-inverse text-kc-inverse-text',
 };
 
 const dotClasses = {
-    neutral: 'bg-stone-400',
+    neutral: 'bg-kc-text-faint',
     rose: 'bg-rose-600',
     amber: 'bg-amber-500',
     emerald: 'bg-emerald-600',
-    stone: 'bg-stone-500',
+    stone: 'bg-kc-text-subtle',
     dark: 'bg-amber-400',
 };
 

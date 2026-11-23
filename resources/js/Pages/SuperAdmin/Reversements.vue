@@ -141,7 +141,7 @@ function marquerVire(virement) {
                 </section>
 
                 <form
-                    class="grid gap-5 rounded-lg border border-stone-200 bg-white p-6 shadow-sm lg:grid-cols-[16rem_auto] lg:items-end"
+                    class="grid gap-5 rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm lg:grid-cols-[16rem_auto] lg:items-end"
                     @submit.prevent="filtrer"
                 >
                     <KcSelect
@@ -163,51 +163,51 @@ function marquerVire(virement) {
                             <KcTable caption="Reversements dus aux professionnels">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Référence</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Professionnel</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Montant net</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Commission</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Destination</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Date</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-stone-500">Action</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Référence</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Professionnel</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Montant net</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Commission</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Destination</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Date</th>
+                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Action</th>
                                     </tr>
                                 </template>
 
                                 <tr
                                     v-for="virement in virements"
                                     :key="virement.id"
-                                    class="align-top transition hover:bg-stone-50"
+                                    class="align-top transition hover:bg-kc-surface-2"
                                 >
                                     <td class="px-4 py-4">
-                                        <p class="text-sm font-bold text-stone-900">{{ virement.reference }}</p>
-                                        <p class="mt-1 text-xs text-stone-500">
+                                        <p class="text-sm font-bold text-kc-text">{{ virement.reference }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">
                                             Client : {{ virement.client }}
                                         </p>
-                                        <p v-if="virement.reference_transaction" class="mt-1 text-xs text-stone-500">
+                                        <p v-if="virement.reference_transaction" class="mt-1 text-xs text-kc-text-subtle">
                                             Opérateur : {{ virement.reference_transaction }}
                                         </p>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-stone-700">{{ virement.prestataire }}</td>
-                                    <td class="px-4 py-4 text-sm font-black text-stone-900">{{ virement.montant }}</td>
-                                    <td class="px-4 py-4 text-sm font-bold text-emerald-700">{{ virement.commission }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ virement.prestataire }}</td>
+                                    <td class="px-4 py-4 text-sm font-black text-kc-text">{{ virement.montant }}</td>
+                                    <td class="px-4 py-4 text-sm font-bold text-kc-success">{{ virement.commission }}</td>
                                     <td class="px-4 py-4">
                                         <input
                                             v-model="numeroSaisi[virement.id]"
                                             type="tel"
                                             :placeholder="virement.numero_destinataire ?? 'Numéro Mobile Money'"
-                                            class="w-full rounded-lg border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
+                                            class="w-full rounded-lg border-kc-border-strong bg-kc-surface px-3 py-2 text-sm text-kc-text focus:border-kc-focus focus:outline-none focus:ring-2 focus:ring-kc-focus/20"
                                         />
                                     </td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="virement.statut_variant" dot>
                                             {{ virement.statut_libelle }}
                                         </KcBadge>
-                                        <p v-if="virement.date_virement" class="mt-1 text-xs text-stone-500">
+                                        <p v-if="virement.date_virement" class="mt-1 text-xs text-kc-text-subtle">
                                             Viré le {{ virement.date_virement }}
                                         </p>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-stone-500">{{ virement.date }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-subtle">{{ virement.date }}</td>
                                     <td class="px-4 py-4 text-right">
                                         <KcButton
                                             v-if="virement.statut !== 'vire'"
@@ -220,7 +220,7 @@ function marquerVire(virement) {
                                             <CheckCheck class="h-4 w-4" aria-hidden="true" />
                                             Marquer viré
                                         </KcButton>
-                                        <span v-else class="text-xs font-bold uppercase tracking-label text-emerald-700">
+                                        <span v-else class="text-xs font-bold uppercase tracking-label text-kc-success">
                                             Reversé
                                         </span>
                                     </td>
@@ -233,12 +233,12 @@ function marquerVire(virement) {
                             <article
                                 v-for="virement in virements"
                                 :key="virement.id"
-                                class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-base font-black text-stone-900">{{ virement.reference }}</p>
-                                        <p class="mt-1 text-xs text-stone-500">{{ virement.prestataire }}</p>
+                                        <p class="text-base font-black text-kc-text">{{ virement.reference }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ virement.prestataire }}</p>
                                     </div>
 
                                     <KcBadge :variant="virement.statut_variant" dot>
@@ -249,31 +249,31 @@ function marquerVire(virement) {
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Montant net</dt>
-                                        <dd class="text-right font-black text-stone-900">{{ virement.montant }}</dd>
+                                        <dd class="text-right font-black text-kc-text">{{ virement.montant }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Commission</dt>
-                                        <dd class="text-right font-bold text-emerald-700">{{ virement.commission }}</dd>
+                                        <dd class="text-right font-bold text-kc-success">{{ virement.commission }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Client</dt>
-                                        <dd class="text-right text-stone-700">{{ virement.client }}</dd>
+                                        <dd class="text-right text-kc-text-body">{{ virement.client }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Date</dt>
-                                        <dd class="text-right text-stone-500">{{ virement.date }}</dd>
+                                        <dd class="text-right text-kc-text-subtle">{{ virement.date }}</dd>
                                     </div>
                                 </dl>
 
                                 <div v-if="virement.statut !== 'vire'" class="mt-4">
-                                    <label class="block text-xs font-bold uppercase tracking-label text-stone-500">
+                                    <label class="block text-xs font-bold uppercase tracking-label text-kc-text-subtle">
                                         Numéro Mobile Money du professionnel
                                     </label>
                                     <input
                                         v-model="numeroSaisi[virement.id]"
                                         type="tel"
                                         :placeholder="virement.numero_destinataire ?? 'Numéro Mobile Money'"
-                                        class="mt-1 w-full rounded-lg border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
+                                        class="mt-1 w-full rounded-lg border-kc-border-strong bg-kc-surface px-3 py-2 text-sm text-kc-text focus:border-kc-focus focus:outline-none focus:ring-2 focus:ring-kc-focus/20"
                                     />
 
                                     <KcButton
@@ -288,7 +288,7 @@ function marquerVire(virement) {
                                     </KcButton>
                                 </div>
 
-                                <p v-else class="mt-4 text-xs text-stone-500">
+                                <p v-else class="mt-4 text-xs text-kc-text-subtle">
                                     Reversé le {{ virement.date_virement }}
                                 </p>
                             </article>

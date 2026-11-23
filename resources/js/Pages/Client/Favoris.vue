@@ -74,11 +74,11 @@ function noteFavori(favori) {
                                 v-if="favori.prestataire.photo"
                                 :src="favori.prestataire.photo"
                                 :alt="`Salon ${favori.prestataire.nom}`"
-                                class="h-20 w-20 shrink-0 rounded-lg border border-stone-200 object-cover"
+                                class="h-20 w-20 shrink-0 rounded-lg border border-kc-border object-cover"
                             />
                             <div
                                 v-else
-                                class="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-stone-100 text-stone-400"
+                                class="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-kc-border bg-kc-surface-3 text-kc-text-faint"
                                 aria-hidden="true"
                             >
                                 <Scissors class="h-6 w-6" />
@@ -86,18 +86,18 @@ function noteFavori(favori) {
 
                             <div class="min-w-0 flex-1">
                                 <p class="kc-eyebrow">{{ favori.prestataire.type_professionnel || 'Coiffure & beauté' }}</p>
-                                <h2 class="mt-1 font-display text-lg font-black leading-tight text-stone-900">
+                                <h2 class="mt-1 font-display text-lg font-black leading-tight text-kc-text">
                                     <KcButton
                                         variant="link"
                                         size="sm"
                                         :href="route('client.prestataire.show', favori.prestataire.id)"
-                                        class="!px-0 !text-left font-display !text-lg !font-black !text-stone-900"
+                                        class="!px-0 !text-left font-display !text-lg !font-black !text-kc-text"
                                     >
                                         {{ favori.prestataire.nom }}
                                     </KcButton>
                                 </h2>
 
-                                <p class="mt-1 inline-flex items-center gap-1.5 text-sm text-stone-500">
+                                <p class="mt-1 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                     <MapPin class="h-4 w-4" aria-hidden="true" />
                                     {{ favori.prestataire.ville }}<span v-if="favori.prestataire.quartier"> • {{ favori.prestataire.quartier }}</span>
                                 </p>
@@ -109,14 +109,14 @@ function noteFavori(favori) {
                                         :count="favori.prestataire.nombre_avis ?? null"
                                         size="sm"
                                     />
-                                    <span v-else class="text-xs text-stone-500">Aucun avis</span>
+                                    <span v-else class="text-xs text-kc-text-subtle">Aucun avis</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between gap-3 border-t border-stone-200 px-5 py-4">
-                            <p class="inline-flex items-center gap-1.5 text-xs text-stone-500">
-                                <Heart class="h-3.5 w-3.5 fill-rose-600 text-rose-600" aria-hidden="true" />
+                        <div class="flex items-center justify-between gap-3 border-t border-kc-border px-5 py-4">
+                            <p class="inline-flex items-center gap-1.5 text-xs text-kc-text-subtle">
+                                <Heart class="h-3.5 w-3.5 fill-rose-600 text-kc-accent" aria-hidden="true" />
                                 Ajouté le {{ favori.ajoute_le }}
                             </p>
                             <KcButton

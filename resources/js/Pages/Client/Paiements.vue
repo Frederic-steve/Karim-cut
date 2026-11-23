@@ -119,44 +119,44 @@ function montantLabel(montant) {
                         <KcTable caption="Liste de vos paiements">
                             <template #head>
                                 <tr>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                         Professionnel
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                         Prestation
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                         Date
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                         Moyen
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                         Canal
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                         Statut
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                         Montant
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                         Commission
                                     </th>
                                 </tr>
                             </template>
 
                             <tr v-for="paiement in paiements" :key="paiement.id">
-                                <td class="px-4 py-4 text-sm font-bold text-stone-900">
+                                <td class="px-4 py-4 text-sm font-bold text-kc-text">
                                     {{ paiement.prestataire }}
                                 </td>
-                                <td class="px-4 py-4 text-sm leading-6 text-stone-600">
+                                <td class="px-4 py-4 text-sm leading-6 text-kc-text-muted">
                                     {{ paiement.service }}
                                 </td>
-                                <td class="px-4 py-4 text-sm text-stone-500">
+                                <td class="px-4 py-4 text-sm text-kc-text-subtle">
                                     {{ paiement.date }}
                                 </td>
-                                <td class="px-4 py-4 text-sm text-stone-600">
+                                <td class="px-4 py-4 text-sm text-kc-text-muted">
                                     {{ paiement.moyen }}
                                 </td>
                                 <td class="px-4 py-4">
@@ -169,10 +169,10 @@ function montantLabel(montant) {
                                         {{ statutLabel(paiement.statut) }}
                                     </KcBadge>
                                 </td>
-                                <td class="px-4 py-4 text-sm font-black text-stone-900">
+                                <td class="px-4 py-4 text-sm font-black text-kc-text">
                                     {{ montantLabel(paiement.montant) }}
                                 </td>
-                                <td class="px-4 py-4 text-sm text-stone-600">
+                                <td class="px-4 py-4 text-sm text-kc-text-muted">
                                     {{ montantLabel(paiement.commission) }}
                                 </td>
                             </tr>
@@ -184,35 +184,35 @@ function montantLabel(montant) {
                         <article
                             v-for="paiement in paiements"
                             :key="paiement.id"
-                            class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                            class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                         >
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h2 class="text-base font-black text-stone-900">{{ paiement.prestataire }}</h2>
+                                <h2 class="text-base font-black text-kc-text">{{ paiement.prestataire }}</h2>
                                 <KcBadge :variant="statutVariant(paiement.statut)" dot>
                                     {{ statutLabel(paiement.statut) }}
                                 </KcBadge>
                             </div>
 
-                            <p class="mt-2 inline-flex items-center gap-1.5 text-sm text-stone-500">
+                            <p class="mt-2 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                 <CalendarClock class="h-4 w-4" aria-hidden="true" />
                                 {{ paiement.service }} • {{ paiement.date }}
                             </p>
 
-                            <p class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                            <p class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                 <Banknote class="h-4 w-4" aria-hidden="true" />
                                 {{ paiement.moyen }}
                             </p>
 
-                            <p class="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+                            <p class="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                                 Canal : {{ paiement.canal }}
                             </p>
 
-                            <p class="mt-3 inline-flex items-center gap-2 text-lg font-black text-stone-900">
-                                <ReceiptText class="h-4 w-4 text-stone-500" aria-hidden="true" />
+                            <p class="mt-3 inline-flex items-center gap-2 text-lg font-black text-kc-text">
+                                <ReceiptText class="h-4 w-4 text-kc-text-subtle" aria-hidden="true" />
                                 {{ montantLabel(paiement.montant) }}
                             </p>
 
-                            <p class="mt-1 text-xs uppercase tracking-[0.12em] text-stone-500">
+                            <p class="mt-1 text-xs uppercase tracking-[0.12em] text-kc-text-subtle">
                                 Commission plateforme : {{ montantLabel(paiement.commission) }}
                             </p>
                         </article>

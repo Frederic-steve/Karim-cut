@@ -2,6 +2,7 @@
 import KcButton from '@/Components/KcButton.vue';
 import KcLogo from '@/Components/KcLogo.vue';
 import KcNotificationBell from '@/Components/KcNotificationBell.vue';
+import KcThemeToggle from '@/Components/KcThemeToggle.vue';
 import KcToaster from '@/Components/KcToaster.vue';
 import KcUserMenu from '@/Components/KcUserMenu.vue';
 import KcValidationErrors from '@/Components/KcValidationErrors.vue';
@@ -18,8 +19,8 @@ const isAnnuairePage = computed(() => (page.url ?? '').startsWith('/professionne
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col bg-kc-cream text-stone-900">
-        <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur-sm">
+    <div class="flex min-h-screen flex-col bg-kc-cream text-kc-text">
+        <header class="sticky top-0 z-30 border-b border-kc-border bg-kc-surface/90 backdrop-blur-sm">
             <div class="mx-auto flex min-h-[72px] max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
                 <KcLogo :href="route('home')" subtitle="Coiffure · barbier · beauté" />
 
@@ -27,7 +28,7 @@ const isAnnuairePage = computed(() => (page.url ?? '').startsWith('/professionne
                     <Link
                         :href="route('client.recherche')"
                         :aria-current="isAnnuairePage ? 'page' : undefined"
-                        class="rounded-lg px-2 py-2 text-sm font-semibold text-stone-600 transition hover:bg-stone-100 hover:text-rose-700"
+                        class="rounded-lg px-2 py-2 text-sm font-semibold text-kc-text-muted transition hover:bg-kc-surface-3 hover:text-kc-accent"
                     >
                         Professionnels
                     </Link>
@@ -41,7 +42,7 @@ const isAnnuairePage = computed(() => (page.url ?? '').startsWith('/professionne
                     <template v-else>
                         <Link
                             :href="route('login')"
-                            class="rounded-lg px-2 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-100 hover:text-rose-700"
+                            class="rounded-lg px-2 py-2 text-sm font-semibold text-kc-text-body transition hover:bg-kc-surface-3 hover:text-kc-accent"
                         >
                             Connexion
                         </Link>
@@ -49,6 +50,8 @@ const isAnnuairePage = computed(() => (page.url ?? '').startsWith('/professionne
                             Créer un compte
                         </KcButton>
                     </template>
+
+                    <KcThemeToggle />
                 </nav>
             </div>
         </header>

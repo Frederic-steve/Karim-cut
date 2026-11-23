@@ -73,7 +73,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                         :href="route(backRoute)"
                         aria-label="Retour aux commandes"
                         title="Retour aux commandes"
-                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 shadow-sm transition hover:border-rose-300 hover:text-rose-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
                     >
                         <ArrowLeft class="h-4 w-4" aria-hidden="true" />
                     </Link>
@@ -86,7 +86,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
             <div class="mx-auto flex min-h-[calc(100vh-14rem)] max-w-7xl flex-col px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
                 <div class="mx-auto flex w-full max-w-4xl flex-1 flex-col">
                     <section
-                        class="flex-1 space-y-5 overflow-y-auto rounded-lg border border-stone-200 bg-white p-5 shadow-sm sm:p-6"
+                        class="flex-1 space-y-5 overflow-y-auto rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm sm:p-6"
                         aria-label="Messages de la conversation"
                         role="log"
                         aria-live="polite"
@@ -94,7 +94,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                     >
                         <p
                             v-if="!listeMessages.length"
-                            class="py-16 text-center text-sm leading-6 text-stone-500"
+                            class="py-16 text-center text-sm leading-6 text-kc-text-subtle"
                         >
                             Aucun message pour cette commande. Écrivez pour démarrer la conversation.
                         </p>
@@ -108,20 +108,20 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                                 class="max-w-[88%] sm:max-w-[75%]"
                                 :class="message.auteur_id === props.authUserId ? 'text-right' : 'text-left'"
                             >
-                                <p class="mb-1.5 text-xs text-stone-500">
+                                <p class="mb-1.5 text-xs text-kc-text-subtle">
                                     {{ message.auteur }} · {{ message.date }}
                                 </p>
                                 <div
                                     class="whitespace-pre-wrap break-words rounded-lg px-4 py-3 text-left text-sm leading-6"
                                     :class="message.auteur_id === props.authUserId
-                                        ? 'bg-stone-900 text-white shadow-sm'
-                                        : 'border border-stone-200 bg-stone-50 text-stone-800'"
+                                        ? 'bg-kc-inverse text-kc-inverse-text shadow-sm'
+                                        : 'border border-kc-border bg-kc-surface-2 text-kc-text-strong'"
                                 >
                                     {{ message.contenu }}
                                 </div>
                                 <p
                                     v-if="message.auteur_id === props.authUserId"
-                                    class="mt-1.5 text-[11px] text-stone-500"
+                                    class="mt-1.5 text-[11px] text-kc-text-subtle"
                                 >
                                     {{ message.lu ? 'Lu' : 'Envoyé' }}
                                 </p>
@@ -139,7 +139,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                     </KcAlert>
 
                     <form
-                        class="mt-4 rounded-lg border border-stone-200 bg-white p-4 shadow-sm sm:p-5"
+                        class="mt-4 rounded-lg border border-kc-border bg-kc-surface p-4 shadow-sm sm:p-5"
                         @submit.prevent="send"
                     >
                         <KcField
@@ -158,7 +158,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                                 placeholder="Écrire un message…"
                                 :aria-invalid="form.errors.contenu ? 'true' : 'false'"
                                 :aria-describedby="form.errors.contenu ? 'contenu-erreur' : undefined"
-                                class="block w-full resize-y rounded-lg border-stone-300 bg-white px-4 py-3 text-sm leading-6 text-stone-900 shadow-sm outline-none transition placeholder:text-stone-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
+                                class="block w-full resize-y rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm leading-6 text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
                                 @focus="isTyping = true"
                                 @blur="isTyping = false"
                             ></textarea>

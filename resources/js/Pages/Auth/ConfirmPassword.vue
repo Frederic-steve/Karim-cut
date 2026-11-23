@@ -27,9 +27,9 @@ onMounted(() => {
         <Head title="Confirmation du mot de passe" />
 
         <div class="auth-reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-rose-700">Zone sécurisée</p>
-            <h2 class="mt-3 text-3xl font-black leading-tight text-stone-900 sm:text-4xl">Confirmez votre mot de passe.</h2>
-            <p class="mt-3 text-sm leading-6 text-stone-600">Cette partie de l'application est protégée. Merci de confirmer votre mot de passe pour continuer.</p>
+            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">Zone sécurisée</p>
+            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">Confirmez votre mot de passe.</h2>
+            <p class="mt-3 text-sm leading-6 text-kc-text-muted">Cette partie de l'application est protégée. Merci de confirmer votre mot de passe pour continuer.</p>
         </div>
 
         <KcAlert
@@ -55,7 +55,7 @@ onMounted(() => {
                 :error="form.errors.password"
             >
                 <template #icon>
-                    <LockKeyhole class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+                    <LockKeyhole class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
                 </template>
             </KcInput>
 

@@ -11,6 +11,29 @@
         <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&family=fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
 
+        <!--
+            Theme clair / sombre : la classe `dark` est posee sur <html> avant le premier
+            rendu, ce qui evite tout clignotement blanc au chargement.
+            La meme valeur est reprise par resources/js/utils/theme.js.
+        -->
+        <script>
+            (function () {
+                try {
+                    var stored = window.localStorage.getItem('kc-theme');
+                    var theme = (stored === 'dark' || stored === 'light')
+                        ? stored
+                        : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+                    if (theme === 'dark') {
+                        document.documentElement.classList.add('dark');
+                        document.documentElement.style.colorScheme = 'dark';
+                    }
+                } catch (error) {
+                    // Stockage indisponible : on garde le theme clair par defaut.
+                }
+            })();
+        </script>
+
         <!-- Scripts -->
         @routes
         @vite(['resources/js/app.js'])

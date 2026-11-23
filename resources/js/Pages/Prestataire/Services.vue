@@ -33,7 +33,7 @@ const form = useForm({
     type_service: 'salon',
 });
 
-const fieldClass = 'w-full rounded-lg border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 shadow-sm outline-none transition placeholder:text-stone-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10';
+const fieldClass = 'w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10';
 
 const catalogue = computed(() => props.services ?? []);
 
@@ -196,17 +196,17 @@ function focusForm() {
                     <template #header>
                         <div class="flex w-full flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h2 class="text-lg font-black leading-tight text-stone-900">
+                                <h2 class="text-lg font-black leading-tight text-kc-text">
                                     {{ editingId ? 'Modifier la prestation' : 'Ajouter une prestation' }}
                                 </h2>
-                                <p class="mt-1 text-sm leading-6 text-stone-600">Définissez le prix en FCFA et le mode de réalisation.</p>
+                                <p class="mt-1 text-sm leading-6 text-kc-text-muted">Définissez le prix en FCFA et le mode de réalisation.</p>
                             </div>
                             <button
                                 v-if="editingId"
                                 type="button"
                                 title="Annuler la modification"
                                 aria-label="Annuler la modification"
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 shadow-sm transition hover:bg-stone-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-stone-500/20"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:bg-kc-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
                                 @click="resetForm"
                             >
                                 <X class="h-4 w-4" aria-hidden="true" />
@@ -306,10 +306,10 @@ function focusForm() {
 
                         <div class="md:col-span-2 xl:col-span-3">
                             <div class="grid gap-5 sm:grid-cols-[12rem_1fr] sm:items-center">
-                                <div class="aspect-[4/3] overflow-hidden rounded-lg bg-stone-100">
+                                <div class="aspect-[4/3] overflow-hidden rounded-lg bg-kc-surface-3">
                                     <img v-if="apercuImage" :src="apercuImage" alt="Aperçu de l'illustration" class="h-full w-full object-cover" />
                                     <img v-else-if="imageExistante && !form.supprimer_image" :src="imageExistante" alt="Illustration actuelle de la prestation" class="h-full w-full object-cover" />
-                                    <div v-else class="flex h-full items-center justify-center text-stone-400">
+                                    <div v-else class="flex h-full items-center justify-center text-kc-text-faint">
                                         <ImagePlus class="h-5 w-5" aria-hidden="true" />
                                     </div>
                                 </div>
@@ -319,19 +319,19 @@ function focusForm() {
                                             id="image"
                                             type="file"
                                             accept="image/jpeg,image/png,image/webp"
-                                            class="block w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-sm text-stone-600 shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:text-sm file:font-bold file:text-stone-700 hover:file:bg-stone-200"
+                                            class="block w-full rounded-lg border border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text-muted shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-kc-surface-3 file:px-3 file:py-2 file:text-sm file:font-bold file:text-kc-text-body hover:file:bg-kc-surface-4"
                                             @change="choisirImage"
                                         />
                                     </KcField>
 
-                                    <p class="mt-2 text-xs text-stone-500">
+                                    <p class="mt-2 text-xs text-kc-text-subtle">
                                         JPEG, PNG ou WebP, 5 Mo maximum. L'illustration est affichee sur votre fiche publique et sur la page d'accueil.
                                     </p>
 
                                     <button
                                         v-if="imageExistante && !form.supprimer_image"
                                         type="button"
-                                        class="mt-3 text-xs font-bold text-rose-700 underline underline-offset-4 transition hover:text-rose-800"
+                                        class="mt-3 text-xs font-bold text-kc-accent underline underline-offset-4 transition hover:text-kc-accent-strong"
                                         @click="retirerImage"
                                     >
                                         Retirer l'illustration
@@ -339,7 +339,7 @@ function focusForm() {
                                     <button
                                         v-else-if="form.supprimer_image"
                                         type="button"
-                                        class="mt-3 text-xs font-bold text-stone-600 underline underline-offset-4 transition hover:text-stone-900"
+                                        class="mt-3 text-xs font-bold text-kc-text-muted underline underline-offset-4 transition hover:text-kc-text"
                                         @click="annulerRetraitImage"
                                     >
                                         Annuler le retrait
@@ -356,14 +356,14 @@ function focusForm() {
                         </div>
                     </form>
 
-                    <p v-if="!props.accepteDomicile" class="mt-4 text-xs text-stone-500">
+                    <p v-if="!props.accepteDomicile" class="mt-4 text-xs text-kc-text-subtle">
                         Les prestations à domicile sont désactivées dans votre profil.
                     </p>
                 </KcCard>
 
                 <section>
                     <div class="flex flex-wrap items-end justify-between gap-3">
-                        <h2 class="text-lg font-black leading-tight text-stone-900">Mes prestations</h2>
+                        <h2 class="text-lg font-black leading-tight text-kc-text">Mes prestations</h2>
                         <KcBadge variant="neutral">{{ catalogue.length }}</KcBadge>
                     </div>
 
@@ -403,18 +403,18 @@ function focusForm() {
                             <KcTable caption="Liste de vos prestations">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestation</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Durée</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Lieu</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prix</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-stone-500">Actions</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Durée</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Lieu</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prix</th>
+                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Actions</th>
                                     </tr>
                                 </template>
 
                                 <tr v-for="service in catalogue" :key="service.id" class="align-top">
                                     <td class="px-4 py-4">
                                         <div class="flex items-start gap-3">
-                                            <div class="h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-stone-100">
+                                            <div class="h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-kc-surface-3">
                                                 <img
                                                     v-if="service.image"
                                                     :src="service.image"
@@ -422,32 +422,32 @@ function focusForm() {
                                                     class="h-full w-full object-cover"
                                                     loading="lazy"
                                                 />
-                                                <div v-else class="flex h-full items-center justify-center text-stone-300">
+                                                <div v-else class="flex h-full items-center justify-center text-kc-text-faint">
                                                     <ImagePlus class="h-4 w-4" aria-hidden="true" />
                                                 </div>
                                             </div>
                                             <div class="min-w-0">
-                                                <p class="text-sm font-black text-stone-900">{{ service.nom }}</p>
-                                                <p v-if="service.description" class="mt-1 max-w-sm text-sm leading-6 text-stone-600">
+                                                <p class="text-sm font-black text-kc-text">{{ service.nom }}</p>
+                                                <p v-if="service.description" class="mt-1 max-w-sm text-sm leading-6 text-kc-text-muted">
                                                     {{ service.description }}
                                                 </p>
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-stone-700">{{ service.duree }} min</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ service.duree }} min</td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="service.type === 'domicile' ? 'amber' : 'rose'">
                                             {{ typeLabel(service.type) }}
                                         </KcBadge>
                                     </td>
-                                    <td class="px-4 py-4 text-sm font-black text-stone-900">{{ service.prix_formate }}</td>
+                                    <td class="px-4 py-4 text-sm font-black text-kc-text">{{ service.prix_formate }}</td>
                                     <td class="px-4 py-4">
                                         <div class="flex items-center justify-end gap-2">
                                             <button
                                                 type="button"
                                                 :title="`Modifier ${service.nom}`"
                                                 :aria-label="`Modifier ${service.nom}`"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 shadow-sm transition hover:border-rose-300 hover:text-rose-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20"
                                                 @click="edit(service)"
                                             >
                                                 <Pencil class="h-4 w-4" aria-hidden="true" />
@@ -457,7 +457,7 @@ function focusForm() {
                                                 :title="`Supprimer ${service.nom}`"
                                                 :aria-label="`Supprimer ${service.nom}`"
                                                 :disabled="deletingId !== null"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 shadow-sm transition hover:border-rose-300 hover:text-rose-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20 disabled:opacity-60"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20 disabled:opacity-60"
                                                 @click="requestDeletion(service)"
                                             >
                                                 <Trash2 class="h-4 w-4" aria-hidden="true" />
@@ -473,9 +473,9 @@ function focusForm() {
                             <article
                                 v-for="service in catalogue"
                                 :key="service.id"
-                                class="overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm"
+                                class="overflow-hidden rounded-lg border border-kc-border bg-kc-surface shadow-sm"
                             >
-                                <div class="aspect-[16/10] w-full overflow-hidden bg-stone-100">
+                                <div class="aspect-[16/10] w-full overflow-hidden bg-kc-surface-3">
                                     <img
                                         v-if="service.image"
                                         :src="service.image"
@@ -483,23 +483,23 @@ function focusForm() {
                                         class="h-full w-full object-cover"
                                         loading="lazy"
                                     />
-                                    <div v-else class="flex h-full items-center justify-center text-stone-300">
+                                    <div v-else class="flex h-full items-center justify-center text-kc-text-faint">
                                         <ImagePlus class="h-6 w-6" aria-hidden="true" />
                                     </div>
                                 </div>
 
                                 <div class="p-5">
                                     <div class="flex flex-wrap items-start justify-between gap-3">
-                                        <h3 class="text-base font-black text-stone-900">{{ service.nom }}</h3>
-                                        <span class="text-sm font-black text-stone-900">{{ service.prix_formate }}</span>
+                                        <h3 class="text-base font-black text-kc-text">{{ service.nom }}</h3>
+                                        <span class="text-sm font-black text-kc-text">{{ service.prix_formate }}</span>
                                     </div>
 
-                                    <p v-if="service.description" class="mt-2 text-sm leading-6 text-stone-600">
+                                    <p v-if="service.description" class="mt-2 text-sm leading-6 text-kc-text-muted">
                                         {{ service.description }}
                                     </p>
 
                                     <div class="mt-3 flex flex-wrap items-center gap-3">
-                                        <span class="text-xs text-stone-500">{{ service.duree }} min</span>
+                                        <span class="text-xs text-kc-text-subtle">{{ service.duree }} min</span>
                                         <KcBadge :variant="service.type === 'domicile' ? 'amber' : 'rose'">
                                             {{ typeLabel(service.type) }}
                                         </KcBadge>

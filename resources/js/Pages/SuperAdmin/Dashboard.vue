@@ -152,8 +152,8 @@ function statIcon(index) {
                     <div class="min-w-0">
                         <div class="mb-4">
                             <p class="kc-eyebrow">Modération</p>
-                            <h2 class="mt-2 text-lg font-black leading-tight text-stone-900">Profils à vérifier</h2>
-                            <p class="mt-1 text-sm leading-6 text-stone-600">
+                            <h2 class="mt-2 text-lg font-black leading-tight text-kc-text">Profils à vérifier</h2>
+                            <p class="mt-1 text-sm leading-6 text-kc-text-muted">
                                 Consultez la fiche complète du professionnel avant de valider son profil.
                             </p>
                         </div>
@@ -163,15 +163,15 @@ function statIcon(index) {
                                 <article
                                     v-for="provider in props.pendingProviders"
                                     :key="provider.id"
-                                    class="rounded-lg border border-stone-200 bg-white p-4 shadow-sm transition hover:border-rose-200"
+                                    class="rounded-lg border border-kc-border bg-kc-surface p-4 shadow-sm transition hover:border-kc-accent-border"
                                 >
                                     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                         <div class="min-w-0">
-                                            <p class="truncate text-sm font-bold text-stone-900">{{ provider.nom }}</p>
-                                            <p class="mt-1 text-xs capitalize text-stone-500">
+                                            <p class="truncate text-sm font-bold text-kc-text">{{ provider.nom }}</p>
+                                            <p class="mt-1 text-xs capitalize text-kc-text-subtle">
                                                 {{ provider.metier }} · {{ provider.ville ?? 'Ville non renseignée' }}
                                             </p>
-                                            <p class="mt-1 break-all text-xs text-stone-500">{{ provider.email }}</p>
+                                            <p class="mt-1 break-all text-xs text-kc-text-subtle">{{ provider.email }}</p>
                                         </div>
 
                                         <KcButton
@@ -208,11 +208,11 @@ function statIcon(index) {
 
                     <div class="space-y-6">
                         <KcCard title="Commission plateforme" subtitle="Taux appliqué aux prochains paiements.">
-                            <p class="font-display text-4xl font-semibold leading-none tracking-tight text-rose-800">
+                            <p class="font-display text-4xl font-semibold leading-none tracking-tight text-kc-accent-strong">
                                 {{ props.commissionRate }}<span class="text-2xl"> %</span>
                             </p>
 
-                            <p class="mt-3 text-sm leading-6 text-stone-600">
+                            <p class="mt-3 text-sm leading-6 text-kc-text-muted">
                                 Le taux est modifiable dans les réglages de la plateforme.
                             </p>
 
@@ -226,13 +226,13 @@ function statIcon(index) {
                             <dl class="space-y-3 text-sm leading-6">
                                 <div class="flex items-start justify-between gap-3">
                                     <dt class="kc-label">Orange Money</dt>
-                                    <dd class="text-right font-bold text-stone-900">
+                                    <dd class="text-right font-bold text-kc-text">
                                         {{ props.reglages?.numero_orange_money ?? 'Non configuré' }}
                                     </dd>
                                 </div>
                                 <div class="flex items-start justify-between gap-3">
                                     <dt class="kc-label">MTN MoMo</dt>
-                                    <dd class="text-right font-bold text-stone-900">
+                                    <dd class="text-right font-bold text-kc-text">
                                         {{ props.reglages?.numero_mtn_momo ?? 'Non configuré' }}
                                     </dd>
                                 </div>
@@ -251,8 +251,8 @@ function statIcon(index) {
                     <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
                         <div>
                             <p class="kc-eyebrow">Transactions</p>
-                            <h2 class="mt-2 text-lg font-black leading-tight text-stone-900">Derniers paiements encaissés</h2>
-                            <p class="mt-1 text-sm leading-6 text-stone-600">Transactions réglées enregistrées sur la plateforme.</p>
+                            <h2 class="mt-2 text-lg font-black leading-tight text-kc-text">Derniers paiements encaissés</h2>
+                            <p class="mt-1 text-sm leading-6 text-kc-text-muted">Transactions réglées enregistrées sur la plateforme.</p>
                         </div>
 
                         <KcButton variant="ghost" size="sm" :href="route('super-admin.paiements')">
@@ -267,27 +267,27 @@ function statIcon(index) {
                             <KcTable caption="Derniers paiements encaissés">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Transaction</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestataire</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Montant</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Commission</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Date</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Transaction</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestataire</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Montant</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Commission</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Date</th>
                                     </tr>
                                 </template>
 
                                 <tr
                                     v-for="payment in props.recentPayments"
                                     :key="payment.id"
-                                    class="align-top transition hover:bg-stone-50"
+                                    class="align-top transition hover:bg-kc-surface-2"
                                 >
                                     <td class="px-4 py-4">
-                                        <p class="text-sm font-bold text-stone-900">{{ payment.reference }}</p>
-                                        <p class="mt-1 text-xs text-stone-500">{{ payment.client }} · {{ payment.moyen }}</p>
+                                        <p class="text-sm font-bold text-kc-text">{{ payment.reference }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ payment.client }} · {{ payment.moyen }}</p>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-stone-700">{{ payment.prestataire }}</td>
-                                    <td class="px-4 py-4 text-sm font-bold text-stone-900">{{ montantLabel(payment.montant) }}</td>
-                                    <td class="px-4 py-4 text-sm font-bold text-emerald-700">{{ montantLabel(payment.commission) }}</td>
-                                    <td class="px-4 py-4 text-sm text-stone-500">{{ payment.date }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ payment.prestataire }}</td>
+                                    <td class="px-4 py-4 text-sm font-bold text-kc-text">{{ montantLabel(payment.montant) }}</td>
+                                    <td class="px-4 py-4 text-sm font-bold text-kc-success">{{ montantLabel(payment.commission) }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-subtle">{{ payment.date }}</td>
                                 </tr>
                             </KcTable>
                         </div>
@@ -297,27 +297,27 @@ function statIcon(index) {
                             <article
                                 v-for="payment in props.recentPayments"
                                 :key="payment.id"
-                                class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                             >
-                                <p class="text-base font-black text-stone-900">{{ payment.reference }}</p>
-                                <p class="mt-1 text-xs text-stone-500">{{ payment.client }} · {{ payment.moyen }}</p>
+                                <p class="text-base font-black text-kc-text">{{ payment.reference }}</p>
+                                <p class="mt-1 text-xs text-kc-text-subtle">{{ payment.client }} · {{ payment.moyen }}</p>
 
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Prestataire</dt>
-                                        <dd class="text-right text-stone-700">{{ payment.prestataire }}</dd>
+                                        <dd class="text-right text-kc-text-body">{{ payment.prestataire }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Montant</dt>
-                                        <dd class="text-right font-black text-stone-900">{{ montantLabel(payment.montant) }}</dd>
+                                        <dd class="text-right font-black text-kc-text">{{ montantLabel(payment.montant) }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Commission</dt>
-                                        <dd class="text-right font-bold text-emerald-700">{{ montantLabel(payment.commission) }}</dd>
+                                        <dd class="text-right font-bold text-kc-success">{{ montantLabel(payment.commission) }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Date</dt>
-                                        <dd class="text-right text-stone-500">{{ payment.date }}</dd>
+                                        <dd class="text-right text-kc-text-subtle">{{ payment.date }}</dd>
                                     </div>
                                 </dl>
                             </article>
@@ -339,8 +339,8 @@ function statIcon(index) {
                 <section>
                     <div class="mb-4">
                         <p class="kc-eyebrow">Activité</p>
-                        <h2 class="mt-2 text-lg font-black leading-tight text-stone-900">Réservations de la plateforme</h2>
-                        <p class="mt-1 text-sm leading-6 text-stone-600">Dernières demandes clients, lieux de rendez-vous et statuts.</p>
+                        <h2 class="mt-2 text-lg font-black leading-tight text-kc-text">Réservations de la plateforme</h2>
+                        <p class="mt-1 text-sm leading-6 text-kc-text-muted">Dernières demandes clients, lieux de rendez-vous et statuts.</p>
                     </div>
 
                     <template v-if="props.recentBookings && props.recentBookings.length">
@@ -349,29 +349,29 @@ function statIcon(index) {
                             <KcTable caption="Réservations de la plateforme">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Client / prestataire</th>
-                                        <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Prestation</th>
-                                        <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Lieu / date</th>
-                                        <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Montant</th>
-                                        <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-stone-500">Statut</th>
+                                        <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Client / prestataire</th>
+                                        <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
+                                        <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Lieu / date</th>
+                                        <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Montant</th>
+                                        <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
                                     </tr>
                                 </template>
 
                                 <tr
                                     v-for="booking in props.recentBookings"
                                     :key="booking.id"
-                                    class="align-top transition hover:bg-stone-50"
+                                    class="align-top transition hover:bg-kc-surface-2"
                                 >
                                     <td class="px-3 py-4">
-                                        <p class="text-sm font-bold text-stone-900">{{ booking.client }}</p>
-                                        <p class="mt-1 text-xs text-stone-500">{{ booking.prestataire }}</p>
+                                        <p class="text-sm font-bold text-kc-text">{{ booking.client }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ booking.prestataire }}</p>
                                     </td>
-                                    <td class="px-3 py-4 text-sm text-stone-700">{{ booking.service }}</td>
+                                    <td class="px-3 py-4 text-sm text-kc-text-body">{{ booking.service }}</td>
                                     <td class="px-3 py-4">
-                                        <p class="text-sm capitalize text-stone-700">{{ lieuLabel(booking.lieu) }}</p>
-                                        <p class="mt-1 text-xs text-stone-500">{{ booking.date }}</p>
+                                        <p class="text-sm capitalize text-kc-text-body">{{ lieuLabel(booking.lieu) }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ booking.date }}</p>
                                     </td>
-                                    <td class="px-3 py-4 text-sm font-bold text-stone-900">{{ montantLabel(booking.montant) }}</td>
+                                    <td class="px-3 py-4 text-sm font-bold text-kc-text">{{ montantLabel(booking.montant) }}</td>
                                     <td class="px-3 py-4">
                                         <KcBadge :variant="statutVariant(booking.statut)" dot>
                                             {{ booking.statut_libelle ?? statutLabel(booking.statut) }}
@@ -386,12 +386,12 @@ function statIcon(index) {
                             <article
                                 v-for="booking in props.recentBookings"
                                 :key="booking.id"
-                                class="rounded-lg border border-stone-200 bg-white p-5 shadow-sm"
+                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-base font-black text-stone-900">{{ booking.client }}</p>
-                                        <p class="mt-1 text-xs text-stone-500">{{ booking.prestataire }}</p>
+                                        <p class="text-base font-black text-kc-text">{{ booking.client }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ booking.prestataire }}</p>
                                     </div>
 
                                     <KcBadge :variant="statutVariant(booking.statut)" dot>
@@ -402,19 +402,19 @@ function statIcon(index) {
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Prestation</dt>
-                                        <dd class="text-right text-stone-700">{{ booking.service }}</dd>
+                                        <dd class="text-right text-kc-text-body">{{ booking.service }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Lieu</dt>
-                                        <dd class="text-right text-stone-700">{{ lieuLabel(booking.lieu) }}</dd>
+                                        <dd class="text-right text-kc-text-body">{{ lieuLabel(booking.lieu) }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Date</dt>
-                                        <dd class="text-right text-stone-500">{{ booking.date }}</dd>
+                                        <dd class="text-right text-kc-text-subtle">{{ booking.date }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">Montant</dt>
-                                        <dd class="text-right font-black text-stone-900">{{ montantLabel(booking.montant) }}</dd>
+                                        <dd class="text-right font-black text-kc-text">{{ montantLabel(booking.montant) }}</dd>
                                     </div>
                                 </dl>
                             </article>

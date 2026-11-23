@@ -47,7 +47,7 @@ function state(index) {
                 :class="{
                     'border-rose-600 bg-rose-600 text-white': state(index) === 'current',
                     'border-emerald-500 bg-emerald-500 text-white': state(index) === 'done',
-                    'border-stone-300 bg-white text-stone-400': state(index) === 'todo',
+                    'border-kc-border-strong bg-kc-surface text-kc-text-faint': state(index) === 'todo',
                 }"
             >
                 <Check v-if="state(index) === 'done'" class="h-4 w-4" aria-hidden="true" />
@@ -56,14 +56,14 @@ function state(index) {
 
             <span
                 class="hidden min-w-0 truncate text-xs font-bold sm:block"
-                :class="state(index) === 'todo' ? 'text-stone-400' : 'text-stone-900'"
+                :class="state(index) === 'todo' ? 'text-kc-text-faint' : 'text-kc-text'"
             >
                 {{ step.label }}
             </span>
 
             <span
                 v-if="index < total - 1"
-                class="hidden h-px flex-1 bg-stone-200 sm:block"
+                class="hidden h-px flex-1 bg-kc-surface-4 sm:block"
                 aria-hidden="true"
             />
         </li>

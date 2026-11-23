@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
         <button
             ref="trigger"
             type="button"
-            class="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-600 transition hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+            class="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-kc-border bg-kc-surface text-kc-text-muted transition hover:border-kc-border-strong hover:bg-kc-surface-2 hover:text-kc-text focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
             :aria-expanded="open"
             aria-haspopup="true"
             :aria-label="label"
@@ -125,14 +125,14 @@ onBeforeUnmount(() => {
         >
             <div
                 v-if="open"
-                class="absolute right-0 z-dropdown mt-2 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-stone-200 bg-white shadow-floating"
+                class="absolute right-0 z-dropdown mt-2 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-kc-border bg-kc-surface shadow-floating"
             >
-                <div class="flex items-center justify-between gap-3 border-b border-stone-200 px-4 py-3">
-                    <p class="text-sm font-black text-stone-900">Notifications</p>
+                <div class="flex items-center justify-between gap-3 border-b border-kc-border px-4 py-3">
+                    <p class="text-sm font-black text-kc-text">Notifications</p>
 
                     <Link
                         :href="path('notifications.index')"
-                        class="text-xs font-bold text-rose-700 transition hover:text-rose-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                        class="text-xs font-bold text-kc-accent transition hover:text-kc-accent-strong focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
                         @click="close"
                     >
                         Tout voir
@@ -143,13 +143,13 @@ onBeforeUnmount(() => {
                     <article
                         v-for="notification in recent"
                         :key="notification.id"
-                        class="border-b border-stone-100 px-4 py-3 last:border-b-0"
-                        :class="notification.read ? 'bg-white' : 'bg-rose-50/60'"
+                        class="border-b border-kc-border-soft px-4 py-3 last:border-b-0"
+                        :class="notification.read ? 'bg-kc-surface' : 'bg-kc-accent-soft/60'"
                     >
                         <div class="flex items-start gap-3">
                             <span
                                 class="mt-1.5 h-2 w-2 shrink-0 rounded-full"
-                                :class="notification.read ? 'bg-stone-300' : 'bg-rose-600'"
+                                :class="notification.read ? 'bg-kc-border-strong' : 'bg-rose-600'"
                                 aria-hidden="true"
                             ></span>
 
@@ -157,20 +157,20 @@ onBeforeUnmount(() => {
                                 <Link
                                     v-if="notification.url"
                                     :href="notification.url"
-                                    class="block text-sm font-bold text-stone-900 transition hover:text-rose-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
+                                    class="block text-sm font-bold text-kc-text transition hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
                                     @click="close"
                                 >
                                     {{ notification.title }}
                                 </Link>
-                                <p v-else class="text-sm font-bold text-stone-900">{{ notification.title }}</p>
-                                <p class="mt-0.5 text-xs leading-5 text-stone-600">{{ notification.message }}</p>
-                                <p class="mt-1 text-[11px] text-stone-400">{{ notification.created_at }}</p>
+                                <p v-else class="text-sm font-bold text-kc-text">{{ notification.title }}</p>
+                                <p class="mt-0.5 text-xs leading-5 text-kc-text-muted">{{ notification.message }}</p>
+                                <p class="mt-1 text-[11px] text-kc-text-faint">{{ notification.created_at }}</p>
                             </div>
 
                             <button
                                 v-if="!notification.read"
                                 type="button"
-                                class="shrink-0 rounded-lg p-1.5 text-stone-400 transition hover:bg-white hover:text-rose-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30 disabled:opacity-60"
+                                class="shrink-0 rounded-lg p-1.5 text-kc-text-faint transition hover:bg-kc-surface hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30 disabled:opacity-60"
                                 :disabled="marking === notification.id"
                                 :aria-label="`Marquer « ${notification.title} » comme lue`"
                                 @click="markAsRead(notification)"
@@ -182,9 +182,9 @@ onBeforeUnmount(() => {
                 </div>
 
                 <div v-else class="flex flex-col items-center gap-2 px-6 py-10 text-center">
-                    <BellOff class="h-6 w-6 text-stone-400" aria-hidden="true" />
-                    <p class="text-sm font-bold text-stone-700">Aucune notification</p>
-                    <p class="text-xs text-stone-500">Vous serez prévenu ici dès qu'il y aura du nouveau.</p>
+                    <BellOff class="h-6 w-6 text-kc-text-faint" aria-hidden="true" />
+                    <p class="text-sm font-bold text-kc-text-body">Aucune notification</p>
+                    <p class="text-xs text-kc-text-subtle">Vous serez prévenu ici dès qu'il y aura du nouveau.</p>
                 </div>
             </div>
         </Transition>
