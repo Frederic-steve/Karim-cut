@@ -31,20 +31,6 @@ const STATUT_OPTIONS = computed(() => [
     { value: 'refuse', label: t('pages.superadmin.professionnels.filter_refused') },
 ]);
 
-/**
- * Libelles produits par le serveur (metier du professionnel).
- *
- * Les controleurs historiques renvoient un libelle en francais : il est
- * traduit via le dictionnaire, la cle restant le libelle d'origine.
- */
-function libelle(valeur) {
-    const cle = `pages.superadmin.libelles.${valeur}`;
-
-    const traduit = t(cle);
-
-    return traduit === cle ? valeur : traduit;
-}
-
 const paginationParams = computed(() => ({
     q: form.q ?? '',
     statut: form.statut ?? '',
@@ -164,7 +150,7 @@ function search() {
                                         <p class="text-sm font-bold text-kc-text">{{ provider.nom }}</p>
                                         <p class="mt-1 text-xs text-kc-text-subtle">{{ provider.email }}</p>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ libelle(provider.metier) }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ provider.metier }}</td>
                                     <td class="px-4 py-4 text-sm text-kc-text-muted">{{ provider.ville ?? '—' }}</td>
                                     <td class="px-4 py-4 text-sm text-kc-text-muted">{{ provider.services }}</td>
                                     <td class="px-4 py-4 text-sm text-kc-text-muted">{{ provider.inscrit }}</td>
@@ -203,13 +189,13 @@ function search() {
 
                                     <KcBadge :variant="statutVariant(provider.statut, 'validation')" dot>
                                         {{ statutLabel(provider.statut, 'validation') }}
-                                    </KBadge>
+                                    </KcBadge>
                                 </div>
 
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">{{ t('pages.superadmin.professionnels.col_job') }}</dt>
-                                        <dd class="text-right text-kc-text-body">{{ libelle(provider.metier) }}</dd>
+                                        <dd class="text-right text-kc-text-body">{{ provider.metier }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">{{ t('pages.superadmin.professionnels.col_city') }}</dt>

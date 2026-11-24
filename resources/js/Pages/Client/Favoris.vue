@@ -10,6 +10,7 @@ import KcPagination from '@/Components/KcPagination.vue';
 import KcRating from '@/Components/KcRating.vue';
 import { Heart, MapPin, Scissors, Trash2 } from 'lucide-vue-next';
 import { noteNumerique } from '@/utils/note';
+import { t } from '@/utils/i18n';
 
 const props = defineProps({
     favoris: Object,
@@ -48,18 +49,18 @@ function noteFavori(favori) {
 </script>
 
 <template>
-    <Head title="Mes favoris" />
+    <Head :title="t('pages.client.favoris.title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace client"
-                title="Mes favoris"
-                subtitle="Vos professionnels préférés, regroupés au même endroit pour les retrouver en un clic."
+                :eyebrow="t('pages.client.favoris.eyebrow')"
+                :title="t('pages.client.favoris.title')"
+                :subtitle="t('pages.client.favoris.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('client.recherche')" variant="outline">
-                        Trouver un professionnel
+                        {{ t('pages.client.favoris.actions.find_provider') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -73,7 +74,7 @@ function noteFavori(favori) {
                             <img
                                 v-if="favori.prestataire.photo"
                                 :src="favori.prestataire.photo"
-                                :alt="`Salon ${favori.prestataire.nom}`"
+                                :alt="t('pages.client.favoris.salon_alt', { name: favori.prestataire.nom })"
                                 class="h-20 w-20 shrink-0 rounded-lg border border-kc-border object-cover"
                             />
                             <div
@@ -85,7 +86,7 @@ function noteFavori(favori) {
                             </div>
 
                             <div class="min-w-0 flex-1">
-                                <p class="kc-eyebrow">{{ favori.prestataire.type_professionnel || 'Coiffure & beauté' }}</p>
+                                <p class="kc-eyebrow">{{ favori.prestataire.type_professionnel || t('pages.client.favoris.type_fallback') }}</p>
                                 <h2 class="mt-1 font-display text-lg font-black leading-tight text-kc-text">
                                     <KcButton
                                         variant="link"
@@ -109,7 +110,7 @@ function noteFavori(favori) {
                                         :count="favori.prestataire.nombre_avis ?? null"
                                         size="sm"
                                     />
-                                    <span v-else class="text-xs text-kc-text-subtle">Aucun avis</span>
+                                    <span v-else class="text-xs text-kc-text-subtle">{{ t('pages.client.favoris.no_review') }}</span>
                                 </div>
                             </div>
                         </div>
@@ -117,18 +118,18 @@ function noteFavori(favori) {
                         <div class="flex items-center justify-between gap-3 border-t border-kc-border px-5 py-4">
                             <p class="inline-flex items-center gap-1.5 text-xs text-kc-text-subtle">
                                 <Heart class="h-3.5 w-3.5 fill-kc-danger text-kc-danger" aria-hidden="true" />
-                                Ajouté le {{ favori.ajoute_le }}
+                                {{ t('pages.client.favoris.added_on', { date: favori.ajoute_le }) }}
                             </p>
                             <KcButton
                                 variant="ghost"
                                 size="sm"
                                 type="button"
                                 :disabled="retraitEnCours === favori.id"
-                                aria-label="Retirer des favoris"
+                                :aria-label="t('pages.client.favoris.actions.remove_label')"
                                 @click="retirer(favori.prestataire.id)"
                             >
                                 <Trash2 class="h-4 w-4" aria-hidden="true" />
-                                Retirer
+                                {{ t('pages.client.favoris.actions.remove') }}
                             </KcButton>
                         </div>
                     </KcCard>
@@ -136,15 +137,15 @@ function noteFavori(favori) {
 
                 <KcEmptyState
                     v-else
-                    title="Aucun favori pour l'instant"
-                    description="Parcourez les professionnels, ouvrez une fiche et ajoutez-la à vos favoris pour la retrouver ici."
+                    :title="t('pages.client.favoris.empty.title')"
+                    :description="t('pages.client.favoris.empty.description')"
                 >
                     <template #icon>
                         <Heart class="h-4 w-4" aria-hidden="true" />
                     </template>
                     <template #action>
                         <KcButton :href="route('client.recherche')" variant="primary" size="lg">
-                            Parcourir les professionnels
+                            {{ t('pages.client.favoris.empty.browse') }}
                         </KcButton>
                     </template>
                 </KcEmptyState>

@@ -7,6 +7,7 @@ import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcPagination from '@/Components/KcPagination.vue';
 import KcStat from '@/Components/KcStat.vue';
 import KcTable from '@/Components/KcTable.vue';
 import { t } from '@/utils/i18n';
@@ -14,7 +15,8 @@ import { statutLabel, statutVariant } from '@/utils/statut';
 
 const props = defineProps({
     summary: Array,
-    commandes: Array,
+    /** Paginateur serialise par Inertia : elements dans `data`, liens dans `links`. */
+    commandes: Object,
 });
 
 /**
@@ -85,7 +87,7 @@ function montantLabel(montant) {
                 </section>
 
                 <section class="mt-10" :aria-label="t('pages.admin.commandes.aria_list')">
-                    <template v-if="props.commandes && props.commandes.length">
+                    <template v-if="props.commandes?.data?.length">
                         <!-- Version tableau : à partir de md -->
                         <div class="hidden md:block">
                             <KcTable :caption="t('pages.admin.commandes.caption')">
@@ -102,7 +104,7 @@ function montantLabel(montant) {
                                 </template>
 
                                 <tr
-                                    v-for="commande in props.commandes"
+                                    v-for="commande in props.commandes.data"
                                     :key="commande.id"
                                     class="align-top transition hover:bg-kc-surface-2"
                                 >
@@ -128,7 +130,7 @@ function montantLabel(montant) {
                         <!-- Version carte : mobile -->
                         <div class="space-y-4 md:hidden">
                             <article
-                                v-for="commande in props.commandes"
+                                v-for="commande in props.commandes.data"
                                 :key="commande.id"
                                 class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                             >
@@ -182,6 +184,12 @@ function montantLabel(montant) {
                             </KcButton>
                         </template>
                     </KcEmptyState>
+
+                    <KcPagination
+                        v-if="props.commandes?.data?.length"
+                        class="mt-8"
+                        :paginator="props.commandes"
+                    />
                 </section>
             </div>
         </div>

@@ -8,6 +8,7 @@ import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import { t } from '@/utils/i18n';
 
 const props = defineProps({
     conversations: Array,
@@ -20,18 +21,18 @@ const listeConversations = computed(() => props.conversations || []);
 </script>
 
 <template>
-    <Head title="Messagerie" />
+    <Head :title="t('pages.messagerie.index.title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Échanges privés"
-                title="Messagerie"
-                subtitle="Échanges privés liés à vos réservations avec votre interlocuteur."
+                :eyebrow="t('pages.messagerie.index.eyebrow')"
+                :title="t('pages.messagerie.index.title')"
+                :subtitle="t('pages.messagerie.index.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route(backRoute)" variant="outline">
-                        Retour au tableau de bord
+                        {{ t('pages.messagerie.index.back') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -40,7 +41,7 @@ const listeConversations = computed(() => props.conversations || []);
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
                 <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">
-                    Vos conversations
+                    {{ t('pages.messagerie.index.conversations') }}
                 </p>
 
                 <div
@@ -66,11 +67,11 @@ const listeConversations = computed(() => props.conversations || []);
                                         variant="rose"
                                         dot
                                     >
-                                        {{ conversation.non_lus }} non lus
+                                        {{ t('pages.messagerie.index.unread', { count: conversation.non_lus }) }}
                                     </KcBadge>
                                 </div>
                                 <p class="mt-2 text-xs text-kc-text-subtle">
-                                    Commande #{{ conversation.commande_id }} · {{ conversation.service }}<span v-if="conversation.date"> · {{ conversation.date }}</span>
+                                    {{ t('pages.messagerie.commande_ref', { id: conversation.commande_id }) }} · {{ conversation.service }}<span v-if="conversation.date"> · {{ conversation.date }}</span>
                                 </p>
                                 <p class="mt-3 truncate text-sm leading-6 text-kc-text-muted">
                                     {{ conversation.dernier_message }}
@@ -83,15 +84,15 @@ const listeConversations = computed(() => props.conversations || []);
 
                 <KcEmptyState
                     v-else
-                    title="Aucune conversation pour le moment"
-                    description="La messagerie est disponible à partir d'une réservation."
+                    :title="t('pages.messagerie.index.empty_title')"
+                    :description="t('pages.messagerie.index.empty_description')"
                 >
                     <template #icon>
                         <MessageCircle class="h-4 w-4" aria-hidden="true" />
                     </template>
                     <template #action>
                         <KcButton :href="route(commandesRoute)" variant="primary" size="lg">
-                            Voir mes réservations
+                            {{ t('pages.messagerie.index.see_bookings') }}
                         </KcButton>
                     </template>
                 </KcEmptyState>

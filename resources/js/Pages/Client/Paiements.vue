@@ -11,6 +11,7 @@ import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcPagination from '@/Components/KcPagination.vue';
 import KcTable from '@/Components/KcTable.vue';
+import { t } from '@/utils/i18n';
 
 const props = defineProps({
     paiements: Object,
@@ -18,21 +19,25 @@ const props = defineProps({
 
 const paiements = computed(() => props.paiements?.data ?? []);
 
-const STATUT_LABELS = {
-    paye: 'Payé',
-    payee: 'Payée',
-    'payé': 'Payé',
-    'payée': 'Payée',
-    en_attente: 'En attente',
-    en_cours: 'En cours',
-    termine: 'Terminé',
-    terminee: 'Terminée',
-    echec: 'Échec',
-    failed: 'Échec',
-    rembourse: 'Remboursé',
-    remboursee: 'Remboursée',
-    annule: 'Annulé',
-    annulee: 'Annulée',
+/**
+ * Correspondance entre le statut brut renvoye par le serveur et la cle de
+ * traduction : la base contient des variantes anciennes (« payé », « paye »).
+ */
+const STATUT_KEYS = {
+    paye: 'paye',
+    payee: 'payee',
+    'payé': 'paye',
+    'payée': 'payee',
+    en_attente: 'en_attente',
+    en_cours: 'en_cours',
+    termine: 'termine',
+    terminee: 'terminee',
+    echec: 'echec',
+    failed: 'failed',
+    rembourse: 'rembourse',
+    remboursee: 'remboursee',
+    annule: 'annule',
+    annulee: 'annulee',
 };
 
 const STATUT_VARIANTS = {
@@ -53,7 +58,9 @@ const STATUT_VARIANTS = {
 };
 
 function statutLabel(statut) {
-    return STATUT_LABELS[statut] ?? statut;
+    const cle = STATUT_KEYS[statut];
+
+    return cle ? t(`pages.client.paiements.status.${cle}`) : statut;
 }
 
 function statutVariant(statut) {
@@ -86,26 +93,26 @@ function montantLabel(montant) {
 </script>
 
 <template>
-    <Head title="Mes paiements" />
+    <Head :title="t('pages.client.paiements.title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace client"
-                title="Mes paiements"
-                subtitle="Le détail de chaque règlement : montant, commission plateforme et moyen de paiement."
+                :eyebrow="t('pages.client.paiements.eyebrow')"
+                :title="t('pages.client.paiements.title')"
+                :subtitle="t('pages.client.paiements.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('client.dashboard')" variant="outline">
-                        Retour
+                        {{ t('pages.client.paiements.actions.back') }}
                     </KcButton>
                 </template>
 
                 <KcBreadcrumb
                     class="mt-4"
                     :items="[
-                        { label: 'Mon espace', href: route('client.dashboard') },
-                        { label: 'Mes paiements' },
+                        { label: t('pages.client.paiements.breadcrumb.space'), href: route('client.dashboard') },
+                        { label: t('pages.client.paiements.breadcrumb.payments') },
                     ]"
                 />
             </KcPageHeader>
@@ -116,32 +123,32 @@ function montantLabel(montant) {
                 <div v-if="paiements.length">
                     <!-- Version tableau : à partir de md -->
                     <div class="hidden md:block">
-                        <KcTable caption="Liste de vos paiements">
+                        <KcTable :caption="t('pages.client.paiements.table_caption')">
                             <template #head>
                                 <tr>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                        Professionnel
+                                        {{ t('pages.client.paiements.columns.provider') }}
                                     </th>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                        Prestation
+                                        {{ t('pages.client.paiements.columns.service') }}
                                     </th>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                        Date
+                                        {{ t('pages.client.paiements.columns.date') }}
                                     </th>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                        Moyen
+                                        {{ t('pages.client.paiements.columns.method') }}
                                     </th>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                        Canal
+                                        {{ t('pages.client.paiements.columns.channel') }}
                                     </th>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                        Statut
+                                        {{ t('pages.client.paiements.columns.status') }}
                                     </th>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                        Montant
+                                        {{ t('pages.client.paiements.columns.amount') }}
                                     </th>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                        Commission
+                                        {{ t('pages.client.paiements.columns.commission') }}
                                     </th>
                                 </tr>
                             </template>
@@ -204,7 +211,7 @@ function montantLabel(montant) {
                             </p>
 
                             <p class="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                Canal : {{ paiement.canal }}
+                                {{ t('pages.client.paiements.channel_label', { channel: paiement.canal }) }}
                             </p>
 
                             <p class="mt-3 inline-flex items-center gap-2 text-lg font-black text-kc-text">
@@ -213,7 +220,7 @@ function montantLabel(montant) {
                             </p>
 
                             <p class="mt-1 text-xs uppercase tracking-[0.12em] text-kc-text-subtle">
-                                Commission plateforme : {{ montantLabel(paiement.commission) }}
+                                {{ t('pages.client.paiements.commission_label', { amount: montantLabel(paiement.commission) }) }}
                             </p>
                         </article>
                     </div>
@@ -226,8 +233,8 @@ function montantLabel(montant) {
 
                 <KcEmptyState
                     v-else
-                    title="Aucun paiement"
-                    description="Aucun paiement n'est enregistré pour le moment. Vos règlements apparaîtront ici après chaque prestation."
+                    :title="t('pages.client.paiements.empty.title')"
+                    :description="t('pages.client.paiements.empty.description')"
                 >
                     <template #icon>
                         <Banknote class="h-4 w-4" aria-hidden="true" />
@@ -235,7 +242,7 @@ function montantLabel(montant) {
                     <template #action>
                         <KcButton :href="route('client.commandes')" variant="primary" size="lg">
                             <ReceiptText class="h-4 w-4" aria-hidden="true" />
-                            Voir mes commandes
+                            {{ t('pages.client.paiements.actions.view_orders') }}
                         </KcButton>
                     </template>
                 </KcEmptyState>

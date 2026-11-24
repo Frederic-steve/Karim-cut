@@ -232,6 +232,29 @@ class Libelle
     }
 
     /**
+     * Message de confirmation ou d'erreur, traduit.
+     *
+     * Les messages renvoyes a l'utilisateur (flash `success` / `error`) sont
+     * lus dans `lang/{fr,en}/ui.php` : ils sont donc dans la langue active.
+     * Le repli francais garantit un message lisible meme si la cle n'a pas
+     * encore ete traduite.
+     *
+     * @param  array<string, string>  $params
+     */
+    public static function message(string $cle, array $params = [], string $repli = ''): string
+    {
+        $key = 'ui.messages.'.$cle;
+        $valeur = trans($key, $params);
+
+        // Une cle absente du dictionnaire renvoie la cle elle-meme.
+        if (! is_string($valeur) || $valeur === '' || $valeur === $key) {
+            return $repli;
+        }
+
+        return $valeur;
+    }
+
+    /**
      * Date lisible (aucun mois abrege en anglais).
      */
     public static function date(?CarbonInterface $date, string $format = 'd M Y'): string

@@ -7,6 +7,98 @@
 
 ## Dernière intervention
 
+**Date : 24/11/2026**
+**Type :** **Refonte professionnelle — internationalisation FR / EN** (dernière phase du chantier
+« refonte professionnelle » : audit → design system → interface → vérification → documentation).
+**Portée :** 2 dictionnaires partagés (`lang/{fr,en}/ui.php`), **9 dictionnaires de pages**
+(`lang/{fr,en}/pages/*.php`), 1 utilitaire front créé (`resources/js/utils/i18n.js`), 1 utilitaire
+front créé (`resources/js/utils/statut.js`), 2 classes de support créées
+(`App\Support\Translations`, `App\Support\NotificationFeed`), 11 classes de notification modifiées,
+**1 contrôleur admin modifié** (pagination), **≈ 45 fichiers Vue modifiés**, 1 document de
+référence créé (`KARIM_CUT_UI_UX_DOCUMENTATION.md`), 4 documents mis à jour.
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée. Aucune migration.
+Aucune modification de la base de données.**
+
+### Tâches terminées
+
+- [x] **Dictionnaires structurés FR / EN** — `lang/{fr,en}/ui.php` (libellés partagés : navigation,
+      actions, statuts, pagination, thème, langue, notifications) et `lang/{fr,en}/pages/<domaine>.php`
+      (libellés par domaine : `admin`, `auth`, `client`, `employe`, `home`, `messagerie`,
+      `notifications`, `prestataire`, `superadmin`).
+- [x] **Un seul jeu de fichiers pour le serveur et le front** — `App\Support\Translations` fusionne
+      `ui.php` et `pages/*.php` sous `pages.<domaine>` ; `HandleInertiaRequests` partage les props
+      `locale`, `locales` et `translations`. Le serveur lit `trans('ui.…')`, le front lit
+      `t('pages.…')` : **une divergence est impossible par construction**.
+- [x] **Choix de langue mémorisé** — cookie **chiffré** `kc-locale`
+      (`App\Http\Middleware\SetLocale`, `App\Http\Controllers\LocaleController`), liste des langues
+      centralisée dans `config('app.locales')`. Le sélecteur est présent dans la barre supérieure
+      et dans le menu profil.
+- [x] **Libellés métier traduits côté serveur** — `App\Support\Libelle` produit statuts, métiers,
+      moyens de paiement, statistiques, jours et lieux **dans la langue active** ; les contrôleurs
+      renvoient le libellé déjà traduit et le front l'affiche tel quel.
+- [x] **Statuts centralisés côté front** — `resources/js/utils/statut.js` (`statutLabel()`,
+      `statutVariant()`), familles `commande`, `paiement`, `abonnement`, `validation`, `virement`.
+- [x] **Notifications retraduites à la lecture** — chaque notification est enregistrée en français
+      **avec** `title_key`, `message_key` et `params` ; `App\Support\NotificationFeed` la retraduit
+      dans la langue du lecteur via `Libelle::notif()`. **Aucune ligne de base n'est réécrite**,
+      aucune migration n'est nécessaire.
+- [x] **Aucune chaîne en dur dans les pages Vue** — les espaces client, professionnel, employé,
+      messagerie, notifications, administration et super administration passent tous par `t()`.
+- [x] **Devise conservée** — le franc CFA reste la devise dans les deux langues ; seuls le
+      séparateur de milliers et le format des dates suivent la locale (`fr-CM` / `en-GB`).
+- [x] **Données utilisateur jamais traduites** — nom de salon, avis et message restent dans la
+      langue de leur auteur.
+- [x] **Pagination côté serveur (espace administration)** — l'annuaire des professionnels et la
+      liste des réservations passent par le paginateur Laravel (`KcPagination` côté front).
+- [x] **Clé manquante corrigée** — `guest.slogan` (bandeau de la page d'accueil) n'existait dans
+      aucune des deux langues : la clé a été ajoutée dans `lang/fr/ui.php` et `lang/en/ui.php`
+      (« Votre beauté, près de chez vous » / « Your beauty, close to home »), texte français
+      d'origine.
+- [x] **Bugs de balisage corrigés** — `</KBadge>` → `</KcBadge>` (`SuperAdmin/Professionnels.vue`),
+      `</KButton>` → `</KcButton>` (`Prestataire/Paiements.vue`) : le build Vite échouait.
+- [x] **Composants partagés traduits** — `KcCartePrestation.vue` (lieu « À domicile » / « Au salon »
+      et texte alternatif de l'illustration), `KcRating.vue` (libellé accessible « :note sur 5 »),
+      `Prestataire/Abonnements.vue` (`aria-label` de la section des formules) ne portent plus
+      aucune chaîne française en dur. Deux clés partagées ont été ajoutées à cet effet :
+      `prestations.illustration_alt` et `rating.out_of_five`.
+- [x] **Documentation de la refonte** — `KARIM_CUT_UI_UX_DOCUMENTATION.md` (racine du dépôt) :
+      identité visuelle, thème, système de composants, gabarits, internationalisation, tableaux de
+      bord, responsive et accessibilité, micro-animations, règles d'usage, vérification, limites.
+
+### Vérifications
+
+- `C:/xampp/php/php.exe artisan test` ✅ — **186 tests / 1146 assertions** (2 min 17 s, code de
+  sortie 0). L'échec transitoire observé pendant la conversion (dictionnaire
+  `lang/en/pages/superadmin.php` encore en cours d'écriture) **ne se reproduit plus**.
+- `vendor/bin/pint` ✅ — 2 fichiers reformatés (`ReviewController.php`,
+  `SuperAdminUserController.php`), puis `vendor/bin/pint --test` **propre**.
+- `npx vite build` ✅ — build vert après la passe finale (1 min 9 s).
+- **Parité des clés FR / EN** : contrôle automatisé → **FR = 1541 clés, EN = 1541 clés, 0 clé
+  présente dans une seule langue**.
+- **Toutes les clés utilisées dans les pages Vue existent** : script `check_keys.php` (racine du
+  dépôt) → « FR : toutes les clés existent (1541 clés) / EN : toutes les clés existent (1541 clés) ».
+- **Recherche de chaînes françaises résiduelles dans le front** : contrôle par motif sur
+  `resources/js` (texte des gabarits, attributs `aria-label` / `placeholder` / `title` / `alt`,
+  littéraux JavaScript) → **plus aucune chaîne française destinée à l'utilisateur** ; les seules
+  occurrences restantes sont des commentaires, des noms propres (`KARIM CUT`, `Orange Money`,
+  `MTN MoMo`) et des clés techniques (`payé`, `payee` dans les tables de correspondance de statut).
+
+### Limites assumées
+
+- Les **notifications créées avant** l'introduction des clés de traduction restent affichées dans
+  leur langue d'origine (français) : seule la lecture est traduite, aucune donnée n'est réécrite.
+- L'**anglais** est une traduction fonctionnelle : la terminologie métier reste celle du cahier
+  des charges.
+- La préférence de langue vit dans un **cookie du navigateur**, pas dans le compte utilisateur :
+  elle n'est pas synchronisée entre appareils.
+- L'**e-mail réel** reste non configuré (transport `log` par défaut) ; les API marchandes MTN MoMo
+  et Orange Money ne sont pas connectées — le collecteur de la plateforme et les reversements sont
+  préparés et tracés, mais exécutés manuellement.
+
+---
+
+## Intervention précédente — Mode sombre / clair dans tout le système (23/11/2026)
+
 **Date : 23/11/2026**
 **Type :** **Mode sombre / clair dans tout le système** (vague B — point 4 de la demande en six points
 du responsable : « Ajouter le mode sombre/clair dans tout le système »).

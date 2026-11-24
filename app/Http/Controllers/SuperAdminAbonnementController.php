@@ -88,8 +88,8 @@ class SuperAdminAbonnementController extends Controller
         return back()->with(
             'success',
             $validated['statut'] === 'actif'
-                ? 'L’abonnement est activé pour un mois.'
-                : 'La demande d’abonnement a été refusée.'
+                ? Libelle::message('abonnement_active', [], 'L’abonnement est activé pour un mois.')
+                : Libelle::message('abonnement_refuse', [], 'La demande d’abonnement a été refusée.')
         );
     }
 }

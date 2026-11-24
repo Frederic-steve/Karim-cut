@@ -117,8 +117,8 @@ class SuperAdminDashboardController extends Controller
         );
 
         return back()->with('success', $validated['statut_validation'] === 'valide'
-            ? 'Le profil professionnel a été validé.'
-            : 'Le profil professionnel a été refusé.');
+            ? Libelle::message('profil_valide', [], 'Le profil professionnel a été validé.')
+            : Libelle::message('profil_refuse', [], 'Le profil professionnel a été refusé.'));
     }
 
     public function updateCommission(Request $request): RedirectResponse
@@ -138,6 +138,9 @@ class SuperAdminDashboardController extends Controller
             ['value' => $valeur],
         );
 
-        return redirect()->back()->with('success', 'La commission globale a été mise à jour.');
+        return redirect()->back()->with(
+            'success',
+            Libelle::message('commission_mise_a_jour', [], 'La commission globale a été mise à jour.')
+        );
     }
 }

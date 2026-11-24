@@ -12,6 +12,8 @@ import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcRating from '@/Components/KcRating.vue';
 import KcStat from '@/Components/KcStat.vue';
 import { noteNumerique } from '@/utils/note';
+import { t } from '@/utils/i18n';
+import { statutLabel, statutVariant } from '@/utils/statut';
 
 const props = defineProps({
     stats: Array,
@@ -20,38 +22,22 @@ const props = defineProps({
     notifications: Array,
 });
 
-const STATUT_LABELS = {
-    en_attente: 'En attente',
-    confirmee: 'Confirmée',
-    confirme: 'Confirmé',
-    en_cours: 'En cours',
-    terminee: 'Terminée',
-    completed: 'Terminée',
-    annulee: 'Annulée',
-    cancelled: 'Annulée',
-    paye: 'Payé',
-    payee: 'Payée',
-};
-
-const STATUT_VARIANTS = {
-    en_attente: 'amber',
-    confirmee: 'rose',
-    confirme: 'rose',
-    en_cours: 'rose',
-    terminee: 'emerald',
-    completed: 'emerald',
-    annulee: 'stone',
-    cancelled: 'stone',
-    paye: 'emerald',
-    payee: 'emerald',
-};
-
-function statutLabel(statut) {
-    return STATUT_LABELS[statut] ?? statut;
+/**
+ * Famille de statut d'une commande.
+ *
+ * Les statuts de reglement ("paye", "payee") appartiennent a la famille
+ * "paiement", les autres a la famille "commande".
+ */
+function familleStatut(statut) {
+    return ['paye', 'payee'].includes(statut) ? 'paiement' : 'commande';
 }
 
-function statutVariant(statut) {
-    return STATUT_VARIANTS[statut] ?? 'neutral';
+function commandeStatutLabel(statut) {
+    return statutLabel(statut, familleStatut(statut));
+}
+
+function commandeStatutVariant(statut) {
+    return statutVariant(statut, familleStatut(statut));
 }
 
 /**
@@ -106,39 +92,39 @@ function montantLabel(montant) {
 </script>
 
 <template>
-    <Head title="Mon espace client" />
+    <Head :title="t('pages.client.dashboard.title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace client"
-                title="Bienvenue dans votre espace client"
-                subtitle="Retrouvez vos réservations, vos paiements et les professionnels KARIM CUT près de chez vous."
+                :eyebrow="t('pages.client.dashboard.eyebrow')"
+                :title="t('pages.client.dashboard.headline')"
+                :subtitle="t('pages.client.dashboard.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('client.recherche')" variant="primary">
                         <Search class="h-4 w-4" aria-hidden="true" />
-                        Rechercher
+                        {{ t('pages.client.dashboard.actions.search') }}
                     </KcButton>
                     <KcButton :href="route('client.commandes')" variant="outline">
                         <CalendarClock class="h-4 w-4" aria-hidden="true" />
-                        Mes commandes
+                        {{ t('pages.client.dashboard.actions.orders') }}
                     </KcButton>
                     <KcButton :href="route('client.messagerie')" variant="outline">
                         <MessageCircle class="h-4 w-4" aria-hidden="true" />
-                        Messagerie
+                        {{ t('pages.client.dashboard.actions.messaging') }}
                     </KcButton>
                     <KcButton :href="route('client.avis')" variant="outline">
                         <Star class="h-4 w-4" aria-hidden="true" />
-                        Mes avis
+                        {{ t('pages.client.dashboard.actions.reviews') }}
                     </KcButton>
                     <KcButton :href="route('client.paiements')" variant="outline">
                         <ReceiptText class="h-4 w-4" aria-hidden="true" />
-                        Paiements
+                        {{ t('pages.client.dashboard.actions.payments') }}
                     </KcButton>
                     <KcButton :href="route('notifications.index')" variant="outline">
                         <Bell class="h-4 w-4" aria-hidden="true" />
-                        Notifications
+                        {{ t('pages.client.dashboard.actions.notifications') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -165,11 +151,11 @@ function montantLabel(montant) {
                         <template #header>
                             <div class="flex w-full flex-wrap items-center justify-between gap-3">
                                 <div>
-                                    <h2 class="text-lg font-black leading-tight text-kc-text">Notifications récentes</h2>
-                                    <p class="mt-1 text-sm leading-6 text-kc-text-muted">Les dernières infos de vos prestataires</p>
+                                    <h2 class="text-lg font-black leading-tight text-kc-text">{{ t('pages.client.dashboard.notifications.title') }}</h2>
+                                    <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ t('pages.client.dashboard.notifications.subtitle') }}</p>
                                 </div>
                                 <KcButton :href="route('notifications.index')" variant="ghost" size="sm">
-                                    Voir tout
+                                    {{ t('pages.client.dashboard.notifications.see_all') }}
                                 </KcButton>
                             </div>
                         </template>
@@ -188,8 +174,8 @@ function montantLabel(montant) {
 
                         <KcEmptyState
                             v-else
-                            title="Aucune notification"
-                            description="Vous serez alerté dès qu'un prestataire répond à une de vos demandes."
+                            :title="t('pages.client.dashboard.notifications.empty_title')"
+                            :description="t('pages.client.dashboard.notifications.empty_description')"
                         >
                             <template #icon>
                                 <Bell class="h-4 w-4" aria-hidden="true" />
@@ -201,11 +187,11 @@ function montantLabel(montant) {
                         <template #header>
                             <div class="flex w-full flex-wrap items-center justify-between gap-3">
                                 <div>
-                                    <h2 class="text-lg font-black leading-tight text-kc-text">Mes prochaines réservations</h2>
-                                    <p class="mt-1 text-sm leading-6 text-kc-text-muted">Vos rendez-vous à venir</p>
+                                    <h2 class="text-lg font-black leading-tight text-kc-text">{{ t('pages.client.dashboard.bookings.title') }}</h2>
+                                    <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ t('pages.client.dashboard.bookings.subtitle') }}</p>
                                 </div>
                                 <KcButton :href="route('client.commandes')" variant="ghost" size="sm">
-                                    Voir tout
+                                    {{ t('pages.client.dashboard.bookings.see_all') }}
                                 </KcButton>
                             </div>
                         </template>
@@ -229,8 +215,8 @@ function montantLabel(montant) {
 
                         <KcEmptyState
                             v-else
-                            title="Aucune réservation"
-                            description="Parcourez le réseau KARIM CUT et demandez votre premier rendez-vous."
+                            :title="t('pages.client.dashboard.bookings.empty_title')"
+                            :description="t('pages.client.dashboard.bookings.empty_description')"
                         >
                             <template #icon>
                                 <CalendarClock class="h-4 w-4" aria-hidden="true" />
@@ -238,15 +224,15 @@ function montantLabel(montant) {
                             <template #action>
                                 <KcButton :href="route('client.recherche')" variant="primary">
                                     <Search class="h-4 w-4" aria-hidden="true" />
-                                    Trouver un professionnel
+                                    {{ t('pages.client.dashboard.bookings.find_provider') }}
                                 </KcButton>
                             </template>
                         </KcEmptyState>
                     </KcCard>
 
                     <KcCard
-                        title="Prestataires recommandés"
-                        subtitle="Des professionnels validés par KARIM CUT"
+                        :title="t('pages.client.dashboard.providers.title')"
+                        :subtitle="t('pages.client.dashboard.providers.subtitle')"
                         class="lg:col-span-2"
                     >
                         <div v-if="props.prestataires && props.prestataires.length" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -273,10 +259,10 @@ function montantLabel(montant) {
                                         :note="noteNumerique(prestataire.note)"
                                         :count="prestataire.nombre_avis"
                                         size="sm"
-                                        label="Note"
+                                        :label="t('pages.client.dashboard.providers.rating_label')"
                                     />
                                     <p v-else class="text-sm text-kc-text-subtle">
-                                        Aucun avis pour le moment
+                                        {{ t('pages.client.dashboard.providers.no_review') }}
                                     </p>
                                 </div>
 
@@ -296,7 +282,7 @@ function montantLabel(montant) {
                                         variant="ghost"
                                         size="sm"
                                     >
-                                        Voir le profil
+                                        {{ t('pages.client.dashboard.providers.view_profile') }}
                                     </KcButton>
                                 </div>
                             </article>
@@ -304,8 +290,8 @@ function montantLabel(montant) {
 
                         <KcEmptyState
                             v-else
-                            title="Aucun professionnel"
-                            description="Les profils validés apparaîtront ici avec leurs prestations et leurs tarifs."
+                            :title="t('pages.client.dashboard.providers.empty_title')"
+                            :description="t('pages.client.dashboard.providers.empty_description')"
                         >
                             <template #icon>
                                 <Store class="h-4 w-4" aria-hidden="true" />

@@ -112,13 +112,23 @@ class PaiementController extends Controller
             $commande = Commande::whereKey($commande->getKey())->lockForUpdate()->firstOrFail();
 
             if (! $commande->peutEtrePayee()) {
-                return back()->with('error', 'Cette commande est annulée : aucun paiement ne peut être enregistré.');
+                return back()->with(
+                    'error',
+                    Libelle::message(
+                        'commande_annulee_paiement',
+                        [],
+                        'Cette commande est annulée : aucun paiement ne peut être enregistré.'
+                    )
+                );
             }
 
             // Un paiement existant n'est jamais reecrit (ni son montant, ni
             // son statut, ni sa reference).
             if ($commande->paiement()->exists()) {
-                return back()->with('error', 'Un paiement est déjà enregistré pour cette commande.');
+                return back()->with(
+                    'error',
+                    Libelle::message('paiement_deja_enregistre', [], 'Un paiement est déjà enregistré pour cette commande.')
+                );
             }
 
             // Le taux de commission est fige sur la commande au moment de la
@@ -159,7 +169,14 @@ class PaiementController extends Controller
                 url: route('prestataire.paiements'),
             ));
 
-            return back()->with('success', 'Le paiement a bien été enregistré pour la commande #'.$commande->id.'.');
+            return back()->with(
+                'success',
+                Libelle::message(
+                    'paiement_enregistre',
+                    ['id' => $commande->id],
+                    'Le paiement a bien été enregistré pour la commande #'.$commande->id.'.'
+                )
+            );
         });
     }
 

@@ -8,13 +8,15 @@ import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcPagination from '@/Components/KcPagination.vue';
 import KcRating from '@/Components/KcRating.vue';
 import { noteNumerique } from '@/utils/note';
 import { t } from '@/utils/i18n';
 import { statutLabel, statutVariant } from '@/utils/statut';
 
 const props = defineProps({
-    prestataires: Array,
+    /** Paginateur serialise par Inertia : elements dans `data`, liens dans `links`. */
+    prestataires: Object,
 });
 
 /**
@@ -48,11 +50,11 @@ const props = defineProps({
             <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
                 <section :aria-label="t('pages.admin.prestataires.aria_directory')">
                     <div
-                        v-if="props.prestataires && props.prestataires.length"
+                        v-if="props.prestataires?.data?.length"
                         class="grid gap-5 md:grid-cols-2 xl:grid-cols-3"
                     >
                         <KcCard
-                            v-for="prestataire in props.prestataires"
+                            v-for="prestataire in props.prestataires.data"
                             :key="prestataire.id ?? prestataire.nom"
                             class="flex flex-col"
                         >
@@ -119,6 +121,12 @@ const props = defineProps({
                             </KcButton>
                         </template>
                     </KcEmptyState>
+
+                    <KcPagination
+                        v-if="props.prestataires?.data?.length"
+                        class="mt-8"
+                        :paginator="props.prestataires"
+                    />
                 </section>
             </div>
         </div>

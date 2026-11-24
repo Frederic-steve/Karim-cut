@@ -12,6 +12,7 @@ import KcCheckbox from '@/Components/KcCheckbox.vue';
 import KcInput from '@/Components/KcInput.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcSelect from '@/Components/KcSelect.vue';
+import { t } from '@/utils/i18n';
 
 const props = defineProps({
     commande: Object,
@@ -75,35 +76,35 @@ function payer() {
     form.post(route('client.commandes.paiement.collecteur.store', props.commande.id), {
         preserveScroll: true,
         onError: () => {
-            pushToast('error', 'La déclaration du paiement a échoué. Vérifiez les informations saisies.');
+            pushToast('error', t('pages.client.paiement.errors.submit'));
         },
     });
 }
 </script>
 
 <template>
-    <Head title="Régler ma commande" />
+    <Head :title="t('pages.client.paiement.title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace client"
-                title="Régler ma commande"
-                subtitle="Payez sur le numéro Mobile Money de la plateforme : la commission est prélevée et le solde est reversé au professionnel."
+                :eyebrow="t('pages.client.paiement.eyebrow')"
+                :title="t('pages.client.paiement.title')"
+                :subtitle="t('pages.client.paiement.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('client.commandes')" variant="outline">
                         <ArrowLeft class="h-4 w-4" aria-hidden="true" />
-                        Retour
+                        {{ t('pages.client.paiement.actions.back') }}
                     </KcButton>
                 </template>
 
                 <KcBreadcrumb
                     class="mt-4"
                     :items="[
-                        { label: 'Mon espace', href: route('client.dashboard') },
-                        { label: 'Mes commandes', href: route('client.commandes') },
-                        { label: 'Paiement' },
+                        { label: t('pages.client.paiement.breadcrumb.space'), href: route('client.dashboard') },
+                        { label: t('pages.client.paiement.breadcrumb.orders'), href: route('client.commandes') },
+                        { label: t('pages.client.paiement.breadcrumb.payment') },
                     ]"
                 />
             </KcPageHeader>
@@ -111,22 +112,19 @@ function payer() {
 
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-5xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <KcAlert variant="info" title="Comment fonctionne ce paiement ?">
+                <KcAlert variant="info" :title="t('pages.client.paiement.info.title')">
                     <p>
-                        Effectuez le transfert sur le numéro de la plateforme ci-dessous, puis déclarez votre
-                        règlement en indiquant la référence reçue par SMS. KARIM CUT prélève automatiquement
-                        sa commission et reverse le solde au professionnel.
+                        {{ t('pages.client.paiement.info.description') }}
                     </p>
                 </KcAlert>
 
                 <KcAlert
                     v-if="canaux.length === 0"
                     variant="warning"
-                    title="Paiement par le numéro de la plateforme indisponible"
+                    :title="t('pages.client.paiement.unavailable.title')"
                 >
                     <p>
-                        Aucun numéro de collecte n'est configuré pour le moment. Contactez l'administration
-                        de KARIM CUT pour régler votre commande.
+                        {{ t('pages.client.paiement.unavailable.description') }}
                     </p>
                 </KcAlert>
 
@@ -139,19 +137,19 @@ function payer() {
 
                         <dl class="mt-6 space-y-3 border-t border-kc-border pt-6 text-sm">
                             <div class="flex items-start justify-between gap-4">
-                                <dt class="text-kc-text-muted">Montant de la prestation</dt>
+                                <dt class="text-kc-text-muted">{{ t('pages.client.paiement.summary.amount') }}</dt>
                                 <dd class="text-right font-black text-kc-text">{{ montantLabel(props.montant) }}</dd>
                             </div>
                             <div class="flex items-start justify-between gap-4">
                                 <dt class="text-kc-text-muted">
-                                    Commission plateforme ({{ props.taux_commission }} %)
+                                    {{ t('pages.client.paiement.summary.commission', { rate: props.taux_commission }) }}
                                 </dt>
                                 <dd class="text-right font-bold text-kc-warning">
                                     − {{ montantLabel(props.commission) }}
                                 </dd>
                             </div>
                             <div class="flex items-start justify-between gap-4 border-t border-kc-border pt-3">
-                                <dt class="font-bold text-kc-text">Reversé au professionnel</dt>
+                                <dt class="font-bold text-kc-text">{{ t('pages.client.paiement.summary.net') }}</dt>
                                 <dd class="text-right font-black text-kc-success">
                                     {{ montantLabel(props.montant_net) }}
                                 </dd>
@@ -162,14 +160,14 @@ function payer() {
                     <form class="space-y-6" @submit.prevent="payer">
                         <!-- Choix du canal -->
                         <section class="rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm">
-                            <h2 class="text-base font-black text-kc-text">1. Choisissez votre moyen de paiement</h2>
+                            <h2 class="text-base font-black text-kc-text">{{ t('pages.client.paiement.steps.payment_method') }}</h2>
 
                             <KcSelect
                                 v-model="form.canal"
                                 id="paiement-canal"
                                 name="canal"
                                 class="mt-4"
-                                label="Numéro de la plateforme"
+                                :label="t('pages.client.paiement.fields.platform_number')"
                                 :options="options"
                                 :error="fieldError('canal')"
                                 required
@@ -184,7 +182,7 @@ function payer() {
                                 </span>
                                 <div class="min-w-0">
                                     <p class="text-xs font-bold uppercase tracking-[0.12em] text-kc-accent">
-                                        Transférez {{ montantLabel(props.montant) }} au
+                                        {{ t('pages.client.paiement.fields.transfer_amount', { amount: montantLabel(props.montant) }) }}
                                     </p>
                                     <p class="mt-1 text-xl font-black tracking-tight text-kc-accent-strong">
                                         {{ canalChoisi.numero }}
@@ -195,16 +193,16 @@ function payer() {
 
                         <!-- Déclaration du règlement -->
                         <section class="rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm">
-                            <h2 class="text-base font-black text-kc-text">2. Déclarez votre transfert</h2>
+                            <h2 class="text-base font-black text-kc-text">{{ t('pages.client.paiement.steps.declare') }}</h2>
 
                             <KcInput
                                 v-model="form.reference_transaction"
                                 id="paiement-reference"
                                 name="reference_transaction"
                                 class="mt-4"
-                                label="Référence de la transaction"
-                                placeholder="Ex. MP260723.1234.A12345"
-                                hint="Reprise de la référence reçue par SMS après votre transfert."
+                                :label="t('pages.client.paiement.fields.reference_label')"
+                                :placeholder="t('pages.client.paiement.fields.reference_placeholder')"
+                                :hint="t('pages.client.paiement.fields.reference_hint')"
                                 :error="fieldError('reference_transaction')"
                                 required
                             />
@@ -215,8 +213,7 @@ function payer() {
                                     id="paiement-confirmation"
                                     name="confirmation"
                                 >
-                                    J'ai effectué le transfert de {{ montantLabel(props.montant) }} sur le numéro
-                                    de la plateforme et je confirme cette déclaration.
+                                    {{ t('pages.client.paiement.fields.confirmation', { amount: montantLabel(props.montant) }) }}
                                 </KcCheckbox>
                                 <p v-if="fieldError('confirmation')" class="mt-1 text-sm text-kc-danger">
                                     {{ fieldError('confirmation') }}
@@ -226,11 +223,11 @@ function payer() {
 
                         <div class="flex flex-wrap items-center justify-end gap-3">
                             <KcButton :href="route('client.commandes')" variant="outline" size="lg">
-                                Annuler
+                                {{ t('pages.client.paiement.actions.cancel') }}
                             </KcButton>
                             <KcButton type="submit" variant="primary" size="lg" :loading="form.processing">
                                 <ReceiptText class="h-4 w-4" aria-hidden="true" />
-                                Confirmer mon paiement
+                                {{ t('pages.client.paiement.actions.confirm_payment') }}
                             </KcButton>
                         </div>
                     </form>

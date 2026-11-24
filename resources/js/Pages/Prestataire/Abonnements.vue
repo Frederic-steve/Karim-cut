@@ -3,6 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { BadgeCheck, Check, Clock3, CreditCard, History, ShieldCheck } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { t } from '@/utils/i18n';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
@@ -82,18 +83,18 @@ function subscribe() {
 </script>
 
 <template>
-    <Head title="Abonnements professionnels" />
+    <Head :title="t('pages.prestataire.abonnements.head_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Karim Cut Pro"
-                title="Choisissez votre formule"
-                subtitle="Des outils adaptés à la croissance de votre activité. Les formules payantes sont activées après vérification de la transaction."
+                :eyebrow="t('pages.prestataire.abonnements.eyebrow')"
+                :title="t('pages.prestataire.abonnements.title')"
+                :subtitle="t('pages.prestataire.abonnements.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('prestataire.dashboard')" variant="outline" size="lg">
-                        Retour au tableau de bord
+                        {{ t('pages.prestataire.common.back_dashboard') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -103,8 +104,8 @@ function subscribe() {
             <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
                 <KcCard
                     v-if="props.current"
-                    title="Votre formule en cours"
-                    subtitle="Les demandes en attente sont vérifiées par l’équipe KARIM CUT."
+                    :title="t('pages.prestataire.abonnements.current.title')"
+                    :subtitle="t('pages.prestataire.abonnements.current.subtitle')"
                 >
                     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex items-start gap-3">
@@ -113,7 +114,7 @@ function subscribe() {
                             <div>
                                 <p class="text-sm font-black text-kc-text">{{ props.current.nom }} · {{ props.current.statut_label }}</p>
                                 <p class="mt-1 text-sm leading-6 text-kc-text-muted">
-                                    {{ props.current.montant }}<span v-if="props.current.reference"> · Réf. {{ props.current.reference }}</span>
+                                    {{ props.current.montant }}<span v-if="props.current.reference"> · {{ t('pages.prestataire.abonnements.current.reference', { reference: props.current.reference }) }}</span>
                                 </p>
                             </div>
                         </div>
@@ -123,36 +124,36 @@ function subscribe() {
                     </div>
                 </KcCard>
 
-                <section aria-label="Formules disponibles">
+                <section :aria-label="t('pages.prestataire.abonnements.plans.eyebrow')">
                     <div class="flex flex-wrap items-end justify-between gap-3">
                         <div>
-                            <p class="kc-eyebrow">Formules disponibles</p>
+                            <p class="kc-eyebrow">{{ t('pages.prestataire.abonnements.plans.eyebrow') }}</p>
                             <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">
-                                Choisissez la formule qui vous convient
+                                {{ t('pages.prestataire.abonnements.plans.title') }}
                             </h2>
                         </div>
-                        <p class="kc-label">Une seule formule peut être active à la fois</p>
+                        <p class="kc-label">{{ t('pages.prestataire.abonnements.plans.only_one') }}</p>
                     </div>
 
                     <KcAlert
                         v-if="hasPending || hasPaidActive"
                         variant="info"
-                        title="Une formule est déjà en cours"
+                        :title="t('pages.prestataire.abonnements.plans.pending_title')"
                         class="mt-4"
                     >
                         {{ hasPending
-                            ? 'Votre demande précédente est encore en attente de vérification. Elle doit être traitée avant de pouvoir en soumettre une nouvelle.'
-                            : 'Votre formule payante est active : une nouvelle demande sera prise en compte à la fin de votre formule en cours.' }}
+                            ? t('pages.prestataire.abonnements.plans.pending_message')
+                            : t('pages.prestataire.abonnements.plans.active_message') }}
                     </KcAlert>
 
                     <KcAlert
                         v-if="pendingPlan"
                         variant="error"
-                        title="Confirmer le changement de formule ?"
+                        :title="t('pages.prestataire.abonnements.plans.change.title')"
                         class="mt-4"
                     >
                         <p>
-                            Vous êtes sur le point de passer à la formule « {{ pendingPlan.nom }} » ({{ pendingPlan.prix_formate }} {{ pendingPlan.periode }}). Votre formule actuelle sera remplacée une fois la demande validée.
+                            {{ t('pages.prestataire.abonnements.plans.change.message', { nom: pendingPlan.nom, prix: pendingPlan.prix_formate, periode: pendingPlan.periode }) }}
                         </p>
                         <div class="mt-3 flex flex-wrap items-center gap-3">
                             <KcButton
@@ -160,14 +161,14 @@ function subscribe() {
                                 size="sm"
                                 @click="confirmPlanChange"
                             >
-                                Confirmer le changement ?
+                                {{ t('pages.prestataire.abonnements.plans.change.confirm') }}
                             </KcButton>
                             <KcButton
                                 variant="outline"
                                 size="sm"
                                 @click="cancelPlanChange"
                             >
-                                Annuler
+                                {{ t('pages.prestataire.common.cancel') }}
                             </KcButton>
                         </div>
                     </KcAlert>
@@ -189,7 +190,7 @@ function subscribe() {
                                         <p class="mt-1 text-xs text-kc-text-subtle">{{ plan.periode }}</p>
                                     </div>
                                     <KcBadge v-if="isCurrentPlan(plan.code)" variant="dark" dot>
-                                        Formule actuelle
+                                        {{ t('pages.prestataire.abonnements.plans.current_badge') }}
                                     </KcBadge>
                                 </div>
                             </template>
@@ -205,7 +206,7 @@ function subscribe() {
                                 <KcSwitch
                                     :model-value="form.offre === plan.code"
                                     :id="`formule-${plan.code}`"
-                                    :label="`Choisir la formule ${plan.nom}`"
+                                    :label="t('pages.prestataire.abonnements.plans.choose_label', { nom: plan.nom })"
                                     @update:model-value="(value) => selectPlan(plan, value)"
                                 />
                             </template>
@@ -215,25 +216,25 @@ function subscribe() {
 
                 <section class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
                     <KcCard
-                        :title="selectedPlan?.prix ? 'Informations de paiement' : 'Activer l’offre gratuite'"
-                        :subtitle="selectedPlan?.prix ? 'Effectuez votre paiement via votre opérateur, puis indiquez la référence de transaction.' : 'L’offre gratuite est activée immédiatement.'"
+                        :title="selectedPlan?.prix ? t('pages.prestataire.abonnements.payment.title') : t('pages.prestataire.abonnements.payment.free_title')"
+                        :subtitle="selectedPlan?.prix ? t('pages.prestataire.abonnements.payment.subtitle') : t('pages.prestataire.abonnements.payment.free_subtitle')"
                     >
                         <form class="space-y-5" @submit.prevent="subscribe">
                             <template v-if="selectedPlan?.prix">
                                 <KcSelect
                                     v-model="form.moyen_paiement"
                                     name="moyen_paiement"
-                                    label="Moyen de paiement"
+                                    :label="t('pages.prestataire.abonnements.payment.label_moyen')"
                                     :error="form.errors.moyen_paiement"
                                     required
                                 >
-                                    <option value="orange_money">Orange Money</option>
-                                    <option value="mtn_momo">MTN MoMo</option>
-                                    <option value="virement">Virement bancaire</option>
+                                    <option value="orange_money">{{ t('moyen_paiement.orange_money') }}</option>
+                                    <option value="mtn_momo">{{ t('moyen_paiement.mtn_momo') }}</option>
+                                    <option value="virement">{{ t('moyen_paiement.virement') }}</option>
                                 </KcSelect>
 
                                 <KcField
-                                    label="Référence de transaction"
+                                    :label="t('pages.prestataire.abonnements.payment.label_reference')"
                                     for="reference_paiement"
                                     :error="form.errors.reference_paiement"
                                     required
@@ -246,7 +247,7 @@ function subscribe() {
                                         maxlength="120"
                                         autocomplete="off"
                                         required
-                                        placeholder="Référence fournie après paiement"
+                                        :placeholder="t('pages.prestataire.abonnements.payment.placeholder_reference')"
                                         :class="fieldClass"
                                         :aria-invalid="form.errors.reference_paiement ? 'true' : undefined"
                                     />
@@ -256,7 +257,11 @@ function subscribe() {
                             <p v-if="form.errors.offre" class="text-sm text-kc-danger">{{ form.errors.offre }}</p>
 
                             <KcButton type="submit" variant="primary" size="lg" :loading="form.processing" :disabled="cannotSubmit">
-                                {{ form.processing ? 'Envoi…' : selectedPlan?.prix ? `Demander ${selectedPlan.nom}` : `Activer ${selectedPlan?.nom ?? 'l’offre gratuite'}` }}
+                                {{ form.processing
+                                    ? t('pages.prestataire.abonnements.payment.sending')
+                                    : (selectedPlan?.prix
+                                        ? t('pages.prestataire.abonnements.payment.request_plan', { nom: selectedPlan.nom })
+                                        : t('pages.prestataire.abonnements.payment.activate_plan', { nom: selectedPlan?.nom ?? t('pages.prestataire.abonnements.payment.free_offer') })) }}
                             </KcButton>
                         </form>
                     </KcCard>
@@ -264,12 +269,12 @@ function subscribe() {
                     <aside class="self-start rounded-lg border border-kc-warning-border bg-kc-warning-soft p-5 text-sm leading-6 text-kc-text-body">
                         <h2 class="flex items-center gap-2 text-sm font-black text-kc-text">
                             <ShieldCheck class="h-4 w-4" aria-hidden="true" />
-                            Validation sécurisée
+                            {{ t('pages.prestataire.abonnements.payment.secure_title') }}
                         </h2>
                         <p class="mt-2">
-                            Votre offre payante reste en attente tant que l’équipe KARIM CUT n’a pas vérifié la référence et confirmé la réception des fonds.
+                            {{ t('pages.prestataire.abonnements.payment.secure_message') }}
                         </p>
-                        <p class="mt-3 text-xs text-kc-text-muted">Ne partagez jamais votre code PIN Mobile Money.</p>
+                        <p class="mt-3 text-xs text-kc-text-muted">{{ t('pages.prestataire.abonnements.payment.pin_warning') }}</p>
                     </aside>
                 </section>
 
@@ -278,9 +283,9 @@ function subscribe() {
                         <div>
                             <p class="kc-eyebrow">
                                 <History class="h-4 w-4" aria-hidden="true" />
-                                Historique
+                                {{ t('pages.prestataire.abonnements.history.eyebrow') }}
                             </p>
-                            <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">Historique des offres</h2>
+                            <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">{{ t('pages.prestataire.abonnements.history.title') }}</h2>
                         </div>
                         <KcBadge variant="neutral">
                             <CreditCard class="h-3 w-3" aria-hidden="true" />

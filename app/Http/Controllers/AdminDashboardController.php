@@ -21,6 +21,11 @@ use Inertia\Response;
  */
 class AdminDashboardController extends Controller
 {
+    /**
+     * Nombre d'elements affiches par page dans les listes paginees.
+     */
+    private const PAR_PAGE = 20;
+
     public function index(): Response
     {
         $prestataires = PrestataireProfile::query()
@@ -65,18 +70,27 @@ class AdminDashboardController extends Controller
         ]);
     }
 
+    /**
+     * Annuaire des professionnels, pagine cote serveur.
+     *
+     * Le paginateur est serialise par Inertia : la page consomme
+     * `prestataires.data` et `prestataires.links`.
+     */
     public function prestataires(): Response
     {
         $prestataires = PrestataireProfile::query()
             ->with('user')
             ->orderByDesc('statut_validation')
             ->latest()
-            ->get();
+            ->paginate(self::PAR_PAGE)
+            ->withQueryString();
 
-        $notes = NoteAvis::parPrestataires($prestataires->pluck('user_id')->all());
+        $notes = NoteAvis::parPrestataires(
+            $prestataires->getCollection()->pluck('user_id')->all()
+        );
 
         return Inertia::render('Admin/Prestataires', [
-            'prestataires' => $prestataires->map(fn (PrestataireProfile $profil) => [
+            'prestataires' => $prestataires->through(fn (PrestataireProfile $profil) => [
                 'id' => $profil->user_id,
                 'nom' => $profil->nom_salon ?: $profil->user?->name,
                 'ville' => $profil->ville ?: '—',
@@ -87,17 +101,23 @@ class AdminDashboardController extends Controller
                 'note' => $notes->get((string) $profil->user_id)['note'],
                 'nombre_avis' => $notes->get((string) $profil->user_id)['nombre'] ?? 0,
                 'inscrit_le' => Libelle::date($profil->created_at),
-            ])->all(),
+            ]),
         ]);
     }
 
+    /**
+     * Toutes les reservations, paginees cote serveur.
+     *
+     * Le paginateur est serialise par Inertia : la page consomme
+     * `commandes.data` et `commandes.links`.
+     */
     public function commandes(): Response
     {
         $commandes = Commande::query()
             ->with(['client', 'prestataire.prestataireProfile'])
             ->latest('date_rendez_vous')
-            ->limit(50)
-            ->get();
+            ->paginate(self::PAR_PAGE)
+            ->withQueryString();
 
         return Inertia::render('Admin/Commandes', [
             'summary' => [
@@ -107,7 +127,7 @@ class AdminDashboardController extends Controller
                 ['label' => Libelle::libelle('annulees'), 'value' => (string) Commande::where('statut', Commande::STATUT_ANNULEE)->count()],
                 ['label' => Libelle::libelle('total_reservations'), 'value' => (string) Commande::count()],
             ],
-            'commandes' => $commandes->map(fn (Commande $commande) => [
+            'commandes' => $commandes->through(fn (Commande $commande) => [
                 'id' => $commande->id,
                 'client' => $commande->client?->name ?? 'Client',
                 'prestataire' => $commande->prestataire?->prestataireProfile?->nom_salon
@@ -118,7 +138,7 @@ class AdminDashboardController extends Controller
                 'montant' => CurrencyFormatter::format((int) ($commande->montant_total ?? 0)),
                 'statut' => Libelle::statutCommande($commande->statut),
                 'statut_brut' => $commande->statut,
-            ])->all(),
+            ]),
         ]);
     }
 

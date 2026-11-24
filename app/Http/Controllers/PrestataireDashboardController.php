@@ -123,7 +123,10 @@ class PrestataireDashboardController extends Controller
             }
         });
 
-        return back()->with('success', 'Vos horaires ont été enregistrés.');
+        return back()->with(
+            'success',
+            Libelle::message('horaires_enregistres', [], 'Vos horaires ont été enregistrés.')
+        );
     }
 
     public function services(): Response
@@ -166,7 +169,10 @@ class PrestataireDashboardController extends Controller
         $service = $user->services()->create(Arr::except($validated, ['image', 'supprimer_image']));
         $this->enregistrerIllustration($request, $service, $user->id);
 
-        return back()->with('success', 'La prestation a été ajoutée.');
+        return back()->with(
+            'success',
+            Libelle::message('prestation_ajoutee', [], 'La prestation a été ajoutée.')
+        );
     }
 
     public function updateService(Request $request, Service $service): RedirectResponse
@@ -179,7 +185,10 @@ class PrestataireDashboardController extends Controller
         $service->update(Arr::except($validated, ['image', 'supprimer_image']));
         $this->enregistrerIllustration($request, $service, $user->id);
 
-        return back()->with('success', 'La prestation a été mise à jour.');
+        return back()->with(
+            'success',
+            Libelle::message('prestation_mise_a_jour', [], 'La prestation a été mise à jour.')
+        );
     }
 
     public function destroyService(Service $service): RedirectResponse
@@ -193,7 +202,10 @@ class PrestataireDashboardController extends Controller
         ImageFichier::supprimer($service->image);
         $service->delete();
 
-        return back()->with('success', 'La prestation a été supprimée.');
+        return back()->with(
+            'success',
+            Libelle::message('prestation_supprimee', [], 'La prestation a été supprimée.')
+        );
     }
 
     /**
@@ -319,12 +331,12 @@ class PrestataireDashboardController extends Controller
         ));
 
         return back()->with('success', match ($statut) {
-            Commande::STATUT_CONFIRMEE => 'La réservation est confirmée.',
-            Commande::STATUT_REFUSEE => 'La réservation a été refusée.',
-            Commande::STATUT_ANNULEE => 'La réservation a été annulée.',
-            Commande::STATUT_TERMINEE => 'La prestation est marquée comme terminée.',
-            Commande::STATUT_NO_SHOW => 'La absence du client a été enregistrée.',
-            default => 'La réservation a été mise à jour.',
+            Commande::STATUT_CONFIRMEE => Libelle::message('reservation_confirmee', [], 'La réservation est confirmée.'),
+            Commande::STATUT_REFUSEE => Libelle::message('reservation_refusee', [], 'La réservation a été refusée.'),
+            Commande::STATUT_ANNULEE => Libelle::message('reservation_statut_annulee', [], 'La réservation a été annulée.'),
+            Commande::STATUT_TERMINEE => Libelle::message('prestation_terminee', [], 'La prestation est marquée comme terminée.'),
+            Commande::STATUT_NO_SHOW => Libelle::message('absence_enregistree', [], 'La absence du client a été enregistrée.'),
+            default => Libelle::message('reservation_mise_a_jour', [], 'La réservation a été mise à jour.'),
         });
     }
 }

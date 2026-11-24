@@ -4,6 +4,8 @@ import { Head } from '@inertiajs/vue3';
 import { Banknote, CalendarClock, Percent, ReceiptText, Wallet } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { formatCurrency } from '@/utils/currency';
+import { t } from '@/utils/i18n';
+import { statutLabel as statutLabelPartage } from '@/utils/statut';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
@@ -20,23 +22,6 @@ const props = defineProps({
 
 const statistiques = computed(() => props.stats ?? []);
 const reglements = computed(() => props.paiements?.data ?? []);
-
-const STATUT_LABELS = {
-    paye: 'Payé',
-    payee: 'Payée',
-    'payé': 'Payé',
-    'payée': 'Payée',
-    en_attente: 'En attente',
-    en_cours: 'En cours',
-    termine: 'Terminé',
-    terminee: 'Terminée',
-    echec: 'Échec',
-    failed: 'Échec',
-    rembourse: 'Remboursé',
-    remboursee: 'Remboursée',
-    annule: 'Annulé',
-    annulee: 'Annulée',
-};
 
 const STATUT_VARIANTS = {
     paye: 'emerald',
@@ -55,8 +40,22 @@ const STATUT_VARIANTS = {
     annulee: 'stone',
 };
 
+/**
+ * Les paiements sont stockes avec ou sans accent (« payé », « payee ») :
+ * la valeur brute est ramenee a la cle du dictionnaire partage avant
+ * d'etre traduite.
+ */
+const STATUT_ALIASES = {
+    'payé': 'paye',
+    'payée': 'payee',
+};
+
 function statutLabel(statut) {
-    return STATUT_LABELS[statut] ?? statut;
+    if (!statut) {
+        return statut;
+    }
+
+    return statutLabelPartage(STATUT_ALIASES[statut] ?? statut, 'paiement');
 }
 
 function statutVariant(statut) {
@@ -106,18 +105,18 @@ function montantLabel(montant) {
 </script>
 
 <template>
-    <Head title="Paiements et revenus" />
+    <Head :title="t('pages.prestataire.paiements.head_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace prestataire"
-                title="Paiements et revenus"
-                subtitle="Consultez vos encaissements et le montant net reversé après commission."
+                :eyebrow="t('pages.prestataire.paiements.eyebrow')"
+                :title="t('pages.prestataire.paiements.title')"
+                :subtitle="t('pages.prestataire.paiements.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('prestataire.dashboard')" variant="outline" size="lg">
-                        Retour au tableau de bord
+                        {{ t('pages.prestataire.common.back_dashboard') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -139,21 +138,21 @@ function montantLabel(montant) {
                     </KcStat>
                 </div>
 
-                <KcCard title="Historique des paiements" subtitle="Chaque règlement encaissé sur vos prestations" class="mt-10">
+                <KcCard :title="t('pages.prestataire.paiements.table_title')" :subtitle="t('pages.prestataire.paiements.table_subtitle')" class="mt-10">
                     <template v-if="reglements.length">
                         <!-- Version tableau : à partir de md -->
                         <div class="hidden md:block">
-                            <KcTable caption="Historique de vos encaissements">
+                            <KcTable :caption="t('pages.prestataire.paiements.table_caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Client</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Date</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Moyen</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Montant</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Net</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Reversement</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.client') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.service') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.date') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.moyen') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.amount') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.net') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.reversal') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.status') }}</th>
                                     </tr>
                                 </template>
 
@@ -210,11 +209,11 @@ function montantLabel(montant) {
                                 </p>
 
                                 <p class="mt-1 text-sm text-kc-success">
-                                    Net : {{ montantLabel(paiement.net) }}
+                                    {{ t('pages.prestataire.paiements.net_label', { montant: montantLabel(paiement.net) }) }}
                                 </p>
 
                                 <p v-if="paiement.virement_libelle" class="mt-1 text-xs uppercase tracking-label text-kc-text-subtle">
-                                    Reversement : {{ paiement.virement_libelle }}
+                                    {{ t('pages.prestataire.paiements.reversal_label', { libelle: paiement.virement_libelle }) }}
                                 </p>
                             </article>
                         </div>
@@ -227,8 +226,8 @@ function montantLabel(montant) {
 
                     <KcEmptyState
                         v-else
-                        title="Aucun paiement"
-                        description="Aucun paiement reçu pour le moment. Vos règlements s’afficheront ici après chaque prestation encaissée."
+                        :title="t('pages.prestataire.paiements.empty_title')"
+                        :description="t('pages.prestataire.paiements.empty_description')"
                     >
                         <template #icon>
                             <Banknote class="h-4 w-4" aria-hidden="true" />
@@ -241,7 +240,7 @@ function montantLabel(montant) {
                         <ReceiptText class="h-4 w-4" aria-hidden="true" />
                     </span>
                     <p class="text-sm leading-6 text-kc-text-muted">
-                        Besoin d’un détail sur un règlement ? Contactez l’équipe KARIM CUT depuis votre messagerie.
+                        {{ t('pages.prestataire.paiements.help_text') }}
                     </p>
                 </div>
             </div>

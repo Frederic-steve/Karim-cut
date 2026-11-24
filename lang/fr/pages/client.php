@@ -9,19 +9,29 @@
  * La structure est identique a celle de `lang/en/pages/client.php` : une
  * cle absente en anglais retombe automatiquement sur le francais (valeur de
  * secours).
+ *
+ * Les statuts ne sont pas traduits ici : ils passent par l'utilitaire
+ * partage `resources/js/utils/statut.js`.
  */
 return [
     'dashboard' => [
+        'eyebrow' => 'Espace client',
         'title' => 'Mon espace client',
         'headline' => 'Bienvenue dans votre espace client',
         'subtitle' => 'Retrouvez vos réservations, vos paiements et les professionnels KARIM CUT près de chez vous.',
         'actions' => [
+            'search' => 'Rechercher',
             'orders' => 'Mes commandes',
+            'messaging' => 'Messagerie',
+            'reviews' => 'Mes avis',
+            'payments' => 'Paiements',
+            'notifications' => 'Notifications',
         ],
         'notifications' => [
             'title' => 'Notifications récentes',
             'subtitle' => 'Les dernières infos de vos prestataires',
             'see_all' => 'Voir tout',
+            'empty_title' => 'Aucune notification',
             'empty_description' => 'Vous serez alerté dès qu\'un prestataire répond à une de vos demandes.',
         ],
         'bookings' => [
@@ -30,11 +40,13 @@ return [
             'see_all' => 'Voir tout',
             'empty_title' => 'Aucune réservation',
             'empty_description' => 'Parcourez le réseau KARIM CUT et demandez votre premier rendez-vous.',
+            'find_provider' => 'Trouver un professionnel',
         ],
         'providers' => [
             'title' => 'Prestataires recommandés',
             'subtitle' => 'Des professionnels validés par KARIM CUT',
             'view_profile' => 'Voir le profil',
+            'rating_label' => 'Note',
             'no_review' => 'Aucun avis pour le moment',
             'empty_title' => 'Aucun professionnel',
             'empty_description' => 'Les profils validés apparaîtront ici avec leurs prestations et leurs tarifs.',
@@ -42,23 +54,38 @@ return [
     ],
 
     'commandes' => [
+        'eyebrow' => 'Espace client',
         'title' => 'Mes commandes',
         'subtitle' => 'Suivez chaque prestation demandée : date, montant et état de traitement.',
         'table_caption' => 'Liste de vos réservations',
+        'breadcrumb' => [
+            'space' => 'Mon espace',
+            'orders' => 'Mes commandes',
+        ],
         'columns' => [
             'provider' => 'Professionnel',
             'service' => 'Prestation',
+            'date' => 'Date',
+            'status' => 'Statut',
+            'amount' => 'Montant',
+            'actions' => 'Actions',
         ],
         'actions' => [
             'write' => 'Écrire',
+            'pay' => 'Payer',
             'reschedule' => 'Reprogrammer',
+            'cancel' => 'Annuler',
             'validate' => 'Valider',
+            'close' => 'Fermer',
             'new_date' => 'Nouvelle date',
+            'back' => 'Retour',
+            'messaging' => 'Messagerie',
+            'find_provider' => 'Trouver un professionnel',
         ],
         'cancel' => [
-            'title' => 'Confirmer l\'annulation ?',
+            'title' => 'Confirmer l’annulation ?',
             'message' => 'La réservation de :provider pour « :service » sera annulée. Cette action est définitive.',
-            'confirm' => 'Confirmer l\'annulation',
+            'confirm' => 'Confirmer l’annulation ?',
             'keep' => 'Garder la réservation',
         ],
         'empty' => [
@@ -72,28 +99,52 @@ return [
     ],
 
     'paiements' => [
+        'eyebrow' => 'Espace client',
         'title' => 'Mes paiements',
         'subtitle' => 'Le détail de chaque règlement : montant, commission plateforme et moyen de paiement.',
         'table_caption' => 'Liste de vos paiements',
+        'breadcrumb' => [
+            'space' => 'Mon espace',
+            'payments' => 'Mes paiements',
+        ],
         'columns' => [
             'provider' => 'Professionnel',
             'service' => 'Prestation',
+            'date' => 'Date',
             'method' => 'Moyen',
             'channel' => 'Canal',
+            'status' => 'Statut',
+            'amount' => 'Montant',
             'commission' => 'Commission',
         ],
         'channel_label' => 'Canal : :channel',
         'commission_label' => 'Commission plateforme : :amount',
+        'status' => [
+            'paye' => 'Payé',
+            'payee' => 'Payée',
+            'en_attente' => 'En attente',
+            'en_cours' => 'En cours',
+            'termine' => 'Terminé',
+            'terminee' => 'Terminée',
+            'echec' => 'Échec',
+            'failed' => 'Échec',
+            'rembourse' => 'Remboursé',
+            'remboursee' => 'Remboursée',
+            'annule' => 'Annulé',
+            'annulee' => 'Annulée',
+        ],
         'empty' => [
             'title' => 'Aucun paiement',
             'description' => 'Aucun paiement n\'est enregistré pour le moment. Vos règlements apparaîtront ici après chaque prestation.',
         ],
         'actions' => [
             'view_orders' => 'Voir mes commandes',
+            'back' => 'Retour',
         ],
     ],
 
     'paiement' => [
+        'eyebrow' => 'Espace client',
         'title' => 'Régler ma commande',
         'subtitle' => 'Payez sur le numéro Mobile Money de la plateforme : la commission est prélevée et le solde est reversé au professionnel.',
         'info' => [
@@ -121,8 +172,15 @@ return [
             'reference_hint' => 'Reprise de la référence reçue par SMS après votre transfert.',
             'confirmation' => 'J\'ai effectué le transfert de :amount sur le numéro de la plateforme et je confirme cette déclaration.',
         ],
+        'breadcrumb' => [
+            'space' => 'Mon espace',
+            'orders' => 'Mes commandes',
+            'payment' => 'Paiement',
+        ],
         'actions' => [
             'confirm_payment' => 'Confirmer mon paiement',
+            'cancel' => 'Annuler',
+            'back' => 'Retour',
         ],
         'errors' => [
             'submit' => 'La déclaration du paiement a échoué. Vérifiez les informations saisies.',
@@ -130,6 +188,7 @@ return [
     ],
 
     'avis' => [
+        'eyebrow' => 'Espace client',
         'title' => 'Mes avis',
         'headline' => 'Mes avis et évaluations',
         'subtitle' => 'Partagez votre expérience : votre note aide les autres clients à choisir leur professionnel.',
@@ -141,6 +200,7 @@ return [
             'title' => 'À évaluer',
             'subtitle' => 'Les prestations terminées qui attendent votre avis',
         ],
+        'rating_label' => 'Note',
         'rating_hint' => 'De 1 (à revoir) à 5 (excellent).',
         'comment' => [
             'label' => 'Commentaire',
@@ -149,6 +209,7 @@ return [
         ],
         'actions' => [
             'publish' => 'Publier l\'avis',
+            'back' => 'Retour',
         ],
         'published' => [
             'title' => 'Avis déjà publié',
@@ -171,6 +232,7 @@ return [
     ],
 
     'favoris' => [
+        'eyebrow' => 'Espace client',
         'title' => 'Mes favoris',
         'subtitle' => 'Vos professionnels préférés, regroupés au même endroit pour les retrouver en un clic.',
         'salon_alt' => 'Salon :name',
@@ -179,6 +241,8 @@ return [
         'added_on' => 'Ajouté le :date',
         'actions' => [
             'remove' => 'Retirer',
+            'remove_label' => 'Retirer des favoris',
+            'find_provider' => 'Trouver un professionnel',
         ],
         'empty' => [
             'title' => 'Aucun favori pour l\'instant',
@@ -188,6 +252,7 @@ return [
     ],
 
     'reservation' => [
+        'eyebrow' => 'Espace client',
         'title' => 'Réserver',
         'headline' => 'Réserver chez :name',
         'subtitle' => 'Choisissez la prestation, la date et le lieu du rendez-vous : le professionnel vous confirme ensuite.',
@@ -207,6 +272,7 @@ return [
             'title' => 'Choisir une prestation',
             'subtitle' => 'Le tarif et la durée de chaque prestation',
             'aria_label' => 'Liste des prestations disponibles',
+            'duration_unit' => 'min',
             'at_home' => 'À domicile',
             'at_salon' => 'Au salon',
             'home_unavailable' => 'Déplacements à domicile non proposés',
@@ -219,7 +285,7 @@ return [
             'subtitle' => 'Date, adresse et total estimé',
             'who_title' => 'Qui réalise la prestation ?',
             'who_hint' => 'Choisissez le collaborateur du salon qui réalisera la prestation.',
-            'who_aria' => 'Choix de l\'employé',
+            'who_aria' => 'Choix de l’employé',
             'photo_alt' => 'Photo de :name',
             'date_label' => 'Date du rendez-vous',
             'address_label' => 'Adresse du rendez-vous',
@@ -230,6 +296,9 @@ return [
             'summary_service' => 'Prestation',
             'summary_travel' => 'Frais de déplacement',
             'summary_line' => 'Prestation :type · :name',
+            'summary_line_alone' => 'Prestation :type',
+            'type_at_home' => 'à domicile',
+            'type_at_salon' => 'au salon',
         ],
         'actions' => [
             'submit' => 'Demander la réservation',
@@ -239,14 +308,21 @@ return [
     'prestataire' => [
         'title' => 'Fiche de :name',
         'services_none' => 'Aucune prestation',
-        'services_count' => ':count prestation|:count prestations',
+        'services_one' => '1 prestation',
+        'services_many' => ':count prestations',
         'reviews_none' => 'Aucun avis',
-        'reviews_count' => ':count avis|:count avis',
+        'reviews_one' => '1 avis',
+        'reviews_many' => ':count avis',
         'back' => 'Retour aux professionnels',
         'salon_alt' => 'Salon :name',
         'verified' => 'Profil professionnel vérifié',
         'at_home' => 'À domicile',
         'type_fallback' => 'Coiffure & beauté',
+        'breadcrumb' => [
+            'home' => 'Accueil',
+            'professionals' => 'Professionnels',
+            'fallback' => 'Professionnel',
+        ],
         'labels' => [
             'city' => 'Ville',
             'global_rating' => 'Note globale',
@@ -259,19 +335,21 @@ return [
             'book' => 'Choisir une prestation et réserver',
             'login' => 'Connectez-vous pour réserver',
             'client_only' => 'La réservation en ligne est réservée aux comptes clients.',
+            'favorite_add' => 'Ajouter aux favoris',
+            'favorite_remove' => 'Retirer des favoris',
         ],
         'catalogue' => 'Catalogue',
         'services_title' => 'Prestations proposées',
         'services_empty' => [
             'title' => 'Aucune prestation publiée',
-            'description' => 'Ce professionnel n\'a pas encore mis ses prestations en ligne.',
+            'description' => 'Ce professionnel n’a pas encore mis ses prestations en ligne.',
         ],
         'reviews_eyebrow' => 'Retours clients',
         'reviews_title' => 'Avis sur ce professionnel',
-        'review_rating_label' => 'Note de l\'avis',
+        'review_rating_label' => 'Note de l’avis',
         'reviews_empty' => [
             'title' => 'Aucun avis pour le moment',
-            'description' => 'Les avis laissés par les clients s\'afficheront ici.',
+            'description' => 'Les avis laissés par les clients s’afficheront ici.',
         ],
         'gallery_eyebrow' => 'En images',
         'gallery_title' => 'Le salon',
@@ -283,14 +361,15 @@ return [
         'eyebrow' => 'Annuaire professionnel',
         'headline' => 'Trouver un coiffeur ou une coiffeuse',
         'subtitle' => 'Consultez librement les profils, services et prix en FCFA.',
-        'back_home' => 'Retour à l\'accueil',
+        'back_home' => 'Retour à l’accueil',
         'errors' => [
             'q' => 'La recherche ne doit pas dépasser 100 caractères.',
             'ville' => 'Le nom de la ville ne doit pas dépasser 100 caractères.',
             'lieu' => 'Le lieu sélectionné est invalide.',
             'prix_max' => 'Le budget maximum doit être un nombre entier positif.',
         ],
-        'results' => ':count professionnel trouvé|:count professionnels trouvés',
+        'results_one' => ':count professionnel trouvé',
+        'results_many' => ':count professionnels trouvés',
         'places' => [
             'any' => 'Salon ou domicile',
             'salon' => 'En salon',
@@ -304,6 +383,9 @@ return [
             'place' => 'Lieu',
             'budget' => 'Budget max. (FCFA)',
             'budget_placeholder' => 'Sans limite',
+        ],
+        'actions' => [
+            'search' => 'Rechercher',
         ],
         'reset_filters' => 'Réinitialiser les filtres',
         'salon_alt' => 'Salon :name',

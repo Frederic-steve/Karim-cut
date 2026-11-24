@@ -82,7 +82,10 @@ class SuperAdminReversementController extends Controller
 
         // Un virement deja execute n'est jamais reecrit.
         if ($virement->statut === Virement::STATUT_VIRE) {
-            return back()->with('error', 'Ce reversement a déjà été viré.');
+            return back()->with(
+                'error',
+                Libelle::message('reversement_deja_vire', [], 'Ce reversement a déjà été viré.')
+            );
         }
 
         $numero = trim((string) ($validated['numero_destinataire'] ?? ''));
@@ -92,7 +95,14 @@ class SuperAdminReversementController extends Controller
         }
 
         if ($numero === '') {
-            return back()->with('error', 'Renseignez le numéro Mobile Money du professionnel avant de valider le virement.');
+            return back()->with(
+                'error',
+                Libelle::message(
+                    'reversement_numero_requis',
+                    [],
+                    'Renseignez le numéro Mobile Money du professionnel avant de valider le virement.'
+                )
+            );
         }
 
         $virement->update([
@@ -111,7 +121,10 @@ class SuperAdminReversementController extends Controller
             ),
         );
 
-        return back()->with('success', 'Le reversement a été marqué comme viré.');
+        return back()->with(
+            'success',
+            Libelle::message('reversement_vire', [], 'Le reversement a été marqué comme viré.')
+        );
     }
 
     /**

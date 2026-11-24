@@ -149,10 +149,10 @@ class EmployeDashboardController extends Controller
         ));
 
         return back()->with('success', match ($statut) {
-            Commande::STATUT_CONFIRMEE => 'La réservation est confirmée.',
-            Commande::STATUT_TERMINEE => 'La prestation est marquée comme terminée.',
-            Commande::STATUT_NO_SHOW => 'La réservation est marquée comme absence.',
-            default => 'La réservation a été mise à jour.',
+            Commande::STATUT_CONFIRMEE => Libelle::message('reservation_confirmee', [], 'La réservation est confirmée.'),
+            Commande::STATUT_TERMINEE => Libelle::message('prestation_terminee', [], 'La prestation est marquée comme terminée.'),
+            Commande::STATUT_NO_SHOW => Libelle::message('reservation_absence', [], 'La réservation est marquée comme absence.'),
+            default => Libelle::message('reservation_mise_a_jour', [], 'La réservation a été mise à jour.'),
         });
     }
 
@@ -177,7 +177,11 @@ class EmployeDashboardController extends Controller
     {
         return redirect()->route('profile.edit')->with(
             'error',
-            'Votre compte n’est rattaché à aucune fiche d’employé. Contactez le salon.'
+            Libelle::message(
+                'employe_sans_fiche',
+                [],
+                'Votre compte n’est rattaché à aucune fiche d’employé. Contactez le salon.'
+            )
         );
     }
 

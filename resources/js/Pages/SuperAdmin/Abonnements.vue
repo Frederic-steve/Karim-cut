@@ -13,6 +13,8 @@ import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcStat from '@/Components/KcStat.vue';
 import KcTable from '@/Components/KcTable.vue';
 import { pushToast } from '@/utils/toaster';
+import { t, tc } from '@/utils/i18n';
+import { statutLabel, statutVariant } from '@/utils/statut';
 
 const props = defineProps({
     summary: Object,
@@ -21,28 +23,6 @@ const props = defineProps({
 
 const busyId = ref(null);
 const pendingRefusal = ref(null);
-
-const STATUT_LABELS = {
-    actif: 'Actif',
-    en_attente: 'En attente',
-    refuse: 'Refusé',
-    expire: 'Expiré',
-};
-
-const STATUT_VARIANTS = {
-    actif: 'emerald',
-    en_attente: 'amber',
-    refuse: 'rose',
-    expire: 'stone',
-};
-
-function statutLabel(statut) {
-    return STATUT_LABELS[statut] ?? statut;
-}
-
-function statutVariant(statut) {
-    return STATUT_VARIANTS[statut] ?? 'neutral';
-}
 
 /**
  * Le backend renvoie deja un montant formate ("12 000 FCFA") :
@@ -58,7 +38,6 @@ function montantLabel(montant) {
     }
 
     const chiffres = String(montant).replace(/[^\d,.-]/g, '').replace(/\s/g, '').replace(',', '.');
-
     if (chiffres === '') {
         return '—';
     }
@@ -105,18 +84,18 @@ const formules = computed(() => {
  */
 function formuleStatut(formule) {
     if (formule.actifs > 0) {
-        return { label: 'Actif', variant: 'emerald' };
+        return 'actif';
     }
 
     if (formule.en_attente > 0) {
-        return { label: 'En attente', variant: 'amber' };
+        return 'en_attente';
     }
 
     if (formule.refuse > 0) {
-        return { label: 'Refusé', variant: 'rose' };
+        return 'refuse';
     }
 
-    return { label: 'Expiré', variant: 'stone' };
+    return 'expire';
 }
 
 function moderate(subscription, statut) {
@@ -128,8 +107,8 @@ function moderate(subscription, statut) {
             pendingRefusal.value = null;
         },
         onError: () => {
-                pushToast('error', "La mise à jour de l'abonnement a échoué. Réessayez dans un instant.");
-            },
+            pushToast('error', t('pages.superadmin.abonnements.error_update'));
+        },
         onFinish: () => {
             busyId.value = null;
         },
@@ -158,19 +137,19 @@ function confirmRefusal() {
 </script>
 
 <template>
-    <Head title="Gestion des abonnements" />
+    <Head :title="t('pages.superadmin.abonnements.page_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace super administration"
-                title="Abonnements professionnels"
-                subtitle="Vérifiez les transactions avant d'activer une formule payante et suivez le revenu mensuel."
+                :eyebrow="t('pages.superadmin.eyebrow')"
+                :title="t('pages.superadmin.abonnements.title')"
+                :subtitle="t('pages.superadmin.abonnements.subtitle')"
             >
                 <template #actions>
                     <KcButton variant="outline" :href="route('super-admin.dashboard')">
                         <LayoutDashboard class="h-4 w-4" aria-hidden="true" />
-                        Tableau de bord
+                        {{ t('pages.superadmin.abonnements.action_dashboard') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -179,31 +158,35 @@ function confirmRefusal() {
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
 
-                <section class="grid gap-5 sm:grid-cols-3" aria-label="Indicateurs d’abonnement">
-                    <KcStat label="Demandes à vérifier" :value="props.summary.pending" tone="warning">
+                <section class="grid gap-5 sm:grid-cols-3" :aria-label="t('pages.superadmin.abonnements.aria_stats')">
+                    <KcStat :label="t('pages.superadmin.abonnements.stat_pending')" :value="props.summary.pending" tone="warning">
                         <template #icon>
                             <Sparkles class="h-4 w-4" aria-hidden="true" />
                         </template>
                     </KcStat>
 
-                    <KcStat label="Abonnements actifs" :value="props.summary.active" tone="success">
+                    <KcStat :label="t('pages.superadmin.abonnements.stat_active')" :value="props.summary.active" tone="success">
                         <template #icon>
                             <BadgeCheck class="h-4 w-4" aria-hidden="true" />
                         </template>
                     </KcStat>
 
-                    <KcStat label="Revenu mensuel estimé" :value="montantLabel(props.summary.monthly_revenue)" tone="brand">
+                    <KcStat :label="t('pages.superadmin.abonnements.stat_monthly_revenue')" :value="montantLabel(props.summary.monthly_revenue)" tone="brand">
                         <template #icon>
                             <BadgeCheck class="h-4 w-4" aria-hidden="true" />
                         </template>
                     </KcStat>
                 </section>
 
-                <section aria-label="Formules actives" class="space-y-4">
+                <section :aria-label="t('pages.superadmin.abonnements.aria_formules')" class="space-y-4">
                     <div>
-                        <p class="kc-eyebrow">Offres</p>
-                        <h2 class="mt-2 text-lg font-black leading-tight text-kc-text">Formules déclarées par les professionnels</h2>
-                        <p class="mt-1 text-sm leading-6 text-kc-text-muted">La formule en cours est mise en avant.</p>
+                        <p class="kc-eyebrow">{{ t('pages.superadmin.abonnements.eyebrow_formules') }}</p>
+                        <h2 class="mt-2 text-lg font-black leading-tight text-kc-text">
+                            {{ t('pages.superadmin.abonnements.formules_title') }}
+                        </h2>
+                        <p class="mt-1 text-sm leading-6 text-kc-text-muted">
+                            {{ t('pages.superadmin.abonnements.formules_subtitle') }}
+                        </p>
                     </div>
 
                     <div v-if="formules.length" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -215,26 +198,26 @@ function confirmRefusal() {
                             <div class="flex flex-wrap items-start justify-between gap-3">
                                 <h3 class="text-base font-black leading-tight text-kc-text">{{ formule.nom }}</h3>
 
-                                <KcBadge :variant="formuleStatut(formule).variant" dot>
-                                    {{ formuleStatut(formule).label }}
+                                <KcBadge :variant="statutVariant(formuleStatut(formule), 'abonnement')" dot>
+                                    {{ statutLabel(formuleStatut(formule), 'abonnement') }}
                                 </KcBadge>
                             </div>
 
                             <p class="mt-3 text-sm leading-6 text-kc-text-muted">
-                                {{ formule.total }} abonnement{{ formule.total > 1 ? 's' : '' }} au total
+                                {{ tc('pages.superadmin.abonnements.formule_total', formule.total) }}
                             </p>
 
                             <p class="mt-1 text-xs text-kc-text-subtle">
-                                {{ formule.actifs }} actif{{ formule.actifs > 1 ? 's' : '' }} ·
-                                {{ formule.en_attente }} en attente
+                                {{ tc('pages.superadmin.abonnements.formule_actifs', formule.actifs) }} ·
+                                {{ tc('pages.superadmin.abonnements.formule_en_attente', formule.en_attente) }}
                             </p>
                         </KcCard>
                     </div>
 
                     <KcEmptyState
                         v-else
-                        title="Aucune formule déclarée"
-                        description="Les formules choisies par les professionnels apparaîtront ici."
+                        :title="t('pages.superadmin.abonnements.empty_formules_title')"
+                        :description="t('pages.superadmin.abonnements.empty_formules_description')"
                     >
                         <template #icon>
                             <Sparkles class="h-4 w-4" aria-hidden="true" />
@@ -242,21 +225,28 @@ function confirmRefusal() {
                     </KcEmptyState>
                 </section>
 
-                <section aria-label="Demandes et historique des abonnements">
+                <section :aria-label="t('pages.superadmin.abonnements.aria_demandes')">
                     <div class="mb-4">
-                        <p class="kc-eyebrow">Modération</p>
-                        <h2 class="mt-2 text-lg font-black leading-tight text-kc-text">Demandes et historique</h2>
-                        <p class="mt-1 text-sm leading-6 text-kc-text-muted">Vérifiez la transaction chez l’opérateur avant d’activer une formule payante.</p>
+                        <p class="kc-eyebrow">{{ t('pages.superadmin.abonnements.moderation_eyebrow') }}</p>
+                        <h2 class="mt-2 text-lg font-black leading-tight text-kc-text">
+                            {{ t('pages.superadmin.abonnements.moderation_title') }}
+                        </h2>
+                        <p class="mt-1 text-sm leading-6 text-kc-text-muted">
+                            {{ t('pages.superadmin.abonnements.moderation_subtitle') }}
+                        </p>
                     </div>
 
                     <KcAlert
                         v-if="pendingRefusal"
                         variant="error"
-                        title="Confirmer le refus ?"
+                        :title="t('pages.superadmin.abonnements.refusal_title')"
                         class="mb-6"
                     >
                         <p>
-                            La demande d’abonnement {{ pendingRefusal.offre }} de {{ pendingRefusal.prestataire }} sera refusée. Cette action est irréversible.
+                            {{ t('pages.superadmin.abonnements.refusal_text', {
+                                offre: pendingRefusal.offre,
+                                prestataire: pendingRefusal.prestataire,
+                            }) }}
                         </p>
                         <div class="mt-3 flex flex-wrap items-center gap-3">
                             <KcButton
@@ -266,7 +256,7 @@ function confirmRefusal() {
                                 :disabled="busyId !== null"
                                 @click="confirmRefusal"
                             >
-                                Confirmer le refus ?
+                                {{ t('pages.superadmin.abonnements.action_confirm_refusal') }}
                             </KcButton>
                             <KcButton
                                 variant="outline"
@@ -274,7 +264,7 @@ function confirmRefusal() {
                                 :disabled="busyId !== null"
                                 @click="cancelRefusal"
                             >
-                                Annuler
+                                {{ t('pages.superadmin.abonnements.action_cancel') }}
                             </KcButton>
                         </div>
                     </KcAlert>
@@ -282,16 +272,16 @@ function confirmRefusal() {
                     <template v-if="props.abonnements && props.abonnements.length">
                         <!-- Version tableau : à partir de md -->
                         <div class="hidden md:block">
-                            <KcTable caption="Demandes d’abonnement">
+                            <KcTable :caption="t('pages.superadmin.abonnements.caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Professionnel</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Formule</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Paiement / référence</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Montant</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">État</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Demande</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Action</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_provider') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_formule') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_payment_ref') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_amount') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_status') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_request') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_action') }}</th>
                                     </tr>
                                 </template>
 
@@ -311,8 +301,8 @@ function confirmRefusal() {
                                     </td>
                                     <td class="px-4 py-4 text-sm font-black text-kc-text">{{ montantLabel(item.montant) }}</td>
                                     <td class="px-4 py-4">
-                                        <KcBadge :variant="statutVariant(item.statut)" dot>
-                                            {{ statutLabel(item.statut) }}
+                                        <KcBadge :variant="statutVariant(item.statut, 'abonnement')" dot>
+                                            {{ statutLabel(item.statut, 'abonnement') }}
                                         </KcBadge>
                                     </td>
                                     <td class="px-4 py-4 text-sm text-kc-text-subtle">{{ item.date }}</td>
@@ -327,7 +317,7 @@ function confirmRefusal() {
                                                 @click="moderate(item, 'actif')"
                                             >
                                                 <BadgeCheck class="h-4 w-4" aria-hidden="true" />
-                                                <span>Valider</span>
+                                                <span>{{ t('pages.superadmin.abonnements.action_validate') }}</span>
                                             </KcButton>
                                             <KcButton
                                                 type="button"
@@ -337,7 +327,7 @@ function confirmRefusal() {
                                                 @click="requestRefusal(item)"
                                             >
                                                 <X class="h-4 w-4" aria-hidden="true" />
-                                                <span>Refuser</span>
+                                                <span>{{ t('pages.superadmin.abonnements.action_refuse') }}</span>
                                             </KcButton>
                                         </div>
                                         <span v-else class="text-xs font-bold uppercase tracking-label text-kc-text-subtle">—</span>
@@ -359,30 +349,30 @@ function confirmRefusal() {
                                         <p class="mt-1 break-all text-xs text-kc-text-subtle">{{ item.email }}</p>
                                     </div>
 
-                                    <KcBadge :variant="statutVariant(item.statut)" dot>
-                                        {{ statutLabel(item.statut) }}
+                                    <KcBadge :variant="statutVariant(item.statut, 'abonnement')" dot>
+                                        {{ statutLabel(item.statut, 'abonnement') }}
                                     </KcBadge>
                                 </div>
 
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">Formule</dt>
+                                        <dt class="kc-label">{{ t('pages.superadmin.abonnements.label_formule') }}</dt>
                                         <dd class="text-right font-bold text-kc-text-strong">{{ item.offre }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">Paiement</dt>
+                                        <dt class="kc-label">{{ t('pages.superadmin.abonnements.label_payment') }}</dt>
                                         <dd class="text-right capitalize text-kc-text-body">{{ item.moyen_paiement }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">Référence</dt>
+                                        <dt class="kc-label">{{ t('pages.superadmin.abonnements.label_reference') }}</dt>
                                         <dd class="text-right break-all text-kc-text-subtle">{{ item.reference }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">Montant</dt>
+                                        <dt class="kc-label">{{ t('pages.superadmin.abonnements.label_amount') }}</dt>
                                         <dd class="text-right font-black text-kc-text">{{ montantLabel(item.montant) }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">Demande</dt>
+                                        <dt class="kc-label">{{ t('pages.superadmin.abonnements.label_request') }}</dt>
                                         <dd class="text-right text-kc-text-subtle">{{ item.date }}</dd>
                                     </div>
                                 </dl>
@@ -397,7 +387,7 @@ function confirmRefusal() {
                                         @click="moderate(item, 'actif')"
                                     >
                                         <BadgeCheck class="h-4 w-4" aria-hidden="true" />
-                                        Valider
+                                        {{ t('pages.superadmin.abonnements.action_validate') }}
                                     </KcButton>
                                     <KcButton
                                         type="button"
@@ -407,7 +397,7 @@ function confirmRefusal() {
                                         @click="requestRefusal(item)"
                                     >
                                         <X class="h-4 w-4" aria-hidden="true" />
-                                        Refuser
+                                        {{ t('pages.superadmin.abonnements.action_refuse') }}
                                     </KcButton>
                                 </div>
                             </article>
@@ -416,8 +406,8 @@ function confirmRefusal() {
 
                     <KcEmptyState
                         v-else
-                        title="Aucune demande d’abonnement"
-                        description="Les demandes d'abonnement des professionnels apparaîtront ici."
+                        :title="t('pages.superadmin.abonnements.empty_title')"
+                        :description="t('pages.superadmin.abonnements.empty_description')"
                     >
                         <template #icon>
                             <Sparkles class="h-4 w-4" aria-hidden="true" />

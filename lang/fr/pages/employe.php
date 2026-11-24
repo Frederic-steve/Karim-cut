@@ -7,10 +7,9 @@
  * `resources/js/utils/statut.js` : ils ne sont pas dupliques ici.
  */
 return [
-    'title_dashboard' => 'Mon agenda',
-    'title_orders' => 'Mes réservations',
-
     'dashboard' => [
+        'eyebrow' => 'Espace employé',
+        'title' => 'Mon agenda',
         'greeting' => 'Bonjour :name',
         'subtitle_salon' => 'Vos rendez-vous chez :name.',
         'subtitle' => 'Vos rendez-vous du jour et à venir.',
@@ -26,16 +25,24 @@ return [
     ],
 
     'orders' => [
+        'eyebrow' => 'Espace employé',
+        'title' => 'Mes réservations',
         'subtitle' => 'Les réservations qui vous sont confiées, et leur état d’avancement.',
         'back_to_schedule' => 'Retour à mon agenda',
         'table_caption' => 'Réservations qui vous sont confiées',
+        'column_client' => 'Client',
         'column_service' => 'Prestation',
+        'column_date' => 'Date',
+        'column_status' => 'Statut',
+        'column_actions' => 'Actions',
         'empty_title' => 'Aucune réservation',
         'empty_description' => 'Les réservations que le salon vous confie apparaîtront ici.',
     ],
 
     'actions' => [
-        'no_show' => 'Signaler une absence',
+        'confirm' => 'Confirmer',
+        'complete' => 'Terminer',
+        'no_show' => 'Absence',
         'update' => 'Mettre à jour',
     ],
 ];

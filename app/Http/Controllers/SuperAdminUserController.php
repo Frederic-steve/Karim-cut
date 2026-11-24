@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Libelle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -69,7 +70,7 @@ class SuperAdminUserController extends Controller
         $user->forceFill(['actif' => $validated['actif']])->save();
 
         return back()->with('success', $validated['actif']
-            ? 'Le compte a été réactivé.'
-            : 'Le compte a été suspendu.');
+            ? Libelle::message('compte_reactive', [], 'Le compte a été réactivé.')
+            : Libelle::message('compte_suspendu', [], 'Le compte a été suspendu.'));
     }
 }

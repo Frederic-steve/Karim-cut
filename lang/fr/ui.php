@@ -76,6 +76,7 @@ return [
         'description' => 'Découvrez les salons, barbiers et professionnels de beauté, puis réservez votre prochain rendez-vous en toute simplicité.',
         'badge' => 'Le meilleur de la beauté, à portée de rendez-vous',
         'tagline' => 'Barbier · coiffure · beauté',
+        'slogan' => 'Votre beauté, près de chez vous',
     ],
 
     'common' => [
@@ -217,6 +218,62 @@ return [
         ],
     ],
 
+    /*
+     * Messages de confirmation et d'erreur renvoyes a l'utilisateur
+     * (flash `success` / `error`). Les valeurs francaises sont identiques
+     * a celles de la version precedente : les messages ont ete deplaces,
+     * pas reecrits.
+     */
+    'messages' => [
+        'abonnement_offre_gratuite' => 'Votre offre gratuite est activée.',
+        'abonnement_demande_enregistree' => 'Votre demande est enregistrée et sera activée après vérification du paiement.',
+        'abonnement_active' => 'L’abonnement est activé pour un mois.',
+        'abonnement_refuse' => 'La demande d’abonnement a été refusée.',
+        'reservation_enregistree' => 'Votre réservation a bien été enregistrée.',
+        'reservation_annulee' => 'Votre réservation a bien été annulée.',
+        'reservation_reprogrammee' => 'Votre réservation a bien été reprogrammée.',
+        'reservation_annulation_impossible' => 'Cette réservation ne peut plus être annulée.',
+        'reservation_confirmee' => 'La réservation est confirmée.',
+        'reservation_refusee' => 'La réservation a été refusée.',
+        'reservation_statut_annulee' => 'La réservation a été annulée.',
+        'prestation_terminee' => 'La prestation est marquée comme terminée.',
+        'absence_enregistree' => 'La absence du client a été enregistrée.',
+        'reservation_mise_a_jour' => 'La réservation a été mise à jour.',
+        'paiement_deja_enregistre' => 'Un paiement est déjà enregistré pour cette commande.',
+        'commande_non_payable' => 'Cette commande n’est plus payable.',
+        'paiement_collecteur_indisponible' => 'Le paiement par le numéro de la plateforme n’est pas encore disponible.',
+        'commande_annulee_paiement' => 'Cette commande est annulée : aucun paiement ne peut être enregistré.',
+        'paiement_enregistre' => 'Le paiement a bien été enregistré pour la commande #:id.',
+        'paiement_client_enregistre' => 'Votre paiement a bien été enregistré. Le reversement du professionnel est en cours.',
+        'avis_publie' => 'Votre avis a bien été publié.',
+        'message_envoye' => 'Votre message a été envoyé.',
+        'favori_ajoute' => 'Le professionnel a été ajouté à vos favoris.',
+        'favori_retire' => 'Le professionnel a été retiré de vos favoris.',
+        'horaires_enregistres' => 'Vos horaires ont été enregistrés.',
+        'profil_salon_mis_a_jour' => 'La fiche de votre salon a été mise à jour.',
+        'prestation_ajoutee' => 'La prestation a été ajoutée.',
+        'prestation_mise_a_jour' => 'La prestation a été mise à jour.',
+        'prestation_supprimee' => 'La prestation a été supprimée.',
+        'employe_fiche_supprimee' => 'La fiche de l’employé a été supprimée.',
+        'employe_ajoute' => 'L’employé « :nom » a été ajouté.',
+        'employe_mis_a_jour' => 'La fiche de « :nom » a été mise à jour.',
+        'reservation_absence' => 'La réservation est marquée comme absence.',
+        'employe_sans_fiche' => 'Votre compte n’est rattaché à aucune fiche d’employé. Contactez le salon.',
+        'compte_suspendu' => 'Le compte a été suspendu.',
+        'compte_reactive' => 'Le compte a été réactivé.',
+        'profil_valide' => 'Le profil professionnel a été validé.',
+        'profil_refuse' => 'Le profil professionnel a été refusé.',
+        'commission_mise_a_jour' => 'La commission globale a été mise à jour.',
+        'reglages_enregistres' => 'Les réglages de la plateforme ont été enregistrés.',
+        'reversement_vire' => 'Le reversement a été marqué comme viré.',
+        'reversement_deja_vire' => 'Ce reversement a déjà été viré.',
+        'reversement_numero_requis' => 'Renseignez le numéro Mobile Money du professionnel avant de valider le virement.',
+    ],
+
+    'prestations' => [
+        'illustration_alt' => 'Illustration de la prestation :name',
+    ],
+
     'roles' => [
         'client' => 'Espace client',
         'prestataire' => 'Espace professionnel',
@@ -237,6 +294,7 @@ return [
         'label' => 'Note',
         'stars_one' => ':count étoile|:count étoiles',
         'reviews_one' => '(:count avis)|(:count avis)',
+        'out_of_five' => ':note sur 5',
     ],
 
     'validation' => [

@@ -12,6 +12,7 @@ import KcField from '@/Components/KcField.vue';
 import KcInput from '@/Components/KcInput.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcStepper from '@/Components/KcStepper.vue';
+import { t } from '@/utils/i18n';
 
 const props = defineProps({
     prestataire: Object,
@@ -88,13 +89,17 @@ const setEmploye = (employe) => {
  * confirmation. L'etape « employe » n'apparait que si le salon en propose.
  */
 const steps = computed(() => {
-    const liste = [{ label: 'Prestation' }];
+    const liste = [{ label: t('pages.client.reservation.steps.service') }];
 
     if (employesAutorises.value.length) {
-        liste.push({ label: 'Employé' });
+        liste.push({ label: t('pages.client.reservation.steps.employe') });
     }
 
-    liste.push({ label: 'Date' }, { label: 'Lieu' }, { label: 'Confirmation' });
+    liste.push(
+        { label: t('pages.client.reservation.steps.date') },
+        { label: t('pages.client.reservation.steps.place') },
+        { label: t('pages.client.reservation.steps.confirmation') },
+    );
 
     return liste;
 });
@@ -137,7 +142,7 @@ const submit = () => {
             errorMessage.value = null;
         },
         onError: () => {
-            errorMessage.value = "Votre demande de réservation n'a pas pu être envoyée. Vérifiez les champs signalés puis réessayez.";
+            errorMessage.value = t('pages.client.reservation.errors.submit');
         },
     });
 };
@@ -154,18 +159,18 @@ function firstError(errors, key) {
 </script>
 
 <template>
-    <Head title="Réserver" />
+    <Head :title="t('pages.client.reservation.title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace client"
-                :title="`Réserver chez ${props.prestataire.nom}`"
-                subtitle="Choisissez la prestation, la date et le lieu du rendez-vous : le professionnel vous confirme ensuite."
+                :eyebrow="t('pages.client.reservation.eyebrow')"
+                :title="t('pages.client.reservation.headline', { name: props.prestataire.nom })"
+                :subtitle="t('pages.client.reservation.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('client.prestataire.show', props.prestataire.id)" variant="outline">
-                        Retour au profil
+                        {{ t('pages.client.reservation.back_to_profile') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -180,19 +185,22 @@ function firstError(errors, key) {
                 <KcAlert
                     v-if="errorMessage"
                     variant="error"
-                    title="Réservation impossible"
+                    :title="t('pages.client.reservation.errors.title')"
                     class="mb-6"
                 >
                     {{ errorMessage }}
                 </KcAlert>
 
                 <div class="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-                    <KcCard title="Choisir une prestation" subtitle="Le tarif et la durée de chaque prestation">
+                    <KcCard
+                        :title="t('pages.client.reservation.services.title')"
+                        :subtitle="t('pages.client.reservation.services.subtitle')"
+                    >
                         <div
                             v-if="props.services && props.services.length"
                             class="space-y-3"
                             role="group"
-                            aria-label="Liste des prestations disponibles"
+                            :aria-label="t('pages.client.reservation.services.aria_label')"
                         >
                             <button
                                 v-for="service in props.services"
@@ -214,31 +222,33 @@ function firstError(errors, key) {
                                 </div>
                                 <p class="mt-1.5 inline-flex flex-wrap items-center gap-1.5 text-sm text-kc-text-subtle">
                                     <Clock class="h-4 w-4" aria-hidden="true" />
-                                    {{ service.duree }} min ·
+                                    {{ service.duree }} {{ t('pages.client.reservation.services.duration_unit') }} ·
                                     <Store v-if="service.type !== 'domicile'" class="h-4 w-4" aria-hidden="true" />
                                     <MapPin v-else class="h-4 w-4" aria-hidden="true" />
-                                    {{ service.type === 'domicile' ? 'À domicile' : 'Au salon' }}
+                                    {{ service.type === 'domicile'
+                                        ? t('pages.client.reservation.services.at_home')
+                                        : t('pages.client.reservation.services.at_salon') }}
                                 </p>
                                 <p
                                     v-if="service.type === 'domicile' && !accepteDomicile(service)"
                                     class="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle"
                                 >
-                                    Déplacements à domicile non proposés
+                                    {{ t('pages.client.reservation.services.home_unavailable') }}
                                 </p>
                                 <p
                                     v-else-if="String(form.service_id) === String(service.id)"
                                     class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-kc-accent"
                                 >
                                     <Check class="h-4 w-4" aria-hidden="true" />
-                                    Prestation sélectionnée
+                                    {{ t('pages.client.reservation.services.selected') }}
                                 </p>
                             </button>
                         </div>
 
                         <KcEmptyState
                             v-else
-                            title="Aucune prestation"
-                            description="Ce professionnel n'a pas encore publié de prestation disponible."
+                            :title="t('pages.client.reservation.services.empty_title')"
+                            :description="t('pages.client.reservation.services.empty_description')"
                         >
                             <template #icon>
                                 <Scissors class="h-4 w-4" aria-hidden="true" />
@@ -250,15 +260,18 @@ function firstError(errors, key) {
                         </p>
                     </KcCard>
 
-                    <KcCard title="Votre rendez-vous" subtitle="Date, adresse et total estimé">
+                    <KcCard
+                        :title="t('pages.client.reservation.appointment.title')"
+                        :subtitle="t('pages.client.reservation.appointment.subtitle')"
+                    >
                         <form class="space-y-5" @submit.prevent="submit">
                             <fieldset v-if="employesAutorises.length">
-                                <legend class="text-sm font-bold text-kc-text">Qui réalise la prestation ?</legend>
+                                <legend class="text-sm font-bold text-kc-text">{{ t('pages.client.reservation.appointment.who_title') }}</legend>
                                 <p class="mt-1 text-xs text-kc-text-subtle">
-                                    Choisissez le collaborateur du salon qui réalisera la prestation.
+                                    {{ t('pages.client.reservation.appointment.who_hint') }}
                                 </p>
 
-                                <div class="mt-3 space-y-2" role="group" aria-label="Choix de l’employé">
+                                <div class="mt-3 space-y-2" role="group" :aria-label="t('pages.client.reservation.appointment.who_aria')">
                                     <button
                                         v-for="employe in employesAutorises"
                                         :key="employe.id"
@@ -273,7 +286,7 @@ function firstError(errors, key) {
                                         <img
                                             v-if="employe.photo"
                                             :src="employe.photo"
-                                            :alt="`Photo de ${employe.nom}`"
+                                            :alt="t('pages.client.reservation.appointment.photo_alt', { name: employe.nom })"
                                             class="h-10 w-10 shrink-0 rounded-full object-cover"
                                         />
                                         <span
@@ -307,14 +320,14 @@ function firstError(errors, key) {
                                 v-model="form.date_rendez_vous"
                                 name="date_rendez_vous"
                                 type="date"
-                                label="Date du rendez-vous"
+                                :label="t('pages.client.reservation.appointment.date_label')"
                                 :error="firstError(form.errors, 'date_rendez_vous')"
                                 required
                             />
 
                             <template v-if="selectedService?.type === 'domicile'">
                                 <KcField
-                                    label="Adresse du rendez-vous"
+                                    :label="t('pages.client.reservation.appointment.address_label')"
                                     for="adresse_rendez_vous"
                                     :error="firstError(form.errors, 'adresse_rendez_vous')"
                                     required
@@ -326,16 +339,16 @@ function firstError(errors, key) {
                                         rows="3"
                                         required
                                         maxlength="500"
-                                        placeholder="Quartier, rue, repère…"
+                                        :placeholder="t('pages.client.reservation.appointment.address_placeholder')"
                                         class="w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm leading-6 text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10"
                                     ></textarea>
                                 </KcField>
 
                                 <KcField
-                                    label="Frais de déplacement (FCFA)"
+                                    :label="t('pages.client.reservation.appointment.travel_label')"
                                     for="frais_deplacement"
                                     :error="firstError(form.errors, 'frais_deplacement')"
-                                    hint="Par défaut : aucun frais supplémentaire."
+                                    :hint="t('pages.client.reservation.appointment.travel_hint')"
                                 >
                                     <input
                                         id="frais_deplacement"
@@ -350,20 +363,34 @@ function firstError(errors, key) {
                             </template>
 
                             <div class="rounded-lg bg-stone-950 p-6 text-white shadow-xl shadow-stone-900/10">
-                                <p class="text-xs font-bold uppercase tracking-[0.19em] text-amber-300">Total estimé</p>
+                                <p class="text-xs font-bold uppercase tracking-[0.19em] text-amber-300">{{ t('pages.client.reservation.appointment.total_label') }}</p>
                                 <p class="mt-3 text-3xl font-black leading-none text-white">{{ formatCurrency(totalEstimate) }}</p>
                                 <div class="mt-4 space-y-1.5 border-t border-white/15 pt-4 text-sm text-white/75">
                                     <p class="flex items-center justify-between gap-3">
-                                        <span>Prestation</span>
+                                        <span>{{ t('pages.client.reservation.appointment.summary_service') }}</span>
                                         <span class="font-bold text-white">{{ formatCurrency(Number(selectedService?.prix || 0)) }}</span>
                                     </p>
                                     <p class="flex items-center justify-between gap-3">
-                                        <span>Frais de déplacement</span>
+                                        <span>{{ t('pages.client.reservation.appointment.summary_travel') }}</span>
                                         <span class="font-bold text-white">{{ formatCurrency(Number(form.frais_deplacement || 0)) }}</span>
                                     </p>
                                 </div>
                                 <p v-if="selectedService" class="mt-3 text-xs capitalize text-white/60">
-                                    Prestation {{ selectedService.type === 'domicile' ? 'à domicile' : 'au salon' }}<template v-if="selectedEmploye"> · {{ selectedEmploye.nom }}</template>
+                                    <template v-if="selectedEmploye">
+                                        {{ t('pages.client.reservation.appointment.summary_line', {
+                                            type: selectedService.type === 'domicile'
+                                                ? t('pages.client.reservation.appointment.type_at_home')
+                                                : t('pages.client.reservation.appointment.type_at_salon'),
+                                            name: selectedEmploye.nom,
+                                        }) }}
+                                    </template>
+                                    <template v-else>
+                                        {{ t('pages.client.reservation.appointment.summary_line_alone', {
+                                            type: selectedService.type === 'domicile'
+                                                ? t('pages.client.reservation.appointment.type_at_home')
+                                                : t('pages.client.reservation.appointment.type_at_salon'),
+                                        }) }}
+                                    </template>
                                 </p>
                             </div>
 
@@ -379,7 +406,7 @@ function firstError(errors, key) {
                                     || !form.date_rendez_vous
                                     || (selectedService?.type === 'domicile' && !form.adresse_rendez_vous)"
                             >
-                                Demander la réservation
+                                {{ t('pages.client.reservation.actions.submit') }}
                             </KcButton>
                         </form>
                     </KcCard>

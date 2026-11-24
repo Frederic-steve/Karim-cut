@@ -126,6 +126,9 @@ class MessagerieController extends Controller
             url: route($estClient ? 'prestataire.messagerie.show' : 'client.messagerie.show', $commande->id),
         ));
 
-        return back()->with('success', 'Votre message a été envoyé.');
+        return back()->with(
+            'success',
+            Libelle::message('message_envoye', [], 'Votre message a été envoyé.')
+        );
     }
 }

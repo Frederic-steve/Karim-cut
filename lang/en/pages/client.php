@@ -5,19 +5,29 @@
  *
  * The structure mirrors `lang/fr/pages/client.php` exactly: a key missing
  * here falls back to the French value (Laravel fallback locale).
+ *
+ * Statuses are not translated here: they go through the shared helper
+ * `resources/js/utils/statut.js`.
  */
 return [
     'dashboard' => [
+        'eyebrow' => 'Client area',
         'title' => 'My client area',
         'headline' => 'Welcome to your client area',
         'subtitle' => 'Find your bookings, your payments and the KARIM CUT professionals near you.',
         'actions' => [
+            'search' => 'Search',
             'orders' => 'My orders',
+            'messaging' => 'Messaging',
+            'reviews' => 'My reviews',
+            'payments' => 'Payments',
+            'notifications' => 'Notifications',
         ],
         'notifications' => [
             'title' => 'Recent notifications',
             'subtitle' => 'The latest updates from your professionals',
             'see_all' => 'See all',
+            'empty_title' => 'No notification',
             'empty_description' => 'You will be notified as soon as a professional replies to one of your requests.',
         ],
         'bookings' => [
@@ -26,11 +36,13 @@ return [
             'see_all' => 'See all',
             'empty_title' => 'No booking',
             'empty_description' => 'Browse the KARIM CUT network and request your first appointment.',
+            'find_provider' => 'Find a professional',
         ],
         'providers' => [
             'title' => 'Recommended professionals',
             'subtitle' => 'Professionals approved by KARIM CUT',
             'view_profile' => 'View the profile',
+            'rating_label' => 'Rating',
             'no_review' => 'No review yet',
             'empty_title' => 'No professional',
             'empty_description' => 'Approved profiles will appear here with their services and prices.',
@@ -38,23 +50,38 @@ return [
     ],
 
     'commandes' => [
+        'eyebrow' => 'Client area',
         'title' => 'My orders',
         'subtitle' => 'Track each requested service: date, amount and processing status.',
         'table_caption' => 'List of your bookings',
+        'breadcrumb' => [
+            'space' => 'My area',
+            'orders' => 'My orders',
+        ],
         'columns' => [
             'provider' => 'Professional',
             'service' => 'Service',
+            'date' => 'Date',
+            'status' => 'Status',
+            'amount' => 'Amount',
+            'actions' => 'Actions',
         ],
         'actions' => [
             'write' => 'Write',
+            'pay' => 'Pay',
             'reschedule' => 'Reschedule',
+            'cancel' => 'Cancel',
             'validate' => 'Confirm',
+            'close' => 'Close',
             'new_date' => 'New date',
+            'back' => 'Back',
+            'messaging' => 'Messaging',
+            'find_provider' => 'Find a professional',
         ],
         'cancel' => [
             'title' => 'Confirm the cancellation?',
             'message' => 'The booking with :provider for “:service” will be cancelled. This action is final.',
-            'confirm' => 'Confirm the cancellation',
+            'confirm' => 'Confirm the cancellation?',
             'keep' => 'Keep the booking',
         ],
         'empty' => [
@@ -68,28 +95,52 @@ return [
     ],
 
     'paiements' => [
+        'eyebrow' => 'Client area',
         'title' => 'My payments',
         'subtitle' => 'Details of each payment: amount, platform commission and payment method.',
         'table_caption' => 'List of your payments',
+        'breadcrumb' => [
+            'space' => 'My area',
+            'payments' => 'My payments',
+        ],
         'columns' => [
             'provider' => 'Professional',
             'service' => 'Service',
+            'date' => 'Date',
             'method' => 'Method',
             'channel' => 'Channel',
+            'status' => 'Status',
+            'amount' => 'Amount',
             'commission' => 'Commission',
         ],
         'channel_label' => 'Channel: :channel',
         'commission_label' => 'Platform commission: :amount',
+        'status' => [
+            'paye' => 'Paid',
+            'payee' => 'Paid',
+            'en_attente' => 'Pending',
+            'en_cours' => 'In progress',
+            'termine' => 'Completed',
+            'terminee' => 'Completed',
+            'echec' => 'Failed',
+            'failed' => 'Failed',
+            'rembourse' => 'Refunded',
+            'remboursee' => 'Refunded',
+            'annule' => 'Cancelled',
+            'annulee' => 'Cancelled',
+        ],
         'empty' => [
             'title' => 'No payment',
             'description' => 'No payment has been recorded yet. Your payments will appear here after each service.',
         ],
         'actions' => [
             'view_orders' => 'View my orders',
+            'back' => 'Back',
         ],
     ],
 
     'paiement' => [
+        'eyebrow' => 'Client area',
         'title' => 'Pay for my booking',
         'subtitle' => 'Pay to the platform Mobile Money number: the commission is deducted and the balance is paid out to the professional.',
         'info' => [
@@ -117,8 +168,15 @@ return [
             'reference_hint' => 'Copy the reference you received by SMS after your transfer.',
             'confirmation' => 'I have made the transfer of :amount to the platform number and I confirm this declaration.',
         ],
+        'breadcrumb' => [
+            'space' => 'My area',
+            'orders' => 'My orders',
+            'payment' => 'Payment',
+        ],
         'actions' => [
             'confirm_payment' => 'Confirm my payment',
+            'cancel' => 'Cancel',
+            'back' => 'Back',
         ],
         'errors' => [
             'submit' => 'The payment declaration failed. Check the information you entered.',
@@ -126,6 +184,7 @@ return [
     ],
 
     'avis' => [
+        'eyebrow' => 'Client area',
         'title' => 'My reviews',
         'headline' => 'My reviews and ratings',
         'subtitle' => 'Share your experience: your rating helps other clients choose their professional.',
@@ -137,6 +196,7 @@ return [
             'title' => 'To review',
             'subtitle' => 'Completed services waiting for your review',
         ],
+        'rating_label' => 'Rating',
         'rating_hint' => 'From 1 (to be improved) to 5 (excellent).',
         'comment' => [
             'label' => 'Comment',
@@ -145,6 +205,7 @@ return [
         ],
         'actions' => [
             'publish' => 'Publish the review',
+            'back' => 'Back',
         ],
         'published' => [
             'title' => 'Review already published',
@@ -167,6 +228,7 @@ return [
     ],
 
     'favoris' => [
+        'eyebrow' => 'Client area',
         'title' => 'My favorites',
         'subtitle' => 'Your favourite professionals, gathered in one place to find them in one click.',
         'salon_alt' => 'Salon :name',
@@ -175,6 +237,8 @@ return [
         'added_on' => 'Added on :date',
         'actions' => [
             'remove' => 'Remove',
+            'remove_label' => 'Remove from favorites',
+            'find_provider' => 'Find a professional',
         ],
         'empty' => [
             'title' => 'No favorite yet',
@@ -184,6 +248,7 @@ return [
     ],
 
     'reservation' => [
+        'eyebrow' => 'Client area',
         'title' => 'Book',
         'headline' => 'Book at :name',
         'subtitle' => 'Choose the service, the date and the place of the appointment: the professional will then confirm it.',
@@ -203,6 +268,7 @@ return [
             'title' => 'Choose a service',
             'subtitle' => 'The price and duration of each service',
             'aria_label' => 'List of available services',
+            'duration_unit' => 'min',
             'at_home' => 'At home',
             'at_salon' => 'At the salon',
             'home_unavailable' => 'Home visits not offered',
@@ -226,6 +292,9 @@ return [
             'summary_service' => 'Service',
             'summary_travel' => 'Travel fees',
             'summary_line' => 'Service :type · :name',
+            'summary_line_alone' => 'Service :type',
+            'type_at_home' => 'at home',
+            'type_at_salon' => 'at the salon',
         ],
         'actions' => [
             'submit' => 'Request the booking',
@@ -235,14 +304,21 @@ return [
     'prestataire' => [
         'title' => 'Profile of :name',
         'services_none' => 'No service',
-        'services_count' => ':count service|:count services',
+        'services_one' => '1 service',
+        'services_many' => ':count services',
         'reviews_none' => 'No review',
-        'reviews_count' => ':count review|:count reviews',
+        'reviews_one' => '1 review',
+        'reviews_many' => ':count reviews',
         'back' => 'Back to the professionals',
         'salon_alt' => 'Salon :name',
         'verified' => 'Verified professional profile',
         'at_home' => 'At home',
         'type_fallback' => 'Hair & beauty',
+        'breadcrumb' => [
+            'home' => 'Home',
+            'professionals' => 'Professionals',
+            'fallback' => 'Professional',
+        ],
         'labels' => [
             'city' => 'City',
             'global_rating' => 'Overall rating',
@@ -255,6 +331,8 @@ return [
             'book' => 'Choose a service and book',
             'login' => 'Sign in to book',
             'client_only' => 'Online booking is reserved for client accounts.',
+            'favorite_add' => 'Add to favorites',
+            'favorite_remove' => 'Remove from favorites',
         ],
         'catalogue' => 'Catalogue',
         'services_title' => 'Services offered',
@@ -286,7 +364,8 @@ return [
             'lieu' => 'The selected place is invalid.',
             'prix_max' => 'The maximum budget must be a positive whole number.',
         ],
-        'results' => ':count professional found|:count professionals found',
+        'results_one' => ':count professional found',
+        'results_many' => ':count professionals found',
         'places' => [
             'any' => 'Salon or home',
             'salon' => 'At the salon',
@@ -300,6 +379,9 @@ return [
             'place' => 'Place',
             'budget' => 'Max. budget (FCFA)',
             'budget_placeholder' => 'No limit',
+        ],
+        'actions' => [
+            'search' => 'Search',
         ],
         'reset_filters' => 'Reset the filters',
         'salon_alt' => 'Salon :name',

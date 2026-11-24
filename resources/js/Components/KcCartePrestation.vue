@@ -2,6 +2,7 @@
 import { Clock, Scissors } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { formatCurrency } from '@/utils/currency';
+import { t } from '@/utils/i18n';
 import KcBadge from '@/Components/KcBadge.vue';
 
 /**
@@ -30,7 +31,11 @@ const dureeLabel = computed(() => {
     return typeof props.duree === 'number' ? `${props.duree} min` : String(props.duree);
 });
 
-const lieuLabel = computed(() => (props.lieu === 'domicile' ? 'À domicile' : 'Au salon'));
+const lieuLabel = computed(() =>
+    props.lieu === 'domicile' ? t('libelles.a_domicile') : t('libelles.au_salon')
+);
+
+const illustrationAlt = computed(() => t('prestations.illustration_alt', { name: props.nom }));
 </script>
 
 <template>
@@ -39,7 +44,7 @@ const lieuLabel = computed(() => (props.lieu === 'domicile' ? 'À domicile' : 'A
             <img
                 v-if="image"
                 :src="image"
-                :alt="`Illustration de la prestation ${nom}`"
+                :alt="illustrationAlt"
                 class="h-full w-full object-cover"
                 loading="lazy"
             />

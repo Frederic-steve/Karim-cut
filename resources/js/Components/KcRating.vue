@@ -56,9 +56,11 @@ const stars = computed(() => [1, 2, 3, 4, 5]);
 const ratingLabel = computed(() => props.label ?? t('rating.label'));
 
 /**
- * Note affichée à la française (virgule décimale) : « 4,9 ».
+ * Note affichée selon la langue active (« 4,9 » en fr, « 4.9 » en en).
  */
-const noteAffichée = computed(() => noteAffichee(value.value) ?? '0,0');
+const noteAffichée = computed(() => noteAffichee(value.value) ?? noteAffichee(0));
+
+const ariaNote = computed(() => t('rating.out_of_five', { note: noteAffichée.value }));
 
 function filled(star) {
     return star <= Math.round(value.value);
@@ -70,7 +72,7 @@ function filled(star) {
         <div
             class="flex items-center gap-0.5"
             :role="readonly ? 'img' : 'radiogroup'"
-            :aria-label="readonly ? `${ratingLabel} : ${noteAffichée} sur 5` : ratingLabel"
+            :aria-label="readonly ? `${ratingLabel} : ${ariaNote}` : ratingLabel"
         >
             <template v-for="star in stars" :key="star">
                 <button

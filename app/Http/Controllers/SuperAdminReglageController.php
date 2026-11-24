@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Paiement;
 use App\Support\CurrencyFormatter;
+use App\Support\Libelle;
 use App\Support\ReglagesPlateforme;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -74,6 +75,9 @@ class SuperAdminReglageController extends Controller
         ReglagesPlateforme::enregistrerTexte(ReglagesPlateforme::CLE_NUMERO_MTN_MOMO, $validated['numero_mtn_momo'] ?? '');
         ReglagesPlateforme::enregistrerTexte(ReglagesPlateforme::CLE_EMAIL_ADMINISTRATION, $validated['email_administration'] ?? '');
 
-        return back()->with('success', 'Les réglages de la plateforme ont été enregistrés.');
+        return back()->with(
+            'success',
+            Libelle::message('reglages_enregistres', [], 'Les réglages de la plateforme ont été enregistrés.')
+        );
     }
 }

@@ -88,8 +88,12 @@ class AbonnementController extends Controller
             return back()->with(
                 'success',
                 $isFree
-                    ? 'Votre offre gratuite est activée.'
-                    : 'Votre demande est enregistrée et sera activée après vérification du paiement.'
+                    ? Libelle::message('abonnement_offre_gratuite', [], 'Votre offre gratuite est activée.')
+                    : Libelle::message(
+                        'abonnement_demande_enregistree',
+                        [],
+                        'Votre demande est enregistrée et sera activée après vérification du paiement.'
+                    )
             );
         });
     }

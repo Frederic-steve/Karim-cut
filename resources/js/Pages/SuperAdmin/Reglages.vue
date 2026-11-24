@@ -9,6 +9,7 @@ import KcCard from '@/Components/KcCard.vue';
 import KcInput from '@/Components/KcInput.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcStat from '@/Components/KcStat.vue';
+import { t } from '@/utils/i18n';
 
 const props = defineProps({
     reglages: Object,
@@ -56,19 +57,19 @@ function updatePlateforme() {
 </script>
 
 <template>
-    <Head title="Réglages de la plateforme" />
+    <Head :title="t('pages.superadmin.reglages.page_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace super administration"
-                title="Réglages de la plateforme"
-                subtitle="Commission appliquée aux paiements et coordonnées de collecte de la plateforme."
+                :eyebrow="t('pages.superadmin.eyebrow')"
+                :title="t('pages.superadmin.reglages.title')"
+                :subtitle="t('pages.superadmin.reglages.subtitle')"
             >
                 <template #actions>
                     <KcButton variant="outline" :href="route('super-admin.dashboard')">
                         <LayoutDashboard class="h-4 w-4" aria-hidden="true" />
-                        Tableau de bord
+                        {{ t('pages.superadmin.reglages.action_dashboard') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -77,38 +78,38 @@ function updatePlateforme() {
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
 
-                <section class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" aria-label="Résumé des commissions">
-                    <KcStat label="Montant encaissé" :value="props.resume.montant_encaisse" tone="success">
+                <section class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" :aria-label="t('pages.superadmin.reglages.aria_stats')">
+                    <KcStat :label="t('pages.superadmin.reglages.stat_amount')" :value="props.resume.montant_encaisse" tone="success">
                         <template #icon>
                             <Banknote class="h-4 w-4" aria-hidden="true" />
                         </template>
                     </KcStat>
 
-                    <KcStat label="Commissions perçues" :value="props.resume.commissions" tone="brand">
+                    <KcStat :label="t('pages.superadmin.reglages.stat_commissions')" :value="props.resume.commissions" tone="brand">
                         <template #icon>
                             <Percent class="h-4 w-4" aria-hidden="true" />
                         </template>
                     </KcStat>
 
                     <KcStat
-                        label="Commissions du mois"
+                        :label="t('pages.superadmin.reglages.stat_commissions_month')"
                         :value="props.resume.commissions_mois"
                         tone="brand"
                     />
 
-                    <KcStat label="Transactions encaissées" :value="props.resume.transactions" tone="neutral" />
+                    <KcStat :label="t('pages.superadmin.reglages.stat_transactions')" :value="props.resume.transactions" tone="neutral" />
                 </section>
 
                 <div class="grid gap-8 lg:grid-cols-2">
-                    <KcCard title="Commission plateforme" subtitle="Taux prélevé sur chaque paiement enregistré.">
+                    <KcCard :title="t('pages.superadmin.reglages.commission_title')" :subtitle="t('pages.superadmin.reglages.commission_subtitle')">
                         <form @submit.prevent="updateCommission">
                             <KcInput
                                 v-model="commissionModel"
                                 id="commission"
                                 type="number"
                                 name="commission"
-                                label="Taux de commission (%)"
-                                hint="Valeur comprise entre 0 et 100. Appliqué aux prochains paiements."
+                                :label="t('pages.superadmin.reglages.commission_label')"
+                                :hint="t('pages.superadmin.reglages.commission_hint')"
                                 required
                                 :error="commissionForm.errors.commission"
                             />
@@ -121,20 +122,22 @@ function updatePlateforme() {
                                 :loading="commissionForm.processing"
                                 :disabled="commissionForm.processing"
                             >
-                                {{ commissionForm.processing ? 'Enregistrement…' : 'Enregistrer le taux' }}
+                                {{ commissionForm.processing
+                                    ? t('pages.superadmin.reglages.saving')
+                                    : t('pages.superadmin.reglages.action_save_rate') }}
                             </KcButton>
                         </form>
                     </KcCard>
 
-                    <KcCard title="Coordonnées de la plateforme" subtitle="Numéros utilisés pour la collecte des paiements.">
+                    <KcCard :title="t('pages.superadmin.reglages.contact_title')" :subtitle="t('pages.superadmin.reglages.contact_subtitle')">
                         <form @submit.prevent="updatePlateforme" class="space-y-5">
                             <KcInput
                                 v-model="plateformeForm.numero_orange_money"
                                 id="numero_orange_money"
                                 name="numero_orange_money"
-                                label="Numéro Orange Money de la plateforme"
-                                placeholder="6 50 12 34 56"
-                                hint="Numéro de collecte de la plateforme (Orange Money)."
+                                :label="t('pages.superadmin.reglages.orange_money_label')"
+                                :placeholder="t('pages.superadmin.reglages.placeholder_phone')"
+                                :hint="t('pages.superadmin.reglages.orange_money_hint')"
                                 :error="plateformeForm.errors.numero_orange_money"
                             >
                                 <template #icon>
@@ -146,9 +149,9 @@ function updatePlateforme() {
                                 v-model="plateformeForm.numero_mtn_momo"
                                 id="numero_mtn_momo"
                                 name="numero_mtn_momo"
-                                label="Numéro MTN MoMo de la plateforme"
-                                placeholder="6 50 12 34 56"
-                                hint="Numéro de collecte de la plateforme (MTN Mobile Money)."
+                                :label="t('pages.superadmin.reglages.mtn_momo_label')"
+                                :placeholder="t('pages.superadmin.reglages.placeholder_phone')"
+                                :hint="t('pages.superadmin.reglages.mtn_momo_hint')"
                                 :error="plateformeForm.errors.numero_mtn_momo"
                             >
                                 <template #icon>
@@ -161,9 +164,9 @@ function updatePlateforme() {
                                 id="email_administration"
                                 name="email_administration"
                                 type="email"
-                                label="E-mail de contact de l'administration"
-                                placeholder="contact@karim-cut.cm"
-                                hint="Adresse utilisée pour les notifications d'administration."
+                                :label="t('pages.superadmin.reglages.email_label')"
+                                :placeholder="t('pages.superadmin.reglages.placeholder_email')"
+                                :hint="t('pages.superadmin.reglages.email_hint')"
                                 :error="plateformeForm.errors.email_administration"
                             />
 
@@ -175,19 +178,19 @@ function updatePlateforme() {
                                 :loading="plateformeForm.processing"
                                 :disabled="plateformeForm.processing"
                             >
-                                {{ plateformeForm.processing ? 'Enregistrement…' : 'Enregistrer les coordonnées' }}
+                                {{ plateformeForm.processing
+                                    ? t('pages.superadmin.reglages.saving')
+                                    : t('pages.superadmin.reglages.action_save_contact') }}
                             </KcButton>
                         </form>
                     </KcCard>
                 </div>
 
-                <KcAlert variant="info" title="Comment fonctionne la collecte des commissions ?">
+                <KcAlert variant="info" :title="t('pages.superadmin.reglages.alert_title')">
                     <p class="flex items-start gap-2">
                         <Info class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>
-                            Les commissions prélevées sur les paiements sont enregistrées automatiquement sur la plateforme.
-                            Les numéros ci-dessus sont les comptes de collecte de la plateforme : le retrait des commissions
-                            se fait manuellement, depuis le compte Mobile Money de l'administration, vers le compte de la plateforme.
+                            {{ t('pages.superadmin.reglages.alert_text') }}
                         </span>
                     </p>
                 </KcAlert>

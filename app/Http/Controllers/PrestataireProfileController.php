@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Libelle;
 use App\Support\PrestataireFiche;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -167,7 +168,10 @@ class PrestataireProfileController extends Controller
             $this->deleteStoredPhoto($path);
         }
 
-        return back()->with('success', 'La fiche de votre salon a été mise à jour.');
+        return back()->with(
+            'success',
+            Libelle::message('profil_salon_mis_a_jour', [], 'La fiche de votre salon a été mise à jour.')
+        );
     }
 
     /**

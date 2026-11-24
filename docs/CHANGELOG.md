@@ -2,6 +2,96 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Internationalisation FR / EN et refonte professionnelle (24/11/2026)
+
+**Demande :** refonte professionnelle de l'interface existante — « ne pas recommencer le projet à
+zéro », « ne pas inventer de statistiques », « ne pas modifier la base de données sans
+justification et validation », « ne pas remplacer le framework existant », « ne jamais casser les
+fonctionnalités, routes, API, contrôleurs, modèles, permissions, rôles et validations ».
+
+### Ajouté
+
+- **Internationalisation réelle FR / EN** — la plateforme parle désormais deux langues. Le français
+  reste la langue par défaut ; l'anglais est une traduction complète de l'interface.
+  - `lang/{fr,en}/ui.php` : libellés partagés (navigation, actions, statuts, pagination, thème,
+    langue, notifications).
+  - `lang/{fr,en}/pages/<domaine>.php` : libellés par domaine (`admin`, `auth`, `client`, `employe`,
+    `home`, `messagerie`, `notifications`, `prestataire`, `superadmin`).
+  - `App\Support\Translations` fusionne les deux sources ; `HandleInertiaRequests` partage les props
+    `locale`, `locales` et `translations` à toutes les pages.
+  - **Un seul jeu de fichiers pour le serveur et le front** : le serveur lit `trans('ui.…')`, le
+    front lit `t('pages.…')` sur les mêmes fichiers — une divergence est impossible par
+    construction.
+- **Choix de langue mémorisé** — sélecteur dans la barre supérieure et dans le menu profil ; le
+  choix est conservé dans un **cookie chiffré** `kc-locale`
+  (`App\Http\Middleware\SetLocale`, `App\Http\Controllers\LocaleController`), donc disponible dès la
+  première requête et durable d'une session à l'autre. La liste des langues est centralisée dans
+  `config('app.locales')`.
+- **Libellés métier traduits côté serveur** — `App\Support\Libelle` produit désormais les statuts
+  de commande, les statuts de validation, les métiers, les moyens de paiement, les statistiques,
+  les jours et les lieux **dans la langue active**. Les contrôleurs renvoient le libellé déjà
+  traduit ; aucun contrôleur ne compare plus des chaînes françaises.
+- **Statuts centralisés côté front** — `resources/js/utils/statut.js` (`statutLabel()`,
+  `statutVariant()`) lit le même dictionnaire : les badges de statut sont identiques dans toutes
+  les pages et dans les deux langues.
+- **Notifications retraduites à la lecture** — chaque notification est enregistrée en français
+  **avec** sa clé de traduction et ses paramètres (`title_key`, `message_key`, `params`) ;
+  `App\Support\NotificationFeed` la retraduit dans la langue du lecteur **au moment de
+  l'affichage**. Aucune ligne de base de données n'est réécrite, aucune migration n'est nécessaire.
+- **Pagination côté serveur** — les listes longues de l'espace administration (annuaire des
+  professionnels, reservations) passent par le paginateur Laravel : la page consomme
+  `prestataires.data` / `commandes.data` et rend `KcPagination`.
+- **`KARIM_CUT_UI_UX_DOCUMENTATION.md`** — document de référence de la refonte : identité visuelle,
+  thème clair/sombre/système, système de composants, gabarits et navigation, internationalisation,
+  tableaux de bord, responsive et accessibilité, micro-animations, règles d'usage, commandes de
+  vérification et limites connues.
+
+### Modifié
+
+- Les **pages Vue** de tous les espaces (client, professionnel, employé, messagerie,
+  notifications, administration, super administration) ne portent plus de libellé en dur : chaque
+  texte passe par `t('pages.<domaine>.<clé>')`.
+- `App\Notifications\*` — les onze classes de notification produisent un `payload()` contenant le
+  texte français (conservé), sa clé de traduction et ses paramètres.
+- `App\Support\Libelle` — deux méthodes ajoutées (`notif()`, `notifFr()`) pour les libellés de
+  notification.
+- `lang/{fr,en}/pages/admin.php` — le bloc `libelles` (table FR → clé) a été retiré : les
+  contrôleurs renvoient désormais le libellé déjà traduit.
+- `resources/js/Components/KcCartePrestation.vue`, `resources/js/Components/KcRating.vue`,
+  `resources/js/Pages/Prestataire/Abonnements.vue` — les dernières chaînes françaises en dur du
+  front sont remplacées par des clés (`libelles.a_domicile`, `libelles.au_salon`,
+  `prestations.illustration_alt`, `rating.out_of_five`).
+- `resources/js/Pages/Admin/{Dashboard,Commandes,Prestataires}.vue` — affichage direct des libellés
+  produits par le serveur, plus la pagination.
+- `docs/ARCHITECTURE.md` — nouvelle section §4.1.2 « Internationalisation FR / EN » et point 19
+  des points d'attention techniques.
+- `docs/FEATURES.md` — nouvelle section 22 « Internationalisation FR / EN ».
+
+### Vérifications
+
+- `C:/xampp/php/php.exe artisan test` ✅ — **186 tests / 1146 assertions** (2 min 17 s, code de
+  sortie 0).
+- `vendor/bin/pint` ✅ puis `vendor/bin/pint --test` ✅ **propre**.
+- `npx vite build` ✅ — build vert après la passe finale (1 min 9 s).
+- `vendor/bin/phpunit --filter=LocaleTest` ✅ (parité des clés FR / EN).
+- **Parité des clés** : contrôle automatisé → **FR = 1541 clés, EN = 1541 clés, 0 clé présente dans
+  une seule langue**.
+- **Couverture des clés** : script `check_keys.php` → « FR : toutes les clés existent (1541 clés) /
+  EN : toutes les clés existent (1541 clés) ».
+- **Recherche de chaînes françaises résiduelles dans le front** : contrôle par motif sur
+  `resources/js` → **aucune chaîne française destinée à l'utilisateur** ; restent uniquement des
+  commentaires, des noms propres et des clés techniques de statut.
+
+### Limites assumées
+
+- Les **notifications créées avant** l'introduction des clés de traduction restent affichées dans
+  leur langue d'origine (français) : seule la lecture est traduite, aucune donnée n'est réécrite.
+- L'**anglais** est une traduction fonctionnelle : la terminologie métier reste celle du cahier
+  des charges.
+- **Aucune donnée n'a été supprimée**, aucune migration n'a été ajoutée, aucune route, aucun
+  contrôleur, aucun modèle, aucune permission et aucune règle de validation n'a été modifié dans
+  son comportement.
+
 ## [Non publié] — Mode sombre / clair dans tout le système (23/11/2026)
 
 **Demande :** point 4 de la demande en six points — « Ajouter le mode sombre/clair dans tout le

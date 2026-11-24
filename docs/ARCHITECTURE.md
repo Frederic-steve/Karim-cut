@@ -97,6 +97,11 @@ Laravel 12 (routes/web.php)
   `initTheme()` au démarrage. Les couleurs des composants ne sont pas écrites en dur : elles
   passent par des **jetons sémantiques** dont la valeur est un triplet RGB déclaré dans `:root`
   et dans `.dark` (`tailwind.config.js` en `darkMode: 'class'`). Détail : §4.1.1 et §6 point 18.
+- **Internationalisation** : `resources/js/utils/i18n.js` (`t()`, `tc()`, `formatNumber()`,
+  `formatDate()`, `formattingLocale()`) est la source unique de la traduction côté client ;
+  `resources/js/utils/statut.js` (`statutLabel()`, `statutVariant()`) porte les statuts métier.
+  Les deux lisent le dictionnaire partagé `translations`, injecté par `HandleInertiaRequests`.
+  Détail : §4.1.2.
 - Envoi des formulaires : `resources/js/utils/formulaire.js` (`soumettreFormulaire()`) — **source
   unique** des envois de l'espace prestataire. Contrainte PHP : un corps
   `multipart/form-data` n'est analysé que pour une requête `POST`. Le helper envoie donc un
@@ -225,6 +230,55 @@ panneau latéral de l'écran de connexion, les voiles des tiroirs et des modales
 synthèse d'une réservation conservent **volontairement** des couleurs littérales
 (`bg-stone-950`, `text-white`, `border-white/20`) : ces surfaces restent sombres quel que soit le
 thème, et y inverser leur palette les rendrait illisibles.
+
+### 4.1.2 Internationalisation FR / EN (24/11/2026)
+
+L'interface parle **deux langues** : le français (langue par défaut de la plateforme) et l'anglais.
+La traduction n'est pas un simple `{{ __('...') }}` dispersé : c'est une **architecture à quatre
+couches**, où un même jeu de fichiers alimente le serveur **et** le front.
+
+**Les fichiers.** `lang/{fr,en}/ui.php` porte les libellés partagés (navigation, actions, statuts,
+pagination, thème, langue, notifications) ; `lang/{fr,en}/pages/<domaine>.php` porte les libellés
+propres à un domaine (`admin`, `auth`, `client`, `employe`, `home`, `messagerie`, `notifications`,
+`prestataire`, `superadmin`). Un fichier par domaine permet de faire évoluer une page sans toucher
+aux autres.
+
+**La fusion.** `App\Support\Translations::for($locale)` charge `ui.php` puis fusionne chaque
+`pages/*.php` sous la sous-clé `pages.<nom>`. Le serveur lit alors `trans('ui.libelles.<clé>')` et
+le front lit `t('pages.<domaine>.<clé>')` — **sur les mêmes fichiers**, ce qui rend toute divergence
+impossible par construction.
+
+**La couche serveur.** `App\Support\Libelle` produit les libellés **métier** (statuts de commande,
+statuts de validation, métiers, moyens de paiement, statistiques, jours, lieux) dans la langue
+active : les contrôleurs renvoient le libellé déjà traduit et le front l'affiche tel quel. Aucun
+contrôleur ne compare des chaînes françaises.
+
+**La couche front.** `resources/js/utils/i18n.js` expose `t()`, `tc()` (pluriel), `formatNumber()`,
+`formatDate()` et `formattingLocale()` (`fr-CM` / `en-GB`). Les **statuts** passent par
+`resources/js/utils/statut.js` (`statutLabel()`, `statutVariant()`), qui lit le même dictionnaire.
+Une clé absente renvoie la clé elle-même et un avertissement en console : une chaîne manquante est
+visible en développement, sans casser la page.
+
+**Le choix de langue.** `App\Http\Middleware\SetLocale` applique la langue de la requête ; elle
+provient du cookie **chiffré** `kc-locale` (`LocaleController` le met à jour), donc le choix est
+conservé d'une session à l'autre et disponible dès la première requête. `HandleInertiaRequests`
+partage aux pages les props `locale`, `locales` et `translations`.
+
+**Les notifications.** Une notification est **enregistrée en français** (langue de la plateforme)
+**avec** sa clé de traduction et ses paramètres (`title_key`, `message_key`, `params`) :
+`App\Support\NotificationFeed` la **retraduit au moment de la lecture**, dans la langue du lecteur
+(`Libelle::notif()`). Aucune ligne de base de données n'est réécrite, et aucune migration n'est
+nécessaire. Les notifications créées **avant** l'introduction des clés restent dans leur langue
+d'origine.
+
+**Règles.**
+
+- La **devise reste le franc CFA** dans les deux langues (`App\Support\CurrencyFormatter`), seul
+  le séparateur de milliers suit la locale.
+- Les **données saisies par les utilisateurs** (nom de salon, avis, message de messagerie) ne sont
+  **jamais** traduites : seuls les libellés le sont.
+- La **parité des clés** entre `lang/fr` et `lang/en` est vérifiée par `tests/Feature/LocaleTest.php`
+  (mêmes fichiers des deux côtés, mêmes clés dans chaque fichier).
 
 ### 4.2 Support applicatif
 
@@ -366,6 +420,18 @@ Détail table par table : `docs/DATABASE.md`.
     palette ne demande qu'une ligne. **75 fichiers Vue** ont été repris. Le thème est persisté
     dans `localStorage` (`kc-theme`) et restauré **avant le premier rendu** par un script inline de
     `app.blade.php`. Détail : §4.1.1.
+19. ✅ **Ajouté le 24/11/2026 — internationalisation FR / EN.** La langue est choisie par
+    l'utilisateur et mémorisée dans un **cookie chiffré** `kc-locale`
+    (`App\Http\Middleware\SetLocale`, `App\Http\Controllers\LocaleController`), la liste des
+    langues disponibles étant centralisée dans `config('app.locales')`. Les libellés vivent dans
+    `lang/{fr,en}/ui.php` (partagés) et `lang/{fr,en}/pages/<domaine>.php` (par domaine) ; ils sont
+    fusionnés par `App\Support\Translations` et partagés aux pages Inertia par
+    `HandleInertiaRequests` (props `locale`, `locales`, `translations`). **Un seul jeu de fichiers
+    sert le serveur et le front** : le serveur lit `trans('ui.…')`, le front lit `t('pages.…')` sur
+    les mêmes fichiers. Les **notifications** sont enregistrées en français mais portent leur clé
+    de traduction et leurs paramètres : `App\Support\NotificationFeed` les **retraduit à la
+    lecture**, dans la langue du lecteur — **aucune ligne de base n'est réécrite**. La parité des
+    clés FR/EN est vérifiée par `tests/Feature/LocaleTest.php`. Détail : §4.1.2.
 
 > ⚠️ **Performance en développement** : sur cette machine, l'**OPcache de XAMPP est désactivé**
 > (`;zend_extension=opcache` commenté dans `C:\xampp\php\php.ini`) : chaque requête re-analyse tout

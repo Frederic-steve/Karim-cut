@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Favorite;
 use App\Models\User;
+use App\Support\Libelle;
 use App\Support\NoteAvis;
 use App\Support\PrestataireFiche;
 use Illuminate\Http\RedirectResponse;
@@ -91,7 +92,10 @@ class FavorisController extends Controller
             'prestataire_id' => $prestataire->id,
         ]);
 
-        return back()->with('success', 'Le professionnel a été ajouté à vos favoris.');
+        return back()->with(
+            'success',
+            Libelle::message('favori_ajoute', [], 'Le professionnel a été ajouté à vos favoris.')
+        );
     }
 
     /**
@@ -104,7 +108,10 @@ class FavorisController extends Controller
 
         $user->favoris()->where('prestataire_id', $prestataire->id)->delete();
 
-        return back()->with('success', 'Le professionnel a été retiré de vos favoris.');
+        return back()->with(
+            'success',
+            Libelle::message('favori_retire', [], 'Le professionnel a été retiré de vos favoris.')
+        );
     }
 
     /**

@@ -3,6 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { CalendarClock, Check, CheckCircle2, MapPin, MessageCircle, UserX, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { t } from '@/utils/i18n';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
@@ -31,14 +32,21 @@ const STATUT_VARIANTS = {
 
 /**
  * Actions proposees par le serveur, en fonction du statut de la commande.
+ *
+ * Le libelle est une cle de traduction : il est resolu au moment de
+ * l'affichage, la langue active peut donc changer.
  */
 const ACTIONS = {
-    confirmee: { label: 'Confirmer', icon: Check, classes: 'bg-kc-inverse text-kc-inverse-text hover:bg-kc-inverse-hover' },
-    refusee: { label: 'Refuser', icon: X, classes: 'bg-kc-danger text-white hover:bg-kc-danger-strong' },
-    annulee: { label: 'Annuler', icon: X, classes: 'bg-kc-text-subtle text-kc-inverse-text hover:bg-kc-text-muted' },
-    terminee: { label: 'Prestation terminée', icon: CheckCircle2, classes: 'bg-kc-success text-white hover:bg-kc-success-strong' },
-    no_show: { label: 'Client absent', icon: UserX, classes: 'bg-kc-text-body text-kc-inverse-text hover:bg-kc-text-strong' },
+    confirmee: { label: 'pages.prestataire.commandes.actions.confirmer', icon: Check, classes: 'bg-kc-inverse text-kc-inverse-text hover:bg-kc-inverse-hover' },
+    refusee: { label: 'pages.prestataire.commandes.actions.refuser', icon: X, classes: 'bg-kc-danger text-white hover:bg-kc-danger-strong' },
+    annulee: { label: 'pages.prestataire.commandes.actions.annuler', icon: X, classes: 'bg-kc-text-subtle text-kc-inverse-text hover:bg-kc-text-muted' },
+    terminee: { label: 'pages.prestataire.commandes.actions.terminee', icon: CheckCircle2, classes: 'bg-kc-success text-white hover:bg-kc-success-strong' },
+    no_show: { label: 'pages.prestataire.commandes.actions.no_show', icon: UserX, classes: 'bg-kc-text-body text-kc-inverse-text hover:bg-kc-text-strong' },
 };
+
+function actionLabel(action) {
+    return t(ACTIONS[action].label);
+}
 
 function statutLabel(commande) {
     return commande.statut_libelle ?? commande.statut;
@@ -52,8 +60,12 @@ function actions(commande) {
     return (commande.actions ?? []).filter((statut) => ACTIONS[statut]);
 }
 
+/**
+ * Lieu de realisation de la commande : le serveur renvoie la valeur brute,
+ * le libelle traduit vient du dictionnaire partage.
+ */
 function lieuLabel(lieu) {
-    return lieu === 'domicile' ? 'À domicile' : 'Au salon';
+    return lieu === 'domicile' ? t('libelles.a_domicile') : t('libelles.au_salon');
 }
 
 function updateStatus(commande, statut) {
@@ -65,7 +77,7 @@ function updateStatus(commande, statut) {
             pendingRefusal.value = null;
         },
         onError: () => {
-                pushToast('error', "La mise à jour du statut de la commande a échoué. Réessayez dans un instant.");
+                pushToast('error', t('pages.prestataire.commandes.error_status'));
             },
         onFinish: () => {
             busyId.value = null;
@@ -95,18 +107,18 @@ function confirmRefusal() {
 </script>
 
 <template>
-    <Head title="Commandes reçues" />
+    <Head :title="t('pages.prestataire.commandes.head_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace prestataire"
-                title="Commandes reçues"
-                subtitle="Confirmez ou refusez les demandes de réservation qui vous sont adressées."
+                :eyebrow="t('pages.prestataire.commandes.eyebrow')"
+                :title="t('pages.prestataire.commandes.title')"
+                :subtitle="t('pages.prestataire.commandes.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('prestataire.dashboard')" variant="outline" size="lg">
-                        Retour au tableau de bord
+                        {{ t('pages.prestataire.common.back_dashboard') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -117,11 +129,11 @@ function confirmRefusal() {
                 <KcAlert
                     v-if="pendingRefusal"
                     variant="error"
-                    title="Confirmer le refus ?"
+                    :title="t('pages.prestataire.commandes.refusal.title')"
                     class="mb-6"
                 >
                     <p>
-                        La réservation de {{ pendingRefusal.client }} pour « {{ pendingRefusal.service }} » sera refusée. Cette action est irréversible.
+                        {{ t('pages.prestataire.commandes.refusal.message', { client: pendingRefusal.client, service: pendingRefusal.service }) }}
                     </p>
                     <div class="mt-3 flex flex-wrap items-center gap-3">
                         <KcButton
@@ -131,7 +143,7 @@ function confirmRefusal() {
                             :disabled="busyId !== null"
                             @click="confirmRefusal"
                         >
-                            Confirmer le refus ?
+                            {{ t('pages.prestataire.commandes.refusal.confirm') }}
                         </KcButton>
                         <KcButton
                             variant="outline"
@@ -139,7 +151,7 @@ function confirmRefusal() {
                             :disabled="busyId !== null"
                             @click="cancelRefusal"
                         >
-                            Annuler
+                            {{ t('pages.prestataire.common.cancel') }}
                         </KcButton>
                     </div>
                 </KcAlert>
@@ -147,23 +159,23 @@ function confirmRefusal() {
                 <template v-if="reservations.length">
                     <!-- Version tableau : à partir de md -->
                     <div class="hidden md:block">
-                        <KcTable caption="Réservations reçues">
+                        <KcTable :caption="t('pages.prestataire.commandes.table_caption')">
                             <template #head>
                                 <tr>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Client</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Rendez-vous</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Lieu</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Montant</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
-                                    <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Actions</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.client') }}</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.service') }}</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.appointment') }}</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.lieu') }}</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.amount') }}</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.status') }}</th>
+                                    <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.actions') }}</th>
                                 </tr>
                             </template>
 
                             <tr v-for="commande in reservations" :key="commande.id" class="align-top">
                                 <td class="px-4 py-4">
                                     <p class="text-sm font-black text-kc-text">{{ commande.client }}</p>
-                                    <p class="mt-1 text-xs text-kc-text-subtle">Réservation #{{ commande.id }}</p>
+                                    <p class="mt-1 text-xs text-kc-text-subtle">{{ t('pages.prestataire.commandes.reservation_ref', { id: commande.id }) }}</p>
                                 </td>
                                 <td class="px-4 py-4 text-sm leading-6 text-kc-text-muted">{{ commande.service }}</td>
                                 <td class="px-4 py-4 text-sm text-kc-text-body">{{ commande.date ?? '—' }}</td>
@@ -187,14 +199,14 @@ function confirmRefusal() {
                                             size="sm"
                                         >
                                             <MessageCircle class="h-4 w-4" aria-hidden="true" />
-                                            <span class="sr-only">Écrire à {{ commande.client }}</span>
+                                            <span class="sr-only">{{ t('pages.prestataire.commandes.write_to', { client: commande.client }) }}</span>
                                         </KcButton>
 
                                         <template v-for="action in actions(commande)" :key="action">
                                             <button
                                                 type="button"
-                                                :title="ACTIONS[action].label"
-                                                :aria-label="ACTIONS[action].label"
+                                                :title="actionLabel(action)"
+                                                :aria-label="actionLabel(action)"
                                                 :disabled="busyId !== null"
                                                 class="inline-flex h-10 w-10 items-center justify-center rounded-lg shadow-sm transition focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20 disabled:opacity-60"
                                                 :class="ACTIONS[action].classes"
@@ -219,7 +231,7 @@ function confirmRefusal() {
                             <div class="flex flex-wrap items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     <p class="text-base font-black text-kc-text">{{ commande.client }}</p>
-                                    <p class="mt-1 text-xs text-kc-text-subtle">Réservation #{{ commande.id }}</p>
+                                    <p class="mt-1 text-xs text-kc-text-subtle">{{ t('pages.prestataire.commandes.reservation_ref', { id: commande.id }) }}</p>
                                 </div>
                                 <KcBadge :variant="statutVariant(commande.statut)" dot>
                                     {{ statutLabel(commande) }}
@@ -251,7 +263,7 @@ function confirmRefusal() {
                                     size="sm"
                                 >
                                     <MessageCircle class="h-4 w-4" aria-hidden="true" />
-                                    Écrire au client
+                                    {{ t('pages.prestataire.commandes.write_client') }}
                                 </KcButton>
 
                                 <template v-for="action in actions(commande)" :key="action">
@@ -263,7 +275,7 @@ function confirmRefusal() {
                                         @click="action === 'refusee' ? requestRefusal(commande) : updateStatus(commande, action)"
                                     >
                                         <component :is="ACTIONS[action].icon" class="h-4 w-4" aria-hidden="true" />
-                                        {{ ACTIONS[action].label }}
+                                        {{ actionLabel(action) }}
                                     </KcButton>
                                 </template>
                             </div>
@@ -273,15 +285,15 @@ function confirmRefusal() {
 
                 <KcEmptyState
                     v-else
-                    title="Aucune réservation"
-                    description="Aucune réservation reçue pour le moment. Les demandes de vos clients apparaîtront ici."
+                    :title="t('pages.prestataire.commandes.empty_title')"
+                    :description="t('pages.prestataire.commandes.empty_description')"
                 >
                     <template #icon>
                         <MessageCircle class="h-4 w-4" aria-hidden="true" />
                     </template>
                     <template #action>
                         <KcButton :href="route('prestataire.services')" variant="primary" size="lg">
-                            Vérifier mes prestations
+                            {{ t('pages.prestataire.commandes.check_services') }}
                         </KcButton>
                     </template>
                 </KcEmptyState>

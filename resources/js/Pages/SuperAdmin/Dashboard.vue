@@ -35,20 +35,6 @@ const props = defineProps({
 });
 
 /**
- * Libelles produits par le serveur (statistiques, moyen de paiement, lieu).
- *
- * Les controleurs historiques renvoient un libelle en francais : il est
- * traduit via le dictionnaire, la cle restant le libelle d'origine.
- */
-function libelle(valeur) {
-    const cle = `pages.superadmin.libelles.${valeur}`;
-
-    const traduit = t(cle);
-
-    return traduit === cle ? valeur : traduit;
-}
-
-/**
  * Le backend renvoie deja un montant formate ("12 000 FCFA") :
  * on le normalise avec l'utilitaire de devise pour un affichage homogene.
  */
@@ -115,7 +101,7 @@ function statIcon(index) {
                     <KcStat
                         v-for="(item, index) in props.stats"
                         :key="item.label"
-                        :label="libelle(item.label)"
+                        :label="item.label"
                         :value="item.value"
                         :tone="item.tone ?? 'brand'"
                     >
@@ -273,7 +259,7 @@ function statIcon(index) {
                                 >
                                     <td class="px-4 py-4">
                                         <p class="text-sm font-bold text-kc-text">{{ payment.reference }}</p>
-                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ payment.client }} · {{ libelle(payment.moyen) }}</p>
+                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ payment.client }} · {{ payment.moyen }}</p>
                                     </td>
                                     <td class="px-4 py-4 text-sm text-kc-text-body">{{ payment.prestataire }}</td>
                                     <td class="px-4 py-4 text-sm font-bold text-kc-text">{{ montantLabel(payment.montant) }}</td>
@@ -291,7 +277,7 @@ function statIcon(index) {
                                 class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                             >
                                 <p class="text-base font-black text-kc-text">{{ payment.reference }}</p>
-                                <p class="mt-1 text-xs text-kc-text-subtle">{{ payment.client }} · {{ libelle(payment.moyen) }}</p>
+                                <p class="mt-1 text-xs text-kc-text-subtle">{{ payment.client }} · {{ payment.moyen }}</p>
 
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
@@ -363,7 +349,7 @@ function statIcon(index) {
                                     </td>
                                     <td class="px-3 py-4 text-sm text-kc-text-body">{{ booking.service }}</td>
                                     <td class="px-3 py-4">
-                                        <p class="text-sm capitalize text-kc-text-body">{{ libelle(booking.lieu) }}</p>
+                                        <p class="text-sm capitalize text-kc-text-body">{{ booking.lieu }}</p>
                                         <p class="mt-1 text-xs text-kc-text-subtle">{{ booking.date }}</p>
                                     </td>
                                     <td class="px-3 py-4 text-sm font-bold text-kc-text">{{ montantLabel(booking.montant) }}</td>
@@ -401,7 +387,7 @@ function statIcon(index) {
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">{{ t('pages.superadmin.dashboard.col_place') }}</dt>
-                                        <dd class="text-right text-kc-text-body">{{ libelle(booking.lieu) }}</dd>
+                                        <dd class="text-right text-kc-text-body">{{ booking.lieu }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">{{ t('pages.superadmin.dashboard.col_date') }}</dt>

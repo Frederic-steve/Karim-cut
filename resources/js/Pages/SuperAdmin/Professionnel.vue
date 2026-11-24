@@ -43,22 +43,11 @@ const pendingRefusal = ref(false);
 
 const enAttente = props.professionnel?.statut === 'en_attente';
 
-/**
- * Libelles produits par le serveur (lieu de prestation, points manquants).
- *
- * Les controleurs historiques renvoient un libelle en francais : il est
- * traduit via le dictionnaire, la cle restant le libelle d'origine.
- */
-function libelle(valeur) {
-    const cle = `pages.superadmin.libelles.${valeur}`;
-
-    const traduit = t(cle);
-
-    return traduit === cle ? valeur : traduit;
-}
-
 /** Libelle traduit du statut de validation de la fiche professionnelle. */
 const statutFiche = computed(() => statutLabel(props.professionnel?.statut, 'validation'));
+
+/** Statut de la fiche en minuscules, repris dans le titre du bandeau. */
+const statutFicheBasse = computed(() => statutFiche.value.toLowerCase());
 
 /** Sous-titre de la page : metier, ville et date d'inscription. */
 const sousTitre = computed(() => t('pages.superadmin.professionnel.subtitle', {
@@ -172,7 +161,7 @@ function confirmRefusal() {
                 <KcAlert
                     v-else
                     :variant="props.professionnel?.statut === 'valide' ? 'success' : 'error'"
-                    :title="t('pages.superadmin.professionnel.profile_status', { status: statutFiche })"
+                    :title="t('pages.superadmin.professionnel.profile_status', { status: statutFicheBasse })"
                 >
                     <p>
                         <template v-if="props.professionnel?.statut === 'valide'">
@@ -374,7 +363,7 @@ function confirmRefusal() {
                                                 {{ service.description ?? t('pages.superadmin.professionnel.service_description_empty') }}
                                             </p>
                                             <p class="mt-1 text-xs text-kc-text-subtle">
-                                                {{ libelle(service.type) }} · {{ service.duree }} min
+                                                {{ service.type }} · {{ service.duree }} min
                                             </p>
                                         </div>
 
@@ -456,7 +445,7 @@ function confirmRefusal() {
                                         <td class="px-3 py-4 text-sm font-bold text-kc-text">{{ commande.client }}</td>
                                         <td class="px-3 py-4 text-sm text-kc-text-body">
                                             {{ commande.service }}
-                                            <span class="mt-1 block text-xs text-kc-text-subtle">{{ libelle(commande.lieu) }}</span>
+                                            <span class="mt-1 block text-xs text-kc-text-subtle">{{ commande.lieu }}</span>
                                         </td>
                                         <td class="px-3 py-4 text-sm text-kc-text-muted">{{ commande.date }}</td>
                                         <td class="px-3 py-4 text-sm font-bold text-kc-text">{{ commande.montant }}</td>
@@ -558,7 +547,7 @@ function confirmRefusal() {
                                         class="flex items-start gap-2 text-sm leading-6 text-kc-text-body"
                                     >
                                         <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-kc-warning" aria-hidden="true" />
-                                        {{ libelle(point) }}
+                                        {{ point }}
                                     </li>
                                 </ul>
 

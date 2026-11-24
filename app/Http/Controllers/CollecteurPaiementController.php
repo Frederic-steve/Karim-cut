@@ -50,13 +50,16 @@ class CollecteurPaiementController extends Controller
         if ($commande->paiement()->exists()) {
             return redirect()
                 ->route('client.paiements')
-                ->with('error', 'Un paiement est déjà enregistré pour cette commande.');
+                ->with(
+                    'error',
+                    Libelle::message('paiement_deja_enregistre', [], 'Un paiement est déjà enregistré pour cette commande.')
+                );
         }
 
         if (! $commande->peutEtrePayee()) {
             return redirect()
                 ->route('client.commandes')
-                ->with('error', 'Cette commande n’est plus payable.');
+                ->with('error', Libelle::message('commande_non_payable', [], 'Cette commande n’est plus payable.'));
         }
 
         $repartition = CommissionPlateforme::repartition($commande);
@@ -90,7 +93,14 @@ class CollecteurPaiementController extends Controller
         $canaux = CollecteurPlateforme::canaux();
 
         if ($canaux === []) {
-            return back()->with('error', 'Le paiement par le numéro de la plateforme n’est pas encore disponible.');
+            return back()->with(
+                'error',
+                Libelle::message(
+                    'paiement_collecteur_indisponible',
+                    [],
+                    'Le paiement par le numéro de la plateforme n’est pas encore disponible.'
+                )
+            );
         }
 
         $validated = $request->validate([
@@ -113,11 +123,21 @@ class CollecteurPaiementController extends Controller
             $commande = Commande::whereKey($commande->getKey())->lockForUpdate()->firstOrFail();
 
             if (! $commande->peutEtrePayee()) {
-                return back()->with('error', 'Cette commande est annulée : aucun paiement ne peut être enregistré.');
+                return back()->with(
+                    'error',
+                    Libelle::message(
+                        'commande_annulee_paiement',
+                        [],
+                        'Cette commande est annulée : aucun paiement ne peut être enregistré.'
+                    )
+                );
             }
 
             if ($commande->paiement()->exists()) {
-                return back()->with('error', 'Un paiement est déjà enregistré pour cette commande.');
+                return back()->with(
+                    'error',
+                    Libelle::message('paiement_deja_enregistre', [], 'Un paiement est déjà enregistré pour cette commande.')
+                );
             }
 
             // Commission prelevee automatiquement sur le montant de la
@@ -183,7 +203,14 @@ class CollecteurPaiementController extends Controller
 
             return redirect()
                 ->route('client.paiements')
-                ->with('success', 'Votre paiement a bien été enregistré. Le reversement du professionnel est en cours.');
+                ->with(
+                    'success',
+                    Libelle::message(
+                        'paiement_client_enregistre',
+                        [],
+                        'Votre paiement a bien été enregistré. Le reversement du professionnel est en cours.'
+                    )
+                );
         });
     }
 

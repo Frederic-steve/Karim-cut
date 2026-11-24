@@ -9,6 +9,7 @@ import KcButton from '@/Components/KcButton.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import { roleHomeRoute, roleLabel } from '@/utils/role';
+import { t } from '@/utils/i18n';
 
 const props = defineProps({
     notifications: Array,
@@ -20,9 +21,12 @@ const role = computed(() => page.props.auth?.user?.role ?? 'client');
 const eyebrow = computed(() => roleLabel(role.value));
 const homeRoute = computed(() => roleHomeRoute(role.value));
 
-const errorMessage = ref(null);
+const hasError = ref(false);
 const confirmingRead = ref(null);
 const readForms = reactive({});
+const errorMessage = computed(() => (hasError.value
+    ? t('pages.notifications.index.error_message')
+    : null));
 
 (props.notifications ?? []).forEach((notification) => {
     readForms[notification.id] = useForm({});
@@ -37,35 +41,35 @@ function formFor(notification) {
 }
 
 function markAsRead(notification) {
-    errorMessage.value = null;
+    hasError.value = false;
 
     formFor(notification).post(route('notifications.read', notification.id), {
         preserveState: true,
         preserveScroll: true,
         onSuccess: () => {
-            errorMessage.value = null;
+            hasError.value = false;
             confirmingRead.value = null;
         },
         onError: () => {
-            errorMessage.value = "La notification n'a pas pu être marquée comme lue. Réessayez dans un instant.";
+            hasError.value = true;
         },
     });
 }
 </script>
 
 <template>
-    <Head title="Notifications" />
+    <Head :title="t('notifications.label')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
                 :eyebrow="eyebrow"
-                title="Centre de notifications"
-                subtitle="Vos alertes et l'état de vos demandes, au même endroit."
+                :title="t('pages.notifications.index.title')"
+                :subtitle="t('pages.notifications.index.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route(homeRoute)" variant="outline">
-                        Retour
+                        {{ t('common.back') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -76,7 +80,7 @@ function markAsRead(notification) {
                 <KcAlert
                     v-if="errorMessage"
                     variant="error"
-                    title="Action impossible"
+                    :title="t('pages.notifications.index.error_title')"
                     class="mb-6"
                 >
                     {{ errorMessage }}
@@ -95,10 +99,10 @@ function markAsRead(notification) {
                                 <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ notification.message }}</p>
                             </div>
                             <KcBadge v-if="!notification.read" variant="rose" dot>
-                                Nouveau
+                                {{ t('pages.notifications.index.badge_new') }}
                             </KcBadge>
                             <KcBadge v-else variant="stone" dot>
-                                Lu
+                                {{ t('pages.notifications.index.badge_read') }}
                             </KcBadge>
                         </div>
 
@@ -112,7 +116,7 @@ function markAsRead(notification) {
                                     variant="ghost"
                                     size="sm"
                                 >
-                                    Voir
+                                    {{ t('actions.view') }}
                                     <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
                                 </KcButton>
 
@@ -124,7 +128,7 @@ function markAsRead(notification) {
                                     @click="confirmingRead = notification.id"
                                 >
                                     <Check class="h-4 w-4" aria-hidden="true" />
-                                    Marquer comme lu
+                                    {{ t('pages.notifications.index.mark_read') }}
                                 </KcButton>
                             </div>
                         </div>
@@ -132,11 +136,11 @@ function markAsRead(notification) {
                         <KcAlert
                             v-if="!notification.read && confirmingRead === notification.id"
                             variant="warning"
-                            title="Confirmer l'action ?"
+                            :title="t('pages.notifications.index.confirm_title')"
                             class="mt-4"
                         >
                             <p>
-                                Une notification marquée comme lue ne peut plus être signalée comme nouvelle.
+                                {{ t('pages.notifications.index.confirm_message') }}
                             </p>
                             <div class="mt-3 flex flex-wrap items-center gap-2">
                                 <KcButton
@@ -147,7 +151,7 @@ function markAsRead(notification) {
                                     :disabled="formFor(notification).processing"
                                     @click="markAsRead(notification)"
                                 >
-                                    Confirmer
+                                    {{ t('common.confirm') }}
                                 </KcButton>
                                 <KcButton
                                     type="button"
@@ -156,7 +160,7 @@ function markAsRead(notification) {
                                     :disabled="formFor(notification).processing"
                                     @click="confirmingRead = null"
                                 >
-                                    Annuler
+                                    {{ t('common.cancel') }}
                                 </KcButton>
                             </div>
                         </KcAlert>
@@ -165,8 +169,8 @@ function markAsRead(notification) {
 
                 <KcEmptyState
                     v-else
-                    title="Aucune notification"
-                    description="Vous n'avez aucune notification à afficher pour le moment."
+                    :title="t('notifications.empty')"
+                    :description="t('pages.notifications.index.empty_description')"
                 >
                     <template #icon>
                         <BellOff class="h-4 w-4" aria-hidden="true" />
@@ -174,7 +178,7 @@ function markAsRead(notification) {
                     <template #action>
                         <KcButton :href="route(homeRoute)" variant="primary" size="lg">
                             <Bell class="h-4 w-4" aria-hidden="true" />
-                            Retour à mon espace
+                            {{ t('pages.notifications.index.back_to_space') }}
                         </KcButton>
                     </template>
                 </KcEmptyState>

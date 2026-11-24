@@ -342,7 +342,10 @@ class ClientDashboardController extends Controller
             url: route('prestataire.commandes'),
         ));
 
-        return redirect()->route('client.commandes')->with('success', 'Votre réservation a bien été enregistrée.');
+        return redirect()->route('client.commandes')->with(
+            'success',
+            Libelle::message('reservation_enregistree', [], 'Votre réservation a bien été enregistrée.')
+        );
     }
 
     /**
@@ -355,12 +358,18 @@ class ClientDashboardController extends Controller
         $this->authorize('cancel', $commande);
 
         if (! $commande->transitionAutorisee(Commande::STATUT_ANNULEE)) {
-            return back()->with('error', 'Cette réservation ne peut plus être annulée.');
+            return back()->with(
+                'error',
+                Libelle::message('reservation_annulation_impossible', [], 'Cette réservation ne peut plus être annulée.')
+            );
         }
 
         $commande->update(['statut' => Commande::STATUT_ANNULEE]);
 
-        return back()->with('success', 'Votre réservation a bien été annulée.');
+        return back()->with(
+            'success',
+            Libelle::message('reservation_annulee', [], 'Votre réservation a bien été annulée.')
+        );
     }
 
     /**
@@ -378,7 +387,10 @@ class ClientDashboardController extends Controller
 
         ReservationBooking::reprogrammer($commande, (string) $validated['date_rendez_vous']);
 
-        return back()->with('success', 'Votre réservation a bien été reprogrammée.');
+        return back()->with(
+            'success',
+            Libelle::message('reservation_reprogrammee', [], 'Votre réservation a bien été reprogrammée.')
+        );
     }
 
     public function commandes(): Response

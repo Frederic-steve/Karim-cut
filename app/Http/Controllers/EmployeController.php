@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Employee;
 use App\Models\Service;
 use App\Models\User;
+use App\Support\Libelle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -107,7 +108,10 @@ class EmployeController extends Controller
             return $employe;
         });
 
-        return back()->with('success', "L’employé « {$employe->nom} » a été ajouté.");
+        return back()->with(
+            'success',
+            Libelle::message('employe_ajoute', ['nom' => $employe->nom], "L’employé « {$employe->nom} » a été ajouté.")
+        );
     }
 
     public function update(Request $request, Employee $employe): RedirectResponse
@@ -164,7 +168,14 @@ class EmployeController extends Controller
             }
         });
 
-        return back()->with('success', "La fiche de « {$employe->nom} » a été mise à jour.");
+        return back()->with(
+            'success',
+            Libelle::message(
+                'employe_mis_a_jour',
+                ['nom' => $employe->nom],
+                "La fiche de « {$employe->nom} » a été mise à jour."
+            )
+        );
     }
 
     public function destroy(Employee $employe): RedirectResponse
@@ -194,7 +205,10 @@ class EmployeController extends Controller
             $compte?->delete();
         });
 
-        return back()->with('success', 'La fiche de l’employé a été supprimée.');
+        return back()->with(
+            'success',
+            Libelle::message('employe_fiche_supprimee', [], 'La fiche de l’employé a été supprimée.')
+        );
     }
 
     /**

@@ -9,6 +9,8 @@ import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcStat from '@/Components/KcStat.vue';
+import { t } from '@/utils/i18n';
+import { statutVariant } from '@/utils/statut';
 
 const props = defineProps({
     employe: Object,
@@ -21,6 +23,12 @@ const actionEnCours = ref(null);
 
 const rendezVous = computed(() => props.rendezVous ?? []);
 const termines = computed(() => props.termines ?? []);
+
+const greeting = computed(() => t('pages.employe.dashboard.greeting', { name: props.employe.nom }));
+
+const subtitle = computed(() => (props.employe.salon
+    ? t('pages.employe.dashboard.subtitle_salon', { name: props.employe.salon })
+    : t('pages.employe.dashboard.subtitle')));
 
 /**
  * Met a jour le statut d'une reservation confiee.
@@ -49,50 +57,34 @@ function changerStatut(commande, statut) {
 
 function libelleAction(statut) {
     if (statut === 'confirmee') {
-        return 'Confirmer';
+        return t('pages.employe.actions.confirm');
     }
 
     if (statut === 'terminee') {
-        return 'Terminer';
+        return t('pages.employe.actions.complete');
     }
 
     if (statut === 'no_show') {
-        return 'Absence';
+        return t('pages.employe.actions.no_show');
     }
 
-    return 'Mettre à jour';
-}
-
-function statutVariant(statut) {
-    if (statut === 'confirmee') {
-        return 'emerald';
-    }
-
-    if (statut === 'en_attente') {
-        return 'amber';
-    }
-
-    if (statut === 'terminee') {
-        return 'stone';
-    }
-
-    return 'rose';
+    return t('pages.employe.actions.update');
 }
 </script>
 
 <template>
-    <Head title="Mon agenda" />
+    <Head :title="t('pages.employe.dashboard.title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace employé"
-                :title="`Bonjour ${props.employe.nom}`"
-                :subtitle="props.employe.salon ? `Vos rendez-vous chez ${props.employe.salon}.` : 'Vos rendez-vous du jour et à venir.'"
+                :eyebrow="t('pages.employe.dashboard.eyebrow')"
+                :title="greeting"
+                :subtitle="subtitle"
             >
                 <template #actions>
                     <KcButton :href="route('employe.commandes')" variant="outline">
-                        Toutes mes réservations
+                        {{ t('pages.employe.dashboard.all_bookings') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -101,19 +93,19 @@ function statutVariant(statut) {
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
                 <div class="grid gap-5 sm:grid-cols-3">
-                    <KcStat label="Rendez-vous aujourd’hui" :value="props.stats.aujourdhui" tone="brand">
+                    <KcStat :label="t('pages.employe.dashboard.stats_today')" :value="props.stats.aujourdhui" tone="brand">
                         <template #icon>
                             <CalendarDays class="h-4 w-4" aria-hidden="true" />
                         </template>
                     </KcStat>
 
-                    <KcStat label="Rendez-vous à 7 jours" :value="props.stats.semaine" tone="neutral">
+                    <KcStat :label="t('pages.employe.dashboard.stats_week')" :value="props.stats.semaine" tone="neutral">
                         <template #icon>
                             <Clock class="h-4 w-4" aria-hidden="true" />
                         </template>
                     </KcStat>
 
-                    <KcStat label="En attente de confirmation" :value="props.stats.en_attente" tone="warning">
+                    <KcStat :label="t('pages.employe.dashboard.stats_pending')" :value="props.stats.en_attente" tone="warning">
                         <template #icon>
                             <CalendarDays class="h-4 w-4" aria-hidden="true" />
                         </template>
@@ -121,7 +113,9 @@ function statutVariant(statut) {
                 </div>
 
                 <section>
-                    <h2 class="text-lg font-black leading-tight text-kc-text">Mes prochains rendez-vous</h2>
+                    <h2 class="text-lg font-black leading-tight text-kc-text">
+                        {{ t('pages.employe.dashboard.next_appointments') }}
+                    </h2>
 
                     <template v-if="rendezVous.length">
                         <div class="mt-4 grid gap-4 lg:grid-cols-2">
@@ -147,7 +141,7 @@ function statutVariant(statut) {
                                     <p class="inline-flex items-center gap-2">
                                         <MapPin class="h-4 w-4" aria-hidden="true" />
                                         <template v-if="commande.lieu === 'domicile'">{{ commande.adresse }}</template>
-                                        <template v-else>Au salon</template>
+                                        <template v-else>{{ t('pages.employe.dashboard.at_salon') }}</template>
                                     </p>
                                 </div>
 
@@ -173,8 +167,8 @@ function statutVariant(statut) {
                     <KcEmptyState
                         v-else
                         class="mt-4"
-                        title="Aucun rendez-vous à venir"
-                        description="Les réservations qui vous sont confiées apparaîtront ici."
+                        :title="t('pages.employe.dashboard.empty_title')"
+                        :description="t('pages.employe.dashboard.empty_description')"
                     >
                         <template #icon>
                             <CalendarDays class="h-4 w-4" aria-hidden="true" />
@@ -183,7 +177,9 @@ function statutVariant(statut) {
                 </section>
 
                 <section v-if="termines.length">
-                    <h2 class="text-lg font-black leading-tight text-kc-text">Prestations récentes</h2>
+                    <h2 class="text-lg font-black leading-tight text-kc-text">
+                        {{ t('pages.employe.dashboard.recent_services') }}
+                    </h2>
 
                     <ul class="mt-4 divide-y divide-kc-border rounded-lg border border-kc-border bg-kc-surface shadow-card">
                         <li

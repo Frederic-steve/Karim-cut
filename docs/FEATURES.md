@@ -615,3 +615,51 @@ une route (vérifié par recherche des imports orphelins).
   Sans conséquence : les pages sont rendues par Vue.
 - Aucun réglage supplémentaire n'est nécessaire : il n'y a **ni migration, ni variable
   d'environnement, ni clé de configuration** à ajouter.
+
+## 22. Internationalisation FR / EN (24/11/2026) ✅
+
+- **Deux langues réelles** — le français (langue par défaut) et l'anglais. Le choix est proposé
+  dans la barre supérieure et dans le menu profil, mémorisé dans un **cookie chiffré** `kc-locale`
+  (`App\Http\Middleware\SetLocale`, `App\Http\Controllers\LocaleController`) : il est donc conservé
+  d'une session à l'autre et disponible dès la première requête. La liste des langues est
+  centralisée dans `config('app.locales')`.
+- **Un seul jeu de fichiers pour le serveur et le front** — `lang/{fr,en}/ui.php` (libellés
+  partagés) et `lang/{fr,en}/pages/<domaine>.php` (libellés par domaine : `admin`, `auth`,
+  `client`, `employe`, `home`, `messagerie`, `notifications`, `prestataire`, `superadmin`).
+  `App\Support\Translations` les fusionne et les partage aux pages Inertia (`HandleInertiaRequests`).
+  Le serveur lit `trans('ui.…')`, le front lit `t('pages.…')` : **une divergence est impossible**.
+- **Libellés métier traduits côté serveur** — `App\Support\Libelle` produit les statuts de
+  commande, les statuts de validation, les métiers, les moyens de paiement, les statistiques, les
+  jours et les lieux **dans la langue active**. Les contrôleurs renvoient le libellé déjà traduit ;
+  aucun contrôleur ne compare des chaînes françaises, et le front n'affiche plus de libellé métier
+  en dur.
+- **Statuts centralisés côté front** — `resources/js/utils/statut.js` (`statutLabel()`,
+  `statutVariant()`) lit le même dictionnaire ; les badges de statut sont identiques dans toutes les
+  pages et dans les deux langues.
+- **Notifications retraduites à la lecture** — chaque notification est enregistrée en français
+  **avec** sa clé de traduction et ses paramètres (`title_key`, `message_key`, `params`) ;
+  `App\Support\NotificationFeed` la retraduit dans la langue du lecteur au moment de l'affichage.
+  **Aucune ligne de base de données n'est réécrite** et aucune migration n'a été nécessaire.
+- **Formats adaptés, devise conservée** — les dates et les nombres suivent la locale
+  (`fr-CM` / `en-GB`) ; **la devise reste le franc CFA** dans les deux langues
+  (`App\Support\CurrencyFormatter`).
+- **Données utilisateur jamais traduites** — un nom de salon, un avis ou un message de messagerie
+  restent dans la langue de leur auteur : seuls les libellés d'interface sont traduits.
+- **Parité vérifiée automatiquement** — `tests/Feature/LocaleTest.php` contrôle que `lang/fr` et
+  `lang/en` contiennent les mêmes fichiers et les mêmes clés.
+- **Documentation de la refonte** — `KARIM_CUT_UI_UX_DOCUMENTATION.md` (racine du dépôt) décrit
+  l'interface livrée : identité visuelle, thème, système de composants, navigation,
+  internationalisation, tableaux de bord, responsive, micro-animations, règles d'usage,
+  vérification et limites connues.
+
+### 22.1 Limites assumées
+
+- Les **notifications créées avant** l'introduction des clés de traduction restent affichées dans
+  leur langue d'origine (français). Elles ne sont pas réécrites en base : seule la lecture est
+  traduite.
+- Aucune **troisième langue** n'est prévue : le ajout en impose une dans `config('app.locales')`,
+  un dossier `lang/<locale>/` et les clés correspondantes dans `lang/en/` (parité vérifiée par les
+  tests).
+- L'**anglais** est une traduction fonctionnelle, pas une relecture éditoriale native : la
+  terminologie métier reste celle du cahier des charges.
+

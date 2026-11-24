@@ -11,6 +11,7 @@ import { Head, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { ArrowLeft, Heart, Home, MapPin, MapPinned, MessageSquare, Phone, Scissors, Star } from 'lucide-vue-next';
 import { noteNumerique } from '@/utils/note';
+import { t } from '@/utils/i18n';
 
 const props = defineProps({
     prestataire: Object,
@@ -32,28 +33,28 @@ const avis = computed(() => props.prestataire?.avis ?? []);
 
 const servicesLabel = computed(() => {
     if (!services.value.length) {
-        return 'Aucune prestation';
+        return t('pages.client.prestataire.services_none');
     }
 
     return services.value.length > 1
-        ? `${services.value.length} prestations`
-        : '1 prestation';
+        ? t('pages.client.prestataire.services_many', { count: services.value.length })
+        : t('pages.client.prestataire.services_one');
 });
 
 const avisLabel = computed(() => {
     if (!avis.value.length) {
-        return 'Aucun avis';
+        return t('pages.client.prestataire.reviews_none');
     }
 
     return avis.value.length > 1
-        ? `${avis.value.length} avis`
-        : '1 avis';
+        ? t('pages.client.prestataire.reviews_many', { count: avis.value.length })
+        : t('pages.client.prestataire.reviews_one');
 });
 
 const breadcrumbItems = computed(() => [
-    { label: 'Accueil', href: route('home') },
-    { label: 'Professionnels', href: route('client.recherche') },
-    { label: props.prestataire?.nom ?? 'Professionnel' },
+    { label: t('pages.client.prestataire.breadcrumb.home'), href: route('home') },
+    { label: t('pages.client.prestataire.breadcrumb.professionals'), href: route('client.recherche') },
+    { label: props.prestataire?.nom ?? t('pages.client.prestataire.breadcrumb.fallback') },
 ]);
 
 /**
@@ -114,14 +115,14 @@ function basculerFavori() {
             <div class="mt-6">
                 <KcButton variant="outline" size="md" :href="route('client.recherche')">
                     <ArrowLeft class="h-4 w-4" aria-hidden="true" />
-                    Retour aux professionnels
+                    {{ t('pages.client.prestataire.back') }}
                 </KcButton>
             </div>
 
             <div v-if="props.prestataire.photo_vitrine" class="mt-6 overflow-hidden rounded-lg border border-kc-border bg-kc-surface-3 shadow-card">
                 <img
                     :src="props.prestataire.photo_vitrine"
-                    :alt="`Salon ${props.prestataire.nom}`"
+                    :alt="t('pages.client.prestataire.salon_alt', { name: props.prestataire.nom })"
                     class="aspect-[2/1] max-h-[480px] w-full object-cover"
                 />
             </div>
@@ -130,9 +131,9 @@ function basculerFavori() {
                 <KcCard featured :padded="false">
                     <div class="bg-gradient-to-br from-kc-accent-soft via-kc-cream to-kc-warning-soft p-6 sm:p-8 lg:p-10">
                         <div class="flex flex-wrap items-center gap-2">
-                            <KcBadge variant="emerald" dot>Profil professionnel vérifié</KcBadge>
+                            <KcBadge variant="emerald" dot>{{ t('pages.client.prestataire.verified') }}</KcBadge>
                             <KcBadge v-if="props.prestataire.accepte_domicile" variant="amber" dot>
-                                À domicile
+                                {{ t('pages.client.prestataire.at_home') }}
                             </KcBadge>
                         </div>
 
@@ -140,7 +141,7 @@ function basculerFavori() {
                             {{ props.prestataire.nom }}
                         </h1>
                         <p class="mt-3 kc-eyebrow">
-                            {{ props.prestataire.type_professionnel || 'Coiffure & beauté' }}
+                            {{ props.prestataire.type_professionnel || t('pages.client.prestataire.type_fallback') }}
                         </p>
 
                         <p class="mt-5 max-w-xl text-sm leading-6 text-kc-text-muted">{{ props.prestataire.bio }}</p>
@@ -148,12 +149,12 @@ function basculerFavori() {
                         <dl class="mt-6 grid gap-3 border-y border-kc-border py-5 text-sm text-kc-text-muted">
                             <div class="flex items-center gap-2">
                                 <MapPin class="h-4 w-4 shrink-0 text-kc-accent" aria-hidden="true" />
-                                <dt class="sr-only">Ville</dt>
+                                <dt class="sr-only">{{ t('pages.client.prestataire.labels.city') }}</dt>
                                 <dd>{{ props.prestataire.ville }}</dd>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <Star class="h-4 w-4 shrink-0 text-kc-warning" aria-hidden="true" />
-                                <dt class="sr-only">Note globale</dt>
+                                <dt class="sr-only">{{ t('pages.client.prestataire.labels.global_rating') }}</dt>
                                 <dd>
                                     <KcRating
                                         v-if="noteGlobale !== null"
@@ -161,7 +162,7 @@ function basculerFavori() {
                                         :count="props.prestataire.nombre_avis ?? null"
                                         size="sm"
                                     />
-                                    <span v-else class="text-kc-text-subtle">Aucun avis</span>
+                                    <span v-else class="text-kc-text-subtle">{{ t('pages.client.prestataire.reviews_none') }}</span>
                                 </dd>
                             </div>
                             <div
@@ -169,14 +170,14 @@ function basculerFavori() {
                                 class="flex items-start gap-2"
                             >
                                 <MapPinned class="mt-0.5 h-4 w-4 shrink-0 text-kc-text-subtle" aria-hidden="true" />
-                                <dt class="sr-only">Adresse</dt>
+                                <dt class="sr-only">{{ t('pages.client.prestataire.labels.address') }}</dt>
                                 <dd class="leading-6">
                                     <span v-if="props.prestataire.quartier">{{ props.prestataire.quartier }}<span v-if="props.prestataire.adresse_salon"> · </span></span>{{ props.prestataire.adresse_salon }}
                                 </dd>
                             </div>
                             <div v-if="props.prestataire.telephone_salon" class="flex items-center gap-2">
                                 <Phone class="h-4 w-4 shrink-0 text-kc-text-subtle" aria-hidden="true" />
-                                <dt class="sr-only">Téléphone</dt>
+                                <dt class="sr-only">{{ t('pages.client.prestataire.labels.phone') }}</dt>
                                 <dd>
                                     <a
                                         :href="`tel:${props.prestataire.telephone_salon}`"
@@ -188,9 +189,9 @@ function basculerFavori() {
                             </div>
                             <div v-if="props.prestataire.accepte_domicile" class="flex items-center gap-2">
                                 <Home class="h-4 w-4 shrink-0 text-kc-success" aria-hidden="true" />
-                                <dt class="sr-only">Service à domicile</dt>
+                                <dt class="sr-only">{{ t('pages.client.prestataire.labels.home_service') }}</dt>
                                 <dd class="font-semibold text-kc-success">
-                                    Rendez-vous à domicile disponibles
+                                    {{ t('pages.client.prestataire.home_available') }}
                                 </dd>
                             </div>
                         </dl>
@@ -202,16 +203,16 @@ function basculerFavori() {
                                 size="lg"
                                 :href="route('client.prestataire.reserver', props.prestataire.id)"
                             >
-                                Choisir une prestation et réserver
+                                {{ t('pages.client.prestataire.actions.book') }}
                             </KcButton>
                             <KcButton v-else-if="!isLoggedIn" variant="primary" size="lg" :href="route('login')">
-                                Connectez-vous pour réserver
+                                {{ t('pages.client.prestataire.actions.login') }}
                             </KcButton>
                             <p
                                 v-else
                                 class="inline-flex min-h-12 items-center rounded-lg border border-kc-border bg-kc-surface-2 px-5 py-3 text-sm font-bold text-kc-text-muted"
                             >
-                                La réservation en ligne est réservée aux comptes clients.
+                                {{ t('pages.client.prestataire.actions.client_only') }}
                             </p>
 
                             <KcButton
@@ -221,7 +222,7 @@ function basculerFavori() {
                                 type="button"
                                 :disabled="favoriEnCours"
                                 :aria-pressed="favori"
-                                :aria-label="favori ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                                :aria-label="favori ? t('pages.client.prestataire.actions.favorite_remove') : t('pages.client.prestataire.actions.favorite_add')"
                                 @click="basculerFavori"
                             >
                                 <Heart
@@ -229,7 +230,7 @@ function basculerFavori() {
                                     :class="favori ? 'fill-kc-danger text-kc-danger' : ''"
                                     aria-hidden="true"
                                 />
-                                {{ favori ? 'Retirer des favoris' : 'Ajouter aux favoris' }}
+                                {{ favori ? t('pages.client.prestataire.actions.favorite_remove') : t('pages.client.prestataire.actions.favorite_add') }}
                             </KcButton>
                         </div>
                     </div>
@@ -240,10 +241,10 @@ function basculerFavori() {
                         <div>
                             <p class="inline-flex items-center gap-2 kc-eyebrow">
                                 <Scissors class="h-4 w-4" aria-hidden="true" />
-                                Catalogue
+                                {{ t('pages.client.prestataire.catalogue') }}
                             </p>
                             <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">
-                                Prestations proposées
+                                {{ t('pages.client.prestataire.services_title') }}
                             </h2>
                         </div>
                         <span class="kc-label">
@@ -267,8 +268,8 @@ function basculerFavori() {
 
                     <KcEmptyState
                         v-if="!services.length"
-                        title="Aucune prestation publiée"
-                        description="Ce professionnel n’a pas encore mis ses prestations en ligne."
+                        :title="t('pages.client.prestataire.services_empty.title')"
+                        :description="t('pages.client.prestataire.services_empty.description')"
                     >
                         <template #icon>
                             <Scissors class="h-4 w-4" aria-hidden="true" />
@@ -280,9 +281,9 @@ function basculerFavori() {
             <section class="mt-10">
                 <div class="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-kc-border pb-4">
                     <div>
-                        <p class="kc-eyebrow">Retours clients</p>
+                        <p class="kc-eyebrow">{{ t('pages.client.prestataire.reviews_eyebrow') }}</p>
                         <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">
-                            Avis sur ce professionnel
+                            {{ t('pages.client.prestataire.reviews_title') }}
                         </h2>
                     </div>
                     <span class="kc-label">{{ avisLabel }}</span>
@@ -299,7 +300,7 @@ function basculerFavori() {
                                 v-if="noteAvis(avisItem) !== null"
                                 :note="noteAvis(avisItem)"
                                 size="sm"
-                                label="Note de l’avis"
+                                :label="t('pages.client.prestataire.review_rating_label')"
                             />
                         </div>
 
@@ -309,8 +310,8 @@ function basculerFavori() {
 
                 <KcEmptyState
                     v-else
-                    title="Aucun avis pour le moment"
-                    description="Les avis laissés par les clients s’afficheront ici."
+                    :title="t('pages.client.prestataire.reviews_empty.title')"
+                    :description="t('pages.client.prestataire.reviews_empty.description')"
                 >
                     <template #icon>
                         <MessageSquare class="h-4 w-4" aria-hidden="true" />
@@ -320,8 +321,8 @@ function basculerFavori() {
 
             <section v-if="photos.length" class="mt-10">
                 <div class="mb-5 border-b border-kc-border pb-4">
-                    <p class="kc-eyebrow">En images</p>
-                    <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">Le salon</h2>
+                    <p class="kc-eyebrow">{{ t('pages.client.prestataire.gallery_eyebrow') }}</p>
+                    <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">{{ t('pages.client.prestataire.gallery_title') }}</h2>
                 </div>
                 <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                     <figure
@@ -331,7 +332,7 @@ function basculerFavori() {
                     >
                         <img
                             :src="photo"
-                            :alt="`Photo ${index + 1} du salon ${props.prestataire.nom}`"
+                            :alt="t('pages.client.prestataire.photo_alt', { index: index + 1, name: props.prestataire.nom })"
                             loading="lazy"
                             class="h-full w-full object-cover transition duration-300 hover:scale-[1.03]"
                         />

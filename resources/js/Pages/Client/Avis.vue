@@ -12,6 +12,7 @@ import KcPagination from '@/Components/KcPagination.vue';
 import KcRating from '@/Components/KcRating.vue';
 import KcTextarea from '@/Components/KcTextarea.vue';
 import { noteNumerique } from '@/utils/note';
+import { t } from '@/utils/i18n';
 
 const props = defineProps({
     reviewableCommandes: Object,
@@ -84,25 +85,25 @@ function publish(commande) {
             globalError.value = null;
         },
         onError: () => {
-            globalError.value = "Votre avis n'a pas pu être enregistré. Vérifiez les champs signalés puis réessayez.";
+            globalError.value = t('pages.client.avis.errors.publish');
         },
     });
 }
 </script>
 
 <template>
-    <Head title="Mes avis" />
+    <Head :title="t('pages.client.avis.title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace client"
-                title="Mes avis et évaluations"
-                subtitle="Partagez votre expérience : votre note aide les autres clients à choisir leur professionnel."
+                :eyebrow="t('pages.client.avis.eyebrow')"
+                :title="t('pages.client.avis.headline')"
+                :subtitle="t('pages.client.avis.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('client.dashboard')" variant="outline">
-                        Retour
+                        {{ t('pages.client.avis.actions.back') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -113,14 +114,17 @@ function publish(commande) {
                 <KcAlert
                     v-if="globalError"
                     variant="error"
-                    title="Publication impossible"
+                    :title="t('pages.client.avis.errors.title')"
                     class="mb-6"
                 >
                     {{ globalError }}
                 </KcAlert>
 
                 <div class="grid gap-6 lg:grid-cols-2">
-                    <KcCard title="À évaluer" subtitle="Les prestations terminées qui attendent votre avis">
+                    <KcCard
+                        :title="t('pages.client.avis.pending.title')"
+                        :subtitle="t('pages.client.avis.pending.subtitle')"
+                    >
                         <div v-if="commandesAReviewer.length" class="space-y-4">
                             <article
                                 v-for="commande in commandesAReviewer"
@@ -143,12 +147,12 @@ function publish(commande) {
                                     @submit.prevent="publish(commande)"
                                 >
                                     <fieldset>
-                                        <legend class="kc-label">Note</legend>
+                                        <legend class="kc-label">{{ t('pages.client.avis.rating_label') }}</legend>
                                         <KcRating
                                             :model-value="Number(formFor(commande).note) || 0"
                                             :readonly="false"
                                             size="lg"
-                                            label="Note"
+                                            :label="t('pages.client.avis.rating_label')"
                                             @update:modelValue="formFor(commande).note = String($event)"
                                         />
                                         <p
@@ -158,18 +162,18 @@ function publish(commande) {
                                             {{ firstError(formFor(commande).errors, 'note') }}
                                         </p>
                                         <p v-else class="mt-2 text-xs text-kc-text-subtle">
-                                            De 1 (à revoir) à 5 (excellent).
+                                            {{ t('pages.client.avis.rating_hint') }}
                                         </p>
                                     </fieldset>
 
                                     <KcTextarea
                                         v-model="formFor(commande).commentaire"
                                         name="commentaire"
-                                        label="Commentaire"
+                                        :label="t('pages.client.avis.comment.label')"
                                         :rows="4"
-                                        placeholder="Décrivez votre expérience…"
+                                        :placeholder="t('pages.client.avis.comment.placeholder')"
                                         :error="firstError(formFor(commande).errors, 'commentaire')"
-                                        hint="Votre commentaire aide les prochains clients."
+                                        :hint="t('pages.client.avis.comment.hint')"
                                     />
 
                                     <KcButton
@@ -181,13 +185,13 @@ function publish(commande) {
                                         :disabled="formFor(commande).processing"
                                     >
                                         <MessageSquarePlus class="h-4 w-4" aria-hidden="true" />
-                                        Publier l'avis
+                                        {{ t('pages.client.avis.actions.publish') }}
                                     </KcButton>
                                 </form>
 
                                 <div v-else class="mt-4">
-                                    <KcAlert variant="info" title="Avis déjà publié">
-                                        Votre avis pour cette prestation a déjà été envoyé au professionnel.
+                                    <KcAlert variant="info" :title="t('pages.client.avis.published.title')">
+                                        {{ t('pages.client.avis.published.description') }}
                                     </KcAlert>
                                 </div>
                             </article>
@@ -195,8 +199,8 @@ function publish(commande) {
 
                         <KcEmptyState
                             v-else
-                            title="Rien à évaluer"
-                            description="Une fois votre prestation terminée, vous pourrez lui attribuer une note et un commentaire."
+                            :title="t('pages.client.avis.pending_empty.title')"
+                            :description="t('pages.client.avis.pending_empty.description')"
                         >
                             <template #icon>
                                 <MessageSquarePlus class="h-4 w-4" aria-hidden="true" />
@@ -211,7 +215,10 @@ function publish(commande) {
                         />
                     </KcCard>
 
-                    <KcCard title="Historique de mes avis" subtitle="Les avis que vous avez déjà publiés">
+                    <KcCard
+                        :title="t('pages.client.avis.history.title')"
+                        :subtitle="t('pages.client.avis.history.subtitle')"
+                    >
                         <div v-if="avisPublies.length" class="space-y-4">
                             <article
                                 v-for="review in avisPublies"
@@ -224,12 +231,12 @@ function publish(commande) {
                                         v-if="noteNumerique(review.note) !== null"
                                         :note="noteNumerique(review.note)"
                                         size="sm"
-                                        label="Note"
+                                        :label="t('pages.client.avis.rating_label')"
                                     />
-                                    <span v-else class="text-sm text-kc-text-subtle">Note non renseignée</span>
+                                    <span v-else class="text-sm text-kc-text-subtle">{{ t('pages.client.avis.history.no_rating') }}</span>
                                 </div>
                                 <p class="mt-2 text-sm leading-6 text-kc-text-muted">
-                                    {{ review.commentaire || 'Sans commentaire.' }}
+                                    {{ review.commentaire || t('pages.client.avis.history.no_comment') }}
                                 </p>
                                 <p class="mt-2 inline-flex items-center gap-1.5 text-xs text-kc-text-subtle">
                                     <CircleCheck class="h-4 w-4" aria-hidden="true" />
@@ -240,8 +247,8 @@ function publish(commande) {
 
                         <KcEmptyState
                             v-else
-                            title="Aucun avis publié"
-                            description="Vous n'avez pas encore laissé d'avis. Les professionnels apprécient le retour de leurs clients."
+                            :title="t('pages.client.avis.history_empty.title')"
+                            :description="t('pages.client.avis.history_empty.description')"
                         >
                             <template #icon>
                                 <CircleCheck class="h-4 w-4" aria-hidden="true" />

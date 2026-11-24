@@ -3,6 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import { BarChart3, CalendarClock, ClipboardList, Scissors, Wallet } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { t } from '@/utils/i18n';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
@@ -23,23 +24,26 @@ const prestations = computed(() => props.services ?? []);
 
 /**
  * Icone d'illustration associee a une statistique (decorative).
+ *
+ * Les libelles des statistiques viennent du serveur, deja traduits : on
+ * reconnait donc la famille dans les deux langues.
  */
 function statIcon(label) {
     const texte = String(label ?? '').toLowerCase();
 
-    if (texte.includes('rendez-vous') || texte.includes('rendez')) {
+    if (texte.includes('rendez-vous') || texte.includes('rendez') || texte.includes('appointment')) {
         return CalendarClock;
     }
 
-    if (texte.includes('prestation')) {
+    if (texte.includes('prestation') || texte.includes('service')) {
         return Scissors;
     }
 
-    if (texte.includes('demande')) {
+    if (texte.includes('demande') || texte.includes('request')) {
         return ClipboardList;
     }
 
-    if (texte.includes('revenu') || texte.includes('paiement')) {
+    if (texte.includes('revenu') || texte.includes('paiement') || texte.includes('revenue') || texte.includes('payment')) {
         return Wallet;
     }
 
@@ -53,7 +57,7 @@ function statutVariant(statut) {
         return 'emerald';
     }
 
-    if (texte.includes('attente')) {
+    if (texte.includes('attente') || texte.includes('pending')) {
         return 'amber';
     }
 
@@ -62,23 +66,23 @@ function statutVariant(statut) {
 </script>
 
 <template>
-    <Head title="Tableau de bord prestataire" />
+    <Head :title="t('pages.prestataire.dashboard.head_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace prestataire"
-                title="Tableau de bord"
-                subtitle="Suivez vos rendez-vous, vos prestations actives et l’activité de votre salon."
+                :eyebrow="t('pages.prestataire.dashboard.eyebrow')"
+                :title="t('pages.prestataire.dashboard.title')"
+                :subtitle="t('pages.prestataire.dashboard.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('prestataire.services')" variant="primary" size="lg">
                         <Scissors class="h-4 w-4" aria-hidden="true" />
-                        Mes prestations
+                        {{ t('pages.prestataire.dashboard.action_services') }}
                     </KcButton>
                     <KcButton :href="route('prestataire.planning')" variant="outline" size="lg">
                         <CalendarClock class="h-4 w-4" aria-hidden="true" />
-                        Mon planning
+                        {{ t('pages.prestataire.dashboard.action_planning') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -102,17 +106,20 @@ function statutVariant(statut) {
                 </div>
 
                 <div class="mt-10 grid gap-6 lg:grid-cols-2">
-                    <KcCard title="Prochains rendez-vous" subtitle="Vos prochains rendez-vous clients">
+                    <KcCard
+                        :title="t('pages.prestataire.dashboard.upcoming.title')"
+                        :subtitle="t('pages.prestataire.dashboard.upcoming.subtitle')"
+                    >
                         <template v-if="rendezVous.length">
                             <!-- Version tableau : à partir de md -->
                             <div class="hidden md:block">
-                                <KcTable dense caption="Prochains rendez-vous">
+                                <KcTable dense :caption="t('pages.prestataire.dashboard.upcoming.caption')">
                                     <template #head>
                                         <tr>
-                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Client</th>
-                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
-                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Rendez-vous</th>
-                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
+                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.dashboard.columns.client') }}</th>
+                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.dashboard.columns.service') }}</th>
+                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.dashboard.columns.appointment') }}</th>
+                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.dashboard.columns.status') }}</th>
                                         </tr>
                                     </template>
 
@@ -150,8 +157,8 @@ function statutVariant(statut) {
 
                         <KcEmptyState
                             v-else
-                            title="Aucun rendez-vous à venir"
-                            description="Dès qu’un client réservera une prestation, le rendez-vous apparaîtra ici."
+                            :title="t('pages.prestataire.dashboard.upcoming.empty_title')"
+                            :description="t('pages.prestataire.dashboard.upcoming.empty_description')"
                         >
                             <template #icon>
                                 <CalendarClock class="h-4 w-4" aria-hidden="true" />
@@ -159,13 +166,16 @@ function statutVariant(statut) {
                             <template #action>
                                 <KcButton :href="route('prestataire.planning')" variant="primary">
                                     <CalendarClock class="h-4 w-4" aria-hidden="true" />
-                                    Ouvrir mon planning
+                                    {{ t('pages.prestataire.dashboard.upcoming.open_planning') }}
                                 </KcButton>
                             </template>
                         </KcEmptyState>
                     </KcCard>
 
-                    <KcCard title="Prestations actives" subtitle="Les services proposés aux clients">
+                    <KcCard
+                        :title="t('pages.prestataire.dashboard.services.title')"
+                        :subtitle="t('pages.prestataire.dashboard.services.subtitle')"
+                    >
                         <ul v-if="prestations.length" class="space-y-3">
                             <li
                                 v-for="service in prestations"
@@ -182,8 +192,8 @@ function statutVariant(statut) {
 
                         <KcEmptyState
                             v-else
-                            title="Aucune prestation"
-                            description="Ajoutez vos prestations pour qu’elles soient proposées aux clients."
+                            :title="t('pages.prestataire.dashboard.services.empty_title')"
+                            :description="t('pages.prestataire.dashboard.services.empty_description')"
                         >
                             <template #icon>
                                 <Scissors class="h-4 w-4" aria-hidden="true" />
@@ -191,7 +201,7 @@ function statutVariant(statut) {
                             <template #action>
                                 <KcButton :href="route('prestataire.services')" variant="primary">
                                     <Scissors class="h-4 w-4" aria-hidden="true" />
-                                    Ajouter une prestation
+                                    {{ t('pages.prestataire.dashboard.services.add') }}
                                 </KcButton>
                             </template>
                         </KcEmptyState>

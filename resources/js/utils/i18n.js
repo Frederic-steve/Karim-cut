@@ -64,13 +64,16 @@ function interpolate(template, replacements) {
 }
 
 /**
- * Resout une cle de traduction pointée (`nav.dashboard`).
+ * Resout une cle de traduction pointee (`nav.dashboard`) et renvoie la
+ * valeur brute, sans interpolation.
+ *
+ * Le dictionnaire est imbrique : la resolution suit les segments de la
+ * cle, comme le fait `t()`.
  *
  * @param {string} key
- * @param {object} replacements
- * @returns {string}
+ * @returns {string|null} la valeur brute, ou `null` si la cle est absente
  */
-export function t(key, replacements = {}) {
+function resolve(key) {
     const segments = String(key).split('.');
     const dictionary = translations.value ?? {};
 
@@ -78,21 +81,34 @@ export function t(key, replacements = {}) {
 
     for (const segment of segments) {
         if (current === null || typeof current !== 'object' || !(segment in current)) {
-            if (import.meta.env.DEV) {
-                console.warn(`[i18n] Cle de traduction introuvable : « ${key} »`);
-            }
-
-            return key;
+            return null;
         }
 
         current = current[segment];
     }
 
-    if (typeof current !== 'string') {
+    return typeof current === 'string' ? current : null;
+}
+
+/**
+ * Resout une cle de traduction pointée (`nav.dashboard`).
+ *
+ * @param {string} key
+ * @param {object} replacements
+ * @returns {string}
+ */
+export function t(key, replacements = {}) {
+    const raw = resolve(key);
+
+    if (raw === null) {
+        if (import.meta.env.DEV) {
+            console.warn(`[i18n] Cle de traduction introuvable : « ${key} »`);
+        }
+
         return key;
     }
 
-    return interpolate(current, replacements);
+    return interpolate(raw, replacements);
 }
 
 /**
@@ -108,10 +124,10 @@ export function t(key, replacements = {}) {
  * @returns {string}
  */
 export function tc(key, count, replacements = {}) {
-    const raw = (translations.value ?? {})[key];
+    const raw = resolve(key);
     const values = { count, ...replacements };
 
-    if (typeof raw !== 'string' || ! raw.includes('|')) {
+    if (raw === null || ! raw.includes('|')) {
         return t(key, values);
     }
 

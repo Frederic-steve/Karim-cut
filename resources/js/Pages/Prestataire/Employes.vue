@@ -4,6 +4,7 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2, UserPlus, Users, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { soumettreFormulaire } from '@/utils/formulaire.js';
+import { t } from '@/utils/i18n';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
@@ -133,6 +134,15 @@ function statutVariant(statut) {
     return statut === 'actif' ? 'emerald' : 'stone';
 }
 
+/**
+ * Libelle traduit du statut d'un employe.
+ */
+function statutLabel(statut) {
+    return statut === 'actif'
+        ? t('pages.prestataire.employes.statut.actif')
+        : t('pages.prestataire.employes.statut.inactif');
+}
+
 function scrollForm() {
     const cible = document.getElementById('formulaire-employe');
 
@@ -143,18 +153,18 @@ function scrollForm() {
 </script>
 
 <template>
-    <Head title="Mes employés" />
+    <Head :title="t('pages.prestataire.employes.head_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace professionnel"
-                title="Mes employés"
-                subtitle="Ajoutez les collaborateurs de votre salon et précisez les prestations que chacun peut réaliser."
+                :eyebrow="t('pages.prestataire.employes.eyebrow')"
+                :title="t('pages.prestataire.employes.title')"
+                :subtitle="t('pages.prestataire.employes.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('prestataire.dashboard')" variant="outline" size="lg">
-                        Retour au tableau de bord
+                        {{ t('pages.prestataire.common.back_dashboard') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -163,23 +173,23 @@ function scrollForm() {
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
                 <KcCard
-                    :title="editingId ? 'Modifier l’employé' : 'Ajouter un employé'"
-                    subtitle="Nom, poste et prestations autorisées."
+                    :title="editingId ? t('pages.prestataire.employes.form.edit_title') : t('pages.prestataire.employes.form.create_title')"
+                    :subtitle="t('pages.prestataire.employes.form.subtitle')"
                     featured
                 >
                     <template #header>
                         <div class="flex w-full flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h2 class="text-lg font-black leading-tight text-kc-text">
-                                    {{ editingId ? 'Modifier l’employé' : 'Ajouter un employé' }}
+                                    {{ editingId ? t('pages.prestataire.employes.form.edit_title') : t('pages.prestataire.employes.form.create_title') }}
                                 </h2>
-                                <p class="mt-1 text-sm leading-6 text-kc-text-muted">Nom, poste et prestations autorisées.</p>
+                                <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ t('pages.prestataire.employes.form.subtitle') }}</p>
                             </div>
                             <button
                                 v-if="editingId"
                                 type="button"
-                                title="Annuler la modification"
-                                aria-label="Annuler la modification"
+                                :title="t('pages.prestataire.common.cancel_edit')"
+                                :aria-label="t('pages.prestataire.common.cancel_edit')"
                                 class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:bg-kc-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
                                 @click="resetForm"
                             >
@@ -189,7 +199,7 @@ function scrollForm() {
                     </template>
 
                     <form id="formulaire-employe" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" enctype="multipart/form-data" @submit.prevent="save">
-                        <KcField label="Nom complet" for="nom" :error="form.errors.nom" required>
+                        <KcField :label="t('pages.prestataire.employes.form.label_nom')" for="nom" :error="form.errors.nom" required>
                             <input
                                 id="nom"
                                 v-model="form.nom"
@@ -197,13 +207,13 @@ function scrollForm() {
                                 type="text"
                                 maxlength="120"
                                 required
-                                placeholder="Ex. Awa Fotso"
+                                :placeholder="t('pages.prestataire.employes.form.placeholder_nom')"
                                 :class="fieldClass"
                                 :aria-invalid="form.errors.nom ? 'true' : undefined"
                             />
                         </KcField>
 
-                        <KcField label="Poste" for="poste" :error="form.errors.poste" required>
+                        <KcField :label="t('pages.prestataire.employes.form.label_poste')" for="poste" :error="form.errors.poste" required>
                             <input
                                 id="poste"
                                 v-model="form.poste"
@@ -211,20 +221,20 @@ function scrollForm() {
                                 type="text"
                                 maxlength="80"
                                 required
-                                placeholder="Ex. Coiffeuse"
+                                :placeholder="t('pages.prestataire.employes.form.placeholder_poste')"
                                 :class="fieldClass"
                                 :aria-invalid="form.errors.poste ? 'true' : undefined"
                             />
                         </KcField>
 
-                        <KcField label="Téléphone" for="telephone" :error="form.errors.telephone">
+                        <KcField :label="t('pages.prestataire.employes.form.label_telephone')" for="telephone" :error="form.errors.telephone">
                             <input
                                 id="telephone"
                                 v-model="form.telephone"
                                 name="telephone"
                                 type="tel"
                                 maxlength="30"
-                                placeholder="Ex. 6 99 12 34 56"
+                                :placeholder="t('pages.prestataire.employes.form.placeholder_telephone')"
                                 :class="fieldClass"
                                 :aria-invalid="form.errors.telephone ? 'true' : undefined"
                             />
@@ -233,35 +243,35 @@ function scrollForm() {
                         <KcSelect
                             v-model="form.statut"
                             name="statut"
-                            label="Statut"
+                            :label="t('pages.prestataire.employes.form.label_statut')"
                             :error="form.errors.statut"
                             required
                         >
-                            <option value="actif">Actif</option>
-                            <option value="inactif">Inactif</option>
+                            <option value="actif">{{ t('pages.prestataire.employes.statut.actif') }}</option>
+                            <option value="inactif">{{ t('pages.prestataire.employes.statut.inactif') }}</option>
                         </KcSelect>
 
-                        <KcField label="Photo" for="photo" :error="form.errors.photo" hint="JPEG, PNG ou WebP · 5 Mo maximum.">
+                        <KcField :label="t('pages.prestataire.employes.form.label_photo')" for="photo" :error="form.errors.photo" :hint="t('pages.prestataire.employes.form.hint_photo')">
                             <input
                                 id="photo"
                                 name="photo"
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
-                                class="block w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text-muted shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-kc-surface-3 file:px-3 file:py-2 file:text-sm file:font-bold file:text-kc-text-body hover:file:bg-kc-surface-4"
+                                class="block w-full rounded-lg border border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text-muted shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-kc-surface-3 file:px-3 file:py-2 file:text-sm file:font-bold file:text-kc-text-body hover:file:bg-kc-surface-4"
                                 @change="onPhotoChange"
                             />
                             <img
                                 v-if="photoPreview"
                                 :src="photoPreview"
-                                alt="Aperçu de la photo de l’employé"
+                                :alt="t('pages.prestataire.employes.form.alt_photo')"
                                 class="mt-3 h-20 w-20 rounded-lg object-cover"
                             />
                         </KcField>
 
                         <fieldset class="md:col-span-2 xl:col-span-3">
-                            <legend class="text-sm font-bold text-kc-text">Prestations autorisées</legend>
+                            <legend class="text-sm font-bold text-kc-text">{{ t('pages.prestataire.employes.form.legend_services') }}</legend>
                             <p class="mt-1 text-xs text-kc-text-subtle">
-                                Aucune prestation cochée : l’employé peut réaliser toutes les prestations du salon.
+                                {{ t('pages.prestataire.employes.form.hint_services') }}
                             </p>
 
                             <div v-if="prestations.length" class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -275,7 +285,7 @@ function scrollForm() {
                             </div>
 
                             <p v-else class="mt-3 text-sm text-kc-text-subtle">
-                                Aucune prestation enregistrée : ajoutez d’abord des prestations à votre catalogue.
+                                {{ t('pages.prestataire.employes.form.empty_services') }}
                             </p>
 
                             <p v-if="form.errors.services" class="mt-2 text-sm text-kc-danger">
@@ -284,13 +294,13 @@ function scrollForm() {
                         </fieldset>
 
                         <div class="md:col-span-2 xl:col-span-3">
-                            <p class="text-sm font-bold text-kc-text">Accès à l’espace employé (facultatif)</p>
+                            <p class="text-sm font-bold text-kc-text">{{ t('pages.prestataire.employes.form.access_title') }}</p>
                             <p class="mt-1 text-xs text-kc-text-subtle">
-                                Renseignez une adresse e-mail et un mot de passe pour que la personne puisse consulter son agenda et les réservations qui lui sont confiées.
+                                {{ t('pages.prestataire.employes.form.access_description') }}
                             </p>
 
                             <div class="mt-3 grid gap-5 md:grid-cols-3">
-                                <KcField label="Adresse e-mail" for="email" :error="form.errors.email">
+                                <KcField :label="t('pages.prestataire.employes.form.label_email')" for="email" :error="form.errors.email">
                                     <input
                                         id="email"
                                         v-model="form.email"
@@ -298,13 +308,13 @@ function scrollForm() {
                                         type="email"
                                         maxlength="255"
                                         autocomplete="off"
-                                        placeholder="employe@salon.cm"
+                                        :placeholder="t('pages.prestataire.employes.form.placeholder_email')"
                                         :class="fieldClass"
                                         :aria-invalid="form.errors.email ? 'true' : undefined"
                                     />
                                 </KcField>
 
-                                <KcField label="Mot de passe" for="password" :error="form.errors.password" hint="8 caractères minimum.">
+                                <KcField :label="t('pages.prestataire.employes.form.label_password')" for="password" :error="form.errors.password" :hint="t('pages.prestataire.employes.form.hint_password')">
                                     <input
                                         id="password"
                                         v-model="form.password"
@@ -317,7 +327,7 @@ function scrollForm() {
                                     />
                                 </KcField>
 
-                                <KcField label="Confirmation du mot de passe" for="password_confirmation" :error="form.errors.password_confirmation">
+                                <KcField :label="t('pages.prestataire.employes.form.label_password_confirmation')" for="password_confirmation" :error="form.errors.password_confirmation">
                                     <input
                                         id="password_confirmation"
                                         v-model="form.password_confirmation"
@@ -335,7 +345,11 @@ function scrollForm() {
                         <div class="flex items-end">
                             <KcButton type="submit" variant="primary" :loading="form.processing" :disabled="form.processing">
                                 <Plus v-if="!editingId && !form.processing" class="h-4 w-4" aria-hidden="true" />
-                                {{ form.processing ? 'Enregistrement…' : editingId ? 'Enregistrer les changements' : 'Ajouter l’employé' }}
+                                {{ form.processing
+                                    ? t('pages.prestataire.common.saving')
+                                    : (editingId
+                                        ? t('pages.prestataire.common.save_changes')
+                                        : t('pages.prestataire.employes.form.submit_create')) }}
                             </KcButton>
                         </div>
                     </form>
@@ -343,18 +357,18 @@ function scrollForm() {
 
                 <section>
                     <div class="flex flex-wrap items-end justify-between gap-3">
-                        <h2 class="text-lg font-black leading-tight text-kc-text">Mon équipe</h2>
+                        <h2 class="text-lg font-black leading-tight text-kc-text">{{ t('pages.prestataire.employes.list_title') }}</h2>
                         <KcBadge variant="neutral">{{ catalogue.length }}</KcBadge>
                     </div>
 
                     <KcAlert
                         v-if="pendingDeletion"
                         variant="error"
-                        title="Confirmer la suppression ?"
+                        :title="t('pages.prestataire.common.delete_title')"
                         class="mt-4"
                     >
                         <p>
-                            La fiche de « {{ pendingDeletion.nom }} » sera définitivement supprimée. Cette action est irréversible.
+                            {{ t('pages.prestataire.employes.delete.message', { nom: pendingDeletion.nom }) }}
                         </p>
                         <div class="mt-3 flex flex-wrap items-center gap-3">
                             <KcButton
@@ -364,7 +378,7 @@ function scrollForm() {
                                 :disabled="deletingId !== null"
                                 @click="confirmDeletion"
                             >
-                                Confirmer la suppression ?
+                                {{ t('pages.prestataire.common.delete_confirm') }}
                             </KcButton>
                             <KcButton
                                 variant="outline"
@@ -372,7 +386,7 @@ function scrollForm() {
                                 :disabled="deletingId !== null"
                                 @click="cancelDeletion"
                             >
-                                Annuler
+                                {{ t('pages.prestataire.common.cancel') }}
                             </KcButton>
                         </div>
                     </KcAlert>
@@ -380,14 +394,14 @@ function scrollForm() {
                     <template v-if="catalogue.length">
                         <!-- Version tableau : à partir de md -->
                         <div class="mt-4 hidden md:block">
-                            <KcTable caption="Liste de vos employés">
+                            <KcTable :caption="t('pages.prestataire.employes.table_caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Employé</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestations</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Accès</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Actions</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.employe') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.services') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.acces') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.status') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.actions') }}</th>
                                     </tr>
                                 </template>
 
@@ -397,7 +411,7 @@ function scrollForm() {
                                             <img
                                                 v-if="employe.photo"
                                                 :src="employe.photo"
-                                                :alt="`Photo de ${employe.nom}`"
+                                                :alt="t('pages.prestataire.employes.alt_photo', { nom: employe.nom })"
                                                 class="h-10 w-10 shrink-0 rounded-full object-cover"
                                             />
                                             <span
@@ -416,24 +430,24 @@ function scrollForm() {
                                         </div>
                                     </td>
                                     <td class="px-4 py-4 text-sm text-kc-text-body">
-                                        <template v-if="employe.toutes_prestations">Toutes les prestations</template>
-                                        <template v-else>{{ employe.services.length }} prestation(s)</template>
+                                        <template v-if="employe.toutes_prestations">{{ t('pages.prestataire.employes.all_services') }}</template>
+                                        <template v-else>{{ t('pages.prestataire.employes.services_count', { count: employe.services.length }) }}</template>
                                     </td>
                                     <td class="px-4 py-4 text-sm text-kc-text-body">
-                                        <template v-if="employe.a_un_compte">Compte créé</template>
-                                        <template v-else>Sans accès personnel</template>
+                                        <template v-if="employe.a_un_compte">{{ t('pages.prestataire.employes.account_created') }}</template>
+                                        <template v-else>{{ t('pages.prestataire.employes.no_personal_access') }}</template>
                                     </td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="statutVariant(employe.statut)" dot>
-                                            {{ employe.statut === 'actif' ? 'Actif' : 'Inactif' }}
+                                            {{ statutLabel(employe.statut) }}
                                         </KcBadge>
                                     </td>
                                     <td class="px-4 py-4">
                                         <div class="flex items-center justify-end gap-2">
                                             <button
                                                 type="button"
-                                                :title="`Modifier ${employe.nom}`"
-                                                :aria-label="`Modifier ${employe.nom}`"
+                                                :title="t('pages.prestataire.employes.modify_employe', { nom: employe.nom })"
+                                                :aria-label="t('pages.prestataire.employes.modify_employe', { nom: employe.nom })"
                                                 class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
                                                 @click="edit(employe)"
                                             >
@@ -441,8 +455,8 @@ function scrollForm() {
                                             </button>
                                             <button
                                                 type="button"
-                                                :title="`Supprimer ${employe.nom}`"
-                                                :aria-label="`Supprimer ${employe.nom}`"
+                                                :title="t('pages.prestataire.employes.delete_employe', { nom: employe.nom })"
+                                                :aria-label="t('pages.prestataire.employes.delete_employe', { nom: employe.nom })"
                                                 :disabled="deletingId !== null"
                                                 class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20 disabled:opacity-60"
                                                 @click="requestDeletion(employe)"
@@ -467,7 +481,7 @@ function scrollForm() {
                                         <img
                                             v-if="employe.photo"
                                             :src="employe.photo"
-                                            :alt="`Photo de ${employe.nom}`"
+                                            :alt="t('pages.prestataire.employes.alt_photo', { nom: employe.nom })"
                                             class="h-10 w-10 rounded-full object-cover"
                                         />
                                         <div>
@@ -476,19 +490,19 @@ function scrollForm() {
                                         </div>
                                     </div>
                                     <KcBadge :variant="statutVariant(employe.statut)" dot>
-                                        {{ employe.statut === 'actif' ? 'Actif' : 'Inactif' }}
+                                        {{ statutLabel(employe.statut) }}
                                     </KcBadge>
                                 </div>
 
                                 <p class="mt-3 text-sm text-kc-text-muted">
-                                    <template v-if="employe.toutes_prestations">Toutes les prestations</template>
-                                    <template v-else>{{ employe.services.length }} prestation(s) autorisée(s)</template>
+                                    <template v-if="employe.toutes_prestations">{{ t('pages.prestataire.employes.all_services') }}</template>
+                                    <template v-else>{{ t('pages.prestataire.employes.services_count_authorized', { count: employe.services.length }) }}</template>
                                 </p>
 
                                 <div class="mt-4 flex items-center gap-2">
                                     <KcButton variant="outline" size="sm" @click="edit(employe)">
                                         <Pencil class="h-4 w-4" aria-hidden="true" />
-                                        Modifier
+                                        {{ t('pages.prestataire.common.modify') }}
                                     </KcButton>
                                     <KcButton
                                         variant="danger"
@@ -497,7 +511,7 @@ function scrollForm() {
                                         @click="requestDeletion(employe)"
                                     >
                                         <Trash2 class="h-4 w-4" aria-hidden="true" />
-                                        Supprimer
+                                        {{ t('pages.prestataire.common.delete') }}
                                     </KcButton>
                                 </div>
                             </article>
@@ -507,8 +521,8 @@ function scrollForm() {
                     <KcEmptyState
                         v-else
                         class="mt-4"
-                        title="Aucun employé"
-                        description="Ajoutez vos collaborateurs pour qu’ils apparaissent dans le choix de l’employé lors des réservations."
+                        :title="t('pages.prestataire.employes.empty_title')"
+                        :description="t('pages.prestataire.employes.empty_description')"
                     >
                         <template #icon>
                             <Users class="h-4 w-4" aria-hidden="true" />
@@ -516,7 +530,7 @@ function scrollForm() {
                         <template #action>
                             <KcButton variant="primary" size="lg" @click="scrollForm">
                                 <UserPlus class="h-4 w-4" aria-hidden="true" />
-                                Ajouter un employé
+                                {{ t('pages.prestataire.employes.add') }}
                             </KcButton>
                         </template>
                     </KcEmptyState>

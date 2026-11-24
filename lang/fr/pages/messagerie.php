@@ -7,14 +7,15 @@
  * restent des donnees : seuls les libelles de l'interface sont traduits.
  */
 return [
-    'commande_ref' => 'Commande # :id',
+    'commande_ref' => 'Commande #:id',
 
     'index' => [
+        'title' => 'Messagerie',
         'eyebrow' => 'Échanges privés',
         'subtitle' => 'Échanges privés liés à vos réservations avec votre interlocuteur.',
         'back' => 'Retour au tableau de bord',
         'conversations' => 'Vos conversations',
-        'unread' => ':count non lu|:count non lus',
+        'unread' => ':count non lus',
         'empty_title' => 'Aucune conversation pour le moment',
         'empty_description' => 'La messagerie est disponible à partir d\'une réservation.',
         'see_bookings' => 'Voir mes réservations',

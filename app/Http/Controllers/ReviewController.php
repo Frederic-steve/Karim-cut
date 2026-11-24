@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Commande;
 use App\Models\Review;
 use App\Notifications\NewReviewNotification;
+use App\Support\Libelle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -81,6 +82,9 @@ class ReviewController extends Controller
             $request->input('commentaire') ?? 'Avis laissé par le client.'
         ));
 
-        return redirect()->route('client.avis')->with('success', 'Votre avis a bien été publié.');
+        return redirect()->route('client.avis')->with(
+            'success',
+            Libelle::message('avis_publie', [], 'Votre avis a bien été publié.')
+        );
     }
 }

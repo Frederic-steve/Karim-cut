@@ -15,6 +15,7 @@ import { computed } from 'vue';
 import { formatCurrency } from '@/utils/currency';
 import { MapPin, RotateCcw, Search } from 'lucide-vue-next';
 import { noteNumerique } from '@/utils/note';
+import { t } from '@/utils/i18n';
 
 const props = defineProps({
     prestataires: Object,
@@ -23,11 +24,14 @@ const props = defineProps({
 
 const form = useForm({ ...props.filters });
 
+/**
+ * Messages d'erreur associes aux champs du formulaire de recherche.
+ */
 const errorMessages = {
-    q: 'La recherche ne doit pas dépasser 100 caractères.',
-    ville: 'Le nom de la ville ne doit pas dépasser 100 caractères.',
-    lieu: 'Le lieu sélectionné est invalide.',
-    prix_max: 'Le budget maximum doit être un nombre entier positif.',
+    q: 'pages.client.rechercher.errors.q',
+    ville: 'pages.client.rechercher.errors.ville',
+    lieu: 'pages.client.rechercher.errors.lieu',
+    prix_max: 'pages.client.rechercher.errors.prix_max',
 };
 
 const results = computed(() => props.prestataires?.data ?? []);
@@ -35,17 +39,15 @@ const hasResults = computed(() => results.value.length > 0);
 
 const resultCount = computed(() => Number(props.prestataires?.total ?? 0));
 
-const resultLabel = computed(() =>
-    resultCount.value > 1
-        ? `${resultCount.value} professionnels trouvés`
-        : `${resultCount.value} professionnel trouvé`,
-);
+const resultLabel = computed(() => resultCount.value > 1
+    ? t('pages.client.rechercher.results_many', { count: resultCount.value })
+    : t('pages.client.rechercher.results_one', { count: resultCount.value }));
 
-const lieuOptions = [
-    { value: '', label: 'Salon ou domicile' },
-    { value: 'salon', label: 'En salon' },
-    { value: 'domicile', label: 'À domicile' },
-];
+const lieuOptions = computed(() => [
+    { value: '', label: t('pages.client.rechercher.places.any') },
+    { value: 'salon', label: t('pages.client.rechercher.places.salon') },
+    { value: 'domicile', label: t('pages.client.rechercher.places.home') },
+]);
 
 /**
  * Filtres actifs, transmis a la pagination pour conserver le contexte.
@@ -75,7 +77,7 @@ function fieldError(field) {
         return '';
     }
 
-    return errorMessages[field] ?? form.errors[field];
+    return errorMessages[field] ? t(errorMessages[field]) : form.errors[field];
 }
 
 /**
@@ -88,7 +90,7 @@ function noteDe(prestataire) {
 }
 
 function specialite(prestataire) {
-    return prestataire?.type_professionnel || 'Professionnel beauté';
+    return prestataire?.type_professionnel || t('pages.client.rechercher.speciality_fallback');
 }
 
 function services(prestataire) {
@@ -120,18 +122,18 @@ function startingPrice(prestataire) {
 </script>
 
 <template>
-    <Head title="Recherche" />
+    <Head :title="t('pages.client.rechercher.title')" />
 
     <PublicLayout>
         <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
             <KcPageHeader
-                eyebrow="Annuaire professionnel"
-                title="Trouver un coiffeur ou une coiffeuse"
-                subtitle="Consultez librement les profils, services et prix en FCFA."
+                :eyebrow="t('pages.client.rechercher.eyebrow')"
+                :title="t('pages.client.rechercher.headline')"
+                :subtitle="t('pages.client.rechercher.subtitle')"
             >
                 <template #actions>
                     <KcButton variant="outline" size="md" :href="route('home')">
-                        Retour à l’accueil
+                        {{ t('pages.client.rechercher.back_home') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -144,8 +146,8 @@ function startingPrice(prestataire) {
                     v-model="form.q"
                     type="search"
                     name="q"
-                    label="Service ou professionnel"
-                    placeholder="Barbier, tresses…"
+                    :label="t('pages.client.rechercher.fields.service')"
+                    :placeholder="t('pages.client.rechercher.fields.service_placeholder')"
                     :error="fieldError('q')"
                 />
 
@@ -153,8 +155,8 @@ function startingPrice(prestataire) {
                     v-model="form.ville"
                     type="search"
                     name="ville"
-                    label="Ville / quartier"
-                    placeholder="Douala, Bonamoussadi…"
+                    :label="t('pages.client.rechercher.fields.city')"
+                    :placeholder="t('pages.client.rechercher.fields.city_placeholder')"
                     :error="fieldError('ville')"
                 >
                     <template #icon>
@@ -165,7 +167,7 @@ function startingPrice(prestataire) {
                 <KcSelect
                     v-model="form.lieu"
                     name="lieu"
-                    label="Lieu"
+                    :label="t('pages.client.rechercher.fields.place')"
                     :options="lieuOptions"
                     :error="fieldError('lieu')"
                 />
@@ -174,14 +176,14 @@ function startingPrice(prestataire) {
                     v-model="form.prix_max"
                     type="number"
                     name="prix_max"
-                    label="Budget max. (FCFA)"
-                    placeholder="Sans limite"
+                    :label="t('pages.client.rechercher.fields.budget')"
+                    :placeholder="t('pages.client.rechercher.fields.budget_placeholder')"
                     :error="fieldError('prix_max')"
                 />
 
                 <KcButton type="submit" variant="primary" size="lg" class="self-end" :loading="form.processing">
                     <Search class="h-4 w-4" aria-hidden="true" />
-                    Rechercher
+                    {{ t('pages.client.rechercher.actions.search') }}
                 </KcButton>
             </form>
 
@@ -198,7 +200,7 @@ function startingPrice(prestataire) {
                     @click="resetFilters"
                 >
                     <RotateCcw class="h-4 w-4" aria-hidden="true" />
-                    Réinitialiser les filtres
+                    {{ t('pages.client.rechercher.reset_filters') }}
                 </KcButton>
             </div>
 
@@ -208,7 +210,7 @@ function startingPrice(prestataire) {
                     <div v-if="prestataire.photo_vitrine" class="aspect-[16/9] overflow-hidden bg-kc-surface-3">
                         <img
                             :src="prestataire.photo_vitrine"
-                            :alt="`Salon ${prestataire.nom}`"
+                            :alt="t('pages.client.rechercher.salon_alt', { name: prestataire.nom })"
                             loading="lazy"
                             class="h-full w-full object-cover"
                         />
@@ -232,7 +234,7 @@ function startingPrice(prestataire) {
                                     :count="prestataire.nombre_avis ?? null"
                                     size="sm"
                                 />
-                                <span v-else class="text-sm text-kc-text-subtle">Aucun avis</span>
+                                <span v-else class="text-sm text-kc-text-subtle">{{ t('pages.client.rechercher.no_review') }}</span>
                             </div>
                         </div>
 
@@ -253,9 +255,9 @@ function startingPrice(prestataire) {
                         <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-kc-border pt-4">
                             <span class="text-sm font-bold text-kc-text">
                                 <template v-if="startingPrice(prestataire)">
-                                    À partir de {{ startingPrice(prestataire) }}
+                                    {{ t('pages.client.rechercher.from_price', { price: startingPrice(prestataire) }) }}
                                 </template>
-                                <template v-else>Services sur devis</template>
+                                <template v-else>{{ t('pages.client.rechercher.on_quote') }}</template>
                             </span>
 
                             <KcButton
@@ -263,7 +265,7 @@ function startingPrice(prestataire) {
                                 size="sm"
                                 :href="route('client.prestataire.show', prestataire.id)"
                             >
-                                Voir les services
+                                {{ t('pages.client.rechercher.view_services') }}
                             </KcButton>
                         </div>
                     </div>
@@ -272,16 +274,16 @@ function startingPrice(prestataire) {
 
             <!-- Version tablette et plus : tableau complet. -->
             <div v-if="hasResults" class="mt-5 hidden md:block">
-                <KcTable caption="Liste des professionnels correspondant à votre recherche">
+                <KcTable :caption="t('pages.client.rechercher.table_caption')">
                     <template #head>
                         <tr>
-                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Professionnel</th>
-                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Ville</th>
-                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Spécialité</th>
-                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Note</th>
-                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestations</th>
-                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Tarifs</th>
-                            <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Action</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.client.rechercher.columns.provider') }}</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.client.rechercher.columns.city') }}</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.client.rechercher.columns.speciality') }}</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.client.rechercher.columns.rating') }}</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.client.rechercher.columns.services') }}</th>
+                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.client.rechercher.columns.prices') }}</th>
+                            <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.client.rechercher.columns.action') }}</th>
                         </tr>
                     </template>
 
@@ -291,7 +293,7 @@ function startingPrice(prestataire) {
                                 <img
                                     v-if="prestataire.photo_vitrine"
                                     :src="prestataire.photo_vitrine"
-                                    :alt="`Salon ${prestataire.nom}`"
+                                    :alt="t('pages.client.rechercher.salon_alt', { name: prestataire.nom })"
                                     loading="lazy"
                                     class="h-12 w-12 shrink-0 rounded-lg object-cover"
                                 />
@@ -312,7 +314,7 @@ function startingPrice(prestataire) {
                                 :count="prestataire.nombre_avis ?? null"
                                 size="sm"
                             />
-                            <span v-else class="text-sm text-kc-text-subtle">Aucun avis</span>
+                            <span v-else class="text-sm text-kc-text-subtle">{{ t('pages.client.rechercher.no_review') }}</span>
                         </td>
                         <td class="px-4 py-4">
                             <div v-if="services(prestataire).length" class="flex flex-wrap gap-1.5">
@@ -330,11 +332,11 @@ function startingPrice(prestataire) {
                                     +{{ servicesRestants(prestataire) }}
                                 </span>
                             </div>
-                            <span v-else class="text-sm text-kc-text-subtle">Services sur devis</span>
+                            <span v-else class="text-sm text-kc-text-subtle">{{ t('pages.client.rechercher.on_quote') }}</span>
                         </td>
                         <td class="px-4 py-4 text-sm font-bold text-kc-text">
                             <template v-if="startingPrice(prestataire)">
-                                À partir de {{ startingPrice(prestataire) }}
+                                {{ t('pages.client.rechercher.from_price', { price: startingPrice(prestataire) }) }}
                             </template>
                             <template v-else>—</template>
                         </td>
@@ -344,7 +346,7 @@ function startingPrice(prestataire) {
                                 size="sm"
                                 :href="route('client.prestataire.show', prestataire.id)"
                             >
-                                Voir les services
+                                {{ t('pages.client.rechercher.view_services') }}
                             </KcButton>
                         </td>
                     </tr>
@@ -353,8 +355,8 @@ function startingPrice(prestataire) {
 
             <div v-else class="mt-5">
                 <KcEmptyState
-                    title="Aucun professionnel ne correspond à ces critères."
-                    description="Essayez une autre ville, un autre lieu ou un budget différent."
+                    :title="t('pages.client.rechercher.empty.title')"
+                    :description="t('pages.client.rechercher.empty.description')"
                 >
                     <template #icon>
                         <Search class="h-4 w-4" aria-hidden="true" />
@@ -367,7 +369,7 @@ function startingPrice(prestataire) {
                             @click="resetFilters"
                         >
                             <RotateCcw class="h-4 w-4" aria-hidden="true" />
-                            Réinitialiser les filtres
+                            {{ t('pages.client.rechercher.reset_filters') }}
                         </KcButton>
                     </template>
                 </KcEmptyState>

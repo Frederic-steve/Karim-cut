@@ -71,6 +71,7 @@ return [
         'description' => 'Discover salons, barbers and beauty professionals, then book your next appointment in complete simplicity.',
         'badge' => 'The best of beauty, one appointment away',
         'tagline' => 'Barbering · hair · beauty',
+        'slogan' => 'Your beauty, close to home',
     ],
 
     'common' => [
@@ -212,6 +213,61 @@ return [
         ],
     ],
 
+    /*
+     * Confirmation and error messages shown to the user (flash `success` /
+     * `error`). The French values are identical to the previous version:
+     * the messages were moved, not rewritten.
+     */
+    'messages' => [
+        'abonnement_offre_gratuite' => 'Your free offer has been activated.',
+        'abonnement_demande_enregistree' => 'Your request has been recorded and will be activated once the payment is verified.',
+        'abonnement_active' => 'The subscription is activated for one month.',
+        'abonnement_refuse' => 'The subscription request was refused.',
+        'reservation_enregistree' => 'Your booking has been recorded.',
+        'reservation_annulee' => 'Your booking has been cancelled.',
+        'reservation_reprogrammee' => 'Your booking has been rescheduled.',
+        'reservation_annulation_impossible' => 'This booking can no longer be cancelled.',
+        'reservation_confirmee' => 'The booking is confirmed.',
+        'reservation_refusee' => 'The booking was refused.',
+        'reservation_statut_annulee' => 'The booking has been cancelled.',
+        'prestation_terminee' => 'The service has been marked as completed.',
+        'absence_enregistree' => 'The client no-show has been recorded.',
+        'reservation_mise_a_jour' => 'The booking has been updated.',
+        'paiement_deja_enregistre' => 'A payment is already recorded for this booking.',
+        'commande_non_payable' => 'This booking can no longer be paid.',
+        'paiement_collecteur_indisponible' => 'Payment through the platform number is not available yet.',
+        'commande_annulee_paiement' => 'This booking is cancelled: no payment can be recorded.',
+        'paiement_enregistre' => 'The payment has been recorded for booking #:id.',
+        'paiement_client_enregistre' => 'Your payment has been recorded. The professional payout is under way.',
+        'avis_publie' => 'Your review has been published.',
+        'message_envoye' => 'Your message has been sent.',
+        'favori_ajoute' => 'The professional has been added to your favourites.',
+        'favori_retire' => 'The professional has been removed from your favourites.',
+        'horaires_enregistres' => 'Your opening hours have been saved.',
+        'profil_salon_mis_a_jour' => 'Your salon profile has been updated.',
+        'prestation_ajoutee' => 'The service has been added.',
+        'prestation_mise_a_jour' => 'The service has been updated.',
+        'prestation_supprimee' => 'The service has been deleted.',
+        'employe_fiche_supprimee' => 'The employee record has been deleted.',
+        'employe_ajoute' => 'Employee ":nom" has been added.',
+        'employe_mis_a_jour' => 'The ":nom" record has been updated.',
+        'reservation_absence' => 'The booking has been marked as a no-show.',
+        'employe_sans_fiche' => 'Your account is not linked to any employee record. Please contact the salon.',
+        'compte_suspendu' => 'The account has been suspended.',
+        'compte_reactive' => 'The account has been reactivated.',
+        'profil_valide' => 'The professional profile has been approved.',
+        'profil_refuse' => 'The professional profile was refused.',
+        'commission_mise_a_jour' => 'The platform commission has been updated.',
+        'reglages_enregistres' => 'The platform settings have been saved.',
+        'reversement_vire' => 'The payout has been marked as transferred.',
+        'reversement_deja_vire' => 'This payout has already been transferred.',
+        'reversement_numero_requis' => 'Enter the professional Mobile Money number before validating the transfer.',
+    ],
+
+    'prestations' => [
+        'illustration_alt' => 'Illustration of the :name service',
+    ],
+
     'roles' => [
         'client' => 'Client area',
         'prestataire' => 'Professional area',
@@ -232,6 +288,7 @@ return [
         'label' => 'Rating',
         'stars_one' => ':count star|:count stars',
         'reviews_one' => '(:count review)|(:count reviews)',
+        'out_of_five' => ':note out of 5',
     ],
 
     'validation' => [

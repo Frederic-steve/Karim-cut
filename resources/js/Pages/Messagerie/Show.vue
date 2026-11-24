@@ -8,6 +8,7 @@ import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcField from '@/Components/KcField.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import { t } from '@/utils/i18n';
 
 const props = defineProps({
     commande: Object,
@@ -16,12 +17,18 @@ const props = defineProps({
 });
 
 const form = useForm({ contenu: '' });
-const errorMessage = ref(null);
+const hasError = ref(false);
 const isTyping = ref(false);
+const errorMessage = computed(() => (hasError.value
+    ? t('pages.messagerie.show.error_message')
+    : null));
 const backRoute = computed(() => props.commande.isPrestataire ? 'prestataire.commandes' : 'client.commandes');
 const listeMessages = computed(() => props.messages || []);
 const sousTitre = computed(() => {
-    const parties = [props.commande.service, `Commande #${props.commande.id}`];
+    const parties = [
+        props.commande.service,
+        t('pages.messagerie.commande_ref', { id: props.commande.id }),
+    ];
     if (props.commande.date) {
         parties.push(props.commande.date);
     }
@@ -29,16 +36,16 @@ const sousTitre = computed(() => {
 });
 
 function send() {
-    errorMessage.value = null;
+    hasError.value = false;
 
     form.post(route(props.commande.isPrestataire ? 'prestataire.messagerie.store' : 'client.messagerie.store', props.commande.id), {
         preserveScroll: true,
         onSuccess: () => {
-            errorMessage.value = null;
+            hasError.value = false;
             form.reset();
         },
         onError: () => {
-            errorMessage.value = "Le message n'a pas pu être envoyé. Réessayez dans un instant.";
+            hasError.value = true;
         },
     });
 }
@@ -59,25 +66,25 @@ onUnmounted(() => window.clearInterval(refreshTimer));
 </script>
 
 <template>
-    <Head :title="`Conversation · ${props.commande.interlocuteur}`" />
+    <Head :title="t('pages.messagerie.show.title', { name: props.commande.interlocuteur })" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Conversation privée"
+                :eyebrow="t('pages.messagerie.show.eyebrow')"
                 :title="props.commande.interlocuteur"
                 :subtitle="sousTitre"
             >
                 <template #actions>
                     <Link
                         :href="route(backRoute)"
-                        aria-label="Retour aux commandes"
-                        title="Retour aux commandes"
+                        :aria-label="t('pages.messagerie.show.back')"
+                        :title="t('pages.messagerie.show.back')"
                         class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
                     >
                         <ArrowLeft class="h-4 w-4" aria-hidden="true" />
                     </Link>
-                    <KcBadge variant="emerald" dot>Conversation privée</KcBadge>
+                    <KcBadge variant="emerald" dot>{{ t('pages.messagerie.show.eyebrow') }}</KcBadge>
                 </template>
             </KcPageHeader>
         </template>
@@ -87,7 +94,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                 <div class="mx-auto flex w-full max-w-4xl flex-1 flex-col">
                     <section
                         class="flex-1 space-y-5 overflow-y-auto rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm sm:p-6"
-                        aria-label="Messages de la conversation"
+                        :aria-label="t('pages.messagerie.show.messages_aria')"
                         role="log"
                         aria-live="polite"
                         aria-relevant="additions"
@@ -96,7 +103,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                             v-if="!listeMessages.length"
                             class="py-16 text-center text-sm leading-6 text-kc-text-subtle"
                         >
-                            Aucun message pour cette commande. Écrivez pour démarrer la conversation.
+                            {{ t('pages.messagerie.show.empty_messages') }}
                         </p>
                         <article
                             v-for="message in listeMessages"
@@ -123,7 +130,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                                     v-if="message.auteur_id === props.authUserId"
                                     class="mt-1.5 text-[11px] text-kc-text-subtle"
                                 >
-                                    {{ message.lu ? 'Lu' : 'Envoyé' }}
+                                    {{ message.lu ? t('pages.messagerie.show.read') : t('pages.messagerie.show.sent') }}
                                 </p>
                             </div>
                         </article>
@@ -132,7 +139,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                     <KcAlert
                         v-if="errorMessage"
                         variant="error"
-                        title="Envoi impossible"
+                        :title="t('pages.messagerie.show.error_title')"
                         class="mt-4"
                     >
                         {{ errorMessage }}
@@ -143,11 +150,11 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                         @submit.prevent="send"
                     >
                         <KcField
-                            label="Votre message"
+                            :label="t('pages.messagerie.show.message_label')"
                             for="contenu"
                             :error="form.errors.contenu"
                             message-id="contenu-erreur"
-                            hint="3000 caractères maximum"
+                            :hint="t('pages.messagerie.show.message_hint')"
                         >
                             <textarea
                                 id="contenu"
@@ -155,7 +162,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                                 required
                                 maxlength="3000"
                                 rows="3"
-                                placeholder="Écrire un message…"
+                                :placeholder="t('pages.messagerie.show.message_placeholder')"
                                 :aria-invalid="form.errors.contenu ? 'true' : 'false'"
                                 :aria-describedby="form.errors.contenu ? 'contenu-erreur' : undefined"
                                 class="block w-full resize-y rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm leading-6 text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10"
@@ -169,8 +176,8 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                                 type="submit"
                                 size="lg"
                                 variant="primary"
-                                aria-label="Envoyer le message"
-                                title="Envoyer le message"
+                                :aria-label="t('pages.messagerie.show.send')"
+                                :title="t('pages.messagerie.show.send')"
                                 :loading="form.processing"
                                 :disabled="form.processing || !form.contenu.trim()"
                                 class="!w-12 !px-0"

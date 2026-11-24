@@ -4,6 +4,7 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { ImagePlus, Pencil, Plus, Scissors, Trash2, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { soumettreFormulaire } from '@/utils/formulaire.js';
+import { t } from '@/utils/i18n';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
@@ -144,7 +145,7 @@ function confirmDeletion() {
             pendingDeletion.value = null;
         },
         onError: () => {
-                pushToast('error', "La suppression du service a échoué. Réessayez dans un instant.");
+                pushToast('error', t('pages.prestataire.services.error_delete'));
             },
         onFinish: () => {
             deletingId.value = null;
@@ -152,8 +153,12 @@ function confirmDeletion() {
     });
 }
 
+/**
+ * Lieu de realisation : le serveur renvoie la valeur brute, le libelle
+ * traduit vient du dictionnaire partage.
+ */
 function typeLabel(type) {
-    return type === 'domicile' ? 'À domicile' : 'Au salon';
+    return type === 'domicile' ? t('libelles.a_domicile') : t('libelles.au_salon');
 }
 
 /**
@@ -169,18 +174,18 @@ function focusForm() {
 </script>
 
 <template>
-    <Head title="Mes prestations" />
+    <Head :title="t('pages.prestataire.services.head_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace prestataire"
-                title="Mes prestations"
-                subtitle="Définissez le prix en FCFA et le mode de réalisation de chaque service proposé."
+                :eyebrow="t('pages.prestataire.services.eyebrow')"
+                :title="t('pages.prestataire.services.title')"
+                :subtitle="t('pages.prestataire.services.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('prestataire.dashboard')" variant="outline" size="lg">
-                        Retour au tableau de bord
+                        {{ t('pages.prestataire.common.back_dashboard') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -189,23 +194,23 @@ function focusForm() {
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
                 <KcCard
-                    :title="editingId ? 'Modifier la prestation' : 'Ajouter une prestation'"
-                    subtitle="Définissez le prix en FCFA et le mode de réalisation."
+                    :title="editingId ? t('pages.prestataire.services.form.edit_title') : t('pages.prestataire.services.form.create_title')"
+                    :subtitle="t('pages.prestataire.services.form.subtitle')"
                     featured
                 >
                     <template #header>
                         <div class="flex w-full flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h2 class="text-lg font-black leading-tight text-kc-text">
-                                    {{ editingId ? 'Modifier la prestation' : 'Ajouter une prestation' }}
+                                    {{ editingId ? t('pages.prestataire.services.form.edit_title') : t('pages.prestataire.services.form.create_title') }}
                                 </h2>
-                                <p class="mt-1 text-sm leading-6 text-kc-text-muted">Définissez le prix en FCFA et le mode de réalisation.</p>
+                                <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ t('pages.prestataire.services.form.subtitle') }}</p>
                             </div>
                             <button
                                 v-if="editingId"
                                 type="button"
-                                title="Annuler la modification"
-                                aria-label="Annuler la modification"
+                                :title="t('pages.prestataire.common.cancel_edit')"
+                                :aria-label="t('pages.prestataire.common.cancel_edit')"
                                 class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:bg-kc-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
                                 @click="resetForm"
                             >
@@ -216,7 +221,7 @@ function focusForm() {
 
                     <form id="formulaire-prestation" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" enctype="multipart/form-data" @submit.prevent="save">
                         <KcField
-                            label="Nom du service"
+                            :label="t('pages.prestataire.services.form.label_nom')"
                             for="nom_service"
                             :error="form.errors.nom_service"
                             required
@@ -228,14 +233,14 @@ function focusForm() {
                                 type="text"
                                 maxlength="120"
                                 required
-                                placeholder="Ex. Coupe femme"
+                                :placeholder="t('pages.prestataire.services.form.placeholder_nom')"
                                 :class="fieldClass"
                                 :aria-invalid="form.errors.nom_service ? 'true' : undefined"
                             />
                         </KcField>
 
                         <KcField
-                            label="Prix (FCFA)"
+                            :label="t('pages.prestataire.services.form.label_prix')"
                             for="prix"
                             :error="form.errors.prix"
                             required
@@ -255,7 +260,7 @@ function focusForm() {
                         </KcField>
 
                         <KcField
-                            label="Durée (minutes)"
+                            :label="t('pages.prestataire.services.form.label_duree')"
                             for="duree_minutes"
                             :error="form.errors.duree_minutes"
                             required
@@ -278,17 +283,17 @@ function focusForm() {
                         <KcSelect
                             v-model="form.type_service"
                             name="type_service"
-                            label="Lieu de réalisation"
+                            :label="t('pages.prestataire.services.form.label_lieu')"
                             :error="form.errors.type_service"
                             required
                         >
-                            <option value="salon">Au salon</option>
-                            <option value="domicile" :disabled="!props.accepteDomicile">À domicile</option>
+                            <option value="salon">{{ t('libelles.au_salon') }}</option>
+                            <option value="domicile" :disabled="!props.accepteDomicile">{{ t('libelles.a_domicile') }}</option>
                         </KcSelect>
 
                         <KcField
                             class="md:col-span-2"
-                            label="Description"
+                            :label="t('pages.prestataire.services.form.label_description')"
                             for="description"
                             :error="form.errors.description"
                         >
@@ -298,7 +303,7 @@ function focusForm() {
                                 name="description"
                                 rows="2"
                                 maxlength="2000"
-                                placeholder="Décrivez brièvement la prestation…"
+                                :placeholder="t('pages.prestataire.services.form.placeholder_description')"
                                 :class="`${fieldClass} leading-6`"
                                 :aria-invalid="form.errors.description ? 'true' : undefined"
                             ></textarea>
@@ -307,14 +312,14 @@ function focusForm() {
                         <div class="md:col-span-2 xl:col-span-3">
                             <div class="grid gap-5 sm:grid-cols-[12rem_1fr] sm:items-center">
                                 <div class="aspect-[4/3] overflow-hidden rounded-lg bg-kc-surface-3">
-                                    <img v-if="apercuImage" :src="apercuImage" alt="Aperçu de l'illustration" class="h-full w-full object-cover" />
-                                    <img v-else-if="imageExistante && !form.supprimer_image" :src="imageExistante" alt="Illustration actuelle de la prestation" class="h-full w-full object-cover" />
+                                    <img v-if="apercuImage" :src="apercuImage" :alt="t('pages.prestataire.services.form.alt_preview')" class="h-full w-full object-cover" />
+                                    <img v-else-if="imageExistante && !form.supprimer_image" :src="imageExistante" :alt="t('pages.prestataire.services.form.alt_current')" class="h-full w-full object-cover" />
                                     <div v-else class="flex h-full items-center justify-center text-kc-text-faint">
                                         <ImagePlus class="h-5 w-5" aria-hidden="true" />
                                     </div>
                                 </div>
                                 <div>
-                                    <KcField label="Illustration de la prestation" for="image" :error="form.errors.image">
+                                    <KcField :label="t('pages.prestataire.services.form.label_image')" for="image" :error="form.errors.image">
                                         <input
                                             id="image"
                                             type="file"
@@ -325,7 +330,7 @@ function focusForm() {
                                     </KcField>
 
                                     <p class="mt-2 text-xs text-kc-text-subtle">
-                                        JPEG, PNG ou WebP, 5 Mo maximum. L'illustration est affichee sur votre fiche publique et sur la page d'accueil.
+                                        {{ t('pages.prestataire.services.form.image_help') }}
                                     </p>
 
                                     <button
@@ -334,7 +339,7 @@ function focusForm() {
                                         class="mt-3 text-xs font-bold text-kc-accent underline underline-offset-4 transition hover:text-kc-accent-strong"
                                         @click="retirerImage"
                                     >
-                                        Retirer l'illustration
+                                        {{ t('pages.prestataire.services.form.remove_image') }}
                                     </button>
                                     <button
                                         v-else-if="form.supprimer_image"
@@ -342,7 +347,7 @@ function focusForm() {
                                         class="mt-3 text-xs font-bold text-kc-text-muted underline underline-offset-4 transition hover:text-kc-text"
                                         @click="annulerRetraitImage"
                                     >
-                                        Annuler le retrait
+                                        {{ t('pages.prestataire.services.form.cancel_remove') }}
                                     </button>
                                 </div>
                             </div>
@@ -351,30 +356,34 @@ function focusForm() {
                         <div class="flex items-end">
                             <KcButton type="submit" variant="primary" :loading="form.processing" :disabled="form.processing">
                                 <Plus v-if="!editingId && !form.processing" class="h-4 w-4" aria-hidden="true" />
-                                {{ form.processing ? 'Enregistrement…' : editingId ? 'Enregistrer les changements' : 'Ajouter le service' }}
+                                {{ form.processing
+                                    ? t('pages.prestataire.common.saving')
+                                    : (editingId
+                                        ? t('pages.prestataire.common.save_changes')
+                                        : t('pages.prestataire.services.form.submit_create')) }}
                             </KcButton>
                         </div>
                     </form>
 
                     <p v-if="!props.accepteDomicile" class="mt-4 text-xs text-kc-text-subtle">
-                        Les prestations à domicile sont désactivées dans votre profil.
+                        {{ t('pages.prestataire.services.domicile_disabled') }}
                     </p>
                 </KcCard>
 
                 <section>
                     <div class="flex flex-wrap items-end justify-between gap-3">
-                        <h2 class="text-lg font-black leading-tight text-kc-text">Mes prestations</h2>
+                        <h2 class="text-lg font-black leading-tight text-kc-text">{{ t('pages.prestataire.services.list_title') }}</h2>
                         <KcBadge variant="neutral">{{ catalogue.length }}</KcBadge>
                     </div>
 
                     <KcAlert
                         v-if="pendingDeletion"
                         variant="error"
-                        title="Confirmer la suppression ?"
+                        :title="t('pages.prestataire.common.delete_title')"
                         class="mt-4"
                     >
                         <p>
-                            La prestation « {{ pendingDeletion.nom }} » sera définitivement supprimée de votre catalogue. Cette action est irréversible.
+                            {{ t('pages.prestataire.services.delete.message', { nom: pendingDeletion.nom }) }}
                         </p>
                         <div class="mt-3 flex flex-wrap items-center gap-3">
                             <KcButton
@@ -384,7 +393,7 @@ function focusForm() {
                                 :disabled="deletingId !== null"
                                 @click="confirmDeletion"
                             >
-                                Confirmer la suppression ?
+                                {{ t('pages.prestataire.common.delete_confirm') }}
                             </KcButton>
                             <KcButton
                                 variant="outline"
@@ -392,7 +401,7 @@ function focusForm() {
                                 :disabled="deletingId !== null"
                                 @click="cancelDeletion"
                             >
-                                Annuler
+                                {{ t('pages.prestataire.common.cancel') }}
                             </KcButton>
                         </div>
                     </KcAlert>
@@ -400,14 +409,14 @@ function focusForm() {
                     <template v-if="catalogue.length">
                         <!-- Version tableau : à partir de md -->
                         <div class="mt-4 hidden md:block">
-                            <KcTable caption="Liste de vos prestations">
+                            <KcTable :caption="t('pages.prestataire.services.table_caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Durée</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Lieu</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prix</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Actions</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.services.columns.service') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.services.columns.duree') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.services.columns.lieu') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.services.columns.price') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.services.columns.actions') }}</th>
                                     </tr>
                                 </template>
 
@@ -418,7 +427,7 @@ function focusForm() {
                                                 <img
                                                     v-if="service.image"
                                                     :src="service.image"
-                                                    :alt="`Illustration de ${service.nom}`"
+                                                    :alt="t('pages.prestataire.services.alt_illustration', { nom: service.nom })"
                                                     class="h-full w-full object-cover"
                                                     loading="lazy"
                                                 />
@@ -434,7 +443,7 @@ function focusForm() {
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ service.duree }} min</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ t('pages.prestataire.services.duration', { duree: service.duree }) }}</td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="service.type === 'domicile' ? 'amber' : 'rose'">
                                             {{ typeLabel(service.type) }}
@@ -445,8 +454,8 @@ function focusForm() {
                                         <div class="flex items-center justify-end gap-2">
                                             <button
                                                 type="button"
-                                                :title="`Modifier ${service.nom}`"
-                                                :aria-label="`Modifier ${service.nom}`"
+                                                :title="t('pages.prestataire.services.modify_service', { nom: service.nom })"
+                                                :aria-label="t('pages.prestataire.services.modify_service', { nom: service.nom })"
                                                 class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
                                                 @click="edit(service)"
                                             >
@@ -454,8 +463,8 @@ function focusForm() {
                                             </button>
                                             <button
                                                 type="button"
-                                                :title="`Supprimer ${service.nom}`"
-                                                :aria-label="`Supprimer ${service.nom}`"
+                                                :title="t('pages.prestataire.services.delete_service', { nom: service.nom })"
+                                                :aria-label="t('pages.prestataire.services.delete_service', { nom: service.nom })"
                                                 :disabled="deletingId !== null"
                                                 class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20 disabled:opacity-60"
                                                 @click="requestDeletion(service)"
@@ -479,7 +488,7 @@ function focusForm() {
                                     <img
                                         v-if="service.image"
                                         :src="service.image"
-                                        :alt="`Illustration de ${service.nom}`"
+                                        :alt="t('pages.prestataire.services.alt_illustration', { nom: service.nom })"
                                         class="h-full w-full object-cover"
                                         loading="lazy"
                                     />
@@ -499,7 +508,7 @@ function focusForm() {
                                     </p>
 
                                     <div class="mt-3 flex flex-wrap items-center gap-3">
-                                        <span class="text-xs text-kc-text-subtle">{{ service.duree }} min</span>
+                                        <span class="text-xs text-kc-text-subtle">{{ t('pages.prestataire.services.duration', { duree: service.duree }) }}</span>
                                         <KcBadge :variant="service.type === 'domicile' ? 'amber' : 'rose'">
                                             {{ typeLabel(service.type) }}
                                         </KcBadge>
@@ -508,7 +517,7 @@ function focusForm() {
                                     <div class="mt-4 flex items-center gap-2">
                                         <KcButton variant="outline" size="sm" @click="edit(service)">
                                             <Pencil class="h-4 w-4" aria-hidden="true" />
-                                            Modifier
+                                            {{ t('pages.prestataire.common.modify') }}
                                         </KcButton>
                                         <KcButton
                                             variant="danger"
@@ -517,7 +526,7 @@ function focusForm() {
                                             @click="requestDeletion(service)"
                                         >
                                             <Trash2 class="h-4 w-4" aria-hidden="true" />
-                                            Supprimer
+                                            {{ t('pages.prestataire.common.delete') }}
                                         </KcButton>
                                     </div>
                                 </div>
@@ -528,8 +537,8 @@ function focusForm() {
                     <KcEmptyState
                         v-else
                         class="mt-4"
-                        title="Aucune prestation"
-                        description="Vous n’avez pas encore ajouté de prestation. Créez votre première offre pour être visible par les clients."
+                        :title="t('pages.prestataire.services.empty_title')"
+                        :description="t('pages.prestataire.services.empty_description')"
                     >
                         <template #icon>
                             <Scissors class="h-4 w-4" aria-hidden="true" />
@@ -537,7 +546,7 @@ function focusForm() {
                         <template #action>
                             <KcButton variant="primary" size="lg" @click="focusForm">
                                 <Plus class="h-4 w-4" aria-hidden="true" />
-                                Ajouter une prestation
+                                {{ t('pages.prestataire.services.add') }}
                             </KcButton>
                         </template>
                     </KcEmptyState>

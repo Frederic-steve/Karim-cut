@@ -3,6 +3,8 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import { Eye, Home, MapPin, MapPinned, MessageSquare, Phone, Scissors, Star } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { t } from '@/utils/i18n';
+import { typeProfessionnelLabel } from '@/utils/statut';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
@@ -18,35 +20,28 @@ const props = defineProps({
     statut_validation: String,
 });
 
-const types = {
-    coiffeur: 'Coiffeur',
-    coiffeuse: 'Coiffeuse',
-    barbier: 'Barbier',
-    salon_beaute: 'Salon de beauté',
-};
-
 const services = computed(() => props.prestataire?.services ?? []);
 const photos = computed(() => props.prestataire?.photos ?? []);
 const avis = computed(() => props.prestataire?.avis ?? []);
 
 const servicesLabel = computed(() => {
     if (!services.value.length) {
-        return 'Aucune prestation';
+        return t('pages.prestataire.apercu.services_none');
     }
 
     return services.value.length > 1
-        ? `${services.value.length} prestations`
-        : '1 prestation';
+        ? t('pages.prestataire.apercu.services_many', { count: services.value.length })
+        : t('pages.prestataire.apercu.services_one');
 });
 
 const avisLabel = computed(() => {
     if (!avis.value.length) {
-        return 'Aucun avis';
+        return t('pages.prestataire.apercu.avis_none');
     }
 
     return avis.value.length > 1
-        ? `${avis.value.length} avis`
-        : '1 avis';
+        ? t('pages.prestataire.apercu.avis_many', { count: avis.value.length })
+        : t('pages.prestataire.apercu.avis_one');
 });
 
 /**
@@ -59,25 +54,21 @@ const noteGlobale = computed(() => noteNumerique(props.prestataire?.note));
 function noteAvis(avisItem) {
     return noteNumerique(avisItem?.note);
 }
-
-function typeProfessionnel() {
-    return types[props.prestataire?.type_professionnel] ?? 'Professionnel';
-}
 </script>
 
 <template>
-    <Head title="Aperçu de ma vitrine" />
+    <Head :title="t('pages.prestataire.apercu.head_title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace prestataire"
-                title="Aperçu de ma vitrine"
-                subtitle="Voici exactement ce que les clients discoverront sur votre fiche publique."
+                :eyebrow="t('pages.prestataire.apercu.eyebrow')"
+                :title="t('pages.prestataire.apercu.title')"
+                :subtitle="t('pages.prestataire.apercu.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('prestataire.profil.edit')" variant="outline" size="lg">
-                        Modifier ma fiche
+                        {{ t('pages.prestataire.apercu.edit_profile') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -88,27 +79,23 @@ function typeProfessionnel() {
                 <KcAlert
                     v-if="props.statut_validation !== 'valide'"
                     variant="warning"
-                    title="Aperçu privé — votre fiche n'est pas encore visible par les clients"
+                    :title="t('pages.prestataire.apercu.private_title')"
                 >
-                    Tant que l'administration n'a pas validé votre profil, cette page reste votre seule
-                    vue sur la vitrine publique : la page publique affiche une erreur 404 et vos
-                    prestations n'apparaissent pas dans la recherche. Dès la validation, tout devient
-                    visible automatiquement.
+                    {{ t('pages.prestataire.apercu.private_message') }}
                 </KcAlert>
 
                 <KcAlert
                     v-else
                     variant="success"
-                    title="Votre fiche est visible par les clients"
+                    :title="t('pages.prestataire.apercu.visible_title')"
                 >
-                    Votre vitrine publique est en ligne : elle apparaît dans la recherche et les clients
-                    peuvent réserver vos prestations.
+                    {{ t('pages.prestataire.apercu.visible_message') }}
                 </KcAlert>
 
                 <div v-if="props.prestataire?.photo_vitrine" class="overflow-hidden rounded-lg border border-kc-border bg-kc-surface-3 shadow-card">
                     <img
                         :src="props.prestataire.photo_vitrine"
-                        :alt="`Salon ${props.prestataire.nom}`"
+                        :alt="t('pages.prestataire.apercu.alt_cover', { nom: props.prestataire.nom })"
                         class="aspect-[2/1] max-h-[480px] w-full object-cover"
                     />
                 </div>
@@ -117,9 +104,9 @@ function typeProfessionnel() {
                     <KcCard featured :padded="false">
                         <div class="bg-gradient-to-br from-kc-accent-soft via-kc-cream to-kc-warning-soft p-6 sm:p-8 lg:p-10">
                             <div class="flex flex-wrap items-center gap-2">
-                                <KcBadge variant="emerald" dot>Profil professionnel vérifié</KcBadge>
+                                <KcBadge variant="emerald" dot>{{ t('pages.prestataire.apercu.verified_badge') }}</KcBadge>
                                 <KcBadge v-if="props.prestataire?.accepte_domicile" variant="amber" dot>
-                                    À domicile
+                                    {{ t('libelles.a_domicile') }}
                                 </KcBadge>
                             </div>
 
@@ -127,19 +114,19 @@ function typeProfessionnel() {
                                 {{ props.prestataire?.nom }}
                             </h2>
 
-                            <p class="mt-3 kc-eyebrow">{{ typeProfessionnel() }}</p>
+                            <p class="mt-3 kc-eyebrow">{{ typeProfessionnelLabel(props.prestataire?.type_professionnel) }}</p>
 
                             <p class="mt-5 max-w-xl text-sm leading-6 text-kc-text-muted">{{ props.prestataire?.bio }}</p>
 
                             <dl class="mt-6 grid gap-3 border-y border-kc-border py-5 text-sm text-kc-text-muted">
                                 <div class="flex items-center gap-2">
                                     <MapPin class="h-4 w-4 shrink-0 text-kc-accent" aria-hidden="true" />
-                                    <dt class="sr-only">Ville</dt>
+                                    <dt class="sr-only">{{ t('pages.prestataire.apercu.city_label') }}</dt>
                                     <dd>{{ props.prestataire?.ville }}</dd>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <Star class="h-4 w-4 shrink-0 text-kc-warning" aria-hidden="true" />
-                                    <dt class="sr-only">Note globale</dt>
+                                    <dt class="sr-only">{{ t('pages.prestataire.apercu.rating_label') }}</dt>
                                     <dd>
                                         <KcRating
                                             v-if="noteGlobale !== null"
@@ -147,7 +134,7 @@ function typeProfessionnel() {
                                             :count="props.prestataire?.nombre_avis ?? null"
                                             size="sm"
                                         />
-                                        <span v-else class="text-kc-text-subtle">Aucun avis</span>
+                                        <span v-else class="text-kc-text-subtle">{{ t('pages.prestataire.apercu.no_review') }}</span>
                                     </dd>
                                 </div>
                                 <div
@@ -155,14 +142,14 @@ function typeProfessionnel() {
                                     class="flex items-start gap-2"
                                 >
                                     <MapPinned class="mt-0.5 h-4 w-4 shrink-0 text-kc-text-subtle" aria-hidden="true" />
-                                    <dt class="sr-only">Adresse</dt>
+                                    <dt class="sr-only">{{ t('pages.prestataire.apercu.address_label') }}</dt>
                                     <dd class="leading-6">
                                         <span v-if="props.prestataire?.quartier">{{ props.prestataire.quartier }}<span v-if="props.prestataire?.adresse_salon"> · </span></span>{{ props.prestataire?.adresse_salon }}
                                     </dd>
                                 </div>
                                 <div v-if="props.prestataire?.telephone_salon" class="flex items-center gap-2">
                                     <Phone class="h-4 w-4 shrink-0 text-kc-text-subtle" aria-hidden="true" />
-                                    <dt class="sr-only">Téléphone</dt>
+                                    <dt class="sr-only">{{ t('pages.prestataire.apercu.phone_label') }}</dt>
                                     <dd>
                                         <a
                                             :href="`tel:${props.prestataire.telephone_salon}`"
@@ -174,9 +161,9 @@ function typeProfessionnel() {
                                 </div>
                                 <div v-if="props.prestataire?.accepte_domicile" class="flex items-center gap-2">
                                     <Home class="h-4 w-4 shrink-0 text-kc-success" aria-hidden="true" />
-                                    <dt class="sr-only">Service à domicile</dt>
+                                    <dt class="sr-only">{{ t('pages.prestataire.apercu.home_service_label') }}</dt>
                                     <dd class="font-semibold text-kc-success">
-                                        Rendez-vous à domicile disponibles
+                                        {{ t('pages.prestataire.apercu.home_available') }}
                                     </dd>
                                 </div>
                             </dl>
@@ -184,7 +171,7 @@ function typeProfessionnel() {
                             <div class="mt-8 flex flex-wrap items-center gap-3">
                                 <p class="inline-flex min-h-12 items-center rounded-lg border border-kc-border bg-kc-surface/70 px-5 py-3 text-sm font-bold text-kc-text-muted">
                                     <Eye class="mr-2 h-4 w-4" aria-hidden="true" />
-                                    Aperçu client
+                                    {{ t('pages.prestataire.apercu.client_preview') }}
                                 </p>
                             </div>
                         </div>
@@ -195,10 +182,10 @@ function typeProfessionnel() {
                             <div>
                                 <p class="inline-flex items-center gap-2 kc-eyebrow">
                                     <Scissors class="h-4 w-4" aria-hidden="true" />
-                                    Catalogue
+                                    {{ t('pages.prestataire.apercu.catalogue_label') }}
                                 </p>
                                 <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">
-                                    Prestations proposées
+                                    {{ t('pages.prestataire.apercu.services_title') }}
                                 </h2>
                             </div>
                             <span class="kc-label">{{ servicesLabel }}</span>
@@ -220,15 +207,15 @@ function typeProfessionnel() {
 
                         <KcEmptyState
                             v-if="!services.length"
-                            title="Aucune prestation publiée"
-                            description="Ce professionnel n’a pas encore mis ses prestations en ligne."
+                            :title="t('pages.prestataire.apercu.empty_services_title')"
+                            :description="t('pages.prestataire.apercu.empty_services_description')"
                         >
                             <template #icon>
                                 <Scissors class="h-4 w-4" aria-hidden="true" />
                             </template>
                             <template #action>
                                 <KcButton :href="route('prestataire.services')" variant="primary" size="lg">
-                                    Ajouter une prestation
+                                    {{ t('pages.prestataire.apercu.add_service') }}
                                 </KcButton>
                             </template>
                         </KcEmptyState>
@@ -238,9 +225,9 @@ function typeProfessionnel() {
                 <section class="mt-10">
                     <div class="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-kc-border pb-4">
                         <div>
-                            <p class="kc-eyebrow">Retours clients</p>
+                            <p class="kc-eyebrow">{{ t('pages.prestataire.apercu.reviews_label') }}</p>
                             <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">
-                                Avis sur ce professionnel
+                                {{ t('pages.prestataire.apercu.reviews_title') }}
                             </h2>
                         </div>
                         <span class="kc-label">{{ avisLabel }}</span>
@@ -257,7 +244,7 @@ function typeProfessionnel() {
                                     v-if="noteAvis(avisItem) !== null"
                                     :note="noteAvis(avisItem)"
                                     size="sm"
-                                    label="Note de l’avis"
+                                    :label="t('pages.prestataire.apercu.review_rating_label')"
                                 />
                             </div>
 
@@ -267,8 +254,8 @@ function typeProfessionnel() {
 
                     <KcEmptyState
                         v-else
-                        title="Aucun avis pour le moment"
-                        description="Les avis laissés par les clients s’afficheront ici."
+                        :title="t('pages.prestataire.apercu.empty_reviews_title')"
+                        :description="t('pages.prestataire.apercu.empty_reviews_description')"
                     >
                         <template #icon>
                             <MessageSquare class="h-4 w-4" aria-hidden="true" />
@@ -278,8 +265,8 @@ function typeProfessionnel() {
 
                 <section v-if="photos.length" class="mt-10">
                     <div class="mb-5 border-b border-kc-border pb-4">
-                        <p class="kc-eyebrow">En images</p>
-                        <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">Le salon</h2>
+                        <p class="kc-eyebrow">{{ t('pages.prestataire.apercu.images_label') }}</p>
+                        <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">{{ t('pages.prestataire.apercu.images_title') }}</h2>
                     </div>
                     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                         <figure
@@ -289,7 +276,7 @@ function typeProfessionnel() {
                         >
                             <img
                                 :src="photo"
-                                :alt="`Photo ${index + 1} du salon ${props.prestataire?.nom}`"
+                                :alt="t('pages.prestataire.apercu.alt_photo', { number: index + 1, nom: props.prestataire?.nom })"
                                 loading="lazy"
                                 class="h-full w-full object-cover transition duration-300 hover:scale-[1.03]"
                             />

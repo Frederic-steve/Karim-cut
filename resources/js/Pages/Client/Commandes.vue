@@ -13,6 +13,7 @@ import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcPagination from '@/Components/KcPagination.vue';
 import KcTable from '@/Components/KcTable.vue';
+import { t } from '@/utils/i18n';
 
 const props = defineProps({
     commandes: Object,
@@ -92,7 +93,7 @@ function confirmCancellation() {
             pendingCancellation.value = null;
         },
         onError: () => {
-            pushToast('error', "L'annulation a échoué. Réessayez dans un instant.");
+            pushToast('error', t('pages.client.commandes.errors.cancel'));
         },
         onFinish: () => {
             busyId.value = null;
@@ -123,7 +124,7 @@ function submitReschedule(commande) {
             closeReschedule();
         },
         onError: (errors) => {
-            pushToast('error', errors?.date_rendez_vous ?? 'La reprogrammation a échoué.');
+            pushToast('error', errors?.date_rendez_vous ?? t('pages.client.commandes.errors.reschedule'));
         },
         onFinish: () => {
             busyId.value = null;
@@ -133,30 +134,30 @@ function submitReschedule(commande) {
 </script>
 
 <template>
-    <Head title="Mes commandes" />
+    <Head :title="t('pages.client.commandes.title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace client"
-                title="Mes commandes"
-                subtitle="Suivez chaque prestation demandée : date, montant et état de traitement."
+                :eyebrow="t('pages.client.commandes.eyebrow')"
+                :title="t('pages.client.commandes.title')"
+                :subtitle="t('pages.client.commandes.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('client.messagerie')" variant="primary">
                         <MessageCircle class="h-4 w-4" aria-hidden="true" />
-                        Messagerie
+                        {{ t('pages.client.commandes.actions.messaging') }}
                     </KcButton>
                     <KcButton :href="route('client.dashboard')" variant="outline">
-                        Retour
+                        {{ t('pages.client.commandes.actions.back') }}
                     </KcButton>
                 </template>
 
                 <KcBreadcrumb
                     class="mt-4"
                     :items="[
-                        { label: 'Mon espace', href: route('client.dashboard') },
-                        { label: 'Mes commandes' },
+                        { label: t('pages.client.commandes.breadcrumb.space'), href: route('client.dashboard') },
+                        { label: t('pages.client.commandes.breadcrumb.orders') },
                     ]"
                 />
             </KcPageHeader>
@@ -167,11 +168,11 @@ function submitReschedule(commande) {
                 <KcAlert
                     v-if="pendingCancellation"
                     variant="error"
-                    title="Confirmer l’annulation ?"
+                    :title="t('pages.client.commandes.cancel.title')"
                     class="mb-6"
                 >
                     <p>
-                        La réservation de {{ pendingCancellation.prestataire }} pour « {{ pendingCancellation.service }} » sera annulée. Cette action est définitive.
+                        {{ t('pages.client.commandes.cancel.message', { provider: pendingCancellation.prestataire, service: pendingCancellation.service }) }}
                     </p>
                     <div class="mt-3 flex flex-wrap items-center gap-3">
                         <KcButton
@@ -181,7 +182,7 @@ function submitReschedule(commande) {
                             :disabled="busyId !== null"
                             @click="confirmCancellation"
                         >
-                            Confirmer l’annulation ?
+                            {{ t('pages.client.commandes.cancel.confirm') }}
                         </KcButton>
                         <KcButton
                             variant="outline"
@@ -189,7 +190,7 @@ function submitReschedule(commande) {
                             :disabled="busyId !== null"
                             @click="cancelCancellation"
                         >
-                            Garder la réservation
+                            {{ t('pages.client.commandes.cancel.keep') }}
                         </KcButton>
                     </div>
                 </KcAlert>
@@ -197,26 +198,26 @@ function submitReschedule(commande) {
                 <div v-if="reservations.length">
                     <!-- Version tableau : à partir de md -->
                     <div class="hidden md:block">
-                        <KcTable caption="Liste de vos réservations">
+                        <KcTable :caption="t('pages.client.commandes.table_caption')">
                             <template #head>
                                 <tr>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                        Professionnel
+                                        {{ t('pages.client.commandes.columns.provider') }}
                                     </th>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                        Prestation
+                                        {{ t('pages.client.commandes.columns.service') }}
                                     </th>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                        Date
+                                        {{ t('pages.client.commandes.columns.date') }}
                                     </th>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                        Statut
+                                        {{ t('pages.client.commandes.columns.status') }}
                                     </th>
                                     <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                        Montant
+                                        {{ t('pages.client.commandes.columns.amount') }}
                                     </th>
                                     <th scope="col" class="px-4 py-3 text-right text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
-                                        Actions
+                                        {{ t('pages.client.commandes.columns.actions') }}
                                     </th>
                                 </tr>
                             </template>
@@ -247,7 +248,7 @@ function submitReschedule(commande) {
                                             size="sm"
                                         >
                                             <MessageCircle class="h-4 w-4" aria-hidden="true" />
-                                            Écrire
+                                            {{ t('pages.client.commandes.actions.write') }}
                                         </KcButton>
 
                                         <!-- Reglement via le numero collecteur de la plateforme. -->
@@ -258,7 +259,7 @@ function submitReschedule(commande) {
                                             size="sm"
                                         >
                                             <Wallet class="h-4 w-4" aria-hidden="true" />
-                                            Payer
+                                            {{ t('pages.client.commandes.actions.pay') }}
                                         </KcButton>
 
                                         <template v-if="commande.reprogrammable">
@@ -269,7 +270,7 @@ function submitReschedule(commande) {
                                                 @click="openReschedule(commande)"
                                             >
                                                 <CalendarSync class="h-4 w-4" aria-hidden="true" />
-                                                Reprogrammer
+                                                {{ t('pages.client.commandes.actions.reschedule') }}
                                             </KcButton>
                                             <KcButton
                                                 variant="danger"
@@ -278,7 +279,7 @@ function submitReschedule(commande) {
                                                 @click="requestCancellation(commande)"
                                             >
                                                 <X class="h-4 w-4" aria-hidden="true" />
-                                                Annuler
+                                                {{ t('pages.client.commandes.actions.cancel') }}
                                             </KcButton>
                                         </template>
                                     </div>
@@ -289,7 +290,7 @@ function submitReschedule(commande) {
                                         @submit.prevent="submitReschedule(commande)"
                                     >
                                         <label class="text-left">
-                                            <span class="block text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">Nouvelle date</span>
+                                            <span class="block text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">{{ t('pages.client.commandes.actions.new_date') }}</span>
                                             <input
                                                 v-model="rescheduleDate"
                                                 type="date"
@@ -305,7 +306,7 @@ function submitReschedule(commande) {
                                             :loading="busyId === commande.id"
                                             :disabled="busyId !== null"
                                         >
-                                            Valider
+                                            {{ t('pages.client.commandes.actions.validate') }}
                                         </KcButton>
                                         <KcButton
                                             type="button"
@@ -314,7 +315,7 @@ function submitReschedule(commande) {
                                             :disabled="busyId !== null"
                                             @click="closeReschedule"
                                         >
-                                            Fermer
+                                            {{ t('pages.client.commandes.actions.close') }}
                                         </KcButton>
                                     </form>
                                 </td>
@@ -353,7 +354,7 @@ function submitReschedule(commande) {
                                     size="sm"
                                 >
                                     <MessageCircle class="h-4 w-4" aria-hidden="true" />
-                                    Écrire
+                                    {{ t('pages.client.commandes.actions.write') }}
                                 </KcButton>
 
                                 <!-- Reglement via le numero collecteur de la plateforme. -->
@@ -364,7 +365,7 @@ function submitReschedule(commande) {
                                     size="sm"
                                 >
                                     <Wallet class="h-4 w-4" aria-hidden="true" />
-                                    Payer
+                                    {{ t('pages.client.commandes.actions.pay') }}
                                 </KcButton>
 
                                 <template v-if="commande.reprogrammable">
@@ -375,7 +376,7 @@ function submitReschedule(commande) {
                                         @click="openReschedule(commande)"
                                     >
                                         <CalendarSync class="h-4 w-4" aria-hidden="true" />
-                                        Reprogrammer
+                                        {{ t('pages.client.commandes.actions.reschedule') }}
                                     </KcButton>
                                     <KcButton
                                         variant="danger"
@@ -384,7 +385,7 @@ function submitReschedule(commande) {
                                         @click="requestCancellation(commande)"
                                     >
                                         <X class="h-4 w-4" aria-hidden="true" />
-                                        Annuler
+                                        {{ t('pages.client.commandes.actions.cancel') }}
                                     </KcButton>
                                 </template>
                             </div>
@@ -395,7 +396,7 @@ function submitReschedule(commande) {
                                 @submit.prevent="submitReschedule(commande)"
                             >
                                 <label class="flex-1">
-                                    <span class="block text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">Nouvelle date</span>
+                                    <span class="block text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">{{ t('pages.client.commandes.actions.new_date') }}</span>
                                     <input
                                         v-model="rescheduleDate"
                                         type="date"
@@ -411,7 +412,7 @@ function submitReschedule(commande) {
                                     :loading="busyId === commande.id"
                                     :disabled="busyId !== null"
                                 >
-                                    Valider
+                                    {{ t('pages.client.commandes.actions.validate') }}
                                 </KcButton>
                                 <KcButton
                                     type="button"
@@ -420,7 +421,7 @@ function submitReschedule(commande) {
                                     :disabled="busyId !== null"
                                     @click="closeReschedule"
                                 >
-                                    Fermer
+                                    {{ t('pages.client.commandes.actions.close') }}
                                 </KcButton>
                             </form>
                         </article>
@@ -434,15 +435,15 @@ function submitReschedule(commande) {
 
                 <KcEmptyState
                     v-else
-                    title="Aucune commande"
-                    description="Vos demandes de rendez-vous apparaîtront ici avec leur date, leur montant et leur statut."
+                    :title="t('pages.client.commandes.empty.title')"
+                    :description="t('pages.client.commandes.empty.description')"
                 >
                     <template #icon>
                         <CalendarClock class="h-4 w-4" aria-hidden="true" />
                     </template>
                     <template #action>
                         <KcButton :href="route('client.recherche')" variant="primary" size="lg">
-                            Trouver un professionnel
+                            {{ t('pages.client.commandes.actions.find_provider') }}
                         </KcButton>
                     </template>
                 </KcEmptyState>

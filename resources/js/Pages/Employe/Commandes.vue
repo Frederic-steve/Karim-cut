@@ -9,6 +9,8 @@ import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcTable from '@/Components/KcTable.vue';
+import { t } from '@/utils/i18n';
+import { statutVariant } from '@/utils/statut';
 
 const props = defineProps({
     employe: Object,
@@ -43,50 +45,34 @@ function changerStatut(commande, statut) {
 
 function libelleAction(statut) {
     if (statut === 'confirmee') {
-        return 'Confirmer';
+        return t('pages.employe.actions.confirm');
     }
 
     if (statut === 'terminee') {
-        return 'Terminer';
+        return t('pages.employe.actions.complete');
     }
 
     if (statut === 'no_show') {
-        return 'Absence';
+        return t('pages.employe.actions.no_show');
     }
 
-    return 'Mettre à jour';
-}
-
-function statutVariant(statut) {
-    if (statut === 'confirmee') {
-        return 'emerald';
-    }
-
-    if (statut === 'en_attente') {
-        return 'amber';
-    }
-
-    if (statut === 'terminee') {
-        return 'stone';
-    }
-
-    return 'rose';
+    return t('pages.employe.actions.update');
 }
 </script>
 
 <template>
-    <Head title="Mes réservations" />
+    <Head :title="t('pages.employe.orders.title')" />
 
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                eyebrow="Espace employé"
-                title="Mes réservations"
-                subtitle="Les réservations qui vous sont confiées, et leur état d’avancement."
+                :eyebrow="t('pages.employe.orders.eyebrow')"
+                :title="t('pages.employe.orders.title')"
+                :subtitle="t('pages.employe.orders.subtitle')"
             >
                 <template #actions>
                     <KcButton :href="route('employe.dashboard')" variant="outline">
-                        Retour à mon agenda
+                        {{ t('pages.employe.orders.back_to_schedule') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
@@ -96,14 +82,14 @@ function statutVariant(statut) {
             <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
                 <template v-if="reservations.length">
                     <div class="hidden md:block">
-                        <KcTable caption="Réservations qui vous sont confiées">
+                        <KcTable :caption="t('pages.employe.orders.table_caption')">
                             <template #head>
                                 <tr>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Client</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Prestation</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Date</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Statut</th>
-                                    <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">Actions</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.employe.orders.column_client') }}</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.employe.orders.column_service') }}</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.employe.orders.column_date') }}</th>
+                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.employe.orders.column_status') }}</th>
+                                    <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.employe.orders.column_actions') }}</th>
                                 </tr>
                             </template>
 
@@ -177,8 +163,8 @@ function statutVariant(statut) {
 
                 <KcEmptyState
                     v-else
-                    title="Aucune réservation"
-                    description="Les réservations que le salon vous confie apparaîtront ici."
+                    :title="t('pages.employe.orders.empty_title')"
+                    :description="t('pages.employe.orders.empty_description')"
                 >
                     <template #icon>
                         <CalendarDays class="h-4 w-4" aria-hidden="true" />
