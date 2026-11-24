@@ -24,16 +24,9 @@ const props = defineProps({
 /**
  * Libelles de statistiques produits par le serveur.
  *
- * Les controleurs historiques renvoient des libelles en francais : ils sont
- * traduits via le dictionnaire, la cle restant le libelle d'origine.
+ * Les controleurs produisent le libelle deja traduit, dans la langue
+ * active : la page l'affiche tel quel.
  */
-function libelle(valeur) {
-    const cle = `pages.admin.libelles.${valeur}`;
-
-    const traduit = t(cle);
-
-    return traduit === cle ? valeur : traduit;
-}
 
 /**
  * Le backend renvoie la note au format francais ("4,9") ou null.
@@ -104,7 +97,7 @@ function statIcon(index) {
                     <KcStat
                         v-for="(item, index) in props.stats"
                         :key="item.label"
-                        :label="libelle(item.label)"
+                        :label="item.label"
                         :value="item.value"
                         tone="brand"
                     >
@@ -144,7 +137,7 @@ function statIcon(index) {
                                     <div class="min-w-0">
                                         <p class="truncate text-sm font-bold text-kc-text">{{ prestataire.nom }}</p>
                                         <p class="mt-1 text-sm leading-6 text-kc-text-subtle">
-                                            {{ prestataire.ville }} • {{ libelle(prestataire.type) }}
+                                            {{ prestataire.ville }} • {{ prestataire.type }}
                                         </p>
                                     </div>
                                 </div>

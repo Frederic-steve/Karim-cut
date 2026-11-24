@@ -20,16 +20,9 @@ const props = defineProps({
 /**
  * Libelles produits par le serveur (metier du professionnel).
  *
- * Les controleurs historiques renvoient un libelle en francais : il est
- * traduit via le dictionnaire, la cle restant le libelle d'origine.
+ * Les controleurs produisent le libelle deja traduit, dans la langue
+ * active : la page l'affiche tel quel.
  */
-function libelle(valeur) {
-    const cle = `pages.admin.libelles.${valeur}`;
-
-    const traduit = t(cle);
-
-    return traduit === cle ? valeur : traduit;
-}
 </script>
 
 <template>
@@ -76,7 +69,7 @@ function libelle(valeur) {
                                         {{ prestataire.ville }}
                                     </p>
 
-                                    <p class="mt-0.5 text-sm leading-6 text-kc-text-subtle">{{ libelle(prestataire.type) }}</p>
+                                    <p class="mt-0.5 text-sm leading-6 text-kc-text-subtle">{{ prestataire.type }}</p>
                                 </div>
 
                                 <KcBadge :variant="statutVariant(prestataire.statut_brut, 'validation')" dot>

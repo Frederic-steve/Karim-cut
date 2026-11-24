@@ -66,29 +66,4 @@ return [
         'empty_title' => 'Aucune commande',
         'empty_description' => 'Les réservations clients apparaîtront ici dès la première commande enregistrée.',
     ],
-
-    /*
-     * Libelles produits par le serveur.
-     *
-     * Les controleurs historique renvoient des libelles en francais
-     * (type de metier, moyen de paiement, libelle de statistique). La
-     * cle est le libelle exact renvoye par le serveur : la valeur est
-     * traduite, la cle reste stable cote PHP.
-     */
-    'libelles' => [
-        'Professionnels' => 'Professionnels',
-        'Clients' => 'Clients',
-        'Réservations' => 'Réservations',
-        'Chiffre d’affaires encaissé' => 'Chiffre d’affaires encaissé',
-        'Réservations aujourd’hui' => 'Réservations aujourd’hui',
-        'Fiches à valider' => 'Fiches à valider',
-        'Confirmées' => 'Confirmées',
-        'En attente' => 'En attente',
-        'Annulées' => 'Annulées',
-        'Total reservations' => 'Total reservations',
-        'Coiffeur' => 'Coiffeur',
-        'Coiffeuse' => 'Coiffeuse',
-        'Barbier' => 'Barbier',
-        'Salon de beauté' => 'Salon de beauté',
-    ],
 ];

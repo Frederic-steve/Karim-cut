@@ -196,6 +196,42 @@ class Libelle
     }
 
     /**
+     * Titre ou message d'une notification, traduit.
+     *
+     * Les notifications sont enregistrees en francais dans la base (langue
+     * de la plateforme) et retraduites au moment de l'affichage, dans la
+     * langue du lecteur : la reponse est ainsi toujours dans la langue du
+     * lecteur, quelle que soit la langue de l'auteur de l'action.
+     *
+     * @param  array<string, string>  $params
+     */
+    public static function notif(string $cle, array $params = [], string $repli = '', ?string $locale = null): string
+    {
+        $key = 'ui.notif.'.$cle;
+        $valeur = trans($key, $params, $locale);
+
+        // Une cle absente du dictionnaire renvoie la cle elle-meme.
+        if (! is_string($valeur) || $valeur === '' || $valeur === $key) {
+            return $repli;
+        }
+
+        return $valeur;
+    }
+
+    /**
+     * Titre ou message d'une notification, dans la langue de la plateforme.
+     *
+     * C'est la forme enregistree en base : elle garantit qu'une notification
+     * reste lisible meme si son dictionnaire evolue.
+     *
+     * @param  array<string, string>  $params
+     */
+    public static function notifFr(string $cle, array $params = [], string $repli = ''): string
+    {
+        return self::notif($cle, $params, $repli, 'fr');
+    }
+
+    /**
      * Date lisible (aucun mois abrege en anglais).
      */
     public static function date(?CarbonInterface $date, string $format = 'd M Y'): string

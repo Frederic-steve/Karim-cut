@@ -14,7 +14,7 @@
 return [
     'app' => [
         'name' => 'KARIM CUT',
-        'tagline' => 'Cameroun · beaute & style',
+        'tagline' => 'Cameroun · beauté & style',
         'skip_to_content' => 'Aller au contenu principal',
     ],
 
@@ -25,17 +25,17 @@ return [
         'open_menu' => 'Ouvrir la navigation',
         'dashboard' => 'Tableau de bord',
         'search' => 'Rechercher',
-        'bookings' => 'Reservations',
-        'my_bookings' => 'Mes reservations',
+        'bookings' => 'Réservations',
+        'my_bookings' => 'Mes réservations',
         'my_payments' => 'Mes paiements',
         'my_reviews' => 'Mes avis',
         'my_favorites' => 'Mes favoris',
         'messaging' => 'Messagerie',
         'salon_profile' => 'Fiche du salon',
-        'public_preview' => 'Apercu public',
+        'public_preview' => 'Aperçu public',
         'planning' => 'Planning',
         'services' => 'Mes services',
-        'employees' => 'Employes',
+        'employees' => 'Employés',
         'payments' => 'Paiements',
         'subscription' => 'Abonnement',
         'my_schedule' => 'Mon agenda',
@@ -43,15 +43,15 @@ return [
         'orders' => 'Commandes',
         'professionals' => 'Professionnels',
         'payouts' => 'Reversements',
-        'settings' => 'Reglages',
+        'settings' => 'Réglages',
         'users' => 'Utilisateurs',
         'subscriptions' => 'Abonnements',
-        'reservations' => 'Reservations',
-        'sidebar' => 'Navigation laterale',
-        'collapse' => 'Reduire le menu',
-        'expand' => 'Deployer le menu',
-        'collapse_short' => 'Reduire',
-        'expand_short' => 'Deployer',
+        'reservations' => 'Réservations',
+        'sidebar' => 'Navigation latérale',
+        'collapse' => 'Réduire le menu',
+        'expand' => 'Déployer le menu',
+        'collapse_short' => 'Réduire',
+        'expand_short' => 'Déployer',
     ],
 
     'search' => [
@@ -86,16 +86,16 @@ return [
         'saving' => 'Enregistrement…',
         'search' => 'Rechercher',
         'filter' => 'Filtrer',
-        'reset' => 'Reinitialiser',
+        'reset' => 'Réinitialiser',
         'back' => 'Retour',
         'next' => 'Suivant',
-        'previous' => 'Precedent',
+        'previous' => 'Précédent',
         'loading' => 'Chargement…',
         'actions' => 'Actions',
         'status' => 'Statut',
         'date' => 'Date',
         'amount' => 'Montant',
-        'details' => 'Details',
+        'details' => 'Détails',
         'yes' => 'Oui',
         'no' => 'Non',
         'all' => 'Tous',
@@ -104,8 +104,8 @@ return [
         'required' => 'obligatoire',
         'see_more' => 'Voir plus',
         'see_less' => 'Voir moins',
-        'empty_title' => 'Rien a afficher',
-        'empty_description' => 'Aucune donnee ne correspond a votre demande.',
+        'empty_title' => 'Rien à afficher',
+        'empty_description' => 'Aucune donnée ne correspond à votre demande.',
     ],
 
     'actions' => [
@@ -119,33 +119,33 @@ return [
         'edit' => 'Modifier',
         'view' => 'Voir',
         'contact' => 'Contacter',
-        'book' => 'Reserver',
+        'book' => 'Réserver',
         'pay' => 'Payer',
         'review' => 'Donner mon avis',
         'favorite_add' => 'Ajouter aux favoris',
         'favorite_remove' => 'Retirer des favoris',
         'login' => 'Connexion',
-        'logout' => 'Deconnexion',
-        'register' => 'Creer un compte',
+        'logout' => 'Déconnexion',
+        'register' => 'Créer un compte',
     ],
 
     'theme' => [
-        'label' => 'Theme',
+        'label' => 'Thème',
         'light' => 'Clair',
         'dark' => 'Sombre',
-        'system' => 'Systeme',
+        'system' => 'Système',
     ],
 
     'language' => [
         'label' => 'Langue',
-        'fr' => 'Francais',
+        'fr' => 'Français',
         'en' => 'Anglais',
     ],
 
     'pagination' => [
         'label' => 'Pagination',
-        'summary' => 'sur :total resultat(s)',
-        'previous' => 'Precedent',
+        'summary' => 'sur :total résultat(s)',
+        'previous' => 'Précédent',
         'next' => 'Suivant',
         'page' => 'Page :page',
     ],
@@ -153,26 +153,74 @@ return [
     'user_menu' => [
         'my_space' => 'Mon espace',
         'my_profile' => 'Mon profil',
-        'settings' => 'Parametres',
-        'logout' => 'Deconnexion',
+        'settings' => 'Paramètres',
+        'logout' => 'Déconnexion',
         'aria_label' => 'Menu du profil de :name',
     ],
 
     'notifications' => [
         'label' => 'Notifications',
         'empty' => 'Aucune notification',
-        'empty_hint' => 'Vous serez prevenu ici des qu\'il y aura du nouveau.',
+        'empty_hint' => 'Vous serez prévenu ici dès qu\'il y aura du nouveau.',
         'see_all' => 'Tout voir',
         'unread' => ':count non lue|:count non lues',
         'mark_read' => 'Marquer « :title » comme lue',
         'mark_all_read' => 'Tout marquer comme lu',
-        'error' => 'La notification n\'a pas pu etre marquee comme lue. Reessayez dans un instant.',
+        'error' => 'La notification n\'a pas pu être marquée comme lue. Réessayez dans un instant.',
+    ],
+
+    /*
+     * Notifications : titres et messages.
+     *
+     * Ces chaines decrivent des evenements du systeme, jamais des donnees
+     * saisies par les utilisateurs. Elles sont enregistrees en francais dans
+     * la notification, puis retraduites au moment de l'affichage, dans la
+     * langue du lecteur (voir `App\Support\NotificationFeed`).
+     */
+    'notif' => [
+        'titre' => [
+            'generique' => 'Notification',
+            'paiement_collecteur' => 'Paiement reçu via le collecteur',
+            'message' => 'Nouveau message',
+            'avis' => 'Nouvel avis client',
+            'professionnel' => 'Nouveau professionnel à vérifier',
+            'paiement' => 'Paiement enregistré',
+            'profil_valide' => 'Profil validé',
+            'profil_non_valide' => 'Profil non validé',
+            'demande_reservation' => 'Nouvelle demande de réservation',
+            'reservation_confirmee' => 'Réservation confirmée',
+            'reservation_refusee' => 'Réservation refusée',
+            'reservation_annulee' => 'Réservation annulée',
+            'reservation_terminee' => 'Prestation terminée',
+            'reservation_absent' => 'Client absent',
+            'reservation_maj' => 'Réservation mise à jour',
+            'reversement_effectue' => 'Reversement effectué',
+            'reversement_attente' => 'Reversement en attente',
+        ],
+        'message' => [
+            'paiement_collecteur' => ':client a réglé :montant pour :prestataire. Un reversement de :montant_net est à virer.',
+            'message' => ':auteur vous a écrit : « :extrait »',
+            'avis' => ':client a laissé une note de :note/5 : :message',
+            'professionnel' => ':nom (:metier) vient de créer un compte professionnel. Consultez sa fiche avant de valider le profil.',
+            'paiement' => ':client a enregistré un paiement de :montant pour « :service ».',
+            'profil_valide' => 'Votre fiche de salon est validée : vos prestations et votre vitrine publique sont désormais visibles par les clients.',
+            'profil_non_valide' => 'Votre fiche de salon n\'a pas été validée. Complétez les informations manquantes et contactez l\'administration pour connaître le motif.',
+            'demande_reservation' => ':client a demandé « :service » pour le :date.',
+            'reservation_confirmee' => 'Votre réservation « :service » du :date a été confirmée par le professionnel.',
+            'reservation_refusee' => 'Votre réservation « :service » du :date a été refusée par le professionnel.',
+            'reservation_annulee' => 'Votre réservation « :service » du :date a été annulée par le professionnel.',
+            'reservation_terminee' => 'Votre réservation « :service » du :date a été réalisée par le professionnel.',
+            'reservation_absent' => 'Votre réservation « :service » du :date n’a pas honoré le rendez-vous.',
+            'reservation_maj' => 'Votre réservation « :service » du :date a été mise à jour par le professionnel.',
+            'reversement_effectue' => 'Le reversement de :montant a été viré sur votre compte Mobile Money :numero.',
+            'reversement_attente' => ':client a réglé « :service » via la plateforme. Un reversement de :montant est à virer sur votre compte Mobile Money.',
+        ],
     ],
 
     'roles' => [
         'client' => 'Espace client',
         'prestataire' => 'Espace professionnel',
-        'employe' => 'Espace employe',
+        'employe' => 'Espace employé',
         'admin' => 'Espace administration',
         'super_admin' => 'Espace super administration',
     ],
@@ -180,19 +228,19 @@ return [
     'role_labels' => [
         'client' => 'Client',
         'prestataire' => 'Professionnel',
-        'employe' => 'Employe',
+        'employe' => 'Employé',
         'admin' => 'Administrateur',
         'super_admin' => 'Super administrateur',
     ],
 
     'rating' => [
         'label' => 'Note',
-        'stars_one' => ':count etoile|:count etoiles',
+        'stars_one' => ':count étoile|:count étoiles',
         'reviews_one' => '(:count avis)|(:count avis)',
     ],
 
     'validation' => [
-        'title' => 'Le formulaire n\'a pas pu etre enregistre',
+        'title' => 'Le formulaire n\'a pas pu être enregistré',
     ],
 
     'breadcrumb' => [
@@ -200,7 +248,7 @@ return [
     ],
 
     'stepper' => [
-        'label' => 'Etapes de la reservation',
+        'label' => 'Étapes de la réservation',
     ],
 
     'drawer' => [

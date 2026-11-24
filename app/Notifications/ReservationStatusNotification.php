@@ -18,18 +18,30 @@ class ReservationStatusNotification extends KcNotification
 
     protected function payload(): array
     {
-        [$titre, $modele] = match ($this->statut) {
-            'confirmee' => ['Réservation confirmée', 'a été confirmée par le professionnel'],
-            'refusee' => ['Réservation refusée', 'a été refusée par le professionnel'],
-            'annulee' => ['Réservation annulée', 'a été annulée par le professionnel'],
-            'terminee' => ['Prestation terminée', 'a été réalisée par le professionnel'],
-            'no_show' => ['Client absent', 'n’a pas honoré le rendez-vous'],
-            default => ['Réservation mise à jour', 'a été mise à jour par le professionnel'],
+        [$cle, $titre, $modele] = match ($this->statut) {
+            'confirmee' => ['reservation_confirmee', 'Réservation confirmée', 'a été confirmée par le professionnel'],
+            'refusee' => ['reservation_refusee', 'Réservation refusée', 'a été refusée par le professionnel'],
+            'annulee' => ['reservation_annulee', 'Réservation annulée', 'a été annulée par le professionnel'],
+            'terminee' => ['reservation_terminee', 'Prestation terminée', 'a été réalisée par le professionnel'],
+            'no_show' => ['reservation_absent', 'Client absent', 'n’a pas honoré le rendez-vous'],
+            default => ['reservation_maj', 'Réservation mise à jour', 'a été mise à jour par le professionnel'],
         };
 
+        $params = [
+            'service' => $this->service,
+            'date' => $this->date,
+        ];
+
         return [
-            'title' => $titre,
-            'message' => 'Votre réservation « '.$this->service.' » du '.$this->date.' '.$modele.'.',
+            'title' => Libelle::notifFr('titre.'.$cle, $params, $titre),
+            'message' => Libelle::notifFr(
+                'message.'.$cle,
+                $params,
+                'Votre réservation « '.$this->service.' » du '.$this->date.' '.$modele.'.'
+            ),
+            'title_key' => 'titre.'.$cle,
+            'message_key' => 'message.'.$cle,
+            'params' => $params,
             'type' => 'reservation',
             'url' => $this->url,
             'statut' => $this->statut,

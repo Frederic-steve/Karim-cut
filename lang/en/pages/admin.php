@@ -60,28 +60,4 @@ return [
         'empty_title' => 'No booking',
         'empty_description' => 'Client bookings will appear here as soon as the first booking is recorded.',
     ],
-
-    /*
-     * Labels produced by the server.
-     *
-     * The historical controllers still return French labels (job type,
-     * payment method, statistic label). The key is the exact label returned
-     * by the server: only the value is translated.
-     */
-    'libelles' => [
-        'Professionnels' => 'Professionals',
-        'Clients' => 'Clients',
-        'Réservations' => 'Bookings',
-        'Chiffre d’affaires encaissé' => 'Collected revenue',
-        'Réservations aujourd’hui' => 'Bookings today',
-        'Fiches à valider' => 'Profiles to approve',
-        'Confirmées' => 'Confirmed',
-        'En attente' => 'Pending',
-        'Annulées' => 'Cancelled',
-        'Total reservations' => 'Total bookings',
-        'Coiffeur' => 'Hairdresser',
-        'Coiffeuse' => 'Hairdresser',
-        'Barbier' => 'Barber',
-        'Salon de beauté' => 'Beauty salon',
-    ],
 ];

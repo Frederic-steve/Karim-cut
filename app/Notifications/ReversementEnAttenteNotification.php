@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Support\Libelle;
+
 /**
  * Envoyée au professionnel lorsqu'un reversement est prepares.
  *
@@ -20,9 +22,22 @@ class ReversementEnAttenteNotification extends KcNotification
 
     protected function payload(): array
     {
+        $params = [
+            'client' => $this->clientName,
+            'service' => $this->service,
+            'montant' => $this->montantNet,
+        ];
+
         return [
-            'title' => 'Reversement en attente',
-            'message' => $this->clientName.' a réglé « '.$this->service.' » via la plateforme. Un reversement de '.$this->montantNet.' est à virer sur votre compte Mobile Money.',
+            'title' => Libelle::notifFr('titre.reversement_attente', $params, 'Reversement en attente'),
+            'message' => Libelle::notifFr(
+                'message.reversement_attente',
+                $params,
+                $this->clientName.' a réglé « '.$this->service.' » via la plateforme. Un reversement de '.$this->montantNet.' est à virer sur votre compte Mobile Money.'
+            ),
+            'title_key' => 'titre.reversement_attente',
+            'message_key' => 'message.reversement_attente',
+            'params' => $params,
             'type' => 'paiement',
             'url' => $this->url,
         ];

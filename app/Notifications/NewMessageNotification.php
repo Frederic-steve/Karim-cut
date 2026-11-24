@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Support\Libelle;
+
 /**
  * Envoyée à l'interlocuteur d'une conversation de messagerie.
  *
@@ -21,9 +23,21 @@ class NewMessageNotification extends KcNotification
         $extrait = trim(preg_replace('/\s+/', ' ', $this->contenu) ?? '');
         $extrait = mb_strlen($extrait) > 120 ? mb_substr($extrait, 0, 117).'…' : $extrait;
 
+        $params = [
+            'auteur' => $this->auteurName,
+            'extrait' => $extrait,
+        ];
+
         return [
-            'title' => 'Nouveau message',
-            'message' => $this->auteurName.' vous a écrit : « '.$extrait.' »',
+            'title' => Libelle::notifFr('titre.message', $params, 'Nouveau message'),
+            'message' => Libelle::notifFr(
+                'message.message',
+                $params,
+                $this->auteurName.' vous a écrit : « '.$extrait.' »'
+            ),
+            'title_key' => 'titre.message',
+            'message_key' => 'message.message',
+            'params' => $params,
             'type' => 'message',
             'url' => $this->url,
         ];

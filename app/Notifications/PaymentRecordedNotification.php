@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Support\Libelle;
+
 /**
  * Envoyée au professionnel lorsqu'un paiement est enregistré sur une commande.
  */
@@ -16,9 +18,22 @@ class PaymentRecordedNotification extends KcNotification
 
     protected function payload(): array
     {
+        $params = [
+            'client' => $this->clientName,
+            'montant' => $this->montant,
+            'service' => $this->service,
+        ];
+
         return [
-            'title' => 'Paiement enregistré',
-            'message' => $this->clientName.' a enregistré un paiement de '.$this->montant.' pour « '.$this->service.' ».',
+            'title' => Libelle::notifFr('titre.paiement', $params, 'Paiement enregistré'),
+            'message' => Libelle::notifFr(
+                'message.paiement',
+                $params,
+                $this->clientName.' a enregistré un paiement de '.$this->montant.' pour « '.$this->service.' ».'
+            ),
+            'title_key' => 'titre.paiement',
+            'message_key' => 'message.paiement',
+            'params' => $params,
             'type' => 'paiement',
             'url' => $this->url,
         ];

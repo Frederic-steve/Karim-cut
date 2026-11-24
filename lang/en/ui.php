@@ -164,6 +164,54 @@ return [
         'error' => 'The notification could not be marked as read. Try again in a moment.',
     ],
 
+    /*
+     * Notifications: titles and messages.
+     *
+     * These strings describe system events, never user-entered data. They
+     * are stored in French inside the notification, then translated at
+     * display time, in the reader's language (see
+     * `App\Support\NotificationFeed`).
+     */
+    'notif' => [
+        'titre' => [
+            'generique' => 'Notification',
+            'paiement_collecteur' => 'Payment received via the collector',
+            'message' => 'New message',
+            'avis' => 'New customer review',
+            'professionnel' => 'New professional to review',
+            'paiement' => 'Payment recorded',
+            'profil_valide' => 'Profile approved',
+            'profil_non_valide' => 'Profile not approved',
+            'demande_reservation' => 'New booking request',
+            'reservation_confirmee' => 'Booking confirmed',
+            'reservation_refusee' => 'Booking declined',
+            'reservation_annulee' => 'Booking cancelled',
+            'reservation_terminee' => 'Service completed',
+            'reservation_absent' => 'Customer did not show up',
+            'reservation_maj' => 'Booking updated',
+            'reversement_effectue' => 'Payout completed',
+            'reversement_attente' => 'Payout pending',
+        ],
+        'message' => [
+            'paiement_collecteur' => ':client paid :montant for :prestataire. A payout of :montant_net is to be transferred.',
+            'message' => ':auteur wrote to you: “:extrait”',
+            'avis' => ':client left a :note/5 rating: :message',
+            'professionnel' => ':nom (:metier) has just created a professional account. Review the file before approving the profile.',
+            'paiement' => ':client recorded a payment of :montant for “:service”.',
+            'profil_valide' => 'Your salon profile is approved: your services and your public showcase are now visible to customers.',
+            'profil_non_valide' => 'Your salon profile has not been approved. Complete the missing information and contact the administration to know the reason.',
+            'demande_reservation' => ':client requested “:service” for :date.',
+            'reservation_confirmee' => 'Your booking “:service” on :date was confirmed by the professional.',
+            'reservation_refusee' => 'Your booking “:service” on :date was declined by the professional.',
+            'reservation_annulee' => 'Your booking “:service” on :date was cancelled by the professional.',
+            'reservation_terminee' => 'Your booking “:service” on :date was completed by the professional.',
+            'reservation_absent' => 'Your booking “:service” on :date was not honoured by the customer.',
+            'reservation_maj' => 'Your booking “:service” on :date was updated by the professional.',
+            'reversement_effectue' => 'The payout of :montant was transferred to your Mobile Money account :numero.',
+            'reversement_attente' => ':client paid for “:service” through the platform. A payout of :montant is to be transferred to your Mobile Money account.',
+        ],
+    ],
+
     'roles' => [
         'client' => 'Client area',
         'prestataire' => 'Professional area',

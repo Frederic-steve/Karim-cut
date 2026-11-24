@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Support\Libelle;
+
 class NouveauProfessionnelNotification extends KcNotification
 {
     /**
@@ -19,13 +21,25 @@ class NouveauProfessionnelNotification extends KcNotification
 
     protected function payload(): array
     {
+        $params = [
+            'nom' => $this->professionnelNom,
+            'metier' => $this->metier,
+        ];
+
         return [
-            'title' => 'Nouveau professionnel à vérifier',
-            'message' => sprintf(
-                '%s (%s) vient de créer un compte professionnel. Consultez sa fiche avant de valider le profil.',
-                $this->professionnelNom,
-                $this->metier,
+            'title' => Libelle::notifFr('titre.professionnel', $params, 'Nouveau professionnel à vérifier'),
+            'message' => Libelle::notifFr(
+                'message.professionnel',
+                $params,
+                sprintf(
+                    '%s (%s) vient de créer un compte professionnel. Consultez sa fiche avant de valider le profil.',
+                    $this->professionnelNom,
+                    $this->metier,
+                )
             ),
+            'title_key' => 'titre.professionnel',
+            'message_key' => 'message.professionnel',
+            'params' => $params,
             'type' => 'professionnel',
             'url' => route('super-admin.professionnels.show', $this->professionnelId, absolute: false),
         ];

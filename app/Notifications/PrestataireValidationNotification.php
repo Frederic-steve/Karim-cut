@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Support\Libelle;
+
 class PrestataireValidationNotification extends KcNotification
 {
     /**
@@ -15,19 +17,35 @@ class PrestataireValidationNotification extends KcNotification
 
     protected function payload(): array
     {
-        return $this->valide
-            ? [
-                'title' => 'Profil validé',
-                'message' => 'Votre fiche de salon est validée : vos prestations et votre vitrine publique sont désormais visibles par les clients.',
-                'type' => 'validation',
-                'url' => route('prestataire.dashboard', absolute: false),
-            ]
-            : [
-                'title' => 'Profil non validé',
-                'message' => "Votre fiche de salon n'a pas été validée. Complétez les informations manquantes et contactez l'administration pour connaître le motif.",
-                'type' => 'validation',
-                'url' => route('prestataire.profil.edit', absolute: false),
-            ];
+        $cle = $this->valide ? 'profil_valide' : 'profil_non_valide';
+
+        $payload = [
+            'title_key' => 'titre.'.$cle,
+            'message_key' => 'message.'.$cle,
+            'params' => [],
+            'type' => 'validation',
+            'url' => $this->valide
+                ? route('prestataire.dashboard', absolute: false)
+                : route('prestataire.profil.edit', absolute: false),
+        ];
+
+        $payload['title'] = $this->valide
+            ? Libelle::notifFr('titre.profil_valide', [], 'Profil validé')
+            : Libelle::notifFr('titre.profil_non_valide', [], 'Profil non validé');
+
+        $payload['message'] = $this->valide
+            ? Libelle::notifFr(
+                'message.profil_valide',
+                [],
+                'Votre fiche de salon est validée : vos prestations et votre vitrine publique sont désormais visibles par les clients.'
+            )
+            : Libelle::notifFr(
+                'message.profil_non_valide',
+                [],
+                "Votre fiche de salon n'a pas été validée. Complétez les informations manquantes et contactez l'administration pour connaître le motif."
+            );
+
+        return $payload;
     }
 
     protected function emailPayload(): array

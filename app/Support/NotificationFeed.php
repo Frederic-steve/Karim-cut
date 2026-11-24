@@ -80,14 +80,34 @@ final class NotificationFeed
      */
     private static function format(Collection $notifications, int $limit): array
     {
-        return $notifications->take($limit)->map(fn ($notification): array => [
-            'id' => $notification->id,
-            'title' => $notification->data['title'] ?? 'Notification',
-            'message' => $notification->data['message'] ?? '',
-            'type' => $notification->data['type'] ?? 'info',
-            'url' => $notification->data['url'] ?? null,
-            'read' => ! is_null($notification->read_at),
-            'created_at' => $notification->created_at?->format('d M Y H:i'),
-        ])->all();
+        return $notifications->take($limit)->map(function (DatabaseNotification $notification): array {
+            $data = $notification->data ?? [];
+            $params = (array) ($data['params'] ?? []);
+
+            return [
+                'id' => $notification->id,
+                // Le titre et le message sont retraduits dans la langue du
+                // lecteur : les notifications enregistrees en francais
+                // restent lisibles et les plus recentes suivent la langue
+                // active. Une notification sans cle (ancienne donnee) garde
+                // le texte enregistre.
+                'title' => Libelle::notif(
+                    (string) ($data['title_key'] ?? ''),
+                    $params,
+                    (string) ($data['title'] ?? 'Notification')
+                ),
+                'message' => Libelle::notif(
+                    (string) ($data['message_key'] ?? ''),
+                    $params,
+                    (string) ($data['message'] ?? '')
+                ),
+                'type' => $data['type'] ?? 'info',
+                'url' => $data['url'] ?? null,
+                'read' => ! is_null($notification->read_at),
+                'created_at' => $notification->created_at
+                    ? Libelle::date($notification->created_at, 'd M Y H:i')
+                    : null,
+            ];
+        })->all();
     }
 }

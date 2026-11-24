@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Support\Libelle;
+
 /**
  * Envoyée aux super administrateurs lorsqu'un client regle via le collecteur.
  *
@@ -21,9 +23,23 @@ class CollecteurPaiementNotification extends KcNotification
 
     protected function payload(): array
     {
+        $params = [
+            'client' => $this->clientName,
+            'montant' => $this->montant,
+            'prestataire' => $this->prestataire,
+            'montant_net' => $this->montantNet,
+        ];
+
         return [
-            'title' => 'Paiement reçu via le collecteur',
-            'message' => $this->clientName.' a réglé '.$this->montant.' pour '.$this->prestataire.'. Un reversement de '.$this->montantNet.' est à virer.',
+            'title' => Libelle::notifFr('titre.paiement_collecteur', $params, 'Paiement reçu via le collecteur'),
+            'message' => Libelle::notifFr(
+                'message.paiement_collecteur',
+                $params,
+                $this->clientName.' a réglé '.$this->montant.' pour '.$this->prestataire.'. Un reversement de '.$this->montantNet.' est à virer.'
+            ),
+            'title_key' => 'titre.paiement_collecteur',
+            'message_key' => 'message.paiement_collecteur',
+            'params' => $params,
             'type' => 'paiement',
             'url' => $this->url,
         ];

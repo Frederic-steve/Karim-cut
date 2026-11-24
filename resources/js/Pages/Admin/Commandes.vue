@@ -20,16 +20,9 @@ const props = defineProps({
 /**
  * Libelles produits par le serveur (indicateurs synthetiques).
  *
- * Les controleurs historiques renvoient un libelle en francais : il est
- * traduit via le dictionnaire, la cle restant le libelle d'origine.
+ * Les controleurs produisent le libelle deja traduit, dans la langue
+ * active : la page l'affiche tel quel.
  */
-function libelle(valeur) {
-    const cle = `pages.admin.libelles.${valeur}`;
-
-    const traduit = t(cle);
-
-    return traduit === cle ? valeur : traduit;
-}
 
 /**
  * Le backend renvoie deja un montant formate ("12 000 FCFA") :
@@ -81,7 +74,7 @@ function montantLabel(montant) {
                     <KcStat
                         v-for="item in props.summary"
                         :key="item.label"
-                        :label="libelle(item.label)"
+                        :label="item.label"
                         :value="item.value"
                         tone="brand"
                     >
