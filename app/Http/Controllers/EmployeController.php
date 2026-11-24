@@ -36,25 +36,42 @@ class EmployeController extends Controller
      */
     public const MIME_IMAGES = ['image/jpeg', 'image/png', 'image/webp'];
 
+    /**
+     * Nombre d'elements affiches par page dans la liste paginee.
+     */
+    private const PAR_PAGE = 20;
+
+    /**
+     * Equipe du salon, paginee cote serveur.
+     *
+     * Le paginateur est serialise par Inertia : la page consomme
+     * `employes.data` et `employes.links`. La liste des prestations
+     * disponibles (cases a cocher du formulaire) reste complete.
+     */
     public function index(): Response
     {
         /** @var User $user */
         $user = Auth::user();
 
+        $employes = $user->employes()
+            ->with(['services:id', 'user:id,email'])
+            ->latest()
+            ->paginate(self::PAR_PAGE)
+            ->withQueryString();
+
         return Inertia::render('Prestataire/Employes', [
-            'employes' => $user->employes()->with(['services:id', 'user:id,email'])->latest()->get()
-                ->map(fn (Employee $employe) => [
-                    'id' => $employe->id,
-                    'nom' => $employe->nom,
-                    'poste' => $employe->poste,
-                    'telephone' => $employe->telephone,
-                    'photo' => $this->photoUrl($employe->photo),
-                    'statut' => $employe->statut,
-                    'services' => $employe->services->pluck('id')->all(),
-                    'toutes_prestations' => $employe->services->isEmpty(),
-                    'email' => $employe->user?->email,
-                    'a_un_compte' => $employe->user_id !== null,
-                ])->all(),
+            'employes' => $employes->through(fn (Employee $employe) => [
+                'id' => $employe->id,
+                'nom' => $employe->nom,
+                'poste' => $employe->poste,
+                'telephone' => $employe->telephone,
+                'photo' => $this->photoUrl($employe->photo),
+                'statut' => $employe->statut,
+                'services' => $employe->services->pluck('id')->all(),
+                'toutes_prestations' => $employe->services->isEmpty(),
+                'email' => $employe->user?->email,
+                'a_un_compte' => $employe->user_id !== null,
+            ]),
             'services' => $user->services()->orderBy('nom_service')->get()->map(fn (Service $service) => [
                 'id' => $service->id,
                 'nom' => $service->nom_service,

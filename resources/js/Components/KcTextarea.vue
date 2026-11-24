@@ -43,9 +43,19 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    /** Longueur maximale acceptee (contrainte HTML native). */
+    maxlength: {
+        type: [String, Number],
+        default: null,
+    },
+    /** Nom accessible du champ, applique directement au textarea. */
+    ariaLabel: {
+        type: String,
+        default: null,
+    },
 });
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue', 'focus', 'blur']);
 
 const generatedId = useId();
 const fieldId = computed(() => props.id ?? generatedId);
@@ -75,11 +85,15 @@ function onInput(event) {
             :placeholder="placeholder ?? undefined"
             :required="required"
             :disabled="disabled"
+            :maxlength="maxlength ?? undefined"
+            :aria-label="ariaLabel ?? undefined"
             :aria-invalid="error ? 'true' : undefined"
             :aria-required="required ? 'true' : undefined"
             :aria-describedby="error || hint ? messageId : undefined"
-            class="w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm leading-6 text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10 disabled:cursor-not-allowed disabled:bg-kc-surface-3 disabled:text-kc-text-subtle"
+            class="block w-full resize-y rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm leading-6 text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10 disabled:cursor-not-allowed disabled:bg-kc-surface-3 disabled:text-kc-text-subtle"
             @input="onInput"
+            @focus="emit('focus', $event)"
+            @blur="emit('blur', $event)"
         />
     </KcField>
 </template>

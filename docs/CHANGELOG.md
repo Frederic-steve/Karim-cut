@@ -2,6 +2,86 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Consolidation du système de composants et pagination serveur (24/11/2026)
+
+**Demande :** poursuite de la refonte professionnelle — « utiliser les composants partagés »,
+« ne pas inventer de statistiques », « ne pas modifier la base de données sans justification et
+validation », « ne jamais casser les fonctionnalités, routes, contrôleurs, modèles, permissions,
+rôles et validations ».
+
+### Ajouté
+
+- **Composant `KcRadioCard.vue`** — carte de sélection de type radio (`modelValue`, `value`,
+  `name`, `disabled` ; emplacements `icon`, `title`, `description`). Le choix client /
+  professionnel de l'inscription passe désormais par ce composant.
+- **Composant `KcFileInput.vue`** — champ fichier au look partagé (label, aide, erreur,
+  `aria-describedby`). La valeur d'un champ fichier n'étant pas liable, le composant **relance
+  l'événement `change` natif** : les gestionnaires existants des pages continuent de lire
+  `event.target.files`, sans modification.
+- **`KcModal` étendu** — nouvelle propriété `initialFocus` (identifiant de l'élément qui reçoit le
+  focus à l'ouverture, le bouton de fermeture restant la cible par défaut) et nouvel emplacement
+  `title` (titre enrichi, par exemple avec une icône d'avertissement).
+- **Pagination serveur de sept listes longues** — employés, commandes de l'espace employé, commandes
+  et prestations de l'espace professionnel, conversations de la messagerie, notifications et
+  abonnements du super-admin passent par le paginateur Laravel ; les pages consomment
+  `props.<liste>.data` et rendent `KcPagination`. Une nouvelle méthode
+  `App\Support\NotificationFeed::paginate()` complète `for()` et `all()`.
+- **Trois clés de traduction** (`favoris.remove_confirm.title` / `.message` / `.confirm`) dans
+  `lang/fr/pages/client.php` et `lang/en/pages/client.php` — confirmation du retrait d'un favori.
+
+### Modifié
+
+- **Confirmations destructrices sorties de la page et passées en modale** : annulation d'une
+  réservation (`Client/Commandes.vue`), retrait des favoris (`Client/Favoris.vue`), refus d'une
+  commande (`Prestataire/Commandes.vue`), changement de formule d'abonnement
+  (`Prestataire/Abonnements.vue`). La bandeau `KcAlert` de confirmation est remplacée par
+  `KcModal` ; le fil d'action et les messages sont inchangés.
+- **`Profile/Partials/DeleteUserForm.vue`** — l'ancienne modale `Modal.vue` est remplacée par
+  `KcModal`, avec `initial-focus="delete_password"` : la saisie du mot de passe est directement
+  focalisée à l'ouverture, comme dans le flux précédent.
+- **Champs natifs migrés vers les composants partagés** — `Home.vue`, `Auth/Register.vue`,
+  `Client/Reservation.vue`, `Client/Commandes.vue`, `Messagerie/Show.vue`,
+  `Prestataire/Planning.vue`, `Prestataire/Profile.vue`, `Prestataire/Services.vue`,
+  `Prestataire/Employes.vue`, `SuperAdmin/Reversements.vue`. **Il ne reste aucun `<input>`,
+  `<select>` ou `<textarea>` natif dans les pages** : ils n'existent plus que dans les composants
+  `Kc`.
+- **`KcInput.vue`** — accepte `min`, `max`, `step`, `maxlength`, `minlength`, `accept` et
+  `ariaLabel` ; supporte `v-model.number` (le modificateur est transmis au composant, la conversion
+  y est faite).
+- **`KcTextarea.vue`** — accepte `maxlength` et `ariaLabel`, émet `focus` et `blur` (indicateur
+  « en train de taper » de la messagerie) et devient redimensionnable.
+- **Contrôleurs** (`EmployeController`, `EmployeDashboardController`, `MessagerieController`,
+  `NotificationController`, `PrestataireDashboardController`, `SuperAdminAbonnementController`) —
+  les listes concerned passent au paginateur Laravel, sans changement de règle métier.
+- **Quatre fichiers de test** adaptés à la nouvelle forme des props (`liste.data`).
+
+### Vérifications
+
+- `C:/xampp/php/php.exe artisan test` ✅ — **186 tests / 1146 assertions** (4 min 52 s, code de
+  sortie 0).
+- `C:/xampp/php/php.exe vendor/bin/pint app lang --test` ✅ — `{"tool":"pint","result":"passed"}`.
+- `C:/xampp/php/php.exe check_keys.php` ✅ — « FR : toutes les cles existent (1544 clés) /
+  EN : toutes les cles existent (1544 clés) ».
+- `npx vite build` ✅ — build vert (5 min 11 s, code de sortie 0).
+- **Recherche des champs natifs** sur `resources/js` → les seules occurrences de `<input`,
+  `<select` et `<textarea` sont dans `KcCheckbox.vue`, `KcFileInput.vue`, `KcGlobalSearch.vue`,
+  `KcInput.vue`, `KcRadioCard.vue`, `KcSelect.vue` et `KcTextarea.vue`.
+- **Recherche de la modale héritée** → `resources/js/Components/Modal.vue` n'est plus importé nulle
+  part.
+
+### Limites assumées
+
+- `KcGlobalSearch.vue` conserve son `<input>` natif : c'est un contrôle compact de la barre
+  supérieure, avec sa propre gestion du focus et son habillage, et non un champ de formulaire de
+  page.
+- `resources/js/Components/Modal.vue` n'est plus utilisé mais **reste sur le disque** : sa
+  suppression demanderait une justification et une confirmation explicites.
+- La pagination se fait par rechargement Inertia ; le filtre courant est conservé
+  (`withQueryString()`).
+- **Aucune donnée n'a été supprimée**, aucune migration n'a été ajoutée, aucune route, aucun
+  contrôleur, aucun modèle, aucune permission et aucune règle de validation n'a été modifié dans
+  son comportement.
+
 ## [Non publié] — Internationalisation FR / EN et refonte professionnelle (24/11/2026)
 
 **Demande :** refonte professionnelle de l'interface existante — « ne pas recommencer le projet à

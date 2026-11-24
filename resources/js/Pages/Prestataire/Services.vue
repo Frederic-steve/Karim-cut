@@ -5,19 +5,23 @@ import { ImagePlus, Pencil, Plus, Scissors, Trash2, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { soumettreFormulaire } from '@/utils/formulaire.js';
 import { t } from '@/utils/i18n';
-import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
-import KcField from '@/Components/KcField.vue';
+import KcFileInput from '@/Components/KcFileInput.vue';
+import KcInput from '@/Components/KcInput.vue';
+import KcModal from '@/Components/KcModal.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcPagination from '@/Components/KcPagination.vue';
 import KcSelect from '@/Components/KcSelect.vue';
 import KcTable from '@/Components/KcTable.vue';
+import KcTextarea from '@/Components/KcTextarea.vue';
 import { pushToast } from '@/utils/toaster';
 
 const props = defineProps({
-    services: Array,
+    /** Paginateur serialise par Inertia : elements dans `data`, liens dans `links`. */
+    services: Object,
     accepteDomicile: Boolean,
 });
 
@@ -34,9 +38,11 @@ const form = useForm({
     type_service: 'salon',
 });
 
-const fieldClass = 'w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10';
+const catalogue = computed(() => props.services?.data ?? []);
 
-const catalogue = computed(() => props.services ?? []);
+// Nombre total de prestations du catalogue : le paginateur fait foi, la
+// longueur de la page courante sert de repli.
+const totalCatalogue = computed(() => props.services?.total ?? catalogue.value.length);
 
 // Illustration saisie en cours (apercu local) et illustration deja
 // enregistree pour la prestation en cours de modification.
@@ -220,65 +226,44 @@ function focusForm() {
                     </template>
 
                     <form id="formulaire-prestation" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" enctype="multipart/form-data" @submit.prevent="save">
-                        <KcField
+                        <KcInput
+                            id="nom_service"
+                            v-model="form.nom_service"
+                            name="nom_service"
+                            type="text"
+                            maxlength="120"
+                            required
                             :label="t('pages.prestataire.services.form.label_nom')"
-                            for="nom_service"
+                            :placeholder="t('pages.prestataire.services.form.placeholder_nom')"
                             :error="form.errors.nom_service"
-                            required
-                        >
-                            <input
-                                id="nom_service"
-                                v-model="form.nom_service"
-                                name="nom_service"
-                                type="text"
-                                maxlength="120"
-                                required
-                                :placeholder="t('pages.prestataire.services.form.placeholder_nom')"
-                                :class="fieldClass"
-                                :aria-invalid="form.errors.nom_service ? 'true' : undefined"
-                            />
-                        </KcField>
+                        />
 
-                        <KcField
+                        <KcInput
+                            id="prix"
+                            v-model.number="form.prix"
+                            name="prix"
+                            type="number"
+                            min="1"
+                            step="1"
+                            required
+                            placeholder="15000"
                             :label="t('pages.prestataire.services.form.label_prix')"
-                            for="prix"
                             :error="form.errors.prix"
-                            required
-                        >
-                            <input
-                                id="prix"
-                                v-model.number="form.prix"
-                                name="prix"
-                                type="number"
-                                min="1"
-                                step="1"
-                                required
-                                placeholder="15000"
-                                :class="fieldClass"
-                                :aria-invalid="form.errors.prix ? 'true' : undefined"
-                            />
-                        </KcField>
+                        />
 
-                        <KcField
-                            :label="t('pages.prestataire.services.form.label_duree')"
-                            for="duree_minutes"
-                            :error="form.errors.duree_minutes"
+                        <KcInput
+                            id="duree_minutes"
+                            v-model.number="form.duree_minutes"
+                            name="duree_minutes"
+                            type="number"
+                            min="5"
+                            max="1440"
+                            step="5"
                             required
-                        >
-                            <input
-                                id="duree_minutes"
-                                v-model.number="form.duree_minutes"
-                                name="duree_minutes"
-                                type="number"
-                                min="5"
-                                max="1440"
-                                step="5"
-                                required
-                                placeholder="30"
-                                :class="fieldClass"
-                                :aria-invalid="form.errors.duree_minutes ? 'true' : undefined"
-                            />
-                        </KcField>
+                            placeholder="30"
+                            :label="t('pages.prestataire.services.form.label_duree')"
+                            :error="form.errors.duree_minutes"
+                        />
 
                         <KcSelect
                             v-model="form.type_service"
@@ -291,23 +276,17 @@ function focusForm() {
                             <option value="domicile" :disabled="!props.accepteDomicile">{{ t('libelles.a_domicile') }}</option>
                         </KcSelect>
 
-                        <KcField
+                        <KcTextarea
+                            id="description"
+                            v-model="form.description"
+                            name="description"
                             class="md:col-span-2"
+                            :rows="2"
+                            maxlength="2000"
                             :label="t('pages.prestataire.services.form.label_description')"
-                            for="description"
+                            :placeholder="t('pages.prestataire.services.form.placeholder_description')"
                             :error="form.errors.description"
-                        >
-                            <textarea
-                                id="description"
-                                v-model="form.description"
-                                name="description"
-                                rows="2"
-                                maxlength="2000"
-                                :placeholder="t('pages.prestataire.services.form.placeholder_description')"
-                                :class="`${fieldClass} leading-6`"
-                                :aria-invalid="form.errors.description ? 'true' : undefined"
-                            ></textarea>
-                        </KcField>
+                        />
 
                         <div class="md:col-span-2 xl:col-span-3">
                             <div class="grid gap-5 sm:grid-cols-[12rem_1fr] sm:items-center">
@@ -319,15 +298,13 @@ function focusForm() {
                                     </div>
                                 </div>
                                 <div>
-                                    <KcField :label="t('pages.prestataire.services.form.label_image')" for="image" :error="form.errors.image">
-                                        <input
-                                            id="image"
-                                            type="file"
-                                            accept="image/jpeg,image/png,image/webp"
-                                            class="block w-full rounded-lg border border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text-muted shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-kc-surface-3 file:px-3 file:py-2 file:text-sm file:font-bold file:text-kc-text-body hover:file:bg-kc-surface-4"
-                                            @change="choisirImage"
-                                        />
-                                    </KcField>
+                                    <KcFileInput
+                                        id="image"
+                                        :label="t('pages.prestataire.services.form.label_image')"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        :error="form.errors.image"
+                                        @change="choisirImage"
+                                    />
 
                                     <p class="mt-2 text-xs text-kc-text-subtle">
                                         {{ t('pages.prestataire.services.form.image_help') }}
@@ -373,38 +350,8 @@ function focusForm() {
                 <section>
                     <div class="flex flex-wrap items-end justify-between gap-3">
                         <h2 class="text-lg font-black leading-tight text-kc-text">{{ t('pages.prestataire.services.list_title') }}</h2>
-                        <KcBadge variant="neutral">{{ catalogue.length }}</KcBadge>
+                        <KcBadge variant="neutral">{{ totalCatalogue }}</KcBadge>
                     </div>
-
-                    <KcAlert
-                        v-if="pendingDeletion"
-                        variant="error"
-                        :title="t('pages.prestataire.common.delete_title')"
-                        class="mt-4"
-                    >
-                        <p>
-                            {{ t('pages.prestataire.services.delete.message', { nom: pendingDeletion.nom }) }}
-                        </p>
-                        <div class="mt-3 flex flex-wrap items-center gap-3">
-                            <KcButton
-                                variant="danger"
-                                size="sm"
-                                :loading="deletingId === pendingDeletion.id"
-                                :disabled="deletingId !== null"
-                                @click="confirmDeletion"
-                            >
-                                {{ t('pages.prestataire.common.delete_confirm') }}
-                            </KcButton>
-                            <KcButton
-                                variant="outline"
-                                size="sm"
-                                :disabled="deletingId !== null"
-                                @click="cancelDeletion"
-                            >
-                                {{ t('pages.prestataire.common.cancel') }}
-                            </KcButton>
-                        </div>
-                    </KcAlert>
 
                     <template v-if="catalogue.length">
                         <!-- Version tableau : à partir de md -->
@@ -550,6 +497,37 @@ function focusForm() {
                             </KcButton>
                         </template>
                     </KcEmptyState>
+
+                    <KcPagination
+                        v-if="props.services?.data?.length"
+                        class="mt-8"
+                        :paginator="props.services"
+                    />
+
+                    <!-- Confirmation de suppression : l'action est definitive, elle passe par une modale. -->
+                    <KcModal
+                        :open="pendingDeletion !== null"
+                        :title="t('pages.prestataire.common.delete_title')"
+                        :description="pendingDeletion
+                            ? t('pages.prestataire.services.delete.message', { nom: pendingDeletion.nom })
+                            : null"
+                        size="md"
+                        @close="cancelDeletion"
+                    >
+                        <template #footer>
+                            <KcButton variant="outline" :disabled="deletingId !== null" @click="cancelDeletion">
+                                {{ t('pages.prestataire.common.cancel') }}
+                            </KcButton>
+                            <KcButton
+                                variant="danger"
+                                :loading="deletingId === pendingDeletion?.id"
+                                :disabled="deletingId !== null"
+                                @click="confirmDeletion"
+                            >
+                                {{ t('pages.prestataire.common.delete_confirm') }}
+                            </KcButton>
+                        </template>
+                    </KcModal>
                 </section>
             </div>
         </div>

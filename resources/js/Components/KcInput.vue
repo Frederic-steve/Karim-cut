@@ -47,6 +47,54 @@ const props = defineProps({
         type: String,
         default: null,
     },
+    /** Contraintes HTML natives, transmises telles quelles a l'input. */
+    min: {
+        type: [String, Number],
+        default: null,
+    },
+    max: {
+        type: [String, Number],
+        default: null,
+    },
+    step: {
+        type: [String, Number],
+        default: null,
+    },
+    maxlength: {
+        type: [String, Number],
+        default: null,
+    },
+    /** Longueur minimale acceptee (contrainte HTML native). */
+    minlength: {
+        type: [String, Number],
+        default: null,
+    },
+    /** Types MIME acceptes (champs fichier). */
+    accept: {
+        type: String,
+        default: null,
+    },
+    /**
+     * Nom accessible du champ, applique directement a l'input.
+     *
+     * Utile quand le champ est place dans un tableau ou un groupe de boutons
+     * ou le libelle visuel ne peut pas etre rendu (champ de formulaire en
+     * ligne compacte).
+     */
+    ariaLabel: {
+        type: String,
+        default: null,
+    },
+    /**
+     * Modificateurs de `v-model` (`v-model.number`).
+     *
+     * Vue les transmet au composant : sans ce support, la valeur reste une
+     * chaine et les champs numeriques perdent leur type.
+     */
+    modelModifiers: {
+        type: Object,
+        default: () => ({}),
+    },
 });
 
 const emit = defineEmits(['update:modelValue']);
@@ -56,7 +104,15 @@ const fieldId = computed(() => props.id ?? generatedId);
 const messageId = computed(() => `${fieldId.value}-message`);
 
 function onInput(event) {
-    emit('update:modelValue', event.target.value);
+    const value = event.target.value;
+
+    if (props.modelModifiers?.number && value !== '') {
+        emit('update:modelValue', Number(value));
+
+        return;
+    }
+
+    emit('update:modelValue', value);
 }
 </script>
 
@@ -82,6 +138,13 @@ function onInput(event) {
                 :required="required"
                 :disabled="disabled"
                 :autocomplete="autocomplete ?? undefined"
+                :min="min ?? undefined"
+                :max="max ?? undefined"
+                :step="step ?? undefined"
+                :maxlength="maxlength ?? undefined"
+                :minlength="minlength ?? undefined"
+                :accept="accept ?? undefined"
+                :aria-label="ariaLabel ?? undefined"
                 :aria-invalid="error ? 'true' : undefined"
                 :aria-required="required ? 'true' : undefined"
                 :aria-describedby="error || hint ? messageId : undefined"

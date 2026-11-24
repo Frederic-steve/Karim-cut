@@ -17,7 +17,7 @@ class NotificationController extends Controller
         $user = Auth::user();
 
         return Inertia::render('Notifications/Index', [
-            'notifications' => NotificationFeed::all($user),
+            'notifications' => NotificationFeed::paginate($user),
         ]);
     }
 

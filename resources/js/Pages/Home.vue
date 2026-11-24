@@ -3,8 +3,10 @@ import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcCartePrestation from '@/Components/KcCartePrestation.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
+import KcInput from '@/Components/KcInput.vue';
 import KcLogo from '@/Components/KcLogo.vue';
 import KcRating from '@/Components/KcRating.vue';
+import KcSelect from '@/Components/KcSelect.vue';
 import KcStat from '@/Components/KcStat.vue';
 import KcThemeToggle from '@/Components/KcThemeToggle.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
@@ -69,6 +71,15 @@ const villePlaceholder = computed(() => {
 
     return 'Douala, Yaoundé…';
 });
+
+/**
+ * Lieux proposés dans le filtre de recherche de la page d'accueil.
+ */
+const lieuOptions = computed(() => [
+    { value: '', label: t('pages.home.search.place_any') },
+    { value: 'salon', label: t('pages.home.search.place_salon') },
+    { value: 'domicile', label: t('pages.home.search.place_home') },
+]);
 
 /**
  * La note arrive du backend au format francais (« 4,9 ») :
@@ -144,29 +155,37 @@ function searchInCategory(libelle) {
             <!-- Recherche -->
             <section id="decouvrir" class="relative z-10 mx-auto -mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
                 <form class="grid gap-3 rounded-lg border border-kc-border bg-kc-surface p-4 shadow-xl shadow-stone-900/5 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_auto] lg:p-5" @submit.prevent="searchProfessionals">
-                    <label class="kc-label" for="recherche-service">
-                        {{ t('pages.home.search.service_label') }}
-                        <input id="recherche-service" v-model="searchForm.q" type="search" :placeholder="t('pages.home.search.service_placeholder')" class="mt-2 block w-full rounded-lg border-kc-border-strong px-3 py-3 text-sm font-normal normal-case tracking-normal text-kc-text shadow-sm transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10" />
-                    </label>
-                    <label class="kc-label" for="recherche-ville">
-                        {{ t('pages.home.search.city_label') }}
-                        <span class="relative mt-2 block">
+                    <KcInput
+                        id="recherche-service"
+                        v-model="searchForm.q"
+                        type="search"
+                        :label="t('pages.home.search.service_label')"
+                        :placeholder="t('pages.home.search.service_placeholder')"
+                    />
+
+                    <KcInput
+                        id="recherche-ville"
+                        v-model="searchForm.ville"
+                        type="search"
+                        :label="t('pages.home.search.city_label')"
+                        :placeholder="villePlaceholder"
+                    >
+                        <template #icon>
                             <MapPin class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-kc-text-faint" aria-hidden="true" />
-                            <input id="recherche-ville" v-model="searchForm.ville" type="search" :placeholder="villePlaceholder" class="block w-full rounded-lg border-kc-border-strong py-3 pl-9 pr-3 text-sm font-normal normal-case tracking-normal text-kc-text shadow-sm transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10" />
-                        </span>
-                    </label>
-                    <label class="kc-label" for="recherche-lieu">
-                        {{ t('pages.home.search.place_label') }}
-                        <select id="recherche-lieu" v-model="searchForm.lieu" class="mt-2 block w-full rounded-lg border-kc-border-strong px-3 py-3 text-sm font-normal normal-case tracking-normal text-kc-text shadow-sm transition focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10">
-                            <option value="">{{ t('pages.home.search.place_any') }}</option>
-                            <option value="salon">{{ t('pages.home.search.place_salon') }}</option>
-                            <option value="domicile">{{ t('pages.home.search.place_home') }}</option>
-                        </select>
-                    </label>
-                    <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 self-end rounded-lg bg-gradient-to-r from-kc-accent-strong to-kc-accent px-5 py-3 text-sm font-bold text-kc-accent-contrast shadow-lg shadow-black/25 transition hover:brightness-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30">
+                        </template>
+                    </KcInput>
+
+                    <KcSelect
+                        id="recherche-lieu"
+                        v-model="searchForm.lieu"
+                        :label="t('pages.home.search.place_label')"
+                        :options="lieuOptions"
+                    />
+
+                    <KcButton type="submit" variant="primary" size="lg" class="self-end">
                         <Search class="h-4 w-4" aria-hidden="true" />
                         {{ t('common.search') }}
-                    </button>
+                    </KcButton>
                 </form>
             </section>
 

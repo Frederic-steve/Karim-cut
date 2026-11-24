@@ -10,6 +10,7 @@ import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcPagination from '@/Components/KcPagination.vue';
 import KcStat from '@/Components/KcStat.vue';
 import KcTable from '@/Components/KcTable.vue';
 import { pushToast } from '@/utils/toaster';
@@ -18,7 +19,7 @@ import { statutLabel, statutVariant } from '@/utils/statut';
 
 const props = defineProps({
     summary: Object,
-    abonnements: Array,
+    abonnements: Object,
 });
 
 const busyId = ref(null);
@@ -54,7 +55,7 @@ function montantLabel(montant) {
 const formules = computed(() => {
     const regroupement = new Map();
 
-    for (const abonnement of props.abonnements ?? []) {
+    for (const abonnement of props.abonnements?.data ?? []) {
         const nom = abonnement.offre ?? '—';
 
         if (!regroupement.has(nom)) {
@@ -269,7 +270,7 @@ function confirmRefusal() {
                         </div>
                     </KcAlert>
 
-                    <template v-if="props.abonnements && props.abonnements.length">
+                    <template v-if="props.abonnements?.data?.length">
                         <!-- Version tableau : à partir de md -->
                         <div class="hidden md:block">
                             <KcTable :caption="t('pages.superadmin.abonnements.caption')">
@@ -286,7 +287,7 @@ function confirmRefusal() {
                                 </template>
 
                                 <tr
-                                    v-for="item in props.abonnements"
+                                    v-for="item in props.abonnements.data"
                                     :key="item.id"
                                     class="align-top transition hover:bg-kc-surface-2"
                                 >
@@ -339,7 +340,7 @@ function confirmRefusal() {
                         <!-- Version carte : mobile -->
                         <div class="space-y-4 md:hidden">
                             <article
-                                v-for="item in props.abonnements"
+                                v-for="item in props.abonnements.data"
                                 :key="item.id"
                                 class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
                             >
@@ -413,6 +414,12 @@ function confirmRefusal() {
                             <Sparkles class="h-4 w-4" aria-hidden="true" />
                         </template>
                     </KcEmptyState>
+
+                    <KcPagination
+                        v-if="props.abonnements?.data?.length"
+                        class="mt-6"
+                        :paginator="props.abonnements"
+                    />
                 </section>
             </div>
         </div>

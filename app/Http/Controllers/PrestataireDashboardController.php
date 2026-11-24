@@ -24,6 +24,11 @@ use Inertia\Response;
 
 class PrestataireDashboardController extends Controller
 {
+    /**
+     * Nombre d'elements affiches par page dans les listes paginees.
+     */
+    private const PAR_PAGE = 20;
+
     public function index(): Response
     {
         /** @var User $user */
@@ -129,13 +134,24 @@ class PrestataireDashboardController extends Controller
         );
     }
 
+    /**
+     * Catalogue des prestations, pagine cote serveur.
+     *
+     * Le paginateur est serialise par Inertia : la page consomme
+     * `services.data` et `services.links`.
+     */
     public function services(): Response
     {
         /** @var User $user */
         $user = Auth::user();
 
+        $services = $user->services()
+            ->latest()
+            ->paginate(self::PAR_PAGE)
+            ->withQueryString();
+
         return Inertia::render('Prestataire/Services', [
-            'services' => $user->services()->latest()->get()->map(fn (Service $service) => [
+            'services' => $services->through(fn (Service $service) => [
                 'id' => $service->id,
                 'nom' => $service->nom_service,
                 'description' => $service->description,
@@ -144,7 +160,7 @@ class PrestataireDashboardController extends Controller
                 'prix' => (int) round((float) $service->prix),
                 'prix_formate' => CurrencyFormatter::format($service->prix),
                 'type' => $service->type_service,
-            ])->all(),
+            ]),
             'accepteDomicile' => (bool) $user->prestataireProfile?->accepte_domicile,
         ]);
     }
@@ -267,13 +283,25 @@ class PrestataireDashboardController extends Controller
         return $validated;
     }
 
+    /**
+     * Reservations du professionnel, paginees cote serveur.
+     *
+     * Le paginateur est serialise par Inertia : la page consomme
+     * `commandes.data` et `commandes.links`.
+     */
     public function commandes(): Response
     {
         /** @var User $user */
         $user = Auth::user();
 
+        $commandes = $user->commandesPrestataire()
+            ->with('client')
+            ->latest()
+            ->paginate(self::PAR_PAGE)
+            ->withQueryString();
+
         return Inertia::render('Prestataire/Commandes', [
-            'commandes' => $user->commandesPrestataire()->with('client')->latest()->get()->map(fn (Commande $commande) => [
+            'commandes' => $commandes->through(fn (Commande $commande) => [
                 'id' => $commande->id,
                 'client' => $commande->client?->name ?? 'Client supprimé',
                 'service' => $commande->nom_service,
@@ -287,7 +315,7 @@ class PrestataireDashboardController extends Controller
                 // serveur reste seul juge des transitions autorisees.
                 'actions' => $commande->statutsAutorises(),
                 'modifiable' => $commande->statut === Commande::STATUT_EN_ATTENTE,
-            ])->all(),
+            ]),
         ]);
     }
 

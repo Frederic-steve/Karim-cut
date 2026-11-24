@@ -8,18 +8,19 @@ import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcPagination from '@/Components/KcPagination.vue';
 import KcTable from '@/Components/KcTable.vue';
 import { t } from '@/utils/i18n';
 import { statutVariant } from '@/utils/statut';
 
 const props = defineProps({
     employe: Object,
-    commandes: Array,
+    commandes: Object,
 });
 
 const actionEnCours = ref(null);
 
-const reservations = computed(() => props.commandes ?? []);
+const reservations = computed(() => props.commandes?.data ?? []);
 
 /**
  * Met a jour le statut d'une reservation confiee.
@@ -170,6 +171,12 @@ function libelleAction(statut) {
                         <CalendarDays class="h-4 w-4" aria-hidden="true" />
                     </template>
                 </KcEmptyState>
+
+                <KcPagination
+                    v-if="reservations.length"
+                    class="mt-8"
+                    :paginator="props.commandes"
+                />
             </div>
         </div>
     </AuthenticatedLayout>

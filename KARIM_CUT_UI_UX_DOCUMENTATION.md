@@ -124,9 +124,16 @@ Tous les composants vivent dans `resources/js/Components/` et sont préfixés
 | `KcBadge` | Pastille de statut, variantes `emerald` / `amber` / `rose` / `stone` / `gold`, point optionnel. |
 | `KcInput`, `KcTextarea`, `KcSelect`, `KcCheckbox`, `KcSwitch` | Champs de formulaire. Ils remplacent les `<input>` natifs et partagent les mêmes jetons, la même hauteur et le même anneau de focus. |
 | `KcField` | Enveloppe label + aide + erreur d'un champ. |
+| `KcRadioCard` | Carte de sélection (type radio) : icône, titre, description. |
+| `KcFileInput` | Champ fichier au look partagé ; l'événement `change` natif est relayé à la page. |
 | `KcValidationErrors` | Bandeau d'erreurs de formulaire, traduisible. |
 | `KcSkeleton` | Chargement en attente. |
 | `KcProgress`, `KcStepper`, `KcRating`, `KcAvatar` | Indicateurs et avatars. |
+
+**Règle de composition.** Aucun `<input>`, `<select>` ou `<textarea>` natif ne subsiste dans les
+pages : les champs sont exclusivement des composants `Kc`. Seule exception tolérée,
+`KcGlobalSearch.vue`, contrôle compact de la barre supérieure qui possède sa propre gestion du
+focus.
 
 ### 4.2 Navigation et structure
 
@@ -147,7 +154,7 @@ Tous les composants vivent dans `resources/js/Components/` et sont préfixés
 |---|---|
 | `KcAlert` | Bandeau d'information, de succès, d'avertissement ou d'erreur. |
 | `KcToast` / `KcToaster` | Notifications éphémères (bouton, enregistrement, échec réseau). |
-| `KcModal` | Boîte de dialogue modale, utilisée notamment pour les confirmations destructrices. |
+| `KcModal` | Boîte de dialogue modale, utilisée notamment pour les confirmations destructrices. La cible du focus à l'ouverture est paramétrable (`initialFocus`) et le titre peut être enrichi (emplacement `title`). |
 | `KcNotificationBell` | Cloche de la barre supérieure, adossée à `notificationsSummary`. |
 
 ### 4.4 Marques

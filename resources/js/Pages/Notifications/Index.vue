@@ -8,11 +8,12 @@ import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcPagination from '@/Components/KcPagination.vue';
 import { roleHomeRoute, roleLabel } from '@/utils/role';
 import { t } from '@/utils/i18n';
 
 const props = defineProps({
-    notifications: Array,
+    notifications: Object,
 });
 
 const page = usePage();
@@ -28,7 +29,7 @@ const errorMessage = computed(() => (hasError.value
     ? t('pages.notifications.index.error_message')
     : null));
 
-(props.notifications ?? []).forEach((notification) => {
+(props.notifications?.data ?? []).forEach((notification) => {
     readForms[notification.id] = useForm({});
 });
 
@@ -86,9 +87,9 @@ function markAsRead(notification) {
                     {{ errorMessage }}
                 </KcAlert>
 
-                <div v-if="props.notifications && props.notifications.length" class="space-y-4">
+                <div v-if="props.notifications?.data?.length" class="space-y-4">
                     <article
-                        v-for="notification in props.notifications"
+                        v-for="notification in props.notifications.data"
                         :key="notification.id"
                         class="rounded-lg border bg-kc-surface p-5 shadow-sm transition sm:p-6"
                         :class="notification.read ? 'border-kc-border' : 'border-kc-accent-border'"
@@ -182,6 +183,12 @@ function markAsRead(notification) {
                         </KcButton>
                     </template>
                 </KcEmptyState>
+
+                <KcPagination
+                    v-if="props.notifications?.data?.length"
+                    class="mt-8"
+                    :paginator="props.notifications"
+                />
             </div>
         </div>
     </AuthenticatedLayout>

@@ -4,22 +4,24 @@ import { Head, router } from '@inertiajs/vue3';
 import { CalendarClock, Check, CheckCircle2, MapPin, MessageCircle, UserX, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { t } from '@/utils/i18n';
-import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
+import KcModal from '@/Components/KcModal.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcPagination from '@/Components/KcPagination.vue';
 import KcTable from '@/Components/KcTable.vue';
 import { pushToast } from '@/utils/toaster';
 
 const props = defineProps({
-    commandes: Array,
+    /** Paginateur serialise par Inertia : elements dans `data`, liens dans `links`. */
+    commandes: Object,
 });
 
 const busyId = ref(null);
 const pendingRefusal = ref(null);
 
-const reservations = computed(() => props.commandes ?? []);
+const reservations = computed(() => props.commandes?.data ?? []);
 
 const STATUT_VARIANTS = {
     confirmee: 'emerald',
@@ -126,36 +128,6 @@ function confirmRefusal() {
 
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <KcAlert
-                    v-if="pendingRefusal"
-                    variant="error"
-                    :title="t('pages.prestataire.commandes.refusal.title')"
-                    class="mb-6"
-                >
-                    <p>
-                        {{ t('pages.prestataire.commandes.refusal.message', { client: pendingRefusal.client, service: pendingRefusal.service }) }}
-                    </p>
-                    <div class="mt-3 flex flex-wrap items-center gap-3">
-                        <KcButton
-                            variant="danger"
-                            size="sm"
-                            :loading="busyId === pendingRefusal.id"
-                            :disabled="busyId !== null"
-                            @click="confirmRefusal"
-                        >
-                            {{ t('pages.prestataire.commandes.refusal.confirm') }}
-                        </KcButton>
-                        <KcButton
-                            variant="outline"
-                            size="sm"
-                            :disabled="busyId !== null"
-                            @click="cancelRefusal"
-                        >
-                            {{ t('pages.prestataire.common.cancel') }}
-                        </KcButton>
-                    </div>
-                </KcAlert>
-
                 <template v-if="reservations.length">
                     <!-- Version tableau : à partir de md -->
                     <div class="hidden md:block">
@@ -297,6 +269,43 @@ function confirmRefusal() {
                         </KcButton>
                     </template>
                 </KcEmptyState>
+
+                <KcPagination
+                    v-if="props.commandes?.data?.length"
+                    class="mt-8"
+                    :paginator="props.commandes"
+                />
+
+                <!--
+                    Refuser une reservation est irreversible : la confirmation
+                    passe par une modale explicite, l'annulation ne decline rien.
+                -->
+                <KcModal
+                    :open="pendingRefusal !== null"
+                    :title="t('pages.prestataire.commandes.refusal.title')"
+                    :description="pendingRefusal
+                        ? t('pages.prestataire.commandes.refusal.message', {
+                            client: pendingRefusal.client,
+                            service: pendingRefusal.service,
+                        })
+                        : null"
+                    size="md"
+                    @close="cancelRefusal"
+                >
+                    <template #footer>
+                        <KcButton variant="outline" :disabled="busyId !== null" @click="cancelRefusal">
+                            {{ t('pages.prestataire.common.cancel') }}
+                        </KcButton>
+                        <KcButton
+                            variant="danger"
+                            :loading="busyId === pendingRefusal?.id"
+                            :disabled="busyId !== null"
+                            @click="confirmRefusal"
+                        >
+                            {{ t('pages.prestataire.commandes.refusal.confirm') }}
+                        </KcButton>
+                    </template>
+                </KcModal>
             </div>
         </div>
     </AuthenticatedLayout>

@@ -10,10 +10,12 @@ import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
 import KcCheckbox from '@/Components/KcCheckbox.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
-import KcField from '@/Components/KcField.vue';
+import KcFileInput from '@/Components/KcFileInput.vue';
+import KcInput from '@/Components/KcInput.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcProgress from '@/Components/KcProgress.vue';
 import KcSelect from '@/Components/KcSelect.vue';
+import KcTextarea from '@/Components/KcTextarea.vue';
 
 const props = defineProps({ profile: Object });
 const page = usePage();
@@ -34,8 +36,6 @@ const form = useForm({
 
 const visiblePhotos = computed(() => (props.profile.photos ?? []).filter((photo) => !form.supprimer_photos.includes(photo.path)));
 const galleryRemaining = computed(() => Math.max(0, 8 - visiblePhotos.value.length - form.photos.length));
-
-const fieldClass = 'w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10';
 
 const coverPreviewUrl = ref(null);
 
@@ -209,24 +209,17 @@ function saveProfile() {
                 <form class="space-y-9" enctype="multipart/form-data" @submit.prevent="saveProfile">
                     <KcCard :title="t('pages.prestataire.profile.identification.title')" :subtitle="t('pages.prestataire.profile.identification.subtitle')">
                         <div class="grid gap-5 sm:grid-cols-2">
-                            <KcField
-                                :label="t('pages.prestataire.profile.fields.label_salon_name')"
-                                for="nom_salon"
-                                :error="form.errors.nom_salon"
+                            <KcInput
+                                id="nom_salon"
+                                v-model="form.nom_salon"
+                                name="nom_salon"
+                                type="text"
+                                maxlength="160"
                                 required
-                            >
-                                <input
-                                    id="nom_salon"
-                                    v-model="form.nom_salon"
-                                    name="nom_salon"
-                                    type="text"
-                                    maxlength="160"
-                                    required
-                                    :placeholder="t('pages.prestataire.profile.fields.placeholder_salon_name')"
-                                    :class="fieldClass"
-                                    :aria-invalid="form.errors.nom_salon ? 'true' : undefined"
-                                />
-                            </KcField>
+                                :label="t('pages.prestataire.profile.fields.label_salon_name')"
+                                :placeholder="t('pages.prestataire.profile.fields.placeholder_salon_name')"
+                                :error="form.errors.nom_salon"
+                            />
 
                             <KcSelect
                                 v-model="form.type_professionnel"
@@ -242,23 +235,17 @@ function saveProfile() {
                                 <option value="salon_beaute">{{ t('pages.prestataire.profile.types.salon_beaute') }}</option>
                             </KcSelect>
 
-                            <KcField
+                            <KcInput
+                                id="telephone_salon"
+                                v-model="form.telephone_salon"
+                                name="telephone_salon"
+                                type="tel"
+                                maxlength="30"
+                                autocomplete="tel"
                                 :label="t('pages.prestataire.profile.fields.label_phone')"
-                                for="telephone_salon"
+                                :placeholder="t('pages.prestataire.profile.fields.placeholder_phone')"
                                 :error="form.errors.telephone_salon"
-                            >
-                                <input
-                                    id="telephone_salon"
-                                    v-model="form.telephone_salon"
-                                    name="telephone_salon"
-                                    type="tel"
-                                    maxlength="30"
-                                    autocomplete="tel"
-                                    :placeholder="t('pages.prestataire.profile.fields.placeholder_phone')"
-                                    :class="fieldClass"
-                                    :aria-invalid="form.errors.telephone_salon ? 'true' : undefined"
-                                />
-                            </KcField>
+                            />
 
                             <div>
                                 <div class="flex items-end pb-1">
@@ -273,23 +260,17 @@ function saveProfile() {
                                 </p>
                             </div>
 
-                            <KcField
+                            <KcTextarea
+                                id="bio"
+                                v-model="form.bio"
+                                name="bio"
+                                :rows="4"
+                                maxlength="2000"
                                 class="sm:col-span-2"
                                 :label="t('pages.prestataire.profile.fields.label_bio')"
-                                for="bio"
+                                :placeholder="t('pages.prestataire.profile.fields.placeholder_bio')"
                                 :error="form.errors.bio"
-                            >
-                                <textarea
-                                    id="bio"
-                                    v-model="form.bio"
-                                    name="bio"
-                                    rows="4"
-                                    maxlength="2000"
-                                    :placeholder="t('pages.prestataire.profile.fields.placeholder_bio')"
-                                    :class="`${fieldClass} leading-6`"
-                                    :aria-invalid="form.errors.bio ? 'true' : undefined"
-                                ></textarea>
-                            </KcField>
+                            />
                         </div>
                     </KcCard>
 
@@ -305,59 +286,40 @@ function saveProfile() {
                         </template>
 
                         <div class="grid gap-5 sm:grid-cols-2">
-                            <KcField
-                                :label="t('pages.prestataire.profile.fields.label_city')"
-                                for="ville"
-                                :error="form.errors.ville"
+                            <KcInput
+                                id="ville"
+                                v-model="form.ville"
+                                name="ville"
+                                type="text"
+                                maxlength="100"
                                 required
-                            >
-                                <input
-                                    id="ville"
-                                    v-model="form.ville"
-                                    name="ville"
-                                    type="text"
-                                    maxlength="100"
-                                    required
-                                    :placeholder="t('pages.prestataire.profile.fields.placeholder_city')"
-                                    :class="fieldClass"
-                                    :aria-invalid="form.errors.ville ? 'true' : undefined"
-                                />
-                            </KcField>
+                                :label="t('pages.prestataire.profile.fields.label_city')"
+                                :placeholder="t('pages.prestataire.profile.fields.placeholder_city')"
+                                :error="form.errors.ville"
+                            />
 
-                            <KcField
+                            <KcInput
+                                id="quartier"
+                                v-model="form.quartier"
+                                name="quartier"
+                                type="text"
+                                maxlength="100"
                                 :label="t('pages.prestataire.profile.fields.label_district')"
-                                for="quartier"
+                                :placeholder="t('pages.prestataire.profile.fields.placeholder_district')"
                                 :error="form.errors.quartier"
-                            >
-                                <input
-                                    id="quartier"
-                                    v-model="form.quartier"
-                                    name="quartier"
-                                    type="text"
-                                    maxlength="100"
-                                    :placeholder="t('pages.prestataire.profile.fields.placeholder_district')"
-                                    :class="fieldClass"
-                                    :aria-invalid="form.errors.quartier ? 'true' : undefined"
-                                />
-                            </KcField>
+                            />
 
-                            <KcField
+                            <KcTextarea
+                                id="adresse_salon"
+                                v-model="form.adresse_salon"
+                                name="adresse_salon"
+                                :rows="2"
+                                maxlength="255"
                                 class="sm:col-span-2"
                                 :label="t('pages.prestataire.profile.fields.label_address')"
-                                for="adresse_salon"
+                                :placeholder="t('pages.prestataire.profile.fields.placeholder_address')"
                                 :error="form.errors.adresse_salon"
-                            >
-                                <textarea
-                                    id="adresse_salon"
-                                    v-model="form.adresse_salon"
-                                    name="adresse_salon"
-                                    rows="2"
-                                    maxlength="255"
-                                    :placeholder="t('pages.prestataire.profile.fields.placeholder_address')"
-                                    :class="`${fieldClass} leading-6`"
-                                    :aria-invalid="form.errors.adresse_salon ? 'true' : undefined"
-                                ></textarea>
-                            </KcField>
+                            />
                         </div>
                     </KcCard>
 
@@ -382,15 +344,13 @@ function saveProfile() {
                                     </div>
                                 </div>
                                 <div>
-                                    <KcField :label="t('pages.prestataire.profile.fields.label_cover')" for="photo_vitrine" :error="form.errors.photo_vitrine">
-                                        <input
-                                            id="photo_vitrine"
-                                            type="file"
-                                            accept="image/jpeg,image/png,image/webp"
-                                            class="block w-full rounded-lg border border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text-muted shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-kc-surface-3 file:px-3 file:py-2 file:text-sm file:font-bold file:text-kc-text-body hover:file:bg-kc-surface-4"
-                                            @change="chooseCoverPhoto"
-                                        />
-                                    </KcField>
+                                    <KcFileInput
+                                        id="photo_vitrine"
+                                        :label="t('pages.prestataire.profile.fields.label_cover')"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        :error="form.errors.photo_vitrine"
+                                        @change="chooseCoverPhoto"
+                                    />
 
                                     <button v-if="props.profile.photo_vitrine && !form.supprimer_photo_vitrine" type="button" class="mt-3 text-xs font-bold text-kc-accent underline underline-offset-4 transition hover:text-kc-accent-strong" @click="removeCoverPhoto">
                                         {{ t('pages.prestataire.profile.fields.remove_cover') }}
@@ -442,17 +402,15 @@ function saveProfile() {
                                 </p>
 
                                 <div class="mt-4">
-                                    <KcField :label="t('pages.prestataire.profile.fields.label_add_photos')" for="photos" :error="form.errors.photos">
-                                        <input
-                                            id="photos"
-                                            type="file"
-                                            accept="image/jpeg,image/png,image/webp"
-                                            multiple
-                                            :disabled="galleryRemaining === 0"
-                                            class="block w-full rounded-lg border border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text-muted shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-kc-surface-3 file:px-3 file:py-2 file:text-sm file:font-bold file:text-kc-text-body hover:file:bg-kc-surface-4 disabled:opacity-50"
-                                            @change="choosePhotos"
-                                        />
-                                    </KcField>
+                                    <KcFileInput
+                                        id="photos"
+                                        :label="t('pages.prestataire.profile.fields.label_add_photos')"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        multiple
+                                        :disabled="galleryRemaining === 0"
+                                        :error="form.errors.photos"
+                                        @change="choosePhotos"
+                                    />
                                     <p v-if="form.photos.length" class="mt-2 text-xs text-kc-text-subtle">{{ form.photos.map((photo) => photo.name).join(' · ') }}</p>
                                     <p v-for="(photo, index) in form.photos" :key="`${photo.name}-${index}`" class="mt-1 text-xs text-kc-accent">{{ form.errors[`photos.${index}`] }}</p>
                                 </div>

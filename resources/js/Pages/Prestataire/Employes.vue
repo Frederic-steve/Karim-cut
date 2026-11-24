@@ -5,27 +5,28 @@ import { Pencil, Plus, Trash2, UserPlus, Users, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { soumettreFormulaire } from '@/utils/formulaire.js';
 import { t } from '@/utils/i18n';
-import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
 import KcCheckbox from '@/Components/KcCheckbox.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
-import KcField from '@/Components/KcField.vue';
+import KcFileInput from '@/Components/KcFileInput.vue';
+import KcInput from '@/Components/KcInput.vue';
+import KcModal from '@/Components/KcModal.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcPagination from '@/Components/KcPagination.vue';
 import KcSelect from '@/Components/KcSelect.vue';
 import KcTable from '@/Components/KcTable.vue';
 
 const props = defineProps({
-    employes: Array,
+    /** Paginateur serialise par Inertia : elements dans `data`, liens dans `links`. */
+    employes: Object,
     services: Array,
 });
 
 const editingId = ref(null);
 const pendingDeletion = ref(null);
 const deletingId = ref(null);
-
-const fieldClass = 'w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10';
 
 const form = useForm({
     nom: '',
@@ -39,8 +40,12 @@ const form = useForm({
     photo: null,
 });
 
-const catalogue = computed(() => props.employes ?? []);
+const catalogue = computed(() => props.employes?.data ?? []);
 const prestations = computed(() => props.services ?? []);
+
+// Nombre total d'employes du salon : le paginateur fait foi, la longueur
+// de la page courante sert de repli.
+const totalEmployes = computed(() => props.employes?.total ?? catalogue.value.length);
 const photoPreview = ref(null);
 
 function resetForm() {
@@ -199,46 +204,40 @@ function scrollForm() {
                     </template>
 
                     <form id="formulaire-employe" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" enctype="multipart/form-data" @submit.prevent="save">
-                        <KcField :label="t('pages.prestataire.employes.form.label_nom')" for="nom" :error="form.errors.nom" required>
-                            <input
-                                id="nom"
-                                v-model="form.nom"
-                                name="nom"
-                                type="text"
-                                maxlength="120"
-                                required
-                                :placeholder="t('pages.prestataire.employes.form.placeholder_nom')"
-                                :class="fieldClass"
-                                :aria-invalid="form.errors.nom ? 'true' : undefined"
-                            />
-                        </KcField>
+                        <KcInput
+                            id="nom"
+                            v-model="form.nom"
+                            name="nom"
+                            type="text"
+                            maxlength="120"
+                            required
+                            :label="t('pages.prestataire.employes.form.label_nom')"
+                            :placeholder="t('pages.prestataire.employes.form.placeholder_nom')"
+                            :error="form.errors.nom"
+                        />
 
-                        <KcField :label="t('pages.prestataire.employes.form.label_poste')" for="poste" :error="form.errors.poste" required>
-                            <input
-                                id="poste"
-                                v-model="form.poste"
-                                name="poste"
-                                type="text"
-                                maxlength="80"
-                                required
-                                :placeholder="t('pages.prestataire.employes.form.placeholder_poste')"
-                                :class="fieldClass"
-                                :aria-invalid="form.errors.poste ? 'true' : undefined"
-                            />
-                        </KcField>
+                        <KcInput
+                            id="poste"
+                            v-model="form.poste"
+                            name="poste"
+                            type="text"
+                            maxlength="80"
+                            required
+                            :label="t('pages.prestataire.employes.form.label_poste')"
+                            :placeholder="t('pages.prestataire.employes.form.placeholder_poste')"
+                            :error="form.errors.poste"
+                        />
 
-                        <KcField :label="t('pages.prestataire.employes.form.label_telephone')" for="telephone" :error="form.errors.telephone">
-                            <input
-                                id="telephone"
-                                v-model="form.telephone"
-                                name="telephone"
-                                type="tel"
-                                maxlength="30"
-                                :placeholder="t('pages.prestataire.employes.form.placeholder_telephone')"
-                                :class="fieldClass"
-                                :aria-invalid="form.errors.telephone ? 'true' : undefined"
-                            />
-                        </KcField>
+                        <KcInput
+                            id="telephone"
+                            v-model="form.telephone"
+                            name="telephone"
+                            type="tel"
+                            maxlength="30"
+                            :label="t('pages.prestataire.employes.form.label_telephone')"
+                            :placeholder="t('pages.prestataire.employes.form.placeholder_telephone')"
+                            :error="form.errors.telephone"
+                        />
 
                         <KcSelect
                             v-model="form.statut"
@@ -251,13 +250,14 @@ function scrollForm() {
                             <option value="inactif">{{ t('pages.prestataire.employes.statut.inactif') }}</option>
                         </KcSelect>
 
-                        <KcField :label="t('pages.prestataire.employes.form.label_photo')" for="photo" :error="form.errors.photo" :hint="t('pages.prestataire.employes.form.hint_photo')">
-                            <input
+                        <div>
+                            <KcFileInput
                                 id="photo"
                                 name="photo"
-                                type="file"
+                                :label="t('pages.prestataire.employes.form.label_photo')"
                                 accept="image/jpeg,image/png,image/webp"
-                                class="block w-full rounded-lg border border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text-muted shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-kc-surface-3 file:px-3 file:py-2 file:text-sm file:font-bold file:text-kc-text-body hover:file:bg-kc-surface-4"
+                                :error="form.errors.photo"
+                                :hint="t('pages.prestataire.employes.form.hint_photo')"
                                 @change="onPhotoChange"
                             />
                             <img
@@ -266,7 +266,7 @@ function scrollForm() {
                                 :alt="t('pages.prestataire.employes.form.alt_photo')"
                                 class="mt-3 h-20 w-20 rounded-lg object-cover"
                             />
-                        </KcField>
+                        </div>
 
                         <fieldset class="md:col-span-2 xl:col-span-3">
                             <legend class="text-sm font-bold text-kc-text">{{ t('pages.prestataire.employes.form.legend_services') }}</legend>
@@ -300,45 +300,40 @@ function scrollForm() {
                             </p>
 
                             <div class="mt-3 grid gap-5 md:grid-cols-3">
-                                <KcField :label="t('pages.prestataire.employes.form.label_email')" for="email" :error="form.errors.email">
-                                    <input
-                                        id="email"
-                                        v-model="form.email"
-                                        name="email"
-                                        type="email"
-                                        maxlength="255"
-                                        autocomplete="off"
-                                        :placeholder="t('pages.prestataire.employes.form.placeholder_email')"
-                                        :class="fieldClass"
-                                        :aria-invalid="form.errors.email ? 'true' : undefined"
-                                    />
-                                </KcField>
+                                <KcInput
+                                    id="email"
+                                    v-model="form.email"
+                                    name="email"
+                                    type="email"
+                                    maxlength="255"
+                                    autocomplete="off"
+                                    :label="t('pages.prestataire.employes.form.label_email')"
+                                    :placeholder="t('pages.prestataire.employes.form.placeholder_email')"
+                                    :error="form.errors.email"
+                                />
 
-                                <KcField :label="t('pages.prestataire.employes.form.label_password')" for="password" :error="form.errors.password" :hint="t('pages.prestataire.employes.form.hint_password')">
-                                    <input
-                                        id="password"
-                                        v-model="form.password"
-                                        name="password"
-                                        type="password"
-                                        minlength="8"
-                                        autocomplete="new-password"
-                                        :class="fieldClass"
-                                        :aria-invalid="form.errors.password ? 'true' : undefined"
-                                    />
-                                </KcField>
+                                <KcInput
+                                    id="password"
+                                    v-model="form.password"
+                                    name="password"
+                                    type="password"
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                    :label="t('pages.prestataire.employes.form.label_password')"
+                                    :hint="t('pages.prestataire.employes.form.hint_password')"
+                                    :error="form.errors.password"
+                                />
 
-                                <KcField :label="t('pages.prestataire.employes.form.label_password_confirmation')" for="password_confirmation" :error="form.errors.password_confirmation">
-                                    <input
-                                        id="password_confirmation"
-                                        v-model="form.password_confirmation"
-                                        name="password_confirmation"
-                                        type="password"
-                                        minlength="8"
-                                        autocomplete="new-password"
-                                        :class="fieldClass"
-                                        :aria-invalid="form.errors.password_confirmation ? 'true' : undefined"
-                                    />
-                                </KcField>
+                                <KcInput
+                                    id="password_confirmation"
+                                    v-model="form.password_confirmation"
+                                    name="password_confirmation"
+                                    type="password"
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                    :label="t('pages.prestataire.employes.form.label_password_confirmation')"
+                                    :error="form.errors.password_confirmation"
+                                />
                             </div>
                         </div>
 
@@ -358,38 +353,8 @@ function scrollForm() {
                 <section>
                     <div class="flex flex-wrap items-end justify-between gap-3">
                         <h2 class="text-lg font-black leading-tight text-kc-text">{{ t('pages.prestataire.employes.list_title') }}</h2>
-                        <KcBadge variant="neutral">{{ catalogue.length }}</KcBadge>
+                        <KcBadge variant="neutral">{{ totalEmployes }}</KcBadge>
                     </div>
-
-                    <KcAlert
-                        v-if="pendingDeletion"
-                        variant="error"
-                        :title="t('pages.prestataire.common.delete_title')"
-                        class="mt-4"
-                    >
-                        <p>
-                            {{ t('pages.prestataire.employes.delete.message', { nom: pendingDeletion.nom }) }}
-                        </p>
-                        <div class="mt-3 flex flex-wrap items-center gap-3">
-                            <KcButton
-                                variant="danger"
-                                size="sm"
-                                :loading="deletingId === pendingDeletion.id"
-                                :disabled="deletingId !== null"
-                                @click="confirmDeletion"
-                            >
-                                {{ t('pages.prestataire.common.delete_confirm') }}
-                            </KcButton>
-                            <KcButton
-                                variant="outline"
-                                size="sm"
-                                :disabled="deletingId !== null"
-                                @click="cancelDeletion"
-                            >
-                                {{ t('pages.prestataire.common.cancel') }}
-                            </KcButton>
-                        </div>
-                    </KcAlert>
 
                     <template v-if="catalogue.length">
                         <!-- Version tableau : à partir de md -->
@@ -534,6 +499,37 @@ function scrollForm() {
                             </KcButton>
                         </template>
                     </KcEmptyState>
+
+                    <KcPagination
+                        v-if="props.employes?.data?.length"
+                        class="mt-8"
+                        :paginator="props.employes"
+                    />
+
+                    <!-- Confirmation de suppression : l'action est definitive, elle passe par une modale. -->
+                    <KcModal
+                        :open="pendingDeletion !== null"
+                        :title="t('pages.prestataire.common.delete_title')"
+                        :description="pendingDeletion
+                            ? t('pages.prestataire.employes.delete.message', { nom: pendingDeletion.nom })
+                            : null"
+                        size="md"
+                        @close="cancelDeletion"
+                    >
+                        <template #footer>
+                            <KcButton variant="outline" :disabled="deletingId !== null" @click="cancelDeletion">
+                                {{ t('pages.prestataire.common.cancel') }}
+                            </KcButton>
+                            <KcButton
+                                variant="danger"
+                                :loading="deletingId === pendingDeletion?.id"
+                                :disabled="deletingId !== null"
+                                @click="confirmDeletion"
+                            >
+                                {{ t('pages.prestataire.common.delete_confirm') }}
+                            </KcButton>
+                        </template>
+                    </KcModal>
                 </section>
             </div>
         </div>

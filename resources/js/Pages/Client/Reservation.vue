@@ -8,10 +8,10 @@ import KcAlert from '@/Components/KcAlert.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
-import KcField from '@/Components/KcField.vue';
 import KcInput from '@/Components/KcInput.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcStepper from '@/Components/KcStepper.vue';
+import KcTextarea from '@/Components/KcTextarea.vue';
 import { t } from '@/utils/i18n';
 
 const props = defineProps({
@@ -326,40 +326,29 @@ function firstError(errors, key) {
                             />
 
                             <template v-if="selectedService?.type === 'domicile'">
-                                <KcField
-                                    :label="t('pages.client.reservation.appointment.address_label')"
-                                    for="adresse_rendez_vous"
-                                    :error="firstError(form.errors, 'adresse_rendez_vous')"
+                                <KcTextarea
+                                    id="adresse_rendez_vous"
+                                    v-model="form.adresse_rendez_vous"
+                                    name="adresse_rendez_vous"
+                                    :rows="3"
                                     required
-                                >
-                                    <textarea
-                                        id="adresse_rendez_vous"
-                                        v-model="form.adresse_rendez_vous"
-                                        name="adresse_rendez_vous"
-                                        rows="3"
-                                        required
-                                        maxlength="500"
-                                        :placeholder="t('pages.client.reservation.appointment.address_placeholder')"
-                                        class="w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm leading-6 text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10"
-                                    ></textarea>
-                                </KcField>
+                                    maxlength="500"
+                                    :label="t('pages.client.reservation.appointment.address_label')"
+                                    :placeholder="t('pages.client.reservation.appointment.address_placeholder')"
+                                    :error="firstError(form.errors, 'adresse_rendez_vous')"
+                                />
 
-                                <KcField
+                                <KcInput
+                                    id="frais_deplacement"
+                                    v-model.number="form.frais_deplacement"
+                                    name="frais_deplacement"
+                                    type="number"
+                                    min="0"
+                                    step="1"
                                     :label="t('pages.client.reservation.appointment.travel_label')"
-                                    for="frais_deplacement"
-                                    :error="firstError(form.errors, 'frais_deplacement')"
                                     :hint="t('pages.client.reservation.appointment.travel_hint')"
-                                >
-                                    <input
-                                        id="frais_deplacement"
-                                        v-model.number="form.frais_deplacement"
-                                        name="frais_deplacement"
-                                        type="number"
-                                        min="0"
-                                        step="1"
-                                        class="w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10"
-                                    />
-                                </KcField>
+                                    :error="firstError(form.errors, 'frais_deplacement')"
+                                />
                             </template>
 
                             <div class="rounded-lg bg-stone-950 p-6 text-white shadow-xl shadow-stone-900/10">

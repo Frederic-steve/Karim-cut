@@ -471,8 +471,8 @@ class EmployesTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Employe/Commandes')
-                ->has('commandes', 1)
-                ->where('commandes.0.id', $commande->id)
+                ->has('commandes.data', 1)
+                ->where('commandes.data.0.id', $commande->id)
             );
     }
 

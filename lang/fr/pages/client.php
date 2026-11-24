@@ -244,6 +244,11 @@ return [
             'remove_label' => 'Retirer des favoris',
             'find_provider' => 'Trouver un professionnel',
         ],
+        'remove_confirm' => [
+            'title' => 'Retirer des favoris ?',
+            'message' => 'Ce professionnel sera retire de votre liste de favoris.',
+            'confirm' => 'Retirer',
+        ],
         'empty' => [
             'title' => 'Aucun favori pour l\'instant',
             'description' => 'Parcourez les professionnels, ouvrez une fiche et ajoutez-la à vos favoris pour la retrouver ici.',

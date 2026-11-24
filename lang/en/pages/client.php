@@ -240,6 +240,11 @@ return [
             'remove_label' => 'Remove from favorites',
             'find_provider' => 'Find a professional',
         ],
+        'remove_confirm' => [
+            'title' => 'Remove from favorites?',
+            'message' => 'This professional will be removed from your favorites list.',
+            'confirm' => 'Remove',
+        ],
         'empty' => [
             'title' => 'No favorite yet',
             'description' => 'Browse the professionals, open a profile and add it to your favorites to find it here.',

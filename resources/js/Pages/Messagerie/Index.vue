@@ -8,16 +8,17 @@ import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcPagination from '@/Components/KcPagination.vue';
 import { t } from '@/utils/i18n';
 
 const props = defineProps({
-    conversations: Array,
+    conversations: Object,
     role: String,
 });
 
 const backRoute = props.role === 'prestataire' ? 'prestataire.dashboard' : 'client.dashboard';
 const commandesRoute = props.role === 'prestataire' ? 'prestataire.commandes' : 'client.commandes';
-const listeConversations = computed(() => props.conversations || []);
+const listeConversations = computed(() => props.conversations?.data ?? []);
 </script>
 
 <template>
@@ -96,6 +97,12 @@ const listeConversations = computed(() => props.conversations || []);
                         </KcButton>
                     </template>
                 </KcEmptyState>
+
+                <KcPagination
+                    v-if="listeConversations.length"
+                    class="mt-8"
+                    :paginator="props.conversations"
+                />
             </div>
         </div>
     </AuthenticatedLayout>

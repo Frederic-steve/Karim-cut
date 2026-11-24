@@ -5,11 +5,12 @@ import { CalendarClock, CalendarSync, MessageCircle, ReceiptText, Wallet, X } fr
 import { computed, ref } from 'vue';
 import { formatCurrency } from '@/utils/currency';
 import { pushToast } from '@/utils/toaster';
-import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcBreadcrumb from '@/Components/KcBreadcrumb.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
+import KcInput from '@/Components/KcInput.vue';
+import KcModal from '@/Components/KcModal.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcPagination from '@/Components/KcPagination.vue';
 import KcTable from '@/Components/KcTable.vue';
@@ -25,6 +26,12 @@ const rescheduleId = ref(null);
 const rescheduleDate = ref('');
 
 const reservations = computed(() => props.commandes?.data ?? []);
+
+/**
+ * Date minimale proposée pour une reprogrammation : aujourd'hui.
+ * Calcule une seule fois pour eviter une nouvelle instance de Date a chaque rendu.
+ */
+const dateMinimum = computed(() => new Date().toISOString().slice(0, 10));
 
 const STATUT_VARIANTS = {
     en_attente: 'amber',
@@ -165,36 +172,6 @@ function submitReschedule(commande) {
 
         <div class="min-h-screen bg-kc-cream">
             <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <KcAlert
-                    v-if="pendingCancellation"
-                    variant="error"
-                    :title="t('pages.client.commandes.cancel.title')"
-                    class="mb-6"
-                >
-                    <p>
-                        {{ t('pages.client.commandes.cancel.message', { provider: pendingCancellation.prestataire, service: pendingCancellation.service }) }}
-                    </p>
-                    <div class="mt-3 flex flex-wrap items-center gap-3">
-                        <KcButton
-                            variant="danger"
-                            size="sm"
-                            :loading="busyId === pendingCancellation.id"
-                            :disabled="busyId !== null"
-                            @click="confirmCancellation"
-                        >
-                            {{ t('pages.client.commandes.cancel.confirm') }}
-                        </KcButton>
-                        <KcButton
-                            variant="outline"
-                            size="sm"
-                            :disabled="busyId !== null"
-                            @click="cancelCancellation"
-                        >
-                            {{ t('pages.client.commandes.cancel.keep') }}
-                        </KcButton>
-                    </div>
-                </KcAlert>
-
                 <div v-if="reservations.length">
                     <!-- Version tableau : à partir de md -->
                     <div class="hidden md:block">
@@ -289,16 +266,15 @@ function submitReschedule(commande) {
                                         class="mt-3 flex flex-wrap items-end justify-end gap-2"
                                         @submit.prevent="submitReschedule(commande)"
                                     >
-                                        <label class="text-left">
-                                            <span class="block text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">{{ t('pages.client.commandes.actions.new_date') }}</span>
-                                            <input
-                                                v-model="rescheduleDate"
-                                                type="date"
-                                                required
-                                                :min="new Date().toISOString().slice(0, 10)"
-                                                class="mt-1 rounded-lg border border-kc-border-strong bg-kc-surface px-3 py-2 text-sm text-kc-text focus:border-kc-focus focus:outline-none focus:ring-2 focus:ring-kc-focus/20"
-                                            />
-                                        </label>
+                                        <KcInput
+                                            id="reschedule-date-table"
+                                            v-model="rescheduleDate"
+                                            type="date"
+                                            name="date_rendez_vous"
+                                            :label="t('pages.client.commandes.actions.new_date')"
+                                            :min="dateMinimum"
+                                            required
+                                        />
                                         <KcButton
                                             type="submit"
                                             variant="primary"
@@ -395,16 +371,16 @@ function submitReschedule(commande) {
                                 class="mt-4 flex flex-wrap items-end gap-2"
                                 @submit.prevent="submitReschedule(commande)"
                             >
-                                <label class="flex-1">
-                                    <span class="block text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">{{ t('pages.client.commandes.actions.new_date') }}</span>
-                                    <input
-                                        v-model="rescheduleDate"
-                                        type="date"
-                                        required
-                                        :min="new Date().toISOString().slice(0, 10)"
-                                        class="mt-1 w-full rounded-lg border border-kc-border-strong bg-kc-surface px-3 py-2 text-sm text-kc-text focus:border-kc-focus focus:outline-none focus:ring-2 focus:ring-kc-focus/20"
-                                    />
-                                </label>
+                                <KcInput
+                                    id="reschedule-date-mobile"
+                                    v-model="rescheduleDate"
+                                    type="date"
+                                    name="date_rendez_vous"
+                                    :label="t('pages.client.commandes.actions.new_date')"
+                                    :min="dateMinimum"
+                                    required
+                                    class="flex-1"
+                                />
                                 <KcButton
                                     type="submit"
                                     variant="primary"
@@ -450,4 +426,34 @@ function submitReschedule(commande) {
             </div>
         </div>
     </AuthenticatedLayout>
+
+    <!-- Confirmation d'annulation : l'action est definitive, elle passe par une modale. -->
+    <KcModal
+        :open="pendingCancellation !== null"
+        :title="t('pages.client.commandes.cancel.title')"
+        :description="pendingCancellation
+            ? t('pages.client.commandes.cancel.message', { provider: pendingCancellation.prestataire, service: pendingCancellation.service })
+            : null"
+        size="md"
+        @close="cancelCancellation"
+    >
+        <template #footer>
+            <KcButton
+                variant="outline"
+                :disabled="busyId !== null"
+                @click="cancelCancellation"
+            >
+                {{ t('pages.client.commandes.cancel.keep') }}
+            </KcButton>
+
+            <KcButton
+                variant="danger"
+                :loading="busyId === pendingCancellation?.id"
+                :disabled="busyId !== null"
+                @click="confirmCancellation"
+            >
+                {{ t('pages.client.commandes.cancel.confirm') }}
+            </KcButton>
+        </template>
+    </KcModal>
 </template>

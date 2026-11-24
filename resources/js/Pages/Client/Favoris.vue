@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
+import KcModal from '@/Components/KcModal.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcPagination from '@/Components/KcPagination.vue';
 import KcRating from '@/Components/KcRating.vue';
@@ -18,6 +19,21 @@ const props = defineProps({
 
 const favorisList = computed(() => props.favoris?.data ?? []);
 const retraitEnCours = ref(null);
+/** Favori en attente de confirmation de retrait. */
+const retraitEnAttente = ref(null);
+
+/**
+ * Demande le retrait d'un professionnel des favoris.
+ *
+ * Le retrait demande une confirmation explicite : il passe par une modale.
+ */
+function demanderRetrait(favori) {
+    retraitEnAttente.value = favori;
+}
+
+function annulerRetrait() {
+    retraitEnAttente.value = null;
+}
 
 /**
  * Retire un professionnel des favoris.
@@ -40,7 +56,16 @@ function retirer(id) {
         })
         .finally(() => {
             retraitEnCours.value = null;
+            retraitEnAttente.value = null;
         });
+}
+
+function confirmerRetrait() {
+    if (!retraitEnAttente.value) {
+        return;
+    }
+
+    retirer(retraitEnAttente.value.prestataire.id);
 }
 
 function noteFavori(favori) {
@@ -126,7 +151,7 @@ function noteFavori(favori) {
                                 type="button"
                                 :disabled="retraitEnCours === favori.id"
                                 :aria-label="t('pages.client.favoris.actions.remove_label')"
-                                @click="retirer(favori.prestataire.id)"
+                                @click="demanderRetrait(favori)"
                             >
                                 <Trash2 class="h-4 w-4" aria-hidden="true" />
                                 {{ t('pages.client.favoris.actions.remove') }}
@@ -155,6 +180,32 @@ function noteFavori(favori) {
                     class="mt-10"
                     :paginator="props.favoris"
                 />
+
+                <!--
+                    Le retrait d'un favori demande une confirmation explicite :
+                    l'utilisateur peut revenir en arriere sans rien perdre.
+                -->
+                <KcModal
+                    :open="retraitEnAttente !== null"
+                    :title="t('pages.client.favoris.remove_confirm.title')"
+                    :description="t('pages.client.favoris.remove_confirm.message')"
+                    size="sm"
+                    @close="annulerRetrait"
+                >
+                    <template #footer>
+                        <KcButton variant="outline" :disabled="retraitEnCours !== null" @click="annulerRetrait">
+                            {{ t('common.cancel') }}
+                        </KcButton>
+                        <KcButton
+                            variant="danger"
+                            :loading="retraitEnCours !== null"
+                            :disabled="retraitEnCours !== null"
+                            @click="confirmerRetrait"
+                        >
+                            {{ t('pages.client.favoris.remove_confirm.confirm') }}
+                        </KcButton>
+                    </template>
+                </KcModal>
             </div>
         </div>
     </AuthenticatedLayout>

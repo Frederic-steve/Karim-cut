@@ -231,8 +231,8 @@ class BidirectionalNotificationsTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Notifications/Index')
-                ->has('notifications', 1)
-                ->where('notifications.0.title', 'Nouvelle demande de réservation')
-                ->where('notifications.0.url', route('prestataire.commandes')));
+                ->has('notifications.data', 1)
+                ->where('notifications.data.0.title', 'Nouvelle demande de réservation')
+                ->where('notifications.data.0.url', route('prestataire.commandes')));
     }
 }

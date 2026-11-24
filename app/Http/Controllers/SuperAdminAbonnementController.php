@@ -15,9 +15,20 @@ use Inertia\Response;
 
 class SuperAdminAbonnementController extends Controller
 {
+    /**
+     * Nombre d'abonnements affiches par page dans la liste paginee.
+     */
+    private const PAR_PAGE = 20;
+
     public function index(): Response
     {
         $query = Abonnement::query();
+
+        $abonnements = Abonnement::query()
+            ->with(['prestataire.prestataireProfile', 'validateur'])
+            ->latest()
+            ->paginate(self::PAR_PAGE)
+            ->withQueryString();
 
         return Inertia::render('SuperAdmin/Abonnements', [
             'summary' => [
@@ -34,26 +45,20 @@ class SuperAdminAbonnementController extends Controller
                         ->sum('montant')
                 ),
             ],
-            'abonnements' => Abonnement::query()
-                ->with(['prestataire.prestataireProfile', 'validateur'])
-                ->latest()
-                ->limit(100)
-                ->get()
-                ->map(fn (Abonnement $abonnement) => [
-                    'id' => $abonnement->id,
-                    'prestataire' => $abonnement->prestataire?->prestataireProfile?->nom_salon
-                        ?? $abonnement->prestataire?->name
-                        ?? Libelle::libelle('compte_supprime'),
-                    'email' => $abonnement->prestataire?->email,
-                    'offre' => config("abonnements.plans.{$abonnement->offre}.nom", $abonnement->offre),
-                    'montant' => CurrencyFormatter::format($abonnement->montant),
-                    'statut' => $abonnement->statut,
-                    'moyen_paiement' => str_replace('_', ' ', $abonnement->moyen_paiement ?? '—'),
-                    'reference' => $abonnement->reference_paiement ?? '—',
-                    'date' => $abonnement->created_at?->format('d/m/Y H:i'),
-                    'modifiable' => $abonnement->statut === Abonnement::STATUT_EN_ATTENTE,
-                ])
-                ->all(),
+            'abonnements' => $abonnements->through(fn (Abonnement $abonnement) => [
+                'id' => $abonnement->id,
+                'prestataire' => $abonnement->prestataire?->prestataireProfile?->nom_salon
+                    ?? $abonnement->prestataire?->name
+                    ?? Libelle::libelle('compte_supprime'),
+                'email' => $abonnement->prestataire?->email,
+                'offre' => config("abonnements.plans.{$abonnement->offre}.nom", $abonnement->offre),
+                'montant' => CurrencyFormatter::format($abonnement->montant),
+                'statut' => $abonnement->statut,
+                'moyen_paiement' => str_replace('_', ' ', $abonnement->moyen_paiement ?? '—'),
+                'reference' => $abonnement->reference_paiement ?? '—',
+                'date' => $abonnement->created_at?->format('d/m/Y H:i'),
+                'modifiable' => $abonnement->statut === Abonnement::STATUT_EN_ATTENTE,
+            ]),
         ]);
     }
 

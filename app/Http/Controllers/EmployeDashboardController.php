@@ -40,6 +40,11 @@ class EmployeDashboardController extends Controller
         Commande::STATUT_NO_SHOW,
     ];
 
+    /**
+     * Nombre d'elements affiches par page dans la liste paginee.
+     */
+    private const PAR_PAGE = 20;
+
     public function index(): Response|RedirectResponse
     {
         $employe = $this->ficheEmploye();
@@ -101,17 +106,18 @@ class EmployeDashboardController extends Controller
             return $this->renvoiSansFiche();
         }
 
+        $commandes = $employe->commandes()
+            ->with('client')
+            ->orderByDesc('date_rendez_vous')
+            ->paginate(self::PAR_PAGE)
+            ->withQueryString();
+
         return Inertia::render('Employe/Commandes', [
             'employe' => [
                 'nom' => $employe->nom,
                 'poste' => $employe->poste,
             ],
-            'commandes' => $employe->commandes()
-                ->with('client')
-                ->orderByDesc('date_rendez_vous')
-                ->get()
-                ->map(fn (Commande $commande) => $this->resume($commande))
-                ->all(),
+            'commandes' => $commandes->through(fn (Commande $commande) => $this->resume($commande)),
         ]);
     }
 

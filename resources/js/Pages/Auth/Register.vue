@@ -4,6 +4,7 @@ import KcAlert from '@/Components/KcAlert.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcCheckbox from '@/Components/KcCheckbox.vue';
 import KcInput from '@/Components/KcInput.vue';
+import KcRadioCard from '@/Components/KcRadioCard.vue';
 import KcSelect from '@/Components/KcSelect.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowRight, Scissors, UserRound } from 'lucide-vue-next';
@@ -57,33 +58,29 @@ onMounted(() => {
                 <legend class="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">{{ t('pages.auth.register.legend') }}</legend>
 
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <label
-                        class="flex cursor-pointer items-start gap-3 rounded-lg border bg-kc-surface p-4 transition"
-                        :class="form.account_type === 'client' ? 'border-kc-accent bg-kc-accent-soft shadow-sm' : 'border-kc-border-strong hover:border-kc-border-strong'"
-                    >
-                        <input v-model="form.account_type" type="radio" name="account_type" value="client" class="mt-0.5 h-4 w-4 shrink-0 border-kc-border-strong text-kc-accent focus:ring-kc-focus" />
-                        <span>
-                            <span class="flex items-center gap-2 text-sm font-bold text-kc-text">
-                                <UserRound class="h-4 w-4 text-kc-accent" aria-hidden="true" />
-                                {{ t('pages.auth.register.client_title') }}
-                            </span>
-                            <span class="mt-1 block text-xs leading-5 text-kc-text-muted">{{ t('pages.auth.register.client_description') }}</span>
-                        </span>
-                    </label>
+                    <KcRadioCard v-model="form.account_type" name="account_type" value="client">
+                        <template #icon>
+                            <UserRound class="h-4 w-4 text-kc-accent" aria-hidden="true" />
+                        </template>
+                        <template #title>
+                            {{ t('pages.auth.register.client_title') }}
+                        </template>
+                        <template #description>
+                            {{ t('pages.auth.register.client_description') }}
+                        </template>
+                    </KcRadioCard>
 
-                    <label
-                        class="flex cursor-pointer items-start gap-3 rounded-lg border bg-kc-surface p-4 transition"
-                        :class="form.account_type === 'prestataire' ? 'border-kc-accent bg-kc-accent-soft shadow-sm' : 'border-kc-border-strong hover:border-kc-border-strong'"
-                    >
-                        <input v-model="form.account_type" type="radio" name="account_type" value="prestataire" class="mt-0.5 h-4 w-4 shrink-0 border-kc-border-strong text-kc-accent focus:ring-kc-focus" />
-                        <span>
-                            <span class="flex items-center gap-2 text-sm font-bold text-kc-text">
-                                <Scissors class="h-4 w-4 text-kc-accent" aria-hidden="true" />
-                                {{ t('pages.auth.register.professional_title') }}
-                            </span>
-                            <span class="mt-1 block text-xs leading-5 text-kc-text-muted">{{ t('pages.auth.register.professional_description') }}</span>
-                        </span>
-                    </label>
+                    <KcRadioCard v-model="form.account_type" name="account_type" value="prestataire">
+                        <template #icon>
+                            <Scissors class="h-4 w-4 text-kc-accent" aria-hidden="true" />
+                        </template>
+                        <template #title>
+                            {{ t('pages.auth.register.professional_title') }}
+                        </template>
+                        <template #description>
+                            {{ t('pages.auth.register.professional_description') }}
+                        </template>
+                    </KcRadioCard>
                 </div>
 
                 <p v-if="form.errors.account_type" class="mt-2 text-sm text-kc-danger">{{ form.errors.account_type }}</p>

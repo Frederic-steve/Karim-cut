@@ -5,6 +5,8 @@ namespace App\Support;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 
 /**
@@ -32,6 +34,12 @@ final class NotificationFeed
     private const FETCH_WINDOW = 100;
 
     /**
+     * Nombre de notifications affichées par page dans le centre de
+     * notifications.
+     */
+    public const PAR_PAGE = 20;
+
+    /**
      * Notifications formatées, de la plus récente à la plus ancienne.
      *
      * @return list<array<string, mixed>>
@@ -54,6 +62,39 @@ final class NotificationFeed
     public static function all(User $user): array
     {
         return self::for($user, self::FETCH_WINDOW);
+    }
+
+    /**
+     * Notifications de l'utilisateur, paginées côté serveur.
+     *
+     * Le tri reste fait en PHP : la fenêtre lue en base est élargie pour
+     * absorber les notifications partageant la même seconde, puis la tranche
+     * demandée est extraite du flux trié. Les éléments et leurs clés sont
+     * identiques à ceux renvoyés par `for()`.
+     */
+    public static function paginate(User $user, int $perPage = self::PAR_PAGE): LengthAwarePaginator
+    {
+        $page = Paginator::resolveCurrentPage();
+        $total = $user->notifications()->count();
+
+        // La fenêtre couvre la page demandée et déborde d'une page pour
+        // absorber les ex æquo de `created_at` départagés par `sent_at`.
+        $window = max(self::FETCH_WINDOW, ($page * $perPage) + $perPage);
+
+        $notifications = $user->notifications()
+            ->latest()
+            ->limit($window)
+            ->get();
+
+        $items = self::format(
+            self::sort($notifications)->slice(($page - 1) * $perPage, $perPage)->values(),
+            $perPage
+        );
+
+        return new LengthAwarePaginator($items, $total, $perPage, $page, [
+            'path' => Paginator::resolveCurrentPath(),
+            'pageName' => 'page',
+        ]);
     }
 
     /**

@@ -94,7 +94,7 @@ class TopBarNotificationsTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Notifications/Index')
-                ->has('notifications', 1));
+                ->has('notifications.data', 1));
     }
 
     public function test_a_visitor_cannot_reach_the_notifications_page(): void

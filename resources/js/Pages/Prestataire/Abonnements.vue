@@ -8,7 +8,8 @@ import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
-import KcField from '@/Components/KcField.vue';
+import KcInput from '@/Components/KcInput.vue';
+import KcModal from '@/Components/KcModal.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcSelect from '@/Components/KcSelect.vue';
 import KcSwitch from '@/Components/KcSwitch.vue';
@@ -27,8 +28,6 @@ const form = useForm({
 
 const pendingPlan = ref(null);
 const previousOffre = ref(form.offre);
-
-const fieldClass = 'w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10';
 
 const selectedPlan = computed(() => (props.plans ?? []).find((plan) => plan.code === form.offre) ?? null);
 const hasPending = computed(() => props.current?.statut === 'en_attente');
@@ -146,33 +145,6 @@ function subscribe() {
                             : t('pages.prestataire.abonnements.plans.active_message') }}
                     </KcAlert>
 
-                    <KcAlert
-                        v-if="pendingPlan"
-                        variant="error"
-                        :title="t('pages.prestataire.abonnements.plans.change.title')"
-                        class="mt-4"
-                    >
-                        <p>
-                            {{ t('pages.prestataire.abonnements.plans.change.message', { nom: pendingPlan.nom, prix: pendingPlan.prix_formate, periode: pendingPlan.periode }) }}
-                        </p>
-                        <div class="mt-3 flex flex-wrap items-center gap-3">
-                            <KcButton
-                                variant="danger"
-                                size="sm"
-                                @click="confirmPlanChange"
-                            >
-                                {{ t('pages.prestataire.abonnements.plans.change.confirm') }}
-                            </KcButton>
-                            <KcButton
-                                variant="outline"
-                                size="sm"
-                                @click="cancelPlanChange"
-                            >
-                                {{ t('pages.prestataire.common.cancel') }}
-                            </KcButton>
-                        </div>
-                    </KcAlert>
-
                     <div class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                         <KcCard
                             v-for="plan in props.plans"
@@ -212,6 +184,34 @@ function subscribe() {
                             </template>
                         </KcCard>
                     </div>
+
+                    <!--
+                        Le changement de formule payante demande une confirmation
+                        explicite : l'utilisateur peut annuler et revenir a la
+                        formule precedente.
+                    -->
+                    <KcModal
+                        :open="pendingPlan !== null"
+                        :title="t('pages.prestataire.abonnements.plans.change.title')"
+                        :description="pendingPlan
+                            ? t('pages.prestataire.abonnements.plans.change.message', {
+                                nom: pendingPlan.nom,
+                                prix: pendingPlan.prix_formate,
+                                periode: pendingPlan.periode,
+                            })
+                            : null"
+                        size="md"
+                        @close="cancelPlanChange"
+                    >
+                        <template #footer>
+                            <KcButton variant="outline" @click="cancelPlanChange">
+                                {{ t('pages.prestataire.common.cancel') }}
+                            </KcButton>
+                            <KcButton variant="danger" @click="confirmPlanChange">
+                                {{ t('pages.prestataire.abonnements.plans.change.confirm') }}
+                            </KcButton>
+                        </template>
+                    </KcModal>
                 </section>
 
                 <section class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -233,25 +233,18 @@ function subscribe() {
                                     <option value="virement">{{ t('moyen_paiement.virement') }}</option>
                                 </KcSelect>
 
-                                <KcField
-                                    :label="t('pages.prestataire.abonnements.payment.label_reference')"
-                                    for="reference_paiement"
-                                    :error="form.errors.reference_paiement"
+                                <KcInput
+                                    id="reference_paiement"
+                                    v-model="form.reference_paiement"
+                                    name="reference_paiement"
+                                    type="text"
+                                    maxlength="120"
+                                    autocomplete="off"
                                     required
-                                >
-                                    <input
-                                        id="reference_paiement"
-                                        v-model="form.reference_paiement"
-                                        name="reference_paiement"
-                                        type="text"
-                                        maxlength="120"
-                                        autocomplete="off"
-                                        required
-                                        :placeholder="t('pages.prestataire.abonnements.payment.placeholder_reference')"
-                                        :class="fieldClass"
-                                        :aria-invalid="form.errors.reference_paiement ? 'true' : undefined"
-                                    />
-                                </KcField>
+                                    :label="t('pages.prestataire.abonnements.payment.label_reference')"
+                                    :placeholder="t('pages.prestataire.abonnements.payment.placeholder_reference')"
+                                    :error="form.errors.reference_paiement"
+                                />
                             </template>
 
                             <p v-if="form.errors.offre" class="text-sm text-kc-danger">{{ form.errors.offre }}</p>

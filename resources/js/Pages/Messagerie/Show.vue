@@ -6,8 +6,8 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
-import KcField from '@/Components/KcField.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
+import KcTextarea from '@/Components/KcTextarea.vue';
 import { t } from '@/utils/i18n';
 
 const props = defineProps({
@@ -149,27 +149,20 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                         class="mt-4 rounded-lg border border-kc-border bg-kc-surface p-4 shadow-sm sm:p-5"
                         @submit.prevent="send"
                     >
-                        <KcField
+                        <KcTextarea
+                            id="contenu"
+                            v-model="form.contenu"
+                            name="contenu"
+                            required
+                            maxlength="3000"
+                            :rows="3"
                             :label="t('pages.messagerie.show.message_label')"
-                            for="contenu"
-                            :error="form.errors.contenu"
-                            message-id="contenu-erreur"
                             :hint="t('pages.messagerie.show.message_hint')"
-                        >
-                            <textarea
-                                id="contenu"
-                                v-model="form.contenu"
-                                required
-                                maxlength="3000"
-                                rows="3"
-                                :placeholder="t('pages.messagerie.show.message_placeholder')"
-                                :aria-invalid="form.errors.contenu ? 'true' : 'false'"
-                                :aria-describedby="form.errors.contenu ? 'contenu-erreur' : undefined"
-                                class="block w-full resize-y rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm leading-6 text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10"
-                                @focus="isTyping = true"
-                                @blur="isTyping = false"
-                            ></textarea>
-                        </KcField>
+                            :placeholder="t('pages.messagerie.show.message_placeholder')"
+                            :error="form.errors.contenu"
+                            @focus="isTyping = true"
+                            @blur="isTyping = false"
+                        />
 
                         <div class="mt-4 flex items-center justify-end gap-3">
                             <KcButton

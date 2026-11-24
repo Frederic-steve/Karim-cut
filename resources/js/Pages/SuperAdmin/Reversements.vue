@@ -8,6 +8,7 @@ import KcAlert from '@/Components/KcAlert.vue';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
+import KcInput from '@/Components/KcInput.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcPagination from '@/Components/KcPagination.vue';
 import KcSelect from '@/Components/KcSelect.vue';
@@ -191,11 +192,17 @@ function marquerVire(virement) {
                                     <td class="px-4 py-4 text-sm font-black text-kc-text">{{ virement.montant }}</td>
                                     <td class="px-4 py-4 text-sm font-bold text-kc-success">{{ virement.commission }}</td>
                                     <td class="px-4 py-4">
-                                        <input
+                                        <!--
+                                            Version tableau : le libelle visuel tient dans
+                                            l'en-tete de colonne, le nom accessible est
+                                            porte par `aria-label`.
+                                        -->
+                                        <KcInput
+                                            :id="`numero-virement-${virement.id}`"
                                             v-model="numeroSaisi[virement.id]"
                                             type="tel"
+                                            :aria-label="t('pages.superadmin.reversements.label_mobile_money')"
                                             :placeholder="virement.numero_destinataire ?? t('pages.superadmin.reversements.placeholder_mobile_money')"
-                                            class="w-full rounded-lg border-kc-border-strong bg-kc-surface px-3 py-2 text-sm text-kc-text focus:border-kc-focus focus:outline-none focus:ring-2 focus:ring-kc-focus/20"
                                         />
                                     </td>
                                     <td class="px-4 py-4">
@@ -265,14 +272,12 @@ function marquerVire(virement) {
                                 </dl>
 
                                 <div v-if="virement.statut !== 'vire'" class="mt-4">
-                                    <label class="block text-xs font-bold uppercase tracking-label text-kc-text-subtle">
-                                        {{ t('pages.superadmin.reversements.label_mobile_money') }}
-                                    </label>
-                                    <input
+                                    <KcInput
+                                        :id="`numero-mobile-money-${virement.id}`"
                                         v-model="numeroSaisi[virement.id]"
                                         type="tel"
+                                        :label="t('pages.superadmin.reversements.label_mobile_money')"
                                         :placeholder="virement.numero_destinataire ?? t('pages.superadmin.reversements.placeholder_mobile_money')"
-                                        class="mt-1 w-full rounded-lg border-kc-border-strong bg-kc-surface px-3 py-2 text-sm text-kc-text focus:border-kc-focus focus:outline-none focus:ring-2 focus:ring-kc-focus/20"
                                     />
 
                                     <KcButton

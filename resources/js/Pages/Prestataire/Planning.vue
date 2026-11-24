@@ -7,6 +7,7 @@ import { t } from '@/utils/i18n';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
+import KcInput from '@/Components/KcInput.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcSwitch from '@/Components/KcSwitch.vue';
 
@@ -94,25 +95,31 @@ function saveSchedule() {
                                 />
 
                                 <div v-if="day.ouvert" class="flex flex-wrap items-center gap-3">
-                                    <label :for="`ouverture-${day.numero}`" class="sr-only">{{ t('pages.prestataire.planning.opening_label', { jour: day.jour }) }}</label>
-                                    <input
-                                        :id="`ouverture-${day.numero}`"
-                                        v-model="day.heure_debut"
-                                        type="time"
-                                        required
-                                        :aria-label="t('pages.prestataire.planning.opening_label', { jour: day.jour })"
-                                        class="rounded-lg border border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10"
-                                    />
+                                    <!--
+                                        Les deux creneaux sont des champs compacts places sur une
+                                        meme ligne : le composant partage est encapsule dans une
+                                        largeur fixe, son libelle visuel restant reserve aux
+                                        lecteurs d'ecran via `aria-label`.
+                                    -->
+                                    <div class="w-36">
+                                        <KcInput
+                                            :id="`ouverture-${day.numero}`"
+                                            v-model="day.heure_debut"
+                                            type="time"
+                                            required
+                                            :aria-label="t('pages.prestataire.planning.opening_label', { jour: day.jour })"
+                                        />
+                                    </div>
                                     <span class="text-sm text-kc-text-subtle">{{ t('date.at') }}</span>
-                                    <label :for="`fermeture-${day.numero}`" class="sr-only">{{ t('pages.prestataire.planning.closing_label', { jour: day.jour }) }}</label>
-                                    <input
-                                        :id="`fermeture-${day.numero}`"
-                                        v-model="day.heure_fin"
-                                        type="time"
-                                        required
-                                        :aria-label="t('pages.prestataire.planning.closing_label', { jour: day.jour })"
-                                        class="rounded-lg border border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10"
-                                    />
+                                    <div class="w-36">
+                                        <KcInput
+                                            :id="`fermeture-${day.numero}`"
+                                            v-model="day.heure_fin"
+                                            type="time"
+                                            required
+                                            :aria-label="t('pages.prestataire.planning.closing_label', { jour: day.jour })"
+                                        />
+                                    </div>
                                     <p
                                         v-if="form.errors[`horaires.${index}.heure_debut`] || form.errors[`horaires.${index}.heure_fin`]"
                                         class="basis-full text-sm text-kc-accent"

@@ -15,6 +15,11 @@ use Inertia\Response;
 
 class MessagerieController extends Controller
 {
+    /**
+     * Nombre de conversations affichees par page.
+     */
+    private const PAR_PAGE = 20;
+
     public function clientIndex(): Response
     {
         return $this->inboxFor('client');
@@ -39,8 +44,9 @@ class MessagerieController extends Controller
                 ->where('user_id', '!=', $user->id)
                 ->whereNull('lu_le')])
             ->latest('updated_at')
-            ->get()
-            ->map(function (Commande $commande) use ($role): array {
+            ->paginate(self::PAR_PAGE)
+            ->withQueryString()
+            ->through(function (Commande $commande) use ($role): array {
                 $lastMessage = $commande->messages->first();
 
                 return [
@@ -54,8 +60,7 @@ class MessagerieController extends Controller
                     'non_lus' => $commande->unread_count,
                     'url' => route($role.'.messagerie.show', $commande->id),
                 ];
-            })
-            ->all();
+            });
 
         return Inertia::render('Messagerie/Index', [
             'conversations' => $conversations,

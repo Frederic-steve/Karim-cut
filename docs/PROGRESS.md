@@ -8,6 +8,106 @@
 ## Dernière intervention
 
 **Date : 24/11/2026**
+**Type :** **Vague P2 — consolidation du système de composants et pagination serveur** (chantier
+« refonte professionnelle », phase de consolidation : les derniers formulaires et les dernières
+confirmations passent par les composants partagés `Kc`, et les listes longues sont paginées côté
+serveur).
+**Portée :** **2 composants front créés** (`KcRadioCard.vue`, `KcFileInput.vue`), **3 composants
+partagés modifiés** (`KcInput.vue`, `KcTextarea.vue`, `KcModal.vue`), **6 contrôleurs modifiés**
+(`EmployeController`, `EmployeDashboardController`, `MessagerieController`, `NotificationController`,
+`PrestataireDashboardController`, `SuperAdminAbonnementController`), **1 classe de support modifiée**
+(`App\Support\NotificationFeed`), **18 pages Vue modifiées**, **4 fichiers de test modifiés**,
+**2 dictionnaires modifiés** (3 clés ajoutées), **3 documents mis à jour**.
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée. Aucune migration.
+Aucune modification de la base de données.**
+
+### Tâches terminées
+
+- [x] **Composant `KcRadioCard.vue` (créé)** — carte de sélection de type radio. Propriétés
+      `modelValue`, `value`, `name`, `disabled` ; emplacements `icon`, `title`, `description`.
+      Utilisé dans `Auth/Register.vue` pour le choix client / professionnel : l'apparence des deux
+      cartes est inchangée, seule la structure est mutualisée.
+- [x] **Composant `KcFileInput.vue` (créé)** — champ fichier au look partagé (label, aide, erreur,
+      `aria-describedby`). La valeur d'un champ fichier n'étant pas liable, le composant **relance
+      l'événement `change` natif** : les gestionnaires existants (`chooseCoverPhoto`,
+      `choosePhotos`, `choisirImage`, `onPhotoChange`) lisent toujours `event.target.files`, sans
+      modification. Utilisé dans `Prestataire/Profile.vue`, `Prestataire/Services.vue` et
+      `Prestataire/Employes.vue`.
+- [x] **`KcModal` étendu** — nouvelle propriété `initialFocus` (identifiant de l'élément qui reçoit
+      le focus à l'ouverture ; par défaut le bouton de fermeture) et nouvel emplacement `title`
+      (titre enrichi, par exemple une icône d'avertissement).
+- [x] **Confirmations destructrices en modale** — quatre flux passent de la bandeau `KcAlert` posée
+      dans la page à une vraie boîte de dialogue : annulation d'une réservation
+      (`Client/Commandes.vue`), retrait des favoris (`Client/Favoris.vue`), refus d'une commande
+      (`Prestataire/Commandes.vue`), changement de formule d'abonnement
+      (`Prestataire/Abonnements.vue`). Le fil d'action, les messages et les clés de traduction sont
+      inchangés ; seule la présentation change. Trois clés ajoutées dans
+      `lang/{fr,en}/pages/client.php` (`favoris.remove_confirm.*`).
+- [x] **Ancienne modale `Modal.vue` retirée des usages** — `Profile/Partials/DeleteUserForm.vue`
+      utilise désormais `KcModal`, avec `initial-focus="delete_password"` : la saisie du mot de
+      passe est directement focalisée à l'ouverture, comme dans l'ancien flux. Le fichier
+      `resources/js/Components/Modal.vue` **est conservé sur le disque** : sa suppression demanderait
+      une justification et une confirmation explicites.
+- [x] **Champs natifs migrés vers les composants partagés** — les derniers `<input>`,
+      `<textarea>` et `<select>` écrits à la main dans les pages passent par `KcInput`,
+      `KcTextarea`, `KcSelect`, `KcFileInput` ou `KcRadioCard` : `Home.vue`, `Auth/Register.vue`,
+      `Client/Reservation.vue`, `Client/Commandes.vue`, `Messagerie/Show.vue`,
+      `Prestataire/Planning.vue`, `Prestataire/Profile.vue`, `Prestataire/Services.vue`,
+      `Prestataire/Employes.vue`, `SuperAdmin/Reversements.vue`. **Il ne reste aucun champ natif
+      dans les pages** : tous vivent dans `resources/js/Components/`.
+- [x] **Capacités des champs partagés** — `KcInput` accepte désormais `min`, `max`, `step`,
+      `maxlength`, `minlength`, `accept` et `ariaLabel`, et supporte `v-model.number` (le
+      modificateur est transmis au composant, la conversion y est faite, la chaîne vide reste une
+      chaîne) ; `KcTextarea` accepte `maxlength` et `ariaLabel` et émet `focus` / `blur`, utilisés
+      par la messagerie pour son indicateur « en train de taper ».
+- [x] **Pagination côté serveur des listes longues** — sept listes passent par le paginateur Laravel :
+      les employés (`EmployeController`), les commandes de l'espace employé
+      (`EmployeDashboardController`), les commandes et les prestations de l'espace professionnel
+      (`PrestataireDashboardController`), les conversations de la messagerie (`MessagerieController`),
+      les notifications (`NotificationController` + nouvelle méthode
+      `App\Support\NotificationFeed::paginate()`) et les abonnements du super-admin
+      (`SuperAdminAbonnementController`). Chaque page consomme `props.<liste>.data` et rend
+      `KcPagination`. **Le résumé de la cloche n'a pas été touché** : `NotificationFeed::for()` est
+      inchangé et alimente toujours `HandleInertiaRequests`.
+- [x] **Tests adaptés à la nouvelle forme des props** — les quatre fichiers de test qui lisaient
+      `props.commandes`, `props.employes` ou `props.notifications` lisent désormais la clé `data`
+      du paginateur.
+
+### Vérifications
+
+- `C:/xampp/php/php.exe artisan test` ✅ — **186 tests / 1146 assertions** (4 min 52 s, code de
+  sortie 0 ; la suite a tourné en parallèle du build front, d'où cette durée).
+- `C:/xampp/php/php.exe vendor/bin/pint app lang --test` ✅ — `{"tool":"pint","result":"passed"}`.
+- `C:/xampp/php/php.exe check_keys.php` ✅ — « FR : toutes les cles existent (1544 clés) /
+  EN : toutes les cles existent (1544 clés) ».
+- `npx vite build` ✅ — build vert (5 min 11 s, code de sortie 0 ; build également exécuté en
+  parallèle de la suite de tests).
+- **Contrôle des champs natifs** : recherche sur `resources/js` → les seules occurrences de
+  `<input`, `<select` et `<textarea` se trouvent dans `KcCheckbox.vue`, `KcFileInput.vue`,
+  `KcGlobalSearch.vue`, `KcInput.vue`, `KcRadioCard.vue`, `KcSelect.vue` et `KcTextarea.vue`.
+- **Contrôle de la modale héritée** : `resources/js/Components/Modal.vue` n'est plus importé nulle
+  part (`grep` sur `resources/js` → aucune occurrence de `from '@/Components/Modal.vue'`).
+
+### Limites assumées
+
+- `KcGlobalSearch.vue` conserve son `<input>` natif : c'est un contrôle compact de la barre
+  supérieure, avec sa propre gestion du focus (`ref="input"`) et son habillage `bg-kc-surface-2`,
+  et non un champ de formulaire de page.
+- `resources/js/Components/Modal.vue` n'est plus utilisé mais reste sur le disque (suppression
+  soumise à confirmation).
+- `KcFileInput` ne prévisualise pas l'image : l'aperçu reste porté par la page
+  (`Prestataire/Employes.vue`).
+- La pagination se fait par rechargement Inertia ; le filtre courant est conservé
+  (`withQueryString()`).
+- L'**e-mail réel** reste non configuré (transport `log` par défaut) ; les API marchandes MTN MoMo
+  et Orange Money ne sont pas connectées — le collecteur de la plateforme et les reversements sont
+  préparés et tracés, mais exécutés manuellement.
+
+---
+
+## Intervention précédente — Internationalisation FR / EN et refonte professionnelle (24/11/2026)
+
+**Date : 24/11/2026**
 **Type :** **Refonte professionnelle — internationalisation FR / EN** (dernière phase du chantier
 « refonte professionnelle » : audit → design system → interface → vérification → documentation).
 **Portée :** 2 dictionnaires partagés (`lang/{fr,en}/ui.php`), **9 dictionnaires de pages**

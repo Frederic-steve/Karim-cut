@@ -41,6 +41,17 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    /**
+     * Identifiant de l'element qui recoit le focus a l'ouverture.
+     *
+     * Par defaut, le bouton de fermeture est focus (comportement standard
+     * d'une boite de dialogue). Certains flux demandent une autre cible,
+     * par exemple un champ de mot de passe a saisir immediatement.
+     */
+    initialFocus: {
+        type: String,
+        default: null,
+    },
 });
 
 const emit = defineEmits(['close']);
@@ -114,7 +125,11 @@ watch(
 
             await nextTick();
 
-            (closeButton.value ?? panel.value)?.focus();
+            const target = props.initialFocus
+                ? document.getElementById(props.initialFocus)
+                : null;
+
+            (target ?? closeButton.value ?? panel.value)?.focus();
         } else {
             document.removeEventListener('keydown', onKeydown);
 
@@ -160,12 +175,12 @@ onBeforeUnmount(() => {
                         :class="sizeClasses[size] ?? sizeClasses.md"
                         role="dialog"
                         aria-modal="true"
-                        :aria-labelledby="title ? titleId : undefined"
+                        :aria-labelledby="title || $slots.title ? titleId : undefined"
                         :aria-describedby="description ? descriptionId : undefined"
                     >
-                        <div v-if="title" class="flex items-start justify-between gap-4 border-b border-kc-border px-5 py-4">
+                        <div v-if="title || $slots.title" class="flex items-start justify-between gap-4 border-b border-kc-border px-5 py-4">
                             <h2 :id="titleId" class="text-base font-black leading-tight text-kc-text">
-                                {{ title }}
+                                <slot name="title">{{ title }}</slot>
                             </h2>
 
                             <button

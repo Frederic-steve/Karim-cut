@@ -282,9 +282,9 @@ class MarketplaceUserFlowsTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Messagerie/Index')
-                ->where('conversations.0.commande_id', $booking->id)
-                ->where('conversations.0.interlocuteur', $client->name)
-                ->where('conversations.0.non_lus', 1));
+                ->where('conversations.data.0.commande_id', $booking->id)
+                ->where('conversations.data.0.interlocuteur', $client->name)
+                ->where('conversations.data.0.non_lus', 1));
     }
 
     public function test_super_admin_can_review_provider_profiles(): void
