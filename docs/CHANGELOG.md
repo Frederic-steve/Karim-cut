@@ -2,6 +2,38 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Correction du diagnostic « Undefined method 'favoris' » (25/11/2026)
+
+**Demande :** « corriger l'erreur favoris dans `ClientDashboardController.php:248` ».
+
+### Corrigé
+
+- **Type de `Auth::user()` non explicité dans `ClientDashboardController::estFavori()`** — la
+  méthode annotait `$user = Auth::user();` sans préciser le modèle concret, puis appelait
+  `$user->favoris()`. Le type inféré par les analyseurs statiques est
+  `Authenticatable|null` : la méthode `favoris()`, qui n'existe que sur `App\Models\User`,
+  était donc signalée comme **« Undefined method 'favoris' »**. C'était le **seul** appel à
+  `Auth::user()` du dépôt qui n'annotait pas le type, tous les autres suivant la convention
+  `/** @var User $user */`. L'annotation `/** @var User|null $user */` a été ajoutée : le
+  diagnostic ne peut plus réapparaître et le code reste identique à l'exécution.
+  **Aucun changement de comportement** : la branche « visiteur non connecté » (la fiche
+  publique est accessible sans connexion) reste traitée comme avant.
+
+### Ajouté
+
+- **Test de non-régression** — `tests/Feature/FavorisTest.php::test_un_visiteur_voit_la_fiche_publique_sans_favori`
+  couvre la branche `Auth::user() === null` de `estFavori()` : un visiteur consultant la fiche
+  publique d'un professionnel reçoit `est_favori = false`, sans erreur.
+
+### Vérifications
+
+- `C:/xampp/php/php.exe artisan test` ✅ — **219 tests / 1412 assertions** (59 s, code de sortie 0).
+- `C:/xampp/php/php.exe artisan test --filter=FavorisTest` ✅ — 11 tests / 69 assertions.
+- `C:/xampp/php/php.exe vendor/bin/pint --test` ✅ — `{"tool":"pint","result":"passed"}`.
+- Diagnostics de l'éditeur sur le projet ✅ — aucune erreur.
+- **Aucun** `Undefined method` dans `storage/logs/laravel.log` : l'erreur n'a jamais existé à
+  l'exécution, c'était un diagnostic d'analyse statique.
+
 ## [Non publié] — Correction des clés de traduction dupliquées (25/11/2026)
 
 **Demande :** « corrige les clés dupliquents `action_suspend` et `action_reactivate` ».

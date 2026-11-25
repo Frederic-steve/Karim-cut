@@ -243,6 +243,7 @@ class ClientDashboardController extends Controller
      */
     private function estFavori(User $prestataire): bool
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         if (! $user) {

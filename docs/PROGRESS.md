@@ -8,6 +8,43 @@
 ## Dernière intervention
 
 **Date : 25/11/2026**
+**Type :** **Correction du diagnostic « Undefined method 'favoris' »** (demande : « corriger
+l'erreur favoris dans `ClientDashboardController.php:248` »).
+**Portée :** 1 contrôleur **modifié** (`ClientDashboardController`), 1 fichier de test
+**modifié** (`tests/Feature/FavorisTest.php`), 2 documents **mis à jour**.
+**Aucune route, aucun modèle, aucune migration, aucune donnée. Aucun changement de
+comportement à l'exécution.**
+
+### Tâches terminées
+
+- [x] **Diagnostic « Undefined method 'favoris' »** — `ClientDashboardController::estFavori()`
+      annotait `$user = Auth::user();` sans préciser le modèle concret, puis appelait
+      `$user->favoris()`. Le type inféré par les analyseurs statiques est
+      `Authenticatable|null`, sur lequel la méthode `favoris()` — définie sur
+      `App\Models\User` — n'existe pas : la méthode était donc signalée comme inexistante.
+      C'était le **seul** appel à `Auth::user()` du dépôt qui n'annotait pas le type, tous
+      les autres suivant la convention `/** @var User $user */`.
+      L'annotation `/** @var User|null $user */` a été ajoutée : le diagnostic ne peut plus
+      réapparaître et **le code reste identique à l'exécution**.
+      **À noter :** aucun `Undefined method` n'existe dans `storage/logs/laravel.log` —
+      l'erreur n'a jamais existé à l'exécution, c'était un diagnostic d'analyse statique.
+- [x] **Couverture de la branche « visiteur »** — la fiche publique d'un professionnel est
+      accessible sans connexion ; `estFavori()` traitait déjà ce cas, mais aucun test ne
+      l'affirmait. Le test `test_un_visiteur_voit_la_fiche_publique_sans_favori` vérifie
+      désormais que le visiteur reçoit `est_favori = false`, sans erreur.
+
+### Vérifications
+
+- `C:/xampp/php/php.exe artisan test` ✅ — **219 tests / 1412 assertions** (59 s, code de sortie 0).
+- `C:/xampp/php/php.exe artisan test --filter=FavorisTest` ✅ — **11 tests / 69 assertions**.
+- `C:/xampp/php/php.exe vendor/bin/pint --test` ✅ — `{"tool":"pint","result":"passed"}`.
+- Diagnostics de l'éditeur sur l'ensemble du projet ✅ — aucune erreur.
+
+---
+
+## Intervention précédente — Correction des clés de traduction dupliquées (25/11/2026)
+
+**Date : 25/11/2026**
 **Type :** **Correction des clés de traduction dupliquées** (demande : « corrige les clés
 dupliquents `action_suspend` et `action_reactivate` »).
 **Portée :** 2 dictionnaires **modifiés** (`lang/{fr,en}/pages/superadmin.php`), 1 page Vue

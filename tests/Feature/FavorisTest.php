@@ -171,4 +171,15 @@ class FavorisTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page->where('est_favori', true));
     }
+
+    public function test_un_visiteur_voit_la_fiche_publique_sans_favori(): void
+    {
+        $prestataire = $this->prestataire();
+
+        // La fiche publique est accessible sans connexion : le bouton
+        // « favori » doit alors rester inactif, sans erreur.
+        $this->get(route('client.prestataire.show', $prestataire))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('est_favori', false));
+    }
 }
