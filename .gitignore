@@ -22,3 +22,6 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Artefact SQLite local genere par une commande artisan (base de developpement = MySQL)
+karim_cut_db

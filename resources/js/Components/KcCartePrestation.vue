@@ -1,5 +1,5 @@
 <script setup>
-import { Clock, Scissors } from 'lucide-vue-next';
+import { Clock, Scissors, Tag } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { formatCurrency } from '@/utils/currency';
 import { t } from '@/utils/i18n';
@@ -19,6 +19,10 @@ const props = defineProps({
     duree: { type: [Number, String], default: '' },
     lieu: { type: String, default: 'salon' },
     prestataire: { type: String, default: '' },
+    /** Categorie de la prestation (spec §6). */
+    categorie: { type: String, default: null },
+    /** Variantes proposees pour la prestation (spec §7). */
+    variantes: { type: Array, default: () => [] },
 });
 
 const prixFormate = computed(() => formatCurrency(props.prix));
@@ -68,6 +72,29 @@ const illustrationAlt = computed(() => t('prestations.illustration_alt', { name:
             <p v-if="prestataire" class="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
                 {{ prestataire }}
             </p>
+
+            <!-- Categorie de la prestation (spec §6). -->
+            <p v-if="categorie" class="mt-3 inline-flex items-center gap-1.5 text-2xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                <Tag class="h-3.5 w-3.5" aria-hidden="true" />
+                {{ categorie }}
+            </p>
+
+            <!-- Variantes proposees (spec §7) : prix et duree propres. -->
+            <div v-if="variantes.length" class="mt-3 border-t border-kc-border-soft pt-3">
+                <p class="text-2xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                    {{ t('prestations.variants_label') }}
+                </p>
+                <ul class="mt-2 space-y-1.5">
+                    <li
+                        v-for="variante in variantes"
+                        :key="variante.id"
+                        class="flex items-center justify-between gap-3 text-xs text-kc-text-muted"
+                    >
+                        <span class="truncate font-bold text-kc-text-body">{{ variante.nom }}</span>
+                        <span class="shrink-0">{{ t('prestations.variant_price', { prix: formatCurrency(variante.prix), duree: variante.duree }) }}</span>
+                    </li>
+                </ul>
+            </div>
 
             <div class="mt-auto flex items-center justify-between gap-3 border-t border-kc-border-soft pt-4">
                 <span class="text-sm font-black text-kc-text">{{ prixFormate }}</span>

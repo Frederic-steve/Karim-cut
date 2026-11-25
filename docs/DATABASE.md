@@ -39,6 +39,13 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 
 > ⚠️ **Commandes destructives interdites sans accord explicite** : `migrate:fresh`, `migrate:reset`, `db:wipe`.
 
+> **Migration du 25/11/2026 — appliquée sur la base de développement.** La migration
+> `2026_11_25_090000_create_categories_and_service_variants_tables.php` est **strictement
+> additive** (deux tables neuves, deux colonnes sur `services`, deux colonnes sur `commandes`,
+> aucun `DROP`, aucune donnée touchée). Elle a été appliquée le 25/11/2026 par
+> `php artisan migrate --force` (`migrate:status` → *Ran*) : **aucune donnée existante n'a été
+> modifiée ni supprimée**.
+
 ## 1. Tables applicatives
 
 ### `users`
@@ -83,6 +90,8 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 | prix | decimal(10,2) | non | — |
 | duree_minutes | int unsigned | non | — |
 | type_service | varchar(255) | non | `salon` (`salon`/`domicile`) |
+| category_id | bigint unsigned FK→categories | oui | ON DELETE SET NULL — **ajouté le 25/11/2026** (catégorie de la prestation, taxonomie globale) |
+| statut | varchar(20) | non | `actif` (`actif`/`inactif`) — **ajouté le 25/11/2026** ; contrainte `CHECK` en MySQL / MariaDB |
 | created_at / updated_at | timestamp | oui | — |
 
 ### `commandes`
@@ -94,6 +103,8 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 | employee_id | bigint unsigned FK→employees | oui | ON DELETE SET NULL — **ajouté le 21/11/2026** (employé chargé de la prestation) |
 | service_id | bigint unsigned FK→services | oui | ON DELETE SET NULL — **ajouté le 18/11/2026** |
 | nom_service | varchar(255) | oui | — |
+| service_variant_id | bigint unsigned FK→service_variants | oui | ON DELETE SET NULL — **ajouté le 25/11/2026** (variante réservée) |
+| nom_variante | varchar(120) | oui | **ajouté le 25/11/2026** — libellé figé de la variante retenue, lisible même après suppression de la variante |
 | duree_minutes | int unsigned | oui | **ajouté le 18/11/2026** (durée figée au moment de la réservation) |
 | lieu_prestation | varchar(255) | non | `salon` (`salon`/`domicile`) |
 | adresse_rendez_vous | text | oui | — |
@@ -277,6 +288,50 @@ Index : `(prestataire_id, statut)`.
 > `numero_destinataire` est **nullable** : un professionnel sans numéro connu ne bloque pas le
 > paiement, l'administration complète la destination au moment du virement.
 
+### `categories` — ✅ ajoutée le 25/11/2026 (catégories de prestations, chantier 4 vague 1c)
+
+Migration `2026_11_25_090000_create_categories_and_service_variants_tables.php` — **table neuve**,
+aucune ligne existante modifiée.
+
+| Colonne | Type | Null | Défaut |
+|---|---|---|---|
+| id | bigint unsigned PK | non | auto |
+| nom | varchar(100) | non | **unique** |
+| description | text | oui | — |
+| actif | tinyint(1) | non | 1 |
+| ordre | int unsigned | non | 0 |
+| created_at / updated_at | timestamp | oui | — |
+
+> Taxonomie **globale à la plateforme** : gérée par le Super Admin, proposée aux professionnels
+> dans leur formulaire de prestation. `nom` est unique. Une catégorie **désactivée** reste lisible
+> mais n'est plus proposée dans les formulaires. **Une catégorie porteuse de prestations ne peut
+> pas être supprimée** (la désactivation est l'alternative) : la suppression est refusée côté
+> serveur, avec un message invitant à désactiver.
+
+### `service_variants` — ✅ ajoutée le 25/11/2026 (variantes de prestations, chantier 4 vague 1c)
+
+Migration `2026_11_25_090000_create_categories_and_service_variants_tables.php` — **table neuve**,
+aucune ligne existante modifiée.
+
+| Colonne | Type | Null | Défaut |
+|---|---|---|---|
+| id | bigint unsigned PK | non | auto |
+| service_id | bigint unsigned FK→services | non | ON DELETE CASCADE |
+| nom | varchar(120) | non | — |
+| description | text | oui | — |
+| prix | decimal(10,2) | non | — |
+| duree_minutes | int unsigned | non | — |
+| actif | tinyint(1) | non | 1 |
+| created_at / updated_at | timestamp | oui | — |
+
+Index : `service_id`. Unicité : `(service_id, nom)` — une prestation ne peut pas proposer deux
+variantes de même nom.
+
+> Chaque variante porte **son propre prix et sa propre durée** : au moment de la réservation, le
+> serveur les **recalcule** à partir de la variante (`App\Support\ReservationBooking`) — le
+> navigateur ne peut pas les fixer. La variante retenue est **figée** sur la commande
+> (`service_variant_id` + `nom_variante`).
+
 ## 2. Tables framework
 `password_reset_tokens`, `sessions` (user_id indexé **sans** FK), `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `telescope_entries`, `telescope_entries_tags`, `telescope_monitoring`, `migrations`.
 
@@ -298,6 +353,9 @@ développement. La migration est idempotente : un index déjà présent (vérifi
 | reviews | `(client_id)`, `(prestataire_id)` | listes d'avis |
 | messages | `(user_id)`, `(user_id, lu_le)` | compteur de non-lus |
 | services | `(prestataire_id)`, `(type_service)` | filtres de recherche |
+| services | `(category_id)` | **ajouté le 25/11/2026** — filtre par catégorie |
+| service_variants | `(service_id)` | **ajouté le 25/11/2026** — variantes d'une prestation |
+| commandes | `(service_variant_id)` | **ajouté le 25/11/2026** — variante figée sur la commande |
 
 > Note : sur MySQL/InnoDB un index est créé implicitement pour les clés étrangères ; ce n'est **pas** le cas sur SQLite, où la base de test s'exécute.
 
@@ -322,6 +380,13 @@ Migration `2026_11_18_110000_add_check_constraints.php` — **4 contraintes** au
 - **MySQL/MariaDB uniquement** : SQLite ne permet pas d'ajouter une contrainte CHECK à une table
   existante. La base de test (SQLite) s'en passe ; les mêmes règles sont vérifiées au niveau
   applicatif par les tests.
+- ✅ **`chk_services_statut` ajoutée le 25/11/2026** (chantier 4, vague 1c) : la migration
+  `2026_11_25_090000_create_categories_and_service_variants_tables.php` crée la contrainte
+  `CHECK (statut IN ('actif','inactif'))` sur `services.statut`, **MySQL / MariaDB uniquement**
+  (SQLite ne permet pas d'ajouter une contrainte CHECK à une table existante — la base de test
+  s'en passe, la règle est vérifiée au niveau applicatif par les tests). La contrainte est
+  **postposée** et un avertissement est journalisé si des lignes existantes violent la
+  nomenclature ; elle est **supprimée** dans le `down()` de la migration.
 - ✅ **`chk_users_role` complétée le 21/11/2026** (chantier 4, vague 1b) : la migration
   `2026_11_21_090100_add_employe_role_to_users_table.php` supprime la contrainte à 4 rôles et la
   recrée avec `employe`. La migration **refuse** de recréer la contrainte si des lignes existants
@@ -343,12 +408,13 @@ Migration `2026_11_18_110000_add_check_constraints.php` — **4 contraintes** au
 
 ## 6. Entités du cahier des charges encore absentes
 
-`promotions`, `wallets`, `withdrawals`, `transactions`, `categories`, `service_variants`, `salons` (multi-salons), `loyalty_accounts`, `subscription_plans`, `galleries`, `roles`/`permissions`, `booking_status_history`, `days_off`, `availability_slots`, `cities`/`neighborhoods`.
+`promotions`, `wallets`, `withdrawals`, `transactions`, `salons` (multi-salons), `loyalty_accounts`, `subscription_plans`, `galleries`, `roles`/`permissions`, `booking_status_history`, `days_off`, `availability_slots`, `cities`/`neighborhoods`.
 
 > `favorites` n'y figure plus : la table existe depuis le 19/11/2026 (voir §1).
 > `employees` et `employee_services` n'y figurent plus : les tables existent depuis le 21/11/2026
-> (voir §1). Restent absents : le planning **par employé** (`days_off`, `availability_slots`) et
-> l'historique des statuts (`booking_status_history`).
+> (voir §1). `categories` et `service_variants` n'y figurent plus : les tables existent depuis le
+> 25/11/2026 (voir §1). Restent absents : le planning **par employé** (`days_off`,
+> `availability_slots`) et l'historique des statuts (`booking_status_history`).
 
 `ville` et `quartier` sont des chaînes libres, pas des entités référencées.
 

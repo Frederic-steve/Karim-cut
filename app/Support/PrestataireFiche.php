@@ -19,6 +19,14 @@ class PrestataireFiche
         $profile = $prestataire->prestataireProfile;
         $note = NoteAvis::pourPrestataire($prestataire->id);
 
+        // Seules les prestations actives sont visibles par les clients
+        // (spec §6) : une prestation inactive reste dans le catalogue du
+        // professionnel mais n'est plus proposee.
+        $services = $prestataire->services()
+            ->where('statut', 'actif')
+            ->with(['category', 'variantes' => fn ($query) => $query->where('actif', true)])
+            ->get();
+
         return [
             'id' => $prestataire->id,
             'nom' => $profile?->nom_salon ?? $prestataire->name,
@@ -39,7 +47,7 @@ class PrestataireFiche
             'note' => $note['note'],
             'nombre_avis' => $note['nombre'],
             'avis' => self::avis($prestataire->id),
-            'services' => $prestataire->services->map(function ($service) {
+            'services' => $services->map(function ($service) {
                 return [
                     'id' => $service->id,
                     'nom' => $service->nom_service,
@@ -48,6 +56,16 @@ class PrestataireFiche
                     'prix' => (float) $service->prix,
                     'duree' => $service->duree_minutes.' min',
                     'type' => $service->type_service,
+                    // Categorie de la prestation (spec §6).
+                    'categorie' => $service->category?->nom,
+                    // Variantes proposees (spec §7).
+                    'variantes' => $service->variantes->map(fn ($variante) => [
+                        'id' => $variante->id,
+                        'nom' => $variante->nom,
+                        'description' => $variante->description,
+                        'prix' => (float) $variante->prix,
+                        'duree' => $variante->duree_minutes.' min',
+                    ])->all(),
                 ];
             })->all(),
         ];

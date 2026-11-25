@@ -46,6 +46,7 @@ return [
         'settings' => 'Réglages',
         'users' => 'Utilisateurs',
         'subscriptions' => 'Abonnements',
+        'categories' => 'Catégories',
         'reservations' => 'Réservations',
         'sidebar' => 'Navigation latérale',
         'collapse' => 'Réduire le menu',
@@ -268,10 +269,19 @@ return [
         'reversement_vire' => 'Le reversement a été marqué comme viré.',
         'reversement_deja_vire' => 'Ce reversement a déjà été viré.',
         'reversement_numero_requis' => 'Renseignez le numéro Mobile Money du professionnel avant de valider le virement.',
+        'variante_ajoutee' => 'La variante a été ajoutée.',
+        'variante_mise_a_jour' => 'La variante a été mise à jour.',
+        'variante_supprimee' => 'La variante a été supprimée.',
+        'categorie_ajoutee' => 'La catégorie a été créée.',
+        'categorie_mise_a_jour' => 'La catégorie a été mise à jour.',
+        'categorie_supprimee' => 'La catégorie a été supprimée.',
     ],
 
     'prestations' => [
         'illustration_alt' => 'Illustration de la prestation :name',
+        'category_label' => 'Catégorie',
+        'variants_label' => 'Variantes',
+        'variant_price' => ':prix · :duree',
     ],
 
     'roles' => [

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Categorie;
 use App\Models\Commande;
 use App\Models\Paiement;
 use App\Models\Service;
+use App\Models\ServiceVariant;
 use App\Models\User;
 use App\Notifications\ReservationStatusNotification;
 use App\Support\CurrencyFormatter;
@@ -196,6 +198,7 @@ class PrestataireDashboardController extends Controller
         $user = Auth::user();
 
         $services = $user->services()
+            ->with(['category', 'variantes'])
             ->latest()
             ->paginate(self::PAR_PAGE)
             ->withQueryString();
@@ -210,8 +213,35 @@ class PrestataireDashboardController extends Controller
                 'prix' => (int) round((float) $service->prix),
                 'prix_formate' => CurrencyFormatter::format($service->prix),
                 'type' => $service->type_service,
+                // Categorie de la prestation (spec §6) et statut actif / inactif.
+                'categorie_id' => $service->category_id,
+                'categorie' => $service->category?->nom,
+                'statut' => $service->statut,
+                // Variantes proposees (spec §7).
+                'variantes' => $service->variantes
+                    ->map(fn (ServiceVariant $variante) => [
+                        'id' => $variante->id,
+                        'nom' => $variante->nom,
+                        'description' => $variante->description,
+                        'prix' => (int) round((float) $variante->prix),
+                        'prix_formate' => CurrencyFormatter::format($variante->prix),
+                        'duree' => $variante->duree_minutes,
+                        'actif' => (bool) $variante->actif,
+                    ])->all(),
             ]),
             'accepteDomicile' => (bool) $user->prestataireProfile?->accepte_domicile,
+            // Categories proposees dans le formulaire : seules les categories
+            // actives sont proposables (les autres restent lisibles dans les
+            // fiches deja renseignees).
+            'categories' => Categorie::query()
+                ->where('actif', true)
+                ->orderBy('ordre')
+                ->orderBy('nom')
+                ->get()
+                ->map(fn (Categorie $categorie) => [
+                    'id' => $categorie->id,
+                    'nom' => $categorie->nom,
+                ])->all(),
         ]);
     }
 
@@ -322,6 +352,17 @@ class PrestataireDashboardController extends Controller
             'prix' => ['required', 'integer', 'min:1', 'max:100000000'],
             'duree_minutes' => ['required', 'integer', 'min:5', 'max:1440'],
             'type_service' => ['required', Rule::in(['salon', 'domicile'])],
+            // Categorie de la prestation (spec §6) : taxonomie globale, geree
+            // par le Super Admin. Elle reste facultative.
+            'category_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('categories', 'id')->where('actif', true),
+            ],
+            // Statut actif / inactif (spec §6) : une prestation inactive reste
+            // dans le catalogue du professionnel mais n'est plus proposee aux
+            // clients.
+            'statut' => ['nullable', Rule::in(Service::STATUTS)],
         ]);
 
         if ($validated['type_service'] === 'domicile' && ! Auth::user()->prestataireProfile?->accepte_domicile) {
@@ -329,6 +370,11 @@ class PrestataireDashboardController extends Controller
                 'type_service' => 'Activez d’abord les prestations à domicile dans votre profil.',
             ]);
         }
+
+        // Le statut par defaut est `actif` : une prestation creee sans choix
+        // explicite reste proposee aux clients.
+        $validated['statut'] = $validated['statut'] ?? Service::STATUT_ACTIF;
+        $validated['category_id'] = $validated['category_id'] ?? null;
 
         return $validated;
     }

@@ -73,7 +73,7 @@ confirmation de mot de passe, vérification de l'email.
 - Statut de validation `en_attente` / `valide` — piloté par le Super Admin.
 - ⚠️ Pas de traçabilité de la validation (pas de `validé_par` / `validé_le`).
 
-## 5. Prestations / catalogue (spec §6, §7) ⚠️
+## 5. Prestations / catalogue (spec §6, §7) ✅
 
 - CRUD complet côté prestataire (`/prestataire/services`) : nom, description, prix, durée, type
   (`salon` / `domicile`).
@@ -86,7 +86,16 @@ confirmation de mot de passe, vérification de l'email.
   (composant partagé `KcCartePrestation`). La base ne conserve que le chemin du fichier ; le type
   MIME est vérifié sur la signature réelle du fichier. Vérifié par
   `tests/Feature/IllustrationsPrestationTest.php` (7 cas).
-- ⚠️ Pas de catégories, pas de variantes de prestation, pas de rattachement à un employé.
+- ✅ **Ajouté le 25/11/2026** — **catégorie et statut d'une prestation** : chaque prestation porte
+  une catégorie (taxonomie globale gérée par le Super Admin) et un statut `actif` / `inactif`.
+  Le formulaire de prestation du professionnel propose les catégories actives et un interrupteur
+  « Proposer la prestation aux clients ». **Une prestation inactive reste dans le catalogue du
+  professionnel** mais disparaît de toutes les surfaces clients (recherche publique, fiche du
+  professionnel, page de réservation) et ne peut plus être réservée. Voir §23.
+- ✅ **Ajouté le 25/11/2026** — **variantes de prestation** : une prestation peut proposer
+  plusieurs variantes (taille, longueur, complexité), chacune avec son propre prix et sa propre
+  durée. Le professionnel gère les variantes de ses seules prestations depuis la page
+  « Mes prestations ». Voir §23.
 - ✅ **Corrigé le 18/11/2026 (chantier 2)** — **les quotas des plans sont appliqués** : l'offre
   gratuite limite à **5 prestations** (`App\Support\PlanLimites`, valeurs dans
   `config/abonnements.php` → `limites`). Au-delà, la création est refusée avec un message
@@ -662,4 +671,56 @@ une route (vérifié par recherche des imports orphelins).
   tests).
 - L'**anglais** est une traduction fonctionnelle, pas une relecture éditoriale native : la
   terminologie métier reste celle du cahier des charges.
+
+## 23. Catégories et variantes de prestations (25/11/2026) ✅ (chantier 4, vague 1c — spec §6, §7)
+
+### 23.1 Catégories (taxonomie globale)
+
+- **Espace Super Admin** — page `/super-admin/categories` (`SuperAdmin/Categories.vue`) : création,
+  édition, activation / désactivation, suppression, avec le nombre de prestations rattachées.
+  La **taxonomie est globale à la plateforme** : elle est créée et maintenue par le Super Admin,
+  puis proposée aux professionnels dans leur formulaire de prestation.
+- **Règles** — le nom d'une catégorie est **unique** ; une catégorie **désactivée** reste lisible
+  mais n'est plus proposée dans les formulaires ; **une catégorie porteuse de prestations ne peut
+  pas être supprimée** (la désactivation est proposée à la place), afin qu'aucune prestation ne
+  perde sa catégorie sans décision explicite.
+- **Filtre public** — la recherche de professionnels accepte un filtre `categorie` ; seules les
+  catégories **actives** y sont proposées.
+
+### 23.2 Statut d'une prestation
+
+- Chaque prestation porte un statut `actif` (défaut) ou `inactif`, réglable par le professionnel.
+- **Une prestation inactive reste dans le catalogue du professionnel** (elle y est comptée et
+  administrable) mais **disparaît de toutes les surfaces clients** : recherche publique, fiche du
+  professionnel, page de réservation. Elle ne peut plus être réservée (le serveur refuse la
+  réservation).
+
+### 23.3 Variantes de prestation
+
+- **Espace professionnel** — depuis « Mes prestations », chaque prestation affiche le nombre de
+  ses variantes et ouvre leur gestion dans une modale : ajout, modification (nom, description,
+  prix, durée, activation), suppression.
+- **Isolation** — un professionnel ne manages que les variantes de **ses propres prestations** :
+  toute tentative sur une prestation d'autrui renvoie un **404**.
+- **Unicité** — deux variantes d'une même prestation ne peuvent pas porter le même nom (la
+  contrainte est aussi portée par la base : unique `(service_id, nom)`). Le même nom peut être
+  réutilisé sur une autre prestation.
+- **Réservation** — le client choisit la variante **active** de la prestation retenue. **Le serveur
+  recalcule tout** : le prix et la durée retenus sont ceux de la variante, jamais ceux envoyés par
+  le navigateur. Une variante inactive ou étrangère à la prestation fait échouer la réservation.
+- **Historique** — la variante retenue est **figée** sur la commande (`service_variant_id` et
+  `nom_variante`) : l'historique reste lisible même si la variante est ensuite renommée ou
+  supprimée ; la référence devient alors nulle, le libellé figé demeure.
+
+### 23.4 Limites assumées
+
+- **Le nom et la description d'une catégorie ne sont pas traduits** : ce sont des données saisies
+  par l'administration, pas des libellés d'interface. Les libellés qui les entourent le sont.
+- **La migration du 25/11/2026 a été appliquée sur la base de développement** :
+  `php artisan migrate --force` → *Ran*. La commande est additive, aucune donnée existante n'a
+  été modifiée ni supprimée.
+- **L'estimation affichée au client peut différer du montant enregistré** si le professionnel
+  modifie la variante entre l'affichage et la confirmation : le serveur fait foi.
+- Une prestation **inactive** n'apparaît plus sur la fiche publique du professionnel : elle n'est
+  plus proposée, mais elle reste gérable dans l'espace professionnel.
 

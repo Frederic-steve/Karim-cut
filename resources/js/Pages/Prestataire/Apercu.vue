@@ -202,6 +202,8 @@ function noteAvis(avisItem) {
                                 :prix="service.prix"
                                 :duree="service.duree"
                                 :lieu="service.type"
+                                :categorie="service.categorie"
+                                :variantes="service.variantes"
                             />
                         </div>
 

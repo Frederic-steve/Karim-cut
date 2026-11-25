@@ -166,7 +166,7 @@ focus.
 | `KcLanguageSelector` | Sélecteur de langue FR / EN. |
 | `KcUserMenu` | Menu profil : espace, profil, paramètres, déconnexion. |
 | `KcGlobalSearch` | Recherche globale dans la barre supérieure. |
-| `KcCartePrestation` | Carte de prestation du catalogue public. |
+| `KcCartePrestation` | Carte de prestation du catalogue public : illustration, description, prix, durée, lieu, catégorie et variantes lorsqu'il y en a. |
 
 ---
 
@@ -278,6 +278,33 @@ Seuls les rendez-vous actifs figurent à l'agenda : une réservation annulée, r
 n'occupe plus la journée. Aucune plage horaire n'est déduite des rendez-vous, aucun compteur
 n'est extrapolé, et les jours sans rendez-vous ne sont pas détaillés.
 
+### 7.2 Catégories et variantes de prestations
+
+Trois surfaces se partagent la taxonomie du catalogue, chacune lisible par
+un rôle différent.
+
+| Surface | Rôle | Ce que l'interface montre |
+|---|---|---|
+| **Super Admin → Catégories** | Gérer la taxonomie globale de la plateforme. | Un tableau des catégories (nom, description, nombre de prestations rattachées, statut), une modale de création / renommage et une modale de suppression qui **annonce le refus** si des prestations sont encore rattachées. |
+| **Professionnel → Mes prestations** | Rattacher une catégorie, activer ou désactiver une prestation, gérer ses variantes. | Une colonne « Catégorie », une pastille de statut (`emerald` = active, `stone` = inactive) et un compteur de variantes qui ouvre une modale de gestion (ajout, modification, suppression). |
+| **Client → Recherche** | Filtrer le catalogue public par catégorie. | Un menu déroulant dans la barre de filtres, alimenté par les catégories **actives** et par la recherche publique. |
+| **Client → Réservation** | Choisir la variante d'une prestation. | Un groupe de boutons (une carte par variante) sous la prestation choisie, avec le prix et la durée propres à chaque variante, et une ligne « variante » dans le récapitulatif de rendez-vous. |
+
+Règles de rendu :
+
+- **La variante par défaut est la prestation elle-même** : le bouton « prestation seule » est
+  proposé tant que des variantes existent, et la sélection est mémorisée sur la carte.
+- Les prix affichés dans le parcours client sont ceux **renvoyés par le serveur**
+  (`variantes[].prix_formate`) ; la variante choisie est envoyée au serveur, qui **recalcule**
+  montant et durée avant d'enregistrer la commande.
+- Une prestation **inactive** disparaît de la fiche publique et du catalogue client : elle n'est
+  plus proposable, mais reste gérable par le professionnel.
+- Le nom et la description d'une catégorie sont des **données saisies** : ils ne sont pas
+  traduits. Les libellés qui les entourent le sont.
+
+Le composant `KcCartePrestation` (fiche publique, aperçu du professionnel, page d'accueil)
+affiche la catégorie de la prestation et la liste de ses variantes lorsqu'il y en a.
+
 ---
 
 ## 8. Responsive et accessibilité
@@ -340,10 +367,12 @@ Courbes : `cubic-bezier(0.22, 1, 0.36, 1)` (entrées), `cubic-bezier(0.16, 1, 0.
 | Style PHP | `vendor/bin/pint --test` |
 | Compilation front | `npx vite build` |
 | Parité FR/EN | `php artisan test --filter=LocaleTest` |
+| Catégories et variantes | `php artisan test --filter=CategoriesVariantesTest` |
 
 La suite couvre l'authentification, les rôles et permissions, le cycle de
 réservation, les prix, les notifications, le collecteur de paiement, les
-reversements, les abonnements et l'internationalisation.
+reversements, les abonnements, l'internationalisation, la taxonomie des
+catégories et les variantes de prestations.
 
 ---
 
@@ -357,3 +386,7 @@ reversements, les abonnements et l'internationalisation.
 - **Notifications antérieures** : les notifications créées avant
   l'introduction des clés de traduction restent affichées dans la langue
   d'origine (français). Les nouvelles suivent la langue du lecteur.
+- **Catégories et variantes** : les noms et descriptions saisis par
+  l'administration ou le professionnel ne sont pas traduits (ce sont des
+  données, pas des libellés d'interface) ; le nom de la variante retenue est
+  figé sur la commande, y compris après la suppression de la variante.

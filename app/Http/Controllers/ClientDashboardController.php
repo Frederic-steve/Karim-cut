@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Categorie;
 use App\Models\Commande;
 use App\Models\Employee;
 use App\Models\User;
@@ -114,22 +115,32 @@ class ClientDashboardController extends Controller
             'ville' => ['nullable', 'string', 'max:100'],
             'lieu' => ['nullable', Rule::in(['salon', 'domicile'])],
             'prix_max' => ['nullable', 'integer', 'min:0'],
+            // Categorie de prestation (spec §6) : la taxonomie globale, geree
+            // par le Super Admin.
+            'categorie' => ['nullable', 'integer', Rule::exists('categories', 'id')],
         ]);
         $search = trim($filters['q'] ?? '');
 
         $serviceFilter = function ($query) use ($filters): void {
+            // Une prestation inactive reste dans le catalogue du professionnel
+            // mais n'est plus proposee aux clients (spec §6).
+            $query->where('statut', 'actif');
+
             if (! empty($filters['lieu'])) {
                 $query->where('type_service', $filters['lieu']);
             }
             if (isset($filters['prix_max']) && $filters['prix_max'] !== '') {
                 $query->where('prix', '<=', $filters['prix_max']);
             }
+            if (! empty($filters['categorie'])) {
+                $query->where('category_id', $filters['categorie']);
+            }
         };
 
         $providerQuery = User::query()
             ->where('role', 'prestataire')
             ->whereHas('prestataireProfile', fn ($profile) => $profile->where('statut_validation', 'valide'))
-            ->with(['prestataireProfile', 'services' => $serviceFilter])
+            ->with(['prestataireProfile', 'services' => $serviceFilter, 'services.category'])
             ->whereHas('services', $serviceFilter);
 
         if ($search !== '') {
@@ -171,7 +182,23 @@ class ClientDashboardController extends Controller
                 'ville' => $filters['ville'] ?? '',
                 'lieu' => $filters['lieu'] ?? '',
                 'prix_max' => $filters['prix_max'] ?? '',
+                // Identifiant de categorie : un entier quand un filtre est pose,
+                // une chaine vide sinon.
+                'categorie' => isset($filters['categorie']) && $filters['categorie'] !== ''
+                    ? (int) $filters['categorie']
+                    : '',
             ],
+            // Categories actives proposees dans le filtre : la liste vient de la
+            // taxonomie globale, aucune categorie n'est inventee.
+            'categories' => Categorie::query()
+                ->where('actif', true)
+                ->orderBy('ordre')
+                ->orderBy('nom')
+                ->get()
+                ->map(fn (Categorie $categorie) => [
+                    'id' => $categorie->id,
+                    'nom' => $categorie->nom,
+                ])->all(),
             'prestataires' => $prestataires->through(function ($prestataire) use ($notes) {
                 $note = $notes->get((string) $prestataire->id) ?? ['note' => null, 'nombre' => 0];
 
@@ -190,6 +217,7 @@ class ClientDashboardController extends Controller
                         'nom' => $service->nom_service,
                         'prix' => (float) $service->prix,
                         'lieu' => $service->type_service,
+                        'categorie' => $service->category?->nom,
                     ])->all(),
                 ];
             }),
@@ -238,15 +266,30 @@ class ClientDashboardController extends Controller
                 'quartier' => $prestataire->prestataireProfile?->quartier,
                 'accepte_domicile' => (bool) $prestataire->prestataireProfile?->accepte_domicile,
             ],
-            'services' => $prestataire->services->map(function ($service) {
-                return [
-                    'id' => $service->id,
-                    'nom' => $service->nom_service,
-                    'prix' => (float) $service->prix,
-                    'duree' => $service->duree_minutes,
-                    'type' => $service->type_service,
-                ];
-            })->all(),
+            // Seules les prestations actives sont proposables a la reservation
+            // (spec §6) ; leurs variantes actives sont listees avec leur
+            // propre prix et leur propre duree (spec §7).
+            'services' => $prestataire->services()
+                ->where('statut', 'actif')
+                ->with(['category', 'variantes' => fn ($query) => $query->where('actif', true)])
+                ->get()
+                ->map(function ($service) {
+                    return [
+                        'id' => $service->id,
+                        'nom' => $service->nom_service,
+                        'prix' => (float) $service->prix,
+                        'duree' => $service->duree_minutes,
+                        'type' => $service->type_service,
+                        'categorie' => $service->category?->nom,
+                        'variantes' => $service->variantes->map(fn ($variante) => [
+                            'id' => $variante->id,
+                            'nom' => $variante->nom,
+                            'description' => $variante->description,
+                            'prix' => (float) $variante->prix,
+                            'duree' => $variante->duree_minutes,
+                        ])->all(),
+                    ];
+                })->all(),
             // Employes du salon (spec §8) : le client choisit le collaborateur
             // qui realisera la prestation (spec §13). Seuls les employes actifs
             // sont proposes.
@@ -282,6 +325,10 @@ class ClientDashboardController extends Controller
             // pas être gonflé par le navigateur.
             'frais_deplacement' => ['nullable', 'integer', 'min:0', 'max:'.self::FRAIS_DEPLACEMENT_MAX],
             'adresse_rendez_vous' => 'nullable|string|max:500',
+            // Variante retenue (spec §7) : elle doit apartenir a la prestation
+            // choisie et etre active. Le prix et la duree sont recalcules par
+            // le serveur.
+            'service_variant_id' => ['nullable', 'integer'],
             // Employe choisi dans le formulaire (spec §13) : il doit appartenir
             // au salon et etre actif. Le controle est refait apres validation
             // pour verifier l'autorisation sur la prestation.
@@ -296,6 +343,14 @@ class ClientDashboardController extends Controller
         ]);
 
         $service = $prestataire->services()->findOrFail($validated['service_id']);
+
+        // Une prestation inactive n'est plus proposable aux clients.
+        if (! $service->estActive()) {
+            return back()
+                ->withErrors(['service_id' => 'Cette prestation n’est plus disponible.'])
+                ->withInput();
+        }
+
         if ($service->type_service === 'domicile' && blank($validated['adresse_rendez_vous'] ?? null)) {
             return back()->withErrors(['adresse_rendez_vous' => 'Indiquez l’adresse du rendez-vous à domicile.'])->withInput();
         }
@@ -330,6 +385,9 @@ class ClientDashboardController extends Controller
                     ? $validated['adresse_rendez_vous']
                     : null,
                 'employee_id' => $employe?->id,
+                // Variante retenue (spec §7) : prix et duree recalcules par le
+                // serveur a partir de la variante.
+                'service_variant_id' => $validated['service_variant_id'] ?? null,
             ],
         );
 

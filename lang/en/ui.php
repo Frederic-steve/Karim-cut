@@ -41,6 +41,7 @@ return [
         'settings' => 'Settings',
         'users' => 'Users',
         'subscriptions' => 'Subscriptions',
+        'categories' => 'Categories',
         'reservations' => 'Bookings',
         'sidebar' => 'Side navigation',
         'collapse' => 'Collapse the menu',
@@ -262,10 +263,19 @@ return [
         'reversement_vire' => 'The payout has been marked as transferred.',
         'reversement_deja_vire' => 'This payout has already been transferred.',
         'reversement_numero_requis' => 'Enter the professional Mobile Money number before validating the transfer.',
+        'variante_ajoutee' => 'The variant has been added.',
+        'variante_mise_a_jour' => 'The variant has been updated.',
+        'variante_supprimee' => 'The variant has been deleted.',
+        'categorie_ajoutee' => 'The category has been created.',
+        'categorie_mise_a_jour' => 'The category has been updated.',
+        'categorie_supprimee' => 'The category has been deleted.',
     ],
 
     'prestations' => [
         'illustration_alt' => 'Illustration of the :name service',
+        'category_label' => 'Category',
+        'variants_label' => 'Variants',
+        'variant_price' => ':prix · :duree',
     ],
 
     'roles' => [

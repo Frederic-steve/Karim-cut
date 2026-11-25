@@ -2,6 +2,110 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Catégories et variantes de prestations (25/11/2026)
+
+**Demande :** poursuite du chantier 4 (« Catégories et variantes de prestations », spec §6, §7) —
+« ne pas recommencer le projet à zéro », « ne pas inventer de statistiques », « ne pas modifier la
+base de données sans justification et validation », « ne jamais casser les fonctionnalités, routes,
+contrôleurs, modèles, permissions, rôles et validations ».
+
+### Ajouté
+
+- **Taxonomie des catégories de prestation** — table `categories` (nom unique, description, actif,
+  ordre d'affichage). La catégorie est gérée par le **Super Admin** :
+  `SuperAdminCategorieController` et la nouvelle page `SuperAdmin/Categories.vue` (création,
+  édition, activation / désactivation, suppression, tableau responsive). **Une catégorie porteuse
+  de prestations ne peut pas être supprimée** : la suppression est refusée et la désactivation
+  est proposée à la place — aucune prestation ne perd sa catégorie sans décision explicite.
+- **Catégorie et statut d'une prestation** — colonnes `services.category_id` (FK nullable,
+  `ON DELETE SET NULL`) et `services.statut` (`actif` / `inactif`, défaut `actif`, contrainte
+  `CHECK` en MySQL / MariaDB). Le formulaire de prestation du professionnel propose les
+  catégories actives et un interrupteur « Proposer la prestation aux clients ». **Une prestation
+  inactive reste dans le catalogue du professionnel** mais disparaît de toutes les surfaces
+  clients et ne peut plus être réservée.
+- **Variantes de prestation** — table `service_variants` (nom, description, prix, durée, actif ;
+  unique par `(service_id, nom)`). Le professionnel gère les variantes de **ses seules
+  prestations** (`ServiceVariantController`) : ajout, modification (prix, durée, activation),
+  suppression. Le catalogue du professionnel affiche le nombre de variantes par prestation et
+  ouvre leur gestion dans une modale.
+- **Choix de la variante à la réservation** — le parcours client propose les variantes actives de
+  la prestation retenue, avec leur prix et leur durée. **Le serveur recalcule tout** :
+  `ReservationBooking::reserver()` résout la variante (active, appartenant à la prestation
+  choisie), en déduit le montant et la durée, et fige sur la commande `service_variant_id` et
+  `nom_variante`. Une variante inactive ou étrangère à la prestation fait échouer la
+  réservation.
+- **Filtre par catégorie dans la recherche publique** — la recherche de professionnels accepte un
+  filtre `categorie` ; seules les catégories actives sont proposées.
+- **Affichage de la catégorie et des variantes** — `KcCartePrestation` porte désormais la
+  catégorie et la liste des variantes (fiche publique, aperçu privé du professionnel, parcours
+  de réservation).
+- **Navigation** — entrée « Catégories » dans l'espace Super Admin (`resources/js/utils/navigation.js`).
+- **43 clés de traduction** en français et en anglais — 6 messages de retour (`variante_ajoutee`,
+  `variante_mise_a_jour`, `variante_supprimee`, `categorie_ajoutee`, `categorie_mise_a_jour`,
+  `categorie_supprimee`), 3 libellés partagés (`ui.prestations.*`), 1 libellé de navigation
+  (`nav.categories`), 30 clés de l'espace professionnel, 10 clés de l'espace client et 33 clés
+  de l'espace Super Admin.
+- **Migration** — `2026_11_25_090000_create_categories_and_service_variants_tables.php`, **stricte-
+  ment additive** : deux tables neuves, deux colonnes sur `services`, deux colonnes sur
+  `commandes`. Aucune donnée existante n'est modifiée, supprimée ni recalculée.
+
+### Supprimé
+
+- **`resources/js/Components/Modal.vue`** — la modale héritée n'était importée nulle part
+  (vérification par recherche sur `resources/js`) ; `KcModal` la remplace dans tous les usages,
+  dont `Profile/Partials/DeleteUserForm.vue`. Suppression vérifiée par le build Vite.
+
+### Modifié
+
+- **`ReservationBooking`** — accepte l'option `service_variant_id` : la variante est résolue,
+  contrôlée (active + même prestation) et sert à calculer le montant et la durée.
+- **`ClientDashboardController`** — filtre `categorie` dans la recherche publique (validation,
+  jointure, liste des catégories actives) ; création de réservation : la variante est validée et
+  transmise au moteur de réservation ; les prestations **inactives** sont exclues des propositions.
+- **`PrestataireDashboardController`** — la page « Mes prestations » renvoie la catégorie, le
+  statut et les variantes de chaque prestation, plus la liste des catégories actives pour le
+  formulaire.
+- **`Service`**, **`Commande`**, **`PrestataireFiche`** — relations `category` / `variantes`,
+  colonnes de la commande, filtre sur les prestations actives dans la fiche publique.
+- **`ServiceVariantController`** — la règle d'unicité du nom de variante **exclut désormais la
+  variante en cours de modification** : renseigner le même nom à l'édition n'est plus refusé.
+- **`ClientDashboardController::recherche()`** — le filtre `categorie` est renvoyé comme un
+  entier (ou la chaîne vide), cohérent avec les autres identifiants de la page.
+- **`tests/Feature/CategoriesVariantesTest.php`** (créé) — 29 tests : gestion des variantes par le
+  professionnel et isolation entre professionnels, unicité du nom par prestation, gestion des
+  catégories par le Super Admin et refus de suppression d'une catégorie occupée, catégorie et
+  statut d'une prestation, invisibilité d'une prestation inactive côté clients, réservation avec
+  variante (prix et durée recalculés, libellé figé), refus d'une variante inactive ou étrangère
+  à la prestation, filtre par catégorie.
+
+### Vérifications
+
+- `C:/xampp/php/php.exe artisan test` ✅ — **217 tests / 1380 assertions** (53 s, code de sortie 0).
+- `C:/xampp/php/php.exe artisan test --filter=CategoriesVariantesTest` ✅ — 29 tests /
+  189 assertions.
+- `C:/xampp/php/php.exe check_keys.php` ✅ — « FR : toutes les clés existent (1637 clés) /
+  EN : toutes les clés existent (1637 clés) ».
+- `npx vite build` ✅ — build vert (44 s, code de sortie 0).
+- `vendor/bin/pint --test` ✅ — `{"tool":"pint","result":"passed"}` (rejoué après correction des
+  deux points signalés : `app/Models/Service.php` — docblock `@use` remis sur la convention des
+  autres modèles — et `check_keys.php`, style).
+- `php artisan migrate --force` ✅ — `2026_11_25_090000` *Ran* (additif, aucune donnée touchée).
+
+### Limites assumées
+
+- **La migration a été appliquée sur la base de développement** le 25/11/2026 :
+  `php artisan migrate --force` → `2026_11_25_090000` *Ran*. La commande est **strictement
+  additive** : aucune donnée existante n'a été modifiée ni supprimée.
+- **Le nom et la description d'une catégorie ne sont pas traduits** : ce sont des données saisies
+  par l'administration, pas des libellés d'interface.
+- **Le prix et la durée d'une variante sont recalculés par le serveur** : l'estimation affichée au
+  client peut différer du montant enregistré si le professionnel modifie la variante entre-temps.
+- **La suppression d'une variante conserve** le libellé figé sur les commandes déjà passées
+  (`nom_variante`) ; la référence devient nulle.
+- **Aucune donnée n'a été supprimée**, aucune route, aucun contrôleur existant, aucun modèle
+  existant, aucune permission, aucun rôle et aucune règle de validation existante n'a été modifié
+  dans son comportement.
+
 ## [Non publié] — Planning du professionnel : vue agenda (25/11/2026)
 
 **Demande :** poursuite de la refonte professionnelle — « moderniser les rendez-vous en
@@ -87,6 +191,7 @@ rôles et validations ».
   (`Prestataire/Abonnements.vue`). La bandeau `KcAlert` de confirmation est remplacée par
   `KcModal` ; le fil d'action et les messages sont inchangés.
 - **`Profile/Partials/DeleteUserForm.vue`** — l'ancienne modale `Modal.vue` est remplacée par
+  *(état dépassé : `Modal.vue` a été supprimé le 25/11/2026 — voir l'entrée du 25/11/2026)*
   `KcModal`, avec `initial-focus="delete_password"` : la saisie du mot de passe est directement
   focalisée à l'ouverture, comme dans le flux précédent.
 - **Champs natifs migrés vers les composants partagés** — `Home.vue`, `Auth/Register.vue`,
@@ -117,15 +222,15 @@ rôles et validations ».
   `<select` et `<textarea` sont dans `KcCheckbox.vue`, `KcFileInput.vue`, `KcGlobalSearch.vue`,
   `KcInput.vue`, `KcRadioCard.vue`, `KcSelect.vue` et `KcTextarea.vue`.
 - **Recherche de la modale héritée** → `resources/js/Components/Modal.vue` n'est plus importé nulle
-  part.
+  part. *(dépassé : le fichier a été supprimé le 25/11/2026.)*
 
 ### Limites assumées
 
 - `KcGlobalSearch.vue` conserve son `<input>` natif : c'est un contrôle compact de la barre
   supérieure, avec sa propre gestion du focus et son habillage, et non un champ de formulaire de
   page.
-- `resources/js/Components/Modal.vue` n'est plus utilisé mais **reste sur le disque** : sa
-  suppression demanderait une justification et une confirmation explicites.
+- ~~`resources/js/Components/Modal.vue` n'est plus utilisé mais **reste sur le disque**~~ — **dépassé** :
+  sa suppression a été **autorisée et effectuée le 25/11/2026** (voir l'entrée du 25/11/2026).
 - La pagination se fait par rechargement Inertia ; le filtre courant est conservé
   (`withQueryString()`).
 - **Aucune donnée n'a été supprimée**, aucune migration n'a été ajoutée, aucune route, aucun
@@ -721,6 +826,8 @@ aucune route retirée.
 - `resources/js/Components/Modal.vue` et les 3 partials de `resources/js/Pages/Profile/Partials/`
   : ils **sont** importés (`Profile/Edit.vue` → `DeleteUserForm.vue` → `Modal.vue`). Leur suppression
   avait cassé le build Vite et a été annulée.
+  *(situation résolue depuis : les 3 partials sont conservés et utilisés ; `Modal.vue` n'était plus
+  importé nulle part et a été supprimé le 25/11/2026.)*
 
 ### Modifié
 

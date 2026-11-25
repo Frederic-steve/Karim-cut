@@ -4,6 +4,7 @@ import {
     CalendarDays,
     ClipboardList,
     Eye,
+    FolderTree,
     Heart,
     LayoutDashboard,
     MessageCircle,
@@ -66,6 +67,7 @@ export const NAVIGATION = {
     super_admin: [
         { key: 'dashboard', label: 'nav.dashboard', route: 'super-admin.dashboard', active: ['super-admin.dashboard'], icon: LayoutDashboard },
         { key: 'professionals', label: 'nav.professionals', route: 'super-admin.professionnels.index', active: ['super-admin.professionnels.index', 'super-admin.professionnels.show'], icon: Store },
+        { key: 'categories', label: 'nav.categories', route: 'super-admin.categories.index', active: ['super-admin.categories.index'], icon: FolderTree },
         { key: 'payments', label: 'nav.payments', route: 'super-admin.paiements', active: ['super-admin.paiements'], icon: Banknote },
         { key: 'payouts', label: 'nav.payouts', route: 'super-admin.reversements', active: ['super-admin.reversements'], icon: ArrowLeftRight },
         { key: 'settings', label: 'nav.settings', route: 'super-admin.reglages', active: ['super-admin.reglages'], icon: Settings },

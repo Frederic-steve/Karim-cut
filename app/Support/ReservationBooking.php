@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Commande;
 use App\Models\Service;
+use App\Models\ServiceVariant;
 use App\Models\Setting;
 use App\Models\User;
 use Carbon\CarbonInterface;
@@ -31,7 +32,7 @@ final class ReservationBooking
     /**
      * Reserve une prestation pour un client.
      *
-     * @param  array{adresse_rendez_vous?: ?string, frais_deplacement?: int, employee_id?: ?int}  $options
+     * @param  array{adresse_rendez_vous?: ?string, frais_deplacement?: int, employee_id?: ?int, service_variant_id?: ?int}  $options
      */
     public static function reserver(
         User $client,
@@ -40,15 +41,32 @@ final class ReservationBooking
         string $dateRendezVous,
         array $options = [],
     ): Commande {
-        $duree = max(1, (int) $service->duree_minutes);
+        // Variante retenue (spec §7) : elle appartient a la prestation et
+        // doit etre active. Le prix et la duree retenus sont ceux de la
+        // variante ; le navigateur ne peut pas les fixer.
+        $variante = null;
+        if (! empty($options['service_variant_id'])) {
+            $variante = ServiceVariant::query()
+                ->where('service_id', $service->id)
+                ->where('actif', true)
+                ->find((int) $options['service_variant_id']);
+
+            if (! $variante) {
+                throw ValidationException::withMessages([
+                    'service_variant_id' => 'Cette variante n’est plus disponible. Choisissez une autre option.',
+                ]);
+            }
+        }
+
+        $duree = max(1, (int) ($variante?->duree_minutes ?? $service->duree_minutes));
         $frais = (int) ($options['frais_deplacement'] ?? 0);
-        $montant = (int) round((float) $service->prix);
+        $montant = (int) round((float) ($variante?->prix ?? $service->prix));
         $montantTotal = $montant + $frais;
         // Employe du salon charge de la prestation (spec §8) : facultatif, un
         // salon sans employe designe continue de fonctionner.
         $employeeId = isset($options['employee_id']) ? (int) $options['employee_id'] : null;
 
-        return DB::transaction(function () use ($client, $prestataire, $service, $dateRendezVous, $options, $duree, $frais, $montant, $montantTotal, $employeeId) {
+        return DB::transaction(function () use ($client, $prestataire, $service, $dateRendezVous, $options, $duree, $frais, $montant, $montantTotal, $employeeId, $variante) {
             self::verrouiller($prestataire);
 
             $date = self::dateRendezVous($prestataire, $dateRendezVous);
@@ -66,7 +84,9 @@ final class ReservationBooking
                 'prestataire_id' => $prestataire->id,
                 'employee_id' => $employeeId,
                 'service_id' => $service->id,
+                'service_variant_id' => $variante?->id,
                 'nom_service' => $service->nom_service,
+                'nom_variante' => $variante?->nom,
                 'duree_minutes' => $duree,
                 'lieu_prestation' => $service->type_service,
                 'adresse_rendez_vous' => $options['adresse_rendez_vous'] ?? null,

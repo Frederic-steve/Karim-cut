@@ -106,7 +106,9 @@ class Commande extends Model
         'prestataire_id',
         'employee_id',
         'service_id',
+        'service_variant_id',
         'nom_service',
+        'nom_variante',
         'duree_minutes',
         'lieu_prestation',
         'adresse_rendez_vous',
@@ -156,6 +158,15 @@ class Commande extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
+    }
+
+    /**
+     * Variante reservee (spec §7) : nullable, les commandes anterieures a
+     * cette evolution restent valides.
+     */
+    public function serviceVariant(): BelongsTo
+    {
+        return $this->belongsTo(ServiceVariant::class);
     }
 
     public function messages(): HasMany

@@ -10,7 +10,6 @@
  *
  * Usage : php check_keys.php
  */
-
 function kc_flat(array $valeurs, string $prefixe = ''): array
 {
     $plat = [];
@@ -97,7 +96,7 @@ foreach ($locales as $locale) {
     $total += count($liste);
 
     if ($liste === []) {
-        echo strtoupper($locale)." : toutes les cles existent (".count($dictionnaires[$locale])." cles)\n";
+        echo strtoupper($locale).' : toutes les cles existent ('.count($dictionnaires[$locale])." cles)\n";
 
         continue;
     }

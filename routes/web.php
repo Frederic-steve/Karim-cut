@@ -16,7 +16,9 @@ use App\Http\Controllers\PrestataireDashboardController;
 use App\Http\Controllers\PrestataireProfileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ServiceVariantController;
 use App\Http\Controllers\SuperAdminAbonnementController;
+use App\Http\Controllers\SuperAdminCategorieController;
 use App\Http\Controllers\SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdminPaiementController;
 use App\Http\Controllers\SuperAdminProfessionnelController;
@@ -113,6 +115,11 @@ Route::middleware(['auth', 'role:prestataire'])->prefix('prestataire')->name('pr
     Route::post('/services', [PrestataireDashboardController::class, 'storeService'])->name('services.store');
     Route::patch('/services/{service}', [PrestataireDashboardController::class, 'updateService'])->name('services.update');
     Route::delete('/services/{service}', [PrestataireDashboardController::class, 'destroyService'])->name('services.destroy');
+    // Variantes de prestation (spec §7) : elles appartiennent a une prestation
+    // du professionnel connecte.
+    Route::post('/services/{service}/variantes', [ServiceVariantController::class, 'store'])->name('services.variantes.store');
+    Route::patch('/variantes/{variante}', [ServiceVariantController::class, 'update'])->name('variantes.update');
+    Route::delete('/variantes/{variante}', [ServiceVariantController::class, 'destroy'])->name('variantes.destroy');
     Route::get('/commandes', [PrestataireDashboardController::class, 'commandes'])->name('commandes');
     Route::patch('/commandes/{commande}', [PrestataireDashboardController::class, 'updateCommande'])->name('commandes.update');
     Route::get('/commandes/{commande}/messages', [MessagerieController::class, 'show'])->name('messagerie.show');
@@ -164,6 +171,12 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('su
     Route::patch('/abonnements/{abonnement}', [SuperAdminAbonnementController::class, 'update'])->name('abonnements.update');
     Route::get('/utilisateurs', [SuperAdminUserController::class, 'index'])->name('utilisateurs');
     Route::patch('/utilisateurs/{user}/statut', [SuperAdminUserController::class, 'updateStatus'])->name('utilisateurs.statut');
+    // Categories de prestations (spec §2.1, §6) : taxonomie globale de la
+    // plateforme, geree par le Super Admin.
+    Route::get('/categories', [SuperAdminCategorieController::class, 'index'])->name('categories.index');
+    Route::post('/categories', [SuperAdminCategorieController::class, 'store'])->name('categories.store');
+    Route::patch('/categories/{categorie}', [SuperAdminCategorieController::class, 'update'])->name('categories.update');
+    Route::delete('/categories/{categorie}', [SuperAdminCategorieController::class, 'destroy'])->name('categories.destroy');
 });
 
 Route::middleware('auth')->group(function () {

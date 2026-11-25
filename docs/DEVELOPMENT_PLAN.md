@@ -264,8 +264,9 @@ les trois migrations du chantier sont **additives** (colonnes, index, contrainte
 > `Dropdown`, `DropdownLink`, `InputError`, `InputLabel`, `NavLink`, `PrimaryButton`,
 > `ResponsiveNavLink`, `SecondaryButton`, `TextInput`) ont également été supprimés le 18/11/2026 :
 > aucun n'était importé, le Design System v2 (`Kc*`) les remplace. **Les 3 partials de
-> `Profile/` et `Components/Modal.vue` sont conservés** — ils sont importés par `Profile/Edit.vue`
-> et `DeleteUserForm.vue`.
+> `Profile/` sont conservés** — ils sont importés par `Profile/Edit.vue`
+> et `DeleteUserForm.vue`. `Components/Modal.vue` a été **supprimé le 25/11/2026** : il n'était
+> plus importé nulle part et `KcModal` le remplace dans tous les usages.
 
 > Le build CSS **fonctionne** (`npm run build` vérifié) : le conflit Tailwind v3/v4 est latent, pas actif.
 
@@ -290,6 +291,9 @@ Par ordre du « Priorité de développement » (spec §45) :
    espace de connexion employé. *(MVP 1, seul maillon manquant)*
 2. **Favoris** (§33) — table `favorites`, liste côté client. *(MVP 2)*
 3. **Catégories et variantes de prestations** (§6, §7) — tables `categories`, `service_variants`.
+   *(✅ **livré le 25/11/2026** — vague 1c : taxonomie gérée par le Super Admin, statut
+   actif / inactif des prestations, variantes avec prix et durée propres, réservation avec
+   variante recalculée par le serveur ; voir `docs/FEATURES.md` §23.)*
 4. **Promotions** (§26) — tables `promotions`, `promotion_usages`, codes promo.
 5. **Portefeuille et retraits** (§29, §30, §31) — tables `wallets`, `withdrawals`, `transactions`,
    journal des opérations, workflow de validation des retraits.

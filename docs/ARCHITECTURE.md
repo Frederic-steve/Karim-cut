@@ -20,7 +20,8 @@ Laravel 12 (routes/web.php)
         │     PrestataireProfileController, PaiementController, ReviewController,
         │     MessagerieController, NotificationController, AbonnementController,
         │     AdminDashboardController, SuperAdminDashboardController,
-        │     SuperAdminAbonnementController, SuperAdminUserController
+        │     SuperAdminAbonnementController, SuperAdminUserController,
+        │     SuperAdminCategorieController, ServiceVariantController
         │
         ├─ Policies (app/Policies) — discovered automatiquement par Laravel
         │     CommandePolicy, PaiementPolicy, MessagePolicy, ReviewPolicy
@@ -61,10 +62,10 @@ Laravel 12 (routes/web.php)
 |---|---|---|---|
 | Public | — | `/`, `/professionnels`, `/professionnels/{id}` | `ClientDashboardController` |
 | Client | `auth`, `verified`, `role:client` | `/client/*` | `ClientDashboardController` |
-| Prestataire | `auth`, `verified`, `role:prestataire` | `/prestataire/*` | `PrestataireDashboardController`, `PrestataireProfileController`, `EmployeController` |
+| Prestataire | `auth`, `verified`, `role:prestataire` | `/prestataire/*` | `PrestataireDashboardController`, `PrestataireProfileController`, `EmployeController`, `ServiceVariantController` |
 | Employé | `auth`, `role:employe` | `/employe/*` | `EmployeDashboardController` |
 | Admin salon | `auth`, `verified`, `role:admin` | `/admin/*` | `AdminDashboardController` |
-| Super Admin | `auth`, `verified`, `role:super_admin` | `/super-admin/*` | `SuperAdminDashboardController`, `SuperAdminProfessionnelController`, `SuperAdminPaiementController`, `SuperAdminReglageController` |
+| Super Admin | `auth`, `verified`, `role:super_admin` | `/super-admin/*` | `SuperAdminDashboardController`, `SuperAdminProfessionnelController`, `SuperAdminPaiementController`, `SuperAdminReglageController`, `SuperAdminCategorieController` |
 
 - La redirection après connexion est faite par la route `/dashboard` (`routes/web.php:34`), qui aiguille selon `Auth::user()->role`.
 - Le rôle est stocké dans `users.role` (chaîne libre : `client`, `prestataire`, `employe`, `admin`, `super_admin`).
@@ -133,9 +134,10 @@ Laravel 12 (routes/web.php)
 - Les **12 composants Breeze** restés en anglais (`ApplicationLogo`, `Checkbox`, `DangerButton`,
   `Dropdown`, `DropdownLink`, `InputError`, `InputLabel`, `NavLink`, `PrimaryButton`,
   `ResponsiveNavLink`, `SecondaryButton`, `TextInput`) ont été **supprimés le 18/11/2026** : aucun
-  n'était importé, le Design System v2 (`Kc*`) les remplace. `Components/Modal.vue` et les 3
-  partials de `Pages/Profile/Partials/` sont **conservés** (importés par `Profile/Edit.vue` et
-  `DeleteUserForm.vue`).
+  n'était importé, le Design System v2 (`Kc*`) les remplace. Les 3 partials de
+  `Pages/Profile/Partials/` sont **conservés** (importés par `Profile/Edit.vue` et
+  `DeleteUserForm.vue`). `Components/Modal.vue` a été **supprimé le 25/11/2026** : il n'était
+  importé nulle part et `KcModal` le remplace dans tous les usages (build Vite revérifié).
 
 ### 4.1 Design System KARIM-CUT (v2)
 
@@ -289,7 +291,7 @@ d'origine.
 | `App\Support\PrestataireFiche` | Assemblage de la fiche publique d'un professionnel (note, avis, photo, prestations) |
 | `App\Support\CurrencyFormatter` | Formatage FCFA côté PHP |
 | `App\Support\NotificationFeed` | Mise en forme et tri déterministe des notifications (source unique) |
-| `App\Support\ReservationBooking` | **Chantier 2** — création et reprogrammation d'une réservation (planning, capacité, montant, commission figée) |
+| `App\Support\ReservationBooking` | **Chantier 2** — création et reprogrammation d'une réservation (planning, capacité, montant, commission figée) ; **25/11/2026** — résout la variante de prestation retenue et recalcule prix et durée à partir d'elle |
 | `App\Support\ReservationPlanning` | **Chantier 2** — lecture du planning d'un professionnel (jour ouvert, fenêtre, durée occupée) |
 | `App\Support\PlanLimites` | **Chantier 2** — quotas applicables d'après l'offre en cours du professionnel |
 | `App\Support\ImageFichier` | **22/11/2026** — traitement des images téléversées (types MIME autorisés, vérification réelle du fichier, URL publique, suppression du fichier) |
@@ -320,9 +322,13 @@ tourné** : il n'y a donc pas de fenêtre d'erreur visible entre deux exécution
 
 ## 5. Base de données
 
-- 29 migrations (5 d'entre elles ont été **vides** et ont été reconstituées, voir `docs/PROGRESS.md`).
-- 26 tables dans la base de développement MySQL (`karim_cut_db`), dont `virements` (créée le 23/11/2026
-  pour le collecteur de la plateforme).
+- 30 migrations (5 d'entre elles ont été **vides** et ont été reconstituées, voir `docs/PROGRESS.md`) ;
+  la dernière, `2026_11_25_090000_create_categories_and_service_variants_tables.php`, est
+  **strictement additive** (deux tables neuves, deux colonnes sur `services`, deux colonnes sur
+  `commandes`).
+- 28 tables dans la base de développement MySQL (`karim_cut_db`), dont `virements` (créée le 23/11/2026
+  pour le collecteur de la plateforme) et `categories` + `service_variants` (créées le 25/11/2026
+  pour la taxonomie et les variantes de prestations).
 - Tests : SQLite `:memory:` (`phpunit.xml`), jamais la base de développement.
 - Devise : XAF / FCFA, 0 décimale.
 
@@ -459,9 +465,13 @@ Détail table par table : `docs/DATABASE.md`.
 ```
 users ──1:1── prestataires_profiles
   │                │
-  │                └── services (prestataire_id)
+  │                └── services (prestataire_id, category_id, statut)
+  │                         │
+  │                         ├──n:1── categories (category_id, taxonomie globale)
+  │                         └──1:n── service_variants (unique service_id + nom)
   │
-  ├──1:n── commandes (client_id / prestataire_id / service_id / employee_id)
+  ├──1:n── commandes (client_id / prestataire_id / service_id / employee_id
+  │                   / service_variant_id + nom_variante figés)
   │             ├──1:n── messages
   │             ├──1:1── paiements (unique commande_id)
   │             └──1:1── reviews (unique commande_id)
@@ -477,3 +487,8 @@ users ──1:1── prestataires_profiles
 ```
 
 `settings` est une table clé/valeur (ex. `commission_plateforme`).
+
+`categories` est une **taxonomie globale** : elle n'appartient pas à un professionnel mais au
+Super Admin, qui la gère (`SuperAdminCategorieController`). `service_variants` appartient au
+professionnel : une variante porte son propre prix et sa propre durée, et la commande fige la
+variante retenue (`service_variant_id` + `nom_variante`).

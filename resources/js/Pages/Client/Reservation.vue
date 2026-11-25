@@ -1,7 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
-import { Check, Clock, MapPin, Scissors, Store } from 'lucide-vue-next';
+import { Check, Clock, MapPin, Scissors, Store, Tag } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { formatCurrency } from '@/utils/currency';
 import KcAlert from '@/Components/KcAlert.vue';
@@ -24,6 +24,7 @@ const errorMessage = ref(null);
 
 const form = useForm({
     service_id: '',
+    service_variant_id: '',
     employee_id: '',
     date_rendez_vous: '',
     frais_deplacement: 0,
@@ -32,7 +33,34 @@ const form = useForm({
 
 const selectedService = computed(() => (props.services ?? []).find((service) => String(service.id) === String(form.service_id)) ?? null);
 
-const totalEstimate = computed(() => Number(selectedService?.prix || 0) + Number(form.frais_deplacement || 0));
+/**
+ * Variantes proposees pour la prestation choisie (spec §7).
+ *
+ * Une variante porte son propre prix et sa propre duree : le serveur les
+ * recalcule au moment de la reservation, le navigateur ne fait qu'afficher
+ * l'estimation.
+ */
+const selectedVariante = computed(() => {
+    const variantes = selectedService.value?.variantes ?? [];
+
+    return variantes.find((variante) => String(variante.id) === String(form.service_variant_id)) ?? null;
+});
+
+/**
+ * Variantes disponibles pour la prestation choisie : la liste provient du
+ * serveur (variantes actives uniquement).
+ */
+const selectedVariantes = computed(() => selectedService.value?.variantes ?? []);
+
+/**
+ * Prix de reference : celui de la variante retenue, celui de la prestation
+ * quand aucune variante n'est choisie.
+ */
+const prixPrestation = computed(() => Number(selectedVariante.value?.prix ?? selectedService?.prix ?? 0));
+
+const dureePrestation = computed(() => Number(selectedVariante.value?.duree ?? selectedService?.duree ?? 0));
+
+const totalEstimate = computed(() => prixPrestation.value + Number(form.frais_deplacement || 0));
 
 /**
  * Employe selectionne dans le parcours.
@@ -76,8 +104,17 @@ const setService = (service) => {
     form.service_id = service.id;
     form.adresse_rendez_vous = '';
     form.frais_deplacement = 0;
+    // La variante precedente appartient peut-etre a une autre prestation.
+    form.service_variant_id = '';
     // L'employe choisi peut ne pas etre autorise sur la nouvelle prestation.
     form.employee_id = '';
+};
+
+/**
+ * Selection d'une variante de la prestation courante.
+ */
+const setVariante = (variante) => {
+    form.service_variant_id = variante.id;
 };
 
 const setEmploye = (employe) => {
@@ -229,6 +266,14 @@ function firstError(errors, key) {
                                         ? t('pages.client.reservation.services.at_home')
                                         : t('pages.client.reservation.services.at_salon') }}
                                 </p>
+                                <p v-if="service.categorie" class="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <Tag class="h-3.5 w-3.5" aria-hidden="true" />
+                                    {{ service.categorie }}
+                                </p>
+                                <p v-if="service.variantes?.length" class="mt-1.5 text-xs text-kc-text-subtle">
+                                    {{ t('pages.client.reservation.services.variants_title') }} :
+                                    {{ service.variantes.map((variante) => variante.nom).join(' · ') }}
+                                </p>
                                 <p
                                     v-if="service.type === 'domicile' && !accepteDomicile(service)"
                                     class="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle"
@@ -265,6 +310,52 @@ function firstError(errors, key) {
                         :subtitle="t('pages.client.reservation.appointment.subtitle')"
                     >
                         <form class="space-y-5" @submit.prevent="submit">
+                            <!-- Variantes de la prestation choisie (spec §7). -->
+                            <fieldset v-if="selectedVariantes.length">
+                                <legend class="text-sm font-bold text-kc-text">
+                                    {{ t('pages.client.reservation.services.variants_title') }}
+                                </legend>
+                                <p class="mt-1 text-xs text-kc-text-subtle">
+                                    {{ t('pages.client.reservation.services.variants_hint') }}
+                                </p>
+
+                                <div class="mt-3 space-y-2" role="group" :aria-label="t('pages.client.reservation.services.variants_aria')">
+                                    <button
+                                        v-for="variante in selectedVariantes"
+                                        :key="variante.id"
+                                        type="button"
+                                        :aria-pressed="String(form.service_variant_id) === String(variante.id)"
+                                        class="flex w-full items-center gap-3 rounded-lg border p-3 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
+                                        :class="String(form.service_variant_id) === String(variante.id)
+                                            ? 'border-kc-accent bg-kc-accent-soft'
+                                            : 'border-kc-border bg-kc-surface hover:border-kc-accent-border'"
+                                        @click="setVariante(variante)"
+                                    >
+                                        <span class="min-w-0 flex-1">
+                                            <span class="block text-sm font-black text-kc-text">{{ variante.nom }}</span>
+                                            <span v-if="variante.description" class="mt-0.5 block text-xs leading-5 text-kc-text-subtle">
+                                                {{ variante.description }}
+                                            </span>
+                                        </span>
+
+                                        <span class="shrink-0 text-right">
+                                            <span class="block text-sm font-black text-kc-text">{{ formatCurrency(variante.prix) }}</span>
+                                            <span class="block text-xs text-kc-text-subtle">{{ variante.duree }} {{ t('pages.client.reservation.services.duration_unit') }}</span>
+                                        </span>
+
+                                        <Check
+                                            v-if="String(form.service_variant_id) === String(variante.id)"
+                                            class="h-4 w-4 shrink-0 text-kc-accent"
+                                            aria-hidden="true"
+                                        />
+                                    </button>
+                                </div>
+
+                                <p v-if="form.errors.service_variant_id" class="mt-2 text-sm text-kc-danger">
+                                    {{ firstError(form.errors, 'service_variant_id') }}
+                                </p>
+                            </fieldset>
+
                             <fieldset v-if="employesAutorises.length">
                                 <legend class="text-sm font-bold text-kc-text">{{ t('pages.client.reservation.appointment.who_title') }}</legend>
                                 <p class="mt-1 text-xs text-kc-text-subtle">
@@ -357,7 +448,11 @@ function firstError(errors, key) {
                                 <div class="mt-4 space-y-1.5 border-t border-white/15 pt-4 text-sm text-white/75">
                                     <p class="flex items-center justify-between gap-3">
                                         <span>{{ t('pages.client.reservation.appointment.summary_service') }}</span>
-                                        <span class="font-bold text-white">{{ formatCurrency(Number(selectedService?.prix || 0)) }}</span>
+                                        <span class="font-bold text-white">{{ formatCurrency(prixPrestation) }}</span>
+                                    </p>
+                                    <p v-if="selectedVariante" class="flex items-center justify-between gap-3">
+                                        <span>{{ t('pages.client.reservation.appointment.summary_variant') }}</span>
+                                        <span class="font-bold text-white">{{ selectedVariante.nom }}</span>
                                     </p>
                                     <p class="flex items-center justify-between gap-3">
                                         <span>{{ t('pages.client.reservation.appointment.summary_travel') }}</span>

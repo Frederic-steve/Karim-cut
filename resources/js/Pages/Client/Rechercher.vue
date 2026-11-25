@@ -20,6 +20,8 @@ import { t } from '@/utils/i18n';
 const props = defineProps({
     prestataires: Object,
     filters: Object,
+    /** Categories actives proposees dans le filtre (spec §6). */
+    categories: Array,
 });
 
 const form = useForm({ ...props.filters });
@@ -32,6 +34,7 @@ const errorMessages = {
     ville: 'pages.client.rechercher.errors.ville',
     lieu: 'pages.client.rechercher.errors.lieu',
     prix_max: 'pages.client.rechercher.errors.prix_max',
+    categorie: 'pages.client.rechercher.errors.categorie',
 };
 
 const results = computed(() => props.prestataires?.data ?? []);
@@ -50,6 +53,18 @@ const lieuOptions = computed(() => [
 ]);
 
 /**
+ * Categories disponibles dans le filtre (spec §6) : la liste vient de la
+ * taxonomie globale de la plateforme, aucune categorie n'est inventee.
+ */
+const categorieOptions = computed(() => [
+    { value: '', label: t('pages.client.rechercher.categories.any') },
+    ...(props.categories ?? []).map((categorie) => ({
+        value: String(categorie.id),
+        label: categorie.nom,
+    })),
+]);
+
+/**
  * Filtres actifs, transmis a la pagination pour conserver le contexte.
  */
 const activeFilters = computed(() => ({
@@ -57,6 +72,7 @@ const activeFilters = computed(() => ({
     ville: props.filters?.ville ?? '',
     lieu: props.filters?.lieu ?? '',
     prix_max: props.filters?.prix_max ?? '',
+    categorie: props.filters?.categorie ?? '',
 }));
 
 function search() {
@@ -68,6 +84,7 @@ function resetFilters() {
     form.ville = '';
     form.lieu = '';
     form.prix_max = '';
+    form.categorie = '';
 
     search();
 }
@@ -139,7 +156,7 @@ function startingPrice(prestataire) {
             </KcPageHeader>
 
             <form
-                class="mt-8 grid gap-4 rounded-lg border border-kc-border bg-kc-surface p-5 shadow-card sm:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr_auto]"
+                class="mt-8 grid gap-4 rounded-lg border border-kc-border bg-kc-surface p-5 shadow-card sm:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_auto]"
                 @submit.prevent="search"
             >
                 <KcInput
@@ -170,6 +187,14 @@ function startingPrice(prestataire) {
                     :label="t('pages.client.rechercher.fields.place')"
                     :options="lieuOptions"
                     :error="fieldError('lieu')"
+                />
+
+                <KcSelect
+                    v-model="form.categorie"
+                    name="categorie"
+                    :label="t('pages.client.rechercher.fields.category')"
+                    :options="categorieOptions"
+                    :error="fieldError('categorie')"
                 />
 
                 <KcInput
