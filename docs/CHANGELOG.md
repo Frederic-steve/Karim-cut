@@ -2,6 +2,42 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Correction des clés de traduction dupliquées (25/11/2026)
+
+**Demande :** « corrige les clés dupliquents `action_suspend` et `action_reactivate` ».
+
+### Corrigé
+
+- **Clés dupliquées dans le dictionnaire Super Admin** — `action_suspend` et `action_reactivate`
+  étaient déclarées **deux fois** dans le bloc `utilisateurs` de `lang/{fr,en}/pages/superadmin.php` :
+  une première fois avec la forme participiale employée dans la phrase de confirmation
+  (« réactivé » / « suspendu »), une seconde fois avec la forme employée sur les boutons
+  (« Réactiver » / « Suspendre »). **PHP écrase silencieusement la première déclaration** : le
+  dictionnaire ne portait donc qu'une seule de ces deux valeurs, et la phrase de confirmation
+  affichait « Le compte de X sera Réactiver. » au lieu de « … sera réactivé. ».
+  Les deux usages sont désormais **deux clés distinctes** : `confirm_action_suspend` /
+  `confirm_action_reactivate` pour la confirmation, `action_suspend` / `action_reactivate` pour
+  les boutons. La page `SuperAdmin/Utilisateurs.vue` a été alignée sur la nouvelle clé.
+  **Aucune autre functionality modifiée** : les libellés des boutons sont inchangés.
+
+### Ajouté
+
+- **Non-régression** — `tests/Feature/LocaleTest.php` vérifie désormais qu'**aucun dictionnaire**
+  (`lang/*/ui.php` et `lang/*/pages/*.php`) ne contient de clé dupliquée. La détection se fait
+  sur le **source** des fichiers avec le tokeniseur de PHP, niveau de tableau par niveau de
+  tableau : PHP ne signale pas ces doublons à l'exécution, il les écrase.
+
+### Vérifications
+
+- `C:/xampp/php/php.exe artisan test` ✅ — **218 tests / 1401 assertions**.
+- `C:/xampp/php/php.exe artisan test --filter=LocaleTest` ✅ — 10 tests / 123 assertions.
+- **Détecteur validé** : un doublon injecté volontairement dans le dictionnaire FR fait **échouer**
+  le test (3 doublons signalés), puis le fichier a été restauré et le test repasse.
+- `C:/xampp/php/php.exe check_keys.php` ✅ — « FR : toutes les clés existent (1639 clés) /
+  EN : toutes les clés existent (1639 clés) ».
+- `C:/xampp/php/php.exe vendor/bin/pint --test` ✅ — `{"tool":"pint","result":"passed"}`.
+- `npx vite build` ✅ — build vert (46 s).
+
 ## [Non publié] — Catégories et variantes de prestations (25/11/2026)
 
 **Demande :** poursuite du chantier 4 (« Catégories et variantes de prestations », spec §6, §7) —

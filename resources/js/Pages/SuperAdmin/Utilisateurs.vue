@@ -188,8 +188,8 @@ function confirmStatusChange() {
                             name: pendingStatus.user.prestataire ?? pendingStatus.user.name,
                             email: pendingStatus.user.email,
                             action: pendingStatus.actif
-                                ? t('pages.superadmin.utilisateurs.action_reactivate')
-                                : t('pages.superadmin.utilisateurs.action_suspend'),
+                                ? t('pages.superadmin.utilisateurs.confirm_action_reactivate')
+                                : t('pages.superadmin.utilisateurs.confirm_action_suspend'),
                         }) }}
                     </p>
 

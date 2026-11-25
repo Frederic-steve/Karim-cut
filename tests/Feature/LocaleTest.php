@@ -140,6 +140,100 @@ class LocaleTest extends TestCase
         );
     }
 
+    public function test_no_dictionary_contains_a_duplicate_key(): void
+    {
+        // PHP ecrase silencieusement une cle dubliquee par la derniere
+        // valeur : un dictionnaire peut donc paraitre correct alors
+        // qu'un libelle a disparu. La detection se fait sur le source.
+        $fichiers = array_merge(
+            glob(lang_path('*/ui.php')) ?: [],
+            glob(lang_path('*/pages/*.php')) ?: []
+        );
+
+        $this->assertNotEmpty($fichiers, 'Aucun dictionnaire de traduction trouve.');
+
+        foreach ($fichiers as $fichier) {
+            $doublons = $this->clesDupliquees($fichier);
+
+            $this->assertSame(
+                [],
+                $doublons,
+                'Cle(s) dupliquee(s) dans '.$fichier.' : '.implode(', ', $doublons)
+            );
+        }
+    }
+
+    /**
+     * Cles d'array declarees deux fois dans un meme tableau.
+     *
+     * Le source est lu avec le tokeniseur de PHP : chaque niveau de
+     * tableau conserve les cles vues, et une cle revoquee est signalee.
+     *
+     * @return list<string>
+     */
+    private function clesDupliquees(string $fichier): array
+    {
+        $jetons = token_get_all((string) file_get_contents($fichier));
+
+        // Pile des tableaux ouverts : chaque entree porte les cles vues
+        // a son niveau, ce qui evite de confondre deux tableauxdistincts
+        // de meme profondeur.
+        $pile = [];
+        $precedent = null;
+        $doublons = [];
+
+        foreach ($jetons as $jeton) {
+            if (is_array($jeton)) {
+                if ($jeton[0] === T_WHITESPACE) {
+                    continue;
+                }
+
+                if ($jeton[0] === T_DOUBLE_ARROW) {
+                    $nom = is_array($precedent) && $precedent[0] === T_CONSTANT_ENCAPSED_STRING
+                        ? trim($precedent[1], "'\"")
+                        : null;
+
+                    if ($nom !== null && $pile !== []) {
+                        $niveau = count($pile) - 1;
+
+                        if (array_key_exists($nom, $pile[$niveau])) {
+                            $doublons[] = $nom.' (ligne '.$jeton[2].')';
+                        } else {
+                            $pile[$niveau][$nom] = true;
+                        }
+                    }
+
+                    $precedent = null;
+
+                    continue;
+                }
+
+                // Seule une chaine constante peut etre une cle d'array.
+                $precedent = $jeton[0] === T_CONSTANT_ENCAPSED_STRING ? $jeton : null;
+
+                continue;
+            }
+
+            if ($jeton === '[') {
+                $pile[] = [];
+                $precedent = null;
+
+                continue;
+            }
+
+            if ($jeton === ']') {
+                array_pop($pile);
+                $precedent = null;
+
+                continue;
+            }
+
+            $precedent = null;
+        }
+
+        return $doublons;
+    }
+
     /**
      * Aplatit un tableau de traduction en liste de cles pointées.
      *
