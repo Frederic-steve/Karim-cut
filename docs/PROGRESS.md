@@ -15,7 +15,7 @@ l'erreur favoris dans `ClientDashboardController.php:248` »).
 **Aucune route, aucun modèle, aucune migration, aucune donnée. Aucun changement de
 comportement à l'exécution.**
 
-### Tâches terminées
+### Tâches terminées — dernière intervention
 
 - [x] **Diagnostic « Undefined method 'favoris' »** — `ClientDashboardController::estFavori()`
       annotait `$user = Auth::user();` sans préciser le modèle concret, puis appelait
@@ -33,7 +33,7 @@ comportement à l'exécution.**
       l'affirmait. Le test `test_un_visiteur_voit_la_fiche_publique_sans_favori` vérifie
       désormais que le visiteur reçoit `est_favori = false`, sans erreur.
 
-### Vérifications
+### Vérifications — dernière intervention
 
 - `C:/xampp/php/php.exe artisan test` ✅ — **219 tests / 1412 assertions** (59 s, code de sortie 0).
 - `C:/xampp/php/php.exe artisan test --filter=FavorisTest` ✅ — **11 tests / 69 assertions**.
@@ -84,6 +84,37 @@ vérification de l'application réellement servie (routes, rendu, i18n, ressourc
 
 ---
 
+## Corrections de documentation (25/11/2026)
+
+**Type :** **Avertissements Markdown MD024** — les titres de niveau 3 de ce fichier se
+répétaient d'une intervention à l'autre (« Tâches terminées », « Vérifications »,
+« Limites assumées »), ce que la règle MD024 signale comme titres en double.
+**Aucune modification de code, aucune donnée, aucune migration.**
+
+### Correction apportée
+
+- **Titres de niveau 3 rendus uniques** — 45 titres ont reçu un suffixe reprenant le sujet
+  de leur section parente (« Tâches terminées — catégories et variantes »,
+  « Vérifications — i18n FR / EN »). **Seules les lignes de titre ont été modifiées** :
+  45 lignes changées, aucun autre contenu touché.
+
+### Contrôles effectués
+
+- Diagnostics de l'éditeur sur `docs/PROGRESS.md` ✅ — **aucun avertissement MD024**.
+- `git diff --stat` ✅ — 45 insertions / 45 suppressions, toutes sur des lignes `###`.
+- Contrôle par script ✅ — plus aucun titre de niveau 3 en double.
+
+### Avertissements restants (hors demande)
+
+- **MD060** (80 occurrences) — style des tableaux : certaines lignes n'ont pas l'espace
+  attendu autour du séparateur `|`.
+- **MD038** (1 occurrence) — espaces à l'intérieur d'un code span.
+- **MD056** (2 occurrences) — nombre de colonnes incohérent dans deux tableaux.
+
+Ces trois règles ne font pas partie de la demande et n'ont pas été traitées.
+
+---
+
 ## Intervention précédente — Correction des clés de traduction dupliquées (25/11/2026)
 
 **Date : 25/11/2026**
@@ -95,7 +126,7 @@ dupliquents `action_suspend` et `action_reactivate` »).
 **Aucune route, aucun contrôleur, aucun modèle, aucune migration, aucune donnée. Aucun
 comportement métier modifié.**
 
-### Tâches terminées
+### Tâches terminées — clés de traduction dupliquées
 
 - [x] **Clés dupliquées du dictionnaire Super Admin** — `action_suspend` et `action_reactivate`
       étaient déclarées **deux fois** dans le bloc `utilisateurs` : la première déclaration
@@ -110,7 +141,7 @@ comportement métier modifié.**
       dictionnaire ne contient de clé dupliquée. La détection se fait sur le **source** avec le
       tokeniseur de PHP, un niveau de tableau à la fois.
 
-### Vérifications
+### Vérifications — clés de traduction dupliquées
 
 - `C:/xampp/php/php.exe artisan test` ✅ — **218 tests / 1401 assertions** (31 s, code de sortie 0).
 - `C:/xampp/php/php.exe artisan test --filter=LocaleTest` ✅ — **10 tests / 123 assertions**.
@@ -140,7 +171,7 @@ migration ajoutée** (strictement additive), **8 routes ajoutées**, **1 page Vu
 supprimée. Aucune route supprimée. Aucune fonctionnalité existante modifiée dans son
 comportement.**
 
-### Tâches terminées
+### Tâches terminées — catégories et variantes
 
 - [x] **Taxonomie des catégories (spec §2.1, §6)** — la table `categories` (nom unique,
       description, actif, ordre d'affichage) est gérée par le **Super Admin** :
@@ -198,7 +229,7 @@ comportement.**
   forme de chaîne ; il est désormais renvoyé comme un **entier** (ou la chaîne vide), cohérent avec
   les autres identifiants de la page.
 
-### Vérifications
+### Vérifications — catégories et variantes
 
 - `C:/xampp/php/php.exe artisan test` ✅ — **217 tests / 1380 assertions** (53 s, code de sortie 0).
 - `C:/xampp/php/php.exe artisan test --filter=CategoriesVariantesTest` ✅ — **29 tests /
@@ -218,7 +249,7 @@ comportement.**
   `commandes` sans variante : 1. **Les prestations existantes restent actives et sans
   catégorie ; les commandes existantes restent sans variante.**
 
-### Limites assumées
+### Limites assumées — catégories et variantes
 
 - **La migration a été appliquée sur la base de développement** le 25/11/2026 :
   `php artisan migrate --force` → `2026_11_25_090000` *Ran* (`php artisan migrate:status`).
@@ -252,7 +283,7 @@ modifié (2 tests ajoutés), 3 documents mis à jour.
 **Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée. Aucune migration.
 Aucune modification de la base de données.**
 
-### Tâches terminées
+### Tâches terminées — planning du professionnel
 
 - [x] **La page Planning devient un espace à deux onglets** — `KcTabs` : « Horaires d'ouverture »
       (le formulaire existant, inchangé) et « Agenda » (nouveau). L'onglet agenda porte en badge
@@ -277,7 +308,7 @@ Aucune modification de la base de données.**
       l'agenda liste les rendez-vous actifs de la semaine et exclut une prestation terminée ; il
       n'affiche pas les rendez-vous d'un autre professionnel.
 
-### Vérifications
+### Vérifications — planning du professionnel
 
 - `C:/xampp/php/php.exe artisan test` ✅ — **188 tests / 1191 assertions** (2 min 2 s, code de
   sortie 0).
@@ -288,7 +319,7 @@ Aucune modification de la base de données.**
   EN : toutes les cles existent (1554 clés) ».
 - `npx vite build` ✅ — build vert (2 min 42 s, code de sortie 0).
 
-### Limites assumées
+### Limites assumées — planning du professionnel
 
 - L'agenda couvre **les sept prochains jours** : au-delà, les rendez-vous restent accessibles dans
   « Mes demandes ».
@@ -317,7 +348,7 @@ partagés modifiés** (`KcInput.vue`, `KcTextarea.vue`, `KcModal.vue`), **6 cont
 **Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée. Aucune migration.
 Aucune modification de la base de données.**
 
-### Tâches terminées
+### Tâches terminées — composants et pagination
 
 - [x] **Composant `KcRadioCard.vue` (créé)** — carte de sélection de type radio. Propriétés
       `modelValue`, `value`, `name`, `disabled` ; emplacements `icon`, `title`, `description`.
@@ -370,7 +401,7 @@ Aucune modification de la base de données.**
       `props.commandes`, `props.employes` ou `props.notifications` lisent désormais la clé `data`
       du paginateur.
 
-### Vérifications
+### Vérifications — composants et pagination
 
 - `C:/xampp/php/php.exe artisan test` ✅ — **186 tests / 1146 assertions** (4 min 52 s, code de
   sortie 0 ; la suite a tourné en parallèle du build front, d'où cette durée).
@@ -386,7 +417,7 @@ Aucune modification de la base de données.**
   part (`grep` sur `resources/js` → aucune occurrence de `from '@/Components/Modal.vue'`).
   → le fichier a été **supprimé le 25/11/2026**.
 
-### Limites assumées
+### Limites assumées — composants et pagination
 
 - `KcGlobalSearch.vue` conserve son `<input>` natif : c'est un contrôle compact de la barre
   supérieure, avec sa propre gestion du focus (`ref="input"`) et son habillage `bg-kc-surface-2`,
@@ -417,7 +448,7 @@ référence créé (`KARIM_CUT_UI_UX_DOCUMENTATION.md`), 4 documents mis à jour
 **Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée. Aucune migration.
 Aucune modification de la base de données.**
 
-### Tâches terminées
+### Tâches terminées — i18n FR / EN
 
 - [x] **Dictionnaires structurés FR / EN** — `lang/{fr,en}/ui.php` (libellés partagés : navigation,
       actions, statuts, pagination, thème, langue, notifications) et `lang/{fr,en}/pages/<domaine>.php`
@@ -463,7 +494,7 @@ Aucune modification de la base de données.**
       identité visuelle, thème, système de composants, gabarits, internationalisation, tableaux de
       bord, responsive et accessibilité, micro-animations, règles d'usage, vérification, limites.
 
-### Vérifications
+### Vérifications — i18n FR / EN
 
 - `C:/xampp/php/php.exe artisan test` ✅ — **186 tests / 1146 assertions** (2 min 17 s, code de
   sortie 0). L'échec transitoire observé pendant la conversion (dictionnaire
@@ -481,7 +512,7 @@ Aucune modification de la base de données.**
   occurrences restantes sont des commentaires, des noms propres (`KARIM CUT`, `Orange Money`,
   `MTN MoMo`) et des clés techniques (`payé`, `payee` dans les tables de correspondance de statut).
 
-### Limites assumées
+### Limites assumées — i18n FR / EN
 
 - Les **notifications créées avant** l'introduction des clés de traduction restent affichées dans
   leur langue d'origine (français) : seule la lecture est traduite, aucune donnée n'est réécrite.
@@ -506,7 +537,7 @@ du responsable : « Ajouter le mode sombre/clair dans tout le système »).
 **Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée. Aucune migration.**
 **Vague livrée : point 4.** Les six points de la demande sont désormais implémentés.
 
-### Tâches terminées
+### Tâches terminées — mode sombre / clair
 
 - [x] **Jetons sémantiques de couleur** — la palette n'est plus écrite en dur dans les composants.
       `tailwind.config.js` passe en `darkMode: 'class'` et étend la palette `kc.*` de jetons
@@ -538,7 +569,7 @@ du responsable : « Ajouter le mode sombre/clair dans tout le système »).
       carte de synthèse d'une réservation : ces surfaces conservent volontairement leurs couleurs
       littérales pour rester lisibles dans les deux thèmes.
 
-### Vérifications
+### Vérifications — mode sombre / clair
 
 `npm run build` ✅ (1 min 15 s, aucune erreur) · `vendor/bin/phpunit` ✅ **177 tests / 1044
 assertions** (1 min 13 s, code de sortie 0) · `vendor/bin/pint --test` ✅ **propre** ·
@@ -547,7 +578,7 @@ contrôle du CSS compilé : le bloc `.dark{--kc-bg: …}` est bien émis dans
 subsistent les littéraux intentionnels** (voiles, dégradés de marque, `text-white` sur surfaces
 sombres, aplats rose / émeraude / ambre).
 
-### Limites assumées
+### Limites assumées — mode sombre / clair
 
 - La préférence de thème est **stockée dans le navigateur** (`localStorage`, clé `kc-theme`) : elle
   n'est ni synchronisée entre appareils, ni rattachée au compte utilisateur.
@@ -570,7 +601,7 @@ créées, 5 pages Vue modifiées, 1 layout modifié, 1 fichier de test créé (1
 **Vague livrée : point 5.** Le point **4** (mode sombre / clair) était alors **à faire** : il a été
 livré dans la vague B du même jour (cf. « Dernière intervention »).
 
-### Tâches terminées
+### Tâches terminées — collecteur de paiements
 
 - [x] **Migrations additives** — `2026_11_23_090000_add_canal_to_paiements_table.php` (colonne
       `canal`, défaut `direct`), `2026_11_23_090100_create_virements_table.php` (table `virements`),
@@ -604,7 +635,7 @@ livré dans la vague B du même jour (cf. « Dernière intervention »).
 - [x] **Affichage** — canal sur les listes de paiements (client, professionnel, Super Admin) et
       statut du reversement (« À virer » / « Viré ») dans les paiements du professionnel.
 
-### Vérifications
+### Vérifications — collecteur de paiements
 
 `vendor/bin/phpunit` ✅ **177 tests / 1044 assertions** (2 min 43 s) ·
 `vendor/bin/phpunit tests/Feature/CollecteurPlateformeTest.php` ✅ **19 tests / 125 assertions** ·
@@ -613,7 +644,7 @@ livré dans la vague B du même jour (cf. « Dernière intervention »).
 base de développement : **29 migrations / 26 tables** vérifiées.
 **Aucune commande destructrice. Aucune donnée supprimée.**
 
-### Limites assumées
+### Limites assumées — collecteur de paiements
 
 - Les **API marchandes MTN / Orange Money ne sont pas connectées** : le client transfère
   lui-même sur le numéro de la plateforme, et le reversement au professionnel est **préparé
@@ -640,7 +671,7 @@ créées ou modifiées, 1 layout modifié, 4 fichiers de test créés (18 tests)
 **Vague livrée : points 1, 2, 3 et 6.** Les points **4** (mode sombre / clair) et **5** (paiement
 client via le collecteur de la plateforme) restent **à faire**.
 
-### Tâches terminées
+### Tâches terminées — espace Super Admin
 
 - [x] **Point 1 — fiche du professionnel consultée avant validation**
       `SuperAdminProfessionnelController::show()` : identité, localisation, présentation, galerie,
@@ -662,13 +693,13 @@ client via le collecteur de la plateforme) restent **à faire**.
       au professionnel (`PrestataireValidationNotification`). Envois tolérants aux pannes SMTP
       (`App\Support\Notificateur`, `User::sendEmailVerificationNotification()`).
 
-### Vérifications
+### Vérifications — espace Super Admin
 
 `php artisan test` ✅ **158 tests / 919 assertions** (2 min 54 s) ·
 `vendor/bin/pint --test` ✅ **propre** · `npm run build` ✅.
 **Aucune commande destructrice. Aucune donnée supprimée.**
 
-### Limites assumées
+### Limites assumées — espace Super Admin
 
 - Les **e-mails** ne sont pas réellement envoyés tant que le SMTP n'est pas configuré (transport par
   défaut : `log`). Les notifications internes, elles, sont bien créées.
@@ -690,7 +721,7 @@ modifié, 1 modèle modifié, 2 contrôleurs de lecture modifiés (`HomeControll
 5 documents mis à jour.
 **Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.**
 
-### Tâches terminées
+### Tâches terminées — illustrations des prestations
 
 - [x] **Colonne `services.image`** — migration
       `2026_11_21_160000_add_image_to_services_table.php`, **additive** et **nullable** :
@@ -717,7 +748,7 @@ modifié, 1 modèle modifié, 2 contrôleurs de lecture modifiés (`HomeControll
       une image, isolation entre professionnels, suppression de la prestation, exposition de
       l'URL dans la fiche publique).
 
-### Vérifications
+### Vérifications — illustrations des prestations
 
 `php artisan test` ✅ **140 tests / 760 assertions** (133 + 7 nouveaux, 43,84 s) ·
 `php artisan migrate --force` ✅ (migration **additive**, aucune donnée supprimée ni modifiée) ·
@@ -728,7 +759,7 @@ illustration : `POST` `multipart/form-data` → enregistrement ; fichier retrouv
 « Mes prestations », l'aperçu privé, la fiche publique `/professionnels/9` et la page d'accueil ;
 aucune erreur de validation.
 
-### Limites assumées
+### Limites assumées — illustrations des prestations
 
 - L'illustration est **facultative** : une prestation sans image affiche une icône.
 - **Une seule image** par prestation (pas de galerie) : la galerie du salon couvre déjà le
@@ -736,7 +767,7 @@ aucune erreur de validation.
 - La page de réservation (`Client/Reservation.vue`) n'affiche pas encore la vignette : le choix
   de la prestation y reste en liste simple (à traiter avec les vagues suivantes).
 
-### Problèmes rencontrés
+### Problèmes rencontrés — illustrations des prestations
 
 - **Premier test en échec** — la regle `prix` est `integer` alors que la fabrique produit un
   decimal (`prix` est un `decimal(10,2)`) : le test transmettait `12345.67` et la validation
@@ -809,7 +840,7 @@ créé (5 tests), 4 documents mis à jour.
       `POST` + `_method`, refus explicite du multipart `PATCH`, mise à jour sans fichier, case à
       cocher non cochée, employé modifié avec photo).
 
-### Vérifications
+### Vérifications — envois des formulaires
 
 `php artisan test` ✅ **133 tests / 715 assertions** (128 + 5 nouveaux, 61 s) ·
 `npm run build` ✅ · `vendor/bin/pint --test` ✅ **propre** ·
@@ -824,7 +855,7 @@ parcours navigateur (Chrome headless, protocole DevTools, serveur Apache `localh
 
 Capture d'écran de contrôle : `storage/app/fiche-salon-verification.png`.
 
-### Limites assumées
+### Limites assumées — envois des formulaires
 
 - La correction est **côté client** : un client tiers qui enverrait un `PATCH` multipart serait
   refusé par le garde-fou (405) au lieu d'être enregistré silencieusement. C'est volontaire :
@@ -846,7 +877,7 @@ contrôleurs (`EmployeController`, `EmployeDashboardController`), 7 routes, 3 no
 modifiées (`Client/Reservation.vue`, `AuthenticatedLayout.vue`), 23 tests, 6 documents mis à jour.
 **Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.**
 
-### Tâches terminées (vague 1b — employés du salon)
+### Tâches terminées — vague 1b — employés du salon
 
 - [x] **Tables `employees` et `employee_services`** — migration
       `2026_11_21_090000_create_employees_table.php`, **additive** : `prestataire_id` (CASCADE),
@@ -894,7 +925,7 @@ modifiées (`Client/Reservation.vue`, `AuthenticatedLayout.vue`), 23 tests, 6 do
       réservation avec employé, refus d'un employé étranger / non autorisé / inactif, capacité en
       parallèle, agenda et statuts de l'espace employé, redirection après connexion).
 
-### Vérifications
+### Vérifications — vague 1b — employés du salon
 
 `php artisan test` ✅ **128 tests / 697 assertions** (119 s, code de sortie 0) ·
 `npm run build` ✅ (nouveau chunk `Employes-D47Z60Ny.js`) · `vendor/bin/pint --test` ✅ ·
@@ -903,7 +934,7 @@ donnée existante modifiée) · schéma vérifié en base : tables `employees` e
 colonne `commandes.employee_id`, contrainte `chk_users_role` à 5 rôles · `docs/` contient
 exactement les 9 fichiers exigés ✅
 
-### Limites assumées (vague 1b)
+### Limites assumées — vague 1b — employés du salon
 
 - Le **planning par employé** (horaires et jours disponibles propres à chaque collaborateur) n'est
   pas implémenté : l'employé travaille dans les horaires du salon (à prévoir dans une vague
@@ -912,7 +943,7 @@ exactement les 9 fichiers exigés ✅
   `ReservationStatusNotification` : le client est bien prévenu.
 - Pas de RBAC granulaire : `employe` reste un rôle unique, pas un ensemble de permissions.
 
-### Problèmes rencontrés (vague 1b)
+### Problèmes rencontrés — vague 1b — employés du salon
 
 - **Tests de capacité** — la première version du test « un employé ne peut pas être réservé deux
   fois le même jour » était mal calibrée : avec une fenêtre de 120 minutes et un seul employé,
@@ -935,7 +966,7 @@ exactement les 9 fichiers exigés ✅
 (`Client/PrestataireProfil.vue`), 1 entrée de navigation, 10 tests, 5 documents mis à jour.
 **Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.**
 
-### Tâches terminées (vague 1a — favoris)
+### Tâches terminées — vague 1a — favoris du client
 
 - [x] **Table `favorites`** — migration `2026_11_18_120000_create_favorites_table.php`, **additive** :
       `user_id`, `prestataire_id`, timestamps, index **unique `(user_id, prestataire_id)`**, index
@@ -963,7 +994,7 @@ exactement les 9 fichiers exigés ✅
 - [x] **Correctif d'environnement sous Apache** — `bootstrap/app.php` : `Env::disablePutenv()`
       (voir la section « Correctif d'environnement » plus bas).
 
-### Vérifications
+### Vérifications — vague 1a — favoris du client
 
 `php artisan test` ✅ **105 tests / 586 assertions** · `npm run build` ✅ ·
 `vendor/bin/pint --test` ✅ · `php artisan migrate --force` ✅ (migration additive, aucune
@@ -987,7 +1018,7 @@ Captures d'écran produites : `storage/app/favoris-fiche.png` et `storage/app/fa
 > Le **302** observé est le comportement **normal** d'Inertia : `axios` suit la redirection et
 > réapplique la page renvoyée côté client. Ce n'est pas une erreur.
 
-### Problèmes rencontrés (vague 1a)
+### Problèmes rencontrés — vague 1a — favoris du client
 
 - **Correctif d'environnement — `APP_KEY` aléatoirement absent sous Apache** (cause réelle de
   **HTTP 500 intermittents** pour les utilisateurs, pas un défaut métier) :
@@ -1039,7 +1070,7 @@ items 5.3 et 5.4 du plan, et correction de la **page d'accueil blanche**.
   conforme**. Test de non-régression : `SecurityHardeningTest::test_the_csp_allows_the_vite_development_server`.
 - **Vérification** : rendu complet de 4 pages en Chrome headless, aucune violation de CSP.
 
-### Tâches terminées (ménage, formatage, corrections front)
+### Tâches terminées — ménage et corrections front
 
 - [x] **3.7 — Pages mortes supprimées** — `resources/js/Pages/Welcome.vue` (577 l., marketing
       Laravel) et `resources/js/Pages/Dashboard.vue`. Aucune route ne les cible.
@@ -1065,7 +1096,7 @@ items 5.3 et 5.4 du plan, et correction de la **page d'accueil blanche**.
 - [x] **Encodage de `Home.vue`** — l'apostrophe de « Ce qu'en disent » était doublement encodée
       (`C3 A2 C2 80 C2 99`) et s'affichait de travers.
 
-### Vérifications
+### Vérifications — ménage et corrections front
 
 `php artisan test` ✅ **95 tests / 528 assertions** (155 s) · `npm run build` ✅ ·
 `vendor/bin/pint --test` ✅ · `docs/` contient exactement les 9 fichiers exigés ✅
@@ -1084,7 +1115,7 @@ corrections 2.1 à 2.14 de `docs/DEVELOPMENT_PLAN.md`.
 migrations du chantier sont **additives** (colonnes, index, contraintes) : aucune donnée existante
 n'a été modifiée.
 
-### Tâches terminées (chantier 2 — fiabilité fonctionnelle)
+### Tâches terminées — chantier 2 — fiabilité fonctionnelle
 
 - [x] **2.1 / 2.2 — Détection des conflits de réservation** — `App\Support\ReservationBooking`
       centralise la création d'une réservation : jour ouvert vérifié, capacité de la journée
@@ -1143,7 +1174,7 @@ chantier suivant »), corrections 1.1 à 1.15 de `docs/DEVELOPMENT_PLAN.md`.
 test créé (13 tests), 15 fichiers applicatifs modifiés, 4 documents mis à jour.
 **Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.**
 
-### Tâches terminées (chantier 1 — sécurité)
+### Tâches terminées — chantier 1 — sécurité
 
 - [x] **1.1 / 1.2 — Paiement dicté par le serveur** — `PaiementController::store()` n'accepte plus que
       `moyen_paiement` (whitelist `Paiement::MOYENS_PAIEMENT`). Statut (`STATUT_PAYE`), `reference`
@@ -1202,7 +1233,7 @@ branchés, 2 pages frontend ajustées, 1 fichier de test (8 tests).
 **Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.** Commit `57a3adf`
 sur `main` (aucun dépôt distant configuré : rien n'a été poussé).
 
-### Tâches terminées (notifications croisées)
+### Tâches terminées — notifications croisées
 
 - [x] **Réservation → professionnel** — `ReservationRequestedNotification` : à la création d'une
       commande, le professionnel reçoit une notification (client, prestation, date) avec un lien
@@ -1240,7 +1271,7 @@ en haut à droite (demande du responsable), + création d'un compte Super Admin 
 **Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée.** Le commit
 `efcf22b` est sur `main` (aucun dépôt distant configuré : rien n'a été poussé).
 
-### Tâches terminées (barre supérieure)
+### Tâches terminées — barre supérieure
 
 - [x] **Navigation en haut** — la barre latérale de l'espace connecté est remplacée par une barre
       supérieure : logo à gauche, navigation horizontale à partir de `xl`, tiroir latéral en dessous
@@ -1279,7 +1310,7 @@ mises à jour.
 **Aucune commande destructrice. Aucune donnée supprimée. Aucune route modifiée. Aucun flux métier
 touché.** Le commit est sur `main` (aucun dépôt distant configuré : rien n'a été poussé).
 
-### Tâches terminées (refonte UI/UX)
+### Tâches terminées — refonte UI/UX
 
 - [x] **Analyse du code existant** — 80 composants Vue, 41 pages, 3 layouts, 58 routes, 10 modèles.
 - [x] **Design System v2** — 27 composants `Kc*` + tokens Tailwind dédiés (couleurs `kc.*`, ombres,
