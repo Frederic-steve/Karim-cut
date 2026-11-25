@@ -42,6 +42,48 @@ comportement à l'exécution.**
 
 ---
 
+## Vérification complète de l'application (25/11/2026)
+
+**Type :** **Contrôle qualité** — suite de tests complète, compilation du front et
+vérification de l'application réellement servie (routes, rendu, i18n, ressources).
+**Aucune modification de code, aucune donnée, aucune migration.**
+
+### Contrôles
+
+- `artisan test` ✅ — **219 tests / 1412 assertions** (125 s, code de sortie 0).
+- `vendor/bin/pint --test` ✅ — `{"tool":"pint","result":"passed"}`.
+- `check_keys.php` ✅ — 1639 clés FR / 1639 clés EN.
+- `artisan migrate:status` ✅ — **toutes les migrations « Ran »**, aucune en attente.
+- `npx vite build` ✅ — build vert (1 min 06 s), `public/build/manifest.json` produit.
+- `artisan route:list` ✅ — **148 routes**.
+
+### Vérification de l'application servie
+
+- **Routes publiques** : `/` 200, `/professionnels` 200, `/professionnels?q=barbier` 200,
+  `/professionnels/{id}` 200, `/login` 200, `/register` 200. `POST /langue` → 302 puis page
+  servie en anglais (`locale = en`). Les pages protégées (`/dashboard`,
+  `/client/dashboard`, `/prestataire/dashboard`, `/super-admin/dashboard`,
+  `/super-admin/utilisateurs`, `/super-admin/categories`, `/client/favoris`) répondent
+  **302** pour un visiteur : la redirection vers la connexion fonctionne.
+- **Ressources** : `/build/assets/app-*.js` servi en **200** (305 Ko) depuis le build ;
+  serveur Vite dev `/@vite/client` et `/resources/js/app.js` en **200**.
+- **Rendu Inertia** : `id="app"` présent, composant `Client/PrestataireProfil` et prop
+  `est_favori = false` sur la fiche publique.
+- **i18n** : page FR « Tableau de bord », page EN « Dashboard », **aucune** chaîne française
+  résiduelle sur la page anglaise.
+- **Journaux** : **aucune** nouvelle entrée dans `storage/logs/laravel.log` pendant la
+  vérification (les 15 erreurs qui y figurent sont toutes antérieures au 25/11 à 11 h 30).
+
+### Point d'attention
+
+- `public/hot` pointe vers le serveur Vite dev (`http://127.0.0.1:5173`) : tant qu'il est
+  présent, le navigateur charge les ressources **via Vite** et non via `public/build`. Le
+  serveur Vite doit donc tourner (`npx vite`) pour que l'application s'affiche — sans lui,
+  le HTML est servi mais le JavaScript ne l'est pas. Les deux fichiers (`public/hot`,
+  `public/build`) sont ignorés par Git et ne font pas partie du dépôt.
+
+---
+
 ## Intervention précédente — Correction des clés de traduction dupliquées (25/11/2026)
 
 **Date : 25/11/2026**
