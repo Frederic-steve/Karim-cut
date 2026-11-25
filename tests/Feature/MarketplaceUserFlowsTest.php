@@ -7,6 +7,7 @@ use App\Models\Message;
 use App\Models\PrestataireProfile;
 use App\Models\Service;
 use App\Models\User;
+use App\Support\Libelle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
@@ -260,6 +261,75 @@ class MarketplaceUserFlowsTest extends TestCase
                 ->where('days.0.heure_fin', '17:00')
                 ->where('days.6.jour', 'Dimanche')
                 ->where('days.6.ouvert', false));
+    }
+
+    public function test_provider_planning_page_lists_the_upcoming_appointments_of_the_week(): void
+    {
+        $provider = User::factory()->create(['role' => 'prestataire']);
+        $client = User::factory()->create(['role' => 'client', 'name' => 'Awa Njoya']);
+        $autre = User::factory()->create(['role' => 'client', 'name' => 'Ibrahima Sow']);
+
+        // Un rendez-vous confirme demain, un autre en attente apres-demain,
+        // et une prestation terminee qui ne doit plus occuper la journee.
+        Commande::factory()->create([
+            'client_id' => $client->id,
+            'prestataire_id' => $provider->id,
+            'nom_service' => 'Coupe homme',
+            'date_rendez_vous' => now()->addDay()->setTime(10, 30),
+            'statut' => Commande::STATUT_CONFIRMEE,
+        ]);
+        Commande::factory()->create([
+            'client_id' => $autre->id,
+            'prestataire_id' => $provider->id,
+            'nom_service' => 'Taille de barbe',
+            'date_rendez_vous' => now()->addDays(2)->setTime(15, 0),
+            'statut' => Commande::STATUT_EN_ATTENTE,
+        ]);
+        Commande::factory()->create([
+            'client_id' => $client->id,
+            'prestataire_id' => $provider->id,
+            'nom_service' => 'Brushing',
+            'date_rendez_vous' => now()->addDay()->setTime(18, 0),
+            'statut' => Commande::STATUT_TERMINEE,
+        ]);
+
+        $this->actingAs($provider)
+            ->get(route('prestataire.planning'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Prestataire/Planning')
+                ->has('agenda', 7)
+                ->where('agenda.0.aujourdhui', true)
+                // La prestation terminee ne figure pas a l'agenda : la journee
+                // ne porte qu'un seul rendez-vous.
+                ->has('agenda.1.rendez_vous', 1)
+                ->where('agenda.1.jour', Libelle::jour(now()->addDay()->dayOfWeekIso))
+                ->where('agenda.1.rendez_vous.0.client', 'Awa Njoya')
+                ->where('agenda.1.rendez_vous.0.heure', '10:30')
+                ->where('agenda.1.rendez_vous.0.service', 'Coupe homme')
+                ->where('agenda.1.rendez_vous.0.statut', 'confirmee')
+                ->has('agenda.2.rendez_vous', 1)
+                ->where('agenda.2.rendez_vous.0.client', 'Ibrahima Sow')
+                ->where('agenda.2.rendez_vous.0.statut', 'en_attente'));
+    }
+
+    public function test_provider_planning_agenda_ignores_the_bookings_of_another_provider(): void
+    {
+        $provider = User::factory()->create(['role' => 'prestataire']);
+        $autreProvider = User::factory()->create(['role' => 'prestataire']);
+
+        Commande::factory()->create([
+            'prestataire_id' => $autreProvider->id,
+            'date_rendez_vous' => now()->addDay()->setTime(9, 0),
+            'statut' => Commande::STATUT_CONFIRMEE,
+        ]);
+
+        $this->actingAs($provider)
+            ->get(route('prestataire.planning'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('agenda', 7)
+                ->where('agenda.1.rendez_vous', []));
     }
 
     public function test_provider_inbox_lists_only_its_booking_conversations_and_unread_count(): void

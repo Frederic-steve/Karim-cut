@@ -205,10 +205,10 @@ return [
     ],
 
     'planning' => [
-        'head_title' => 'Mes horaires',
+        'head_title' => 'Mon planning',
         'eyebrow' => 'Espace prestataire',
-        'title' => 'Mes horaires d’ouverture',
-        'subtitle' => 'Les clients ne voient que les plages que vous déclarez comme ouvertes.',
+        'title' => 'Mon planning',
+        'subtitle' => 'Déclarez les créneaux que vous ouvrez et suivez vos rendez-vous jour par jour.',
         'availability' => [
             'title' => 'Définissez vos disponibilités',
             'message' => 'Définissez vos plages de disponibilité. Les jours fermés ne seront pas proposés aux clients.',
@@ -217,11 +217,23 @@ return [
             'title' => 'Aucun jour d’ouverture déclaré',
             'message' => 'Tant qu’aucune journée n’est ouverte, les clients ne peuvent pas réserver de créneau chez vous. Activez au moins un jour ci-dessous.',
         ],
+        'tab_hours' => 'Horaires d’ouverture',
+        'tab_agenda' => 'Agenda',
         'days_title' => 'Journées d’ouverture',
         'days_subtitle' => ':count jour(s) ouvert(s) sur 7',
         'opening_label' => 'Ouverture :jour',
         'closing_label' => 'Fermeture :jour',
         'closed' => 'Fermé',
+        'agenda' => [
+            'title' => 'Mes rendez-vous de la semaine',
+            'subtitle' => 'Les demandes reçues, jour par jour, sur les sept prochains jours.',
+            'today' => 'Aujourd’hui',
+            'open_from' => 'Ouvert de :debut à :fin',
+            'closed_day' => 'Fermé ce jour-là',
+            'empty_title' => 'Aucun rendez-vous cette semaine',
+            'empty_description' => 'Les demandes de rendez-vous apparaîtront ici dès qu’un client en aura fait une.',
+            'link_commandes' => 'Voir toutes les demandes',
+        ],
         'save' => 'Enregistrer mes horaires',
     ],
 

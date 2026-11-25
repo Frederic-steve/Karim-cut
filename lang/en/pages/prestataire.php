@@ -201,10 +201,10 @@ return [
     ],
 
     'planning' => [
-        'head_title' => 'My opening hours',
+        'head_title' => 'My schedule',
         'eyebrow' => 'Provider space',
-        'title' => 'My opening hours',
-        'subtitle' => 'Customers only see the time slots you declare as open.',
+        'title' => 'My schedule',
+        'subtitle' => 'Declare the slots you open and follow your appointments day by day.',
         'availability' => [
             'title' => 'Set your availability',
             'message' => 'Set your availability slots. Closed days will not be offered to customers.',
@@ -213,11 +213,23 @@ return [
             'title' => 'No opening day declared',
             'message' => 'As long as no day is open, customers cannot book a slot at your salon. Open at least one day below.',
         ],
+        'tab_hours' => 'Opening hours',
+        'tab_agenda' => 'Agenda',
         'days_title' => 'Opening days',
         'days_subtitle' => ':count open day(s) out of 7',
         'opening_label' => 'Opening :jour',
         'closing_label' => 'Closing :jour',
         'closed' => 'Closed',
+        'agenda' => [
+            'title' => 'My appointments this week',
+            'subtitle' => 'Incoming requests, day by day, over the next seven days.',
+            'today' => 'Today',
+            'open_from' => 'Open from :debut to :fin',
+            'closed_day' => 'Closed on this day',
+            'empty_title' => 'No appointment this week',
+            'empty_description' => 'Appointment requests appear here as soon as a client makes one.',
+            'link_commandes' => 'See all requests',
+        ],
         'save' => 'Save my opening hours',
     ],
 

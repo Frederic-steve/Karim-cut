@@ -7,6 +7,67 @@
 
 ## Dernière intervention
 
+**Date : 25/11/2026**
+**Type :** **Planning du professionnel — vue agenda** (complète la vague P2 : la page « Mon
+planning » ne portait que les horaires d'ouverture ; elle porte désormais aussi l'agenda des
+rendez-vous réels de la semaine).
+**Portée :** 1 contrôleur modifié (`PrestataireDashboardController`), 1 page Vue réécrite
+(`Prestataire/Planning.vue`), 2 dictionnaires modifiés (10 clés ajoutées), 1 fichier de test
+modifié (2 tests ajoutés), 3 documents mis à jour.
+**Aucune commande destructrice. Aucune donnée supprimée. Aucune route supprimée. Aucune migration.
+Aucune modification de la base de données.**
+
+### Tâches terminées
+
+- [x] **La page Planning devient un espace à deux onglets** — `KcTabs` : « Horaires d'ouverture »
+      (le formulaire existant, inchangé) et « Agenda » (nouveau). L'onglet agenda porte en badge
+      le nombre de rendez-vous de la semaine.
+- [x] **Agenda des sept prochains jours** — la nouvelle méthode
+      `PrestataireDashboardController::agenda()` renvoie, jour par jour : le nom du jour, la date,
+      le créneau d'ouverture déclaré par le professionnel (ou « fermé »), et les rendez-vous du
+      jour. **Seuls les rendez-vous actifs figurent à l'agenda** : une réservation annulée,
+      refusée ou terminée n'occupe plus la journée.
+- [x] **Aucune donnée inventée** — l'agenda est construit à partir des tables existantes :
+      `commandes` (rendez-vous du professionnel, statuts « en attente » et « confirmée », dates
+      comprises entre aujourd'hui et dans sept jours) et `disponibilites` (créneaux déclarés).
+      Aucune plage horaire n'est déduite, aucun total n'est extrapolé.
+- [x] **Statuts et lieux traduits à la lecture** — `statutLabel()` et `statutVariant()`
+      (`resources/js/utils/statut.js`) pour le badge de chaque rendez-vous, `libelles.a_domicile`
+      et `libelles.au_salon` pour le lieu de réalisation.
+- [x] **Libellés FR / EN** — 10 clés ajoutées dans `lang/{fr,en}/pages/prestataire.php`
+      (`planning.tab_hours`, `planning.tab_agenda`, `planning.agenda.*`). Le titre de la page
+      passe de « Mes horaires d'ouverture » à « Mon planning », cohérent avec l'entrée de
+      navigation existante.
+- [x] **Tests** — deux tests ajoutés dans `tests/Feature/MarketplaceUserFlowsTest.php` :
+      l'agenda liste les rendez-vous actifs de la semaine et exclut une prestation terminée ; il
+      n'affiche pas les rendez-vous d'un autre professionnel.
+
+### Vérifications
+
+- `C:/xampp/php/php.exe artisan test` ✅ — **188 tests / 1191 assertions** (2 min 2 s, code de
+  sortie 0).
+- `C:/xampp/php/php.exe artisan test --filter=MarketplaceUserFlowsTest` ✅ — **15 tests /
+  167 assertions** (14 s).
+- `C:/xampp/php/php.exe vendor/bin/pint app lang tests --test` ✅ — `{"tool":"pint","result":"passed"}`.
+- `C:/xampp/php/php.exe check_keys.php` ✅ — « FR : toutes les cles existent (1554 clés) /
+  EN : toutes les cles existent (1554 clés) ».
+- `npx vite build` ✅ — build vert (2 min 42 s, code de sortie 0).
+
+### Limites assumées
+
+- L'agenda couvre **les sept prochains jours** : au-delà, les rendez-vous restent accessibles dans
+  « Mes demandes ».
+- Une réservation peut figurer un jour déclaré fermé (un client qui a réservé hors des créneaux
+  ouverts) : l'agenda affiche alors « fermé » à côté du rendez-vous, sans le masquer.
+- La navigation entre les deux onglets est côté client : un rechargement de page revient sur
+  l'onglet « Horaires d'ouverture ».
+- L'**e-mail réel** reste non configuré (transport `log` par défaut) ; les API marchandes MTN MoMo
+  et Orange Money ne sont pas connectées.
+
+---
+
+## Intervention précédente — Consolidation du système de composants et pagination serveur (24/11/2026)
+
 **Date : 24/11/2026**
 **Type :** **Vague P2 — consolidation du système de composants et pagination serveur** (chantier
 « refonte professionnelle », phase de consolidation : les derniers formulaires et les dernières

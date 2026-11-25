@@ -2,6 +2,56 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Planning du professionnel : vue agenda (25/11/2026)
+
+**Demande :** poursuite de la refonte professionnelle — « moderniser les rendez-vous en
+conservant les règles de disponibilité », « ne pas inventer de statistiques », « ne pas modifier la
+base de données sans justification et validation », « ne jamais casser les fonctionnalités ».
+
+### Ajouté
+
+- **Agenda du professionnel** — la page « Mon planning » (`Prestataire/Planning`) devient un espace
+  à deux onglets : « Horaires d'ouverture » (le formulaire existant, inchangé) et « Agenda »
+  (nouveau). L'agenda présente, jour par jour sur les sept prochains jours, les rendez-vous réels
+  du professionnel, avec le créneau d'ouverture déclaré (ou « fermé »), le statut de chaque
+  rendez-vous et son lieu de réalisation.
+- **Nouvelle méthode `PrestataireDashboardController::agenda()`** — l'agenda est construit à
+  partir des tables existantes : `commandes` (rendez-vous du professionnel, statuts « en
+  attente » et « confirmée », rendez-vous compris entre aujourd'hui et dans sept jours) et
+  `disponibilites` (créneaux déclarés). Aucune plage horaire n'est déduite, aucun total n'est
+  extrapolé.
+- **Dix clés de traduction** dans `lang/{fr,en}/pages/prestataire.php` (`planning.tab_hours`,
+  `planning.tab_agenda`, `planning.agenda.*`).
+
+### Modifié
+
+- **`Prestataire/Planning.vue`** — ajout des onglets (`KcTabs`) et du panneau agenda ; le
+  formulaire des horaires est repris à l'identique. Le titre de la page passe de « Mes horaires
+  d'ouverture » à « Mon planning », cohérent avec l'entrée de navigation existante.
+- **`tests/Feature/MarketplaceUserFlowsTest.php`** — deux tests ajoutés : l'agenda liste les
+  rendez-vous actifs de la semaine et exclut une prestation terminée ; il n'affiche pas les
+  rendez-vous d'un autre professionnel.
+
+### Vérifications
+
+- `C:/xampp/php/php.exe artisan test` ✅ — **188 tests / 1191 assertions** (2 min 2 s, code de
+  sortie 0).
+- `C:/xampp/php/php.exe artisan test --filter=MarketplaceUserFlowsTest` ✅ — 15 tests /
+  167 assertions.
+- `C:/xampp/php/php.exe vendor/bin/pint app lang tests --test` ✅ — `{"tool":"pint","result":"passed"}`.
+- `C:/xampp/php/php.exe check_keys.php` ✅ — « FR : toutes les cles existent (1554 clés) /
+  EN : toutes les cles existent (1554 clés) ».
+- `npx vite build` ✅ — build vert (2 min 42 s, code de sortie 0).
+
+### Limites assumées
+
+- L'agenda couvre les **sept prochains jours** : au-delà, les rendez-vous restent accessibles dans
+  « Mes demandes ».
+- Une réservation peut figurer un jour déclaré fermé : l'agenda l'affiche sans la masquer.
+- **Aucune donnée n'a été supprimée**, aucune migration n'a été ajoutée, aucune route, aucun
+  contrôleur, aucun modèle, aucune permission et aucune règle de validation n'a été modifié dans
+  son comportement.
+
 ## [Non publié] — Consolidation du système de composants et pagination serveur (24/11/2026)
 
 **Demande :** poursuite de la refonte professionnelle — « utiliser les composants partagés »,

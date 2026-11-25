@@ -265,6 +265,19 @@ Les valeurs monétaires sont formatées par `App\Support\CurrencyFormatter`
 (toujours en FCFA) et les dates par `App\Support\Libelle` (mois traduit,
 aucune abréviation ambiguë).
 
+### 7.1 Planning du professionnel
+
+La page « Mon planning » est un espace à deux onglets :
+
+| Onglet | Contenu | Source des données |
+|---|---|---|
+| **Horaires d'ouverture** | Les sept journées déclarées (ouvert / fermé, heure de début et de fin), enregistrées côté serveur. | Table `disponibilites`. |
+| **Agenda** | Les rendez-vous des sept prochains jours, jour par jour, avec le créneau d'ouverture du jour, le statut de chaque rendez-vous et son lieu de réalisation. | Table `commandes` (rendez-vous du professionnel, statuts « en attente » et « confirmée ») et table `disponibilites`. |
+
+Seuls les rendez-vous actifs figurent à l'agenda : une réservation annulée, refusée ou terminée
+n'occupe plus la journée. Aucune plage horaire n'est déduite des rendez-vous, aucun compteur
+n'est extrapolé, et les jours sans rendez-vous ne sont pas détaillés.
+
 ---
 
 ## 8. Responsive et accessibilité

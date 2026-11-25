@@ -14,6 +14,7 @@ use App\Support\PlanLimites;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -85,7 +86,56 @@ class PrestataireDashboardController extends Controller
                 'heure_debut' => $stored->get($number)?->heure_debut ? substr($stored->get($number)->heure_debut, 0, 5) : '',
                 'heure_fin' => $stored->get($number)?->heure_fin ? substr($stored->get($number)->heure_fin, 0, 5) : '',
             ])->values()->all(),
+            'agenda' => $this->agenda($user, $stored),
         ]);
+    }
+
+    /**
+     * Agenda des rendez-vous des sept prochains jours.
+     *
+     * Seuls les rendez-vous encore actifs (en attente ou confirmes) figurent a
+     * l'agenda : une reservation annulee, refusee ou terminee n'occupe plus la
+     * journee. Les creneaux affiches sont ceux que le professionnel a declares
+     * dans ses disponibilites : aucune plage n'est inventee.
+     */
+    private function agenda(User $user, Collection $stored): array
+    {
+        $debut = now()->startOfDay();
+        $fin = $debut->copy()->addDays(6)->endOfDay();
+
+        $rendezVous = $user->commandesPrestataire()
+            ->with('client')
+            ->whereIn('statut', [Commande::STATUT_EN_ATTENTE, Commande::STATUT_CONFIRMEE])
+            ->whereBetween('date_rendez_vous', [$debut, $fin])
+            ->orderBy('date_rendez_vous')
+            ->get()
+            ->groupBy(fn (Commande $commande) => $commande->date_rendez_vous?->format('Y-m-d'));
+
+        return collect(range(0, 6))->map(function (int $offset) use ($debut, $stored, $rendezVous) {
+            $date = $debut->copy()->addDays($offset);
+            $numero = $date->dayOfWeekIso;
+            $disponibilite = $stored->get($numero);
+
+            return [
+                'date' => $date->format('Y-m-d'),
+                'jour' => Libelle::jour($numero),
+                'date_libelle' => Libelle::date($date, 'd M Y'),
+                'aujourdhui' => $offset === 0,
+                'ouvert' => (bool) ($disponibilite?->ouvert ?? false),
+                'heure_debut' => $disponibilite?->heure_debut ? substr($disponibilite->heure_debut, 0, 5) : null,
+                'heure_fin' => $disponibilite?->heure_fin ? substr($disponibilite->heure_fin, 0, 5) : null,
+                'rendez_vous' => $rendezVous->get($date->format('Y-m-d'), collect())
+                    ->map(fn (Commande $commande) => [
+                        'id' => $commande->id,
+                        'heure' => $commande->date_rendez_vous?->format('H:i'),
+                        'client' => $commande->client?->name ?? Libelle::libelle('client_supprime'),
+                        'service' => $commande->nom_service,
+                        'lieu' => $commande->lieu_prestation ?? 'salon',
+                        'statut' => $commande->statut,
+                        'statut_libelle' => Libelle::statutCommande($commande->statut),
+                    ])->values()->all(),
+            ];
+        })->values()->all();
     }
 
     public function updatePlanning(Request $request): RedirectResponse
