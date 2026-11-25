@@ -100,18 +100,24 @@ répétaient d'une intervention à l'autre (« Tâches terminées », « Vérifi
 
 ### Contrôles effectués
 
-- Diagnostics de l'éditeur sur `docs/PROGRESS.md` ✅ — **aucun avertissement MD024**.
-- `git diff --stat` ✅ — 45 insertions / 45 suppressions, toutes sur des lignes `###`.
+- Diagnostics de l'éditeur sur `docs/PROGRESS.md` ✅ — **aucun avertissement** : MD024,
+  MD060, MD038 et MD056 sont tous traités.
+- `git diff --stat` ✅ — 45 insertions / 45 suppressions sur les titres, puis 18 lignes de
+  séparation de tableaux et 2 lignes dont un pipe a été échappé.
 - Contrôle par script ✅ — plus aucun titre de niveau 3 en double.
 
-### Avertissements restants (hors demande)
+### Corrections apportées aux tableaux
 
-- **MD060** (80 occurrences) — style des tableaux : certaines lignes n'ont pas l'espace
-  attendu autour du séparateur `|`.
-- **MD038** (1 occurrence) — espaces à l'intérieur d'un code span.
-- **MD056** (2 occurrences) — nombre de colonnes incohérent dans deux tableaux.
+- **MD060** (80 occurrences) — les 18 lignes de séparation de tableaux étaient écrites
+  `|---|---|`, sans l'espace attendu autour du séparateur `|`. Elles passent désormais en
+  `| --- | --- |`, comme le reste des tableaux du fichier.
+- **MD056** (2 occurrences) et **MD038** (1 occurrence) — un `|` non échappé à l'intérieur
+  d'un code span (`sometimes|boolean`) était compté comme un séparateur de cellule : la
+  ligne paraissait avoir une colonne de trop et le code span était mal interprété. Le pipe
+  est désormais échappé, ce qui conserve l'affichage `sometimes|boolean` à l'écran.
 
-Ces trois règles ne font pas partie de la demande et n'ont pas été traitées.
+Ces corrections ne changent ni le nombre de colonnes ni le contenu des tableaux : seule la
+mise en forme est concernée.
 
 ---
 
@@ -847,7 +853,7 @@ créé (5 tests), 4 documents mis à jour.
 parcours navigateur (Chrome headless, protocole DevTools, serveur Apache `localhost:8080`) :
 
 | Cas | Requête relevée | Résultat |
-|---|---|---|
+| --- | --- | --- |
 | Formulaire rempli, **sans** fichier | `PATCH /prestataire/profil` (`application/json`) | **200**, fiche enregistrée, aucune erreur |
 | Formulaire rempli, **avec** photo | `POST /prestataire/profil` (`multipart/form-data`) | **200**, photo enregistrée sur le disque (`prestataires/9/couverture/…`) et en base |
 | `PATCH` multipart direct (curl) | — | **405** + message nommant `_method` |
@@ -1004,7 +1010,7 @@ donnée existante modifiée) · `docs/` contient exactement les 9 fichiers exig�
 dédié `php -S` avec opcache activé) :
 
 | Étape | Résultat observé |
-|---|---|
+| --- | --- |
 | Connexion (`temp.favoris@local.test`) | redirection vers `/client/dashboard` ✅ |
 | Fiche publique `/professionnels/4` | bouton cœur `aria-pressed="false"`, libellé « Ajouter aux favoris » ✅ |
 | Clic sur le cœur | bascule `aria-pressed="true"`, libellé « Retirer des favoris » ✅ |
@@ -1354,7 +1360,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ## État global
 
 | Indicateur | Valeur |
-|---|---|
+| --- | --- |
 | Stack | Laravel 12.69.3 · PHP 8.2.12 · Inertia 2.0.28 · Vue 3.5.43 · Tailwind 3.4.19 · Vite 7.3.7 |
 | Base de dev | MySQL/MariaDB 10.4.32 (XAMPP), base `karim_cut_db` |
 | Migrations | 26 fichiers, ✅ **plus aucune vide** (5 reconstituées) |
@@ -1398,7 +1404,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ### Constats de la 2ᵉ passe backend (intégrés à `SECURITY.md` et `FEATURES.md`)
 
 | # | Constat | Gravité |
-|---|---|---|
+| --- | --- | --- |
 | 1 | `MustVerifyEmail` commenté → le middleware `verified` laisse passer tout le monde | Critique |
 | 2 | `role` absent du `$fillable` → `PrestataireProfile` **jamais créé** à l'inscription (bug en chaîne) | Critique |
 | 3 | Statut + référence du paiement lus dans la requête → paiement déclaratif par le client | Critique |
@@ -1459,7 +1465,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ### Espace Super Admin — fiche, paiements, réglages, notifications (23/11/2026)
 
 | Fichier | Action |
-|---|---|
+| --- | --- |
 | `app/Support/ReglagesPlateforme.php` | **créé** — source unique des réglages de la plateforme (commission, numéros Orange Money / MTN MoMo, e-mail d'administration) ; stockage dans `settings`, **aucune migration** |
 | `app/Support/Notificateur.php` | **créé** — envoi de notification tolérant aux pannes SMTP (journalisé, non bloquant) |
 | `app/Http/Controllers/SuperAdminProfessionnelController.php` | **créé** — liste des professionnels + fiche complète (points à compléter) |
@@ -1488,7 +1494,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ### Illustrations des prestations (22/11/2026)
 
 | Fichier | Action |
-|---|---|
+| --- | --- |
 | `database/migrations/2026_11_21_160000_add_image_to_services_table.php` | **créé** — colonne `services.image` nullable (additive) |
 | `app/Support/ImageFichier.php` | **créé** — types MIME autorisés, vérification réelle du fichier, URL publique, suppression |
 | `app/Models/Service.php` | modifié — `image` dans `$fillable` |
@@ -1506,20 +1512,20 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ### Correctif — envois des formulaires avec fichiers (21/11/2026)
 
 | Fichier | Action |
-|---|---|
+| --- | --- |
 | `resources/js/utils/formulaire.js` | **créé** — `soumettreFormulaire()` : envoi classique sans fichier, `POST` + `_method` avec fichier |
 | `resources/js/Pages/Prestataire/Profile.vue` | **modifié** — envoi via le helper, vérification côté client des champs obligatoires, résumé d'erreurs |
 | `resources/js/Pages/Prestataire/Employes.vue` | **modifié** — envoi via le helper |
 | `app/Http/Middleware/VerifierEnvoiMultipart.php` | **créé** — refus explicite (405) du multipart transporté par `PUT`/`PATCH`/`DELETE` |
 | `bootstrap/app.php` | **modifié** — enregistrement du middleware `VerifierEnvoiMultipart` |
-| `app/Http/Controllers/PrestataireProfileController.php` | **modifié** — `accepte_domicile` en `sometimes|boolean`, lecture par `$request->boolean()` |
+| `app/Http/Controllers/PrestataireProfileController.php` | **modifié** — `accepte_domicile` en `sometimes\|boolean`, lecture par `$request->boolean()` |
 | `tests/Feature/EnvoiMultipartTest.php` | **créé** — 5 tests / 18 assertions |
 | `docs/{ARCHITECTURE,CHANGELOG,PROGRESS}.md` | modifiés |
 
 ### Chantier 4 — vague 1b : employés du salon (21/11/2026)
 
 | Fichier | Action |
-|---|---|
+| --- | --- |
 | `database/migrations/2026_11_21_090000_create_employees_table.php` | **créé** — tables `employees` et `employee_services` (additive) |
 | `database/migrations/2026_11_21_090100_add_employe_role_to_users_table.php` | **créé** — rôle `employe` dans `chk_users_role` |
 | `app/Models/Employee.php` | **créé** — modèle Eloquent |
@@ -1548,7 +1554,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ### Chantier 4 — vague 1a : favoris du client (19/11/2026)
 
 | Fichier | Action |
-|---|---|
+| --- | --- |
 | `database/migrations/2026_11_18_120000_create_favorites_table.php` | **créé** — table `favorites` (additive) |
 | `app/Models/Favorite.php` | **créé** — modèle Eloquent |
 | `app/Models/User.php` | modifié — relations `favoris()` et `favorisRecus()` |
@@ -1566,7 +1572,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ### Ménage, formatage et corrections front (18/11/2026)
 
 | Fichier | Action |
-|---|---|
+| --- | --- |
 | `resources/js/Components/{ApplicationLogo,Checkbox,DangerButton,Dropdown,DropdownLink,InputError,InputLabel,NavLink,PrimaryButton,ResponsiveNavLink,SecondaryButton,TextInput}.vue` | **supprimé** (code mort Breeze, aucun import) |
 | `resources/js/Pages/Welcome.vue`, `resources/js/Pages/Dashboard.vue` | **supprimé** (pages mortes, aucune route) |
 | `resources/views/app.blade.php` | modifié — `@vite(['resources/js/app.js'])` seul (3.8) |
@@ -1586,7 +1592,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ### Chantier 2 — fiabilité fonctionnelle (18/11/2026)
 
 | Fichier | Action |
-|---|---|
+| --- | --- |
 | `app/Support/ReservationBooking.php` | **créé** — création et reprogrammation d'une réservation (planning, capacité, montant, commission figée), transaction + verrou |
 | `app/Support/ReservationPlanning.php` | **créé** — lecture du planning (jour ouvert, fenêtre, durée occupée) |
 | `app/Support/PlanLimites.php` | **créé** — quotas par offre en cours |
@@ -1625,7 +1631,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ### Chantier 1 — sécurité et corrections de fond (18/11/2026)
 
 | Fichier | Action |
-|---|---|
+| --- | --- |
 | `app/Policies/CommandePolicy.php` | **créé** — `view` (participant), `update` (professionnel concerné) |
 | `app/Policies/PaiementPolicy.php` | **créé** — `view`, `create` (participant + commande payable) |
 | `app/Policies/MessagePolicy.php` | **créé** — `view` / `create` (participant à la commande) |
@@ -1657,7 +1663,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ### Notifications croisées client ↔ professionnel (17-18/11/2026)
 
 | Fichier | Action |
-|---|---|
+| --- | --- |
 | `app/Notifications/KcNotification.php` | **créé** — classe de base (canal `database`, charge utile normalisée `title` / `message` / `type` / `url` / `sent_at`) |
 | `app/Notifications/ReservationRequestedNotification.php` | **créé** — nouvelle demande de réservation → professionnel |
 | `app/Notifications/ReservationStatusNotification.php` | **créé** — réservation confirmée / refusée → client |
@@ -1680,7 +1686,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ### Barre supérieure + compte Super Admin (17/11/2026)
 
 | Fichier | Action |
-|---|---|
+| --- | --- |
 | `resources/js/Components/KcNotificationBell.vue` | **créé** — cloche, compteur de non-lus, panneau déroulant, marquage « lu » en un clic |
 | `resources/js/Components/KcUserMenu.vue` | **créé** — avatar, identité, badge de rôle, « Mon espace », « Mon profil », « Déconnexion » |
 | `resources/js/utils/role.js` | **créé** — libellés, badges et routes de départ par rôle |
@@ -1698,7 +1704,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ### Refonte UI/UX — Design System v2 (17/11/2026)
 
 | Fichier | Action |
-|---|---|
+| --- | --- |
 | `resources/js/Components/Kc*.vue` (27 fichiers) | **créés** — boutons, champs, selects, textareas, cartes, tableaux, badges, pagination, tiroirs, onglets, toasts, squelettes, états vides, statistiques, en-têtes de page, fil d'Ariane, logos, alertes, note sur 5, avatar, progression, stepper, switch, checkbox, validation d'erreurs |
 | `resources/js/utils/toaster.js` | **créé** — file d'attente de notifications partagée (`pushToast` / `dismissToast`) |
 | `resources/js/utils/note.js` | **créé** — normalisation des notes serveur (« 4,9 » → `4.9`) + affichage français |
@@ -1719,7 +1725,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ### Chantier 0 — code applicatif
 
 | Fichier | Action |
-|---|---|
+| --- | --- |
 | `database/migrations/2026_10_07_160000_add_role_and_contact_fields_to_users_table.php` | écrit (vide → `phone`, `adresse`, `role`) |
 | `database/migrations/2026_10_07_160100_create_prestataires_profiles_table.php` | écrit (vide → table `prestataires_profiles`) |
 | `database/migrations/2026_10_07_160200_create_services_table.php` | écrit (vide → table `services`) |
@@ -1823,7 +1829,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ## Tests exécutés et résultats
 
 | Commande | Résultat |
-|---|---|
+| --- | --- |
 | `php artisan test --filter="SuperAdminProfessionnelTest\|SuperAdminReglageTest\|SuperAdminPaiementTest\|NotificationInscriptionProfessionnelTest"` (23/11/2026) | ✅ **18 tests / 159 assertions — tous verts** (8,8 s) |
 | `php artisan test` (23/11/2026, espace Super Admin) | ✅ **158 tests / 919 assertions — tous verts** (2 min 54 s) |
 | `vendor/bin/pint --test` (23/11/2026) | ✅ **propre** (1 fichier remis aux normes : `tests/Feature/NotificationInscriptionProfessionnelTest.php`) |
@@ -1901,7 +1907,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ## Décisions techniques prises
 
 | Décision | Justification |
-|---|---|
+| --- | --- |
 | Ne rien modifier au code avant validation | Consigne du responsable (étape 8 du prompt maître) |
 | Reconstituer les migrations depuis le **schéma MySQL réel** | Garantir que `migrate` régénère exactement le schéma en place, sans perte de données |
 | Ne jamais exécuter `migrate:fresh` / `db:wipe` | Interdit explicitement ; le schéma en place ne serait pas reproductible tant que le chantier 0 n'est pas fait |
@@ -1988,7 +1994,7 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 | Multipart envoyé **seulement** quand un fichier est présent | Le multipart alourdit chaque requête ; sans fichier, un corps simple est plus léger et suffit. Le comportement du serveur ne change pas. |
 | Le `_method` transite par `transform()` d'Inertia | `useForm().data()` ne renvoie que les champs déclarés dans `defaults` : une propriété affectée sur l'objet n'est pas envoyée. `transform()` est le point d'accroche prévu pour modifier la charge utile. |
 | `VerifierEnvoiMultipart` : refus **explicite** (405) du multipart non-POST | Un envoi mal formé qui arriverait vide se manifestait par une erreur de validation trompeuse (« champ obligatoire »). Un 405 nommé est diagnosticable. |
-| `accepte_domicile` en `sometimes|boolean` | Une case à cocher non cochée est **absente** de la charge utile, pas « fausse » : `required` produisait une erreur pour une saisie valide. Lecture par `$request->boolean()`. |
+| `accepte_domicile` en `sometimes\|boolean` | Une case à cocher non cochée est **absente** de la charge utile, pas « fausse » : `required` produisait une erreur pour une saisie valide. Lecture par `$request->boolean()`. |
 | Validation côté client **en plus** de la validation serveur | Le client évite l'aller-retour inutile et affiche un résumé exploitable ; le serveur reste la seule autorité et revalide tout. |
 
 ---
