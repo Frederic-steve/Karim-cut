@@ -16,6 +16,7 @@ ci-dessous sont donc à traiter en priorité.
 ## 2. Défauts d'authentification et d'autorisation
 
 ### 2.1 Le rôle n'est pas enregistré à l'inscription — ✅ CORRIGÉ
+
 `app/Http/Controllers/Auth/RegisteredUserController.php:46-51` crée l'utilisateur avec
 `User::create([... 'role' => $request->input('account_type') ...])`, mais
 `app/Models/User.php` ne déclarait `role` dans son `$fillable` → `role` était **silencieusement
@@ -24,8 +25,10 @@ ignoré** et tous les comptes créés avaient `role = null`.
 expose `role`/`actif` par défaut. Vérifié par `tests/Feature/MarketplaceUserFlowsTest.php`.
 
 ### 2.2 Aucune `Policy` — contrôle d'accès par vérification ad hoc — ✅ CORRIGÉ (chantier 1)
+
 Il n'existe **aucune** classe `Policy` dans `app/Policies/`. Les contrôles reposent sur des
 `abort_unless(...)` manuels. **Ceux qui existent ont été relus un par un et sont corrects** :
+
 - `MessagerieController::show` (ligne 67) et `store` (ligne 99) : l'utilisateur doit être le client
   ou le prestataire de la commande → pas d'IDOR.
 - `ReviewController::store` (ligne 57) : `abort_unless($commande->client_id === $user->id, 403)`.
@@ -48,6 +51,7 @@ encore les anciennes variantes pour l'historique (`Paiement::STATUTS_PAYES` = `p
 `paid`, `completed` pour les avis), mais **seule la forme canonique est écrite**.
 
 ### 2.3 Rôle = chaîne libre — ✅ CORRIGÉ (chantier 2)
+
 Aucune contrainte SQL (`CHECK`/`ENUM`) sur `users.role` : une valeur arbitraire était acceptée par la
 base. De même pour `commandes.statut`, `paiements.statut`, `paiements.moyen_paiement`,
 `prestataires_profiles.statut_validation`, `abonnements.offre`.
@@ -57,7 +61,7 @@ inconnu de `User::ROLES`, donc une valeur arbitraire ne donnait **plus accès à
 contraintes `CHECK`** au niveau du SGBD :
 
 | Contrainte | Valeurs autorisées |
-|---|---|
+| --- | --- |
 | `chk_users_role` | `client`, `prestataire`, `admin`, `super_admin` |
 | `chk_commandes_statut` | `en_attente`, `confirmee`, `refusee`, `annulee`, `terminee`, `no_show` |
 | `chk_paiements_statut` | `en_attente`, `payé` |
@@ -71,6 +75,7 @@ existante — les mêmes règles y sont vérifiées au niveau applicatif.
 `Paiement::MOYENS_PAIEMENT`), `prestataires_profiles.statut_validation` et `abonnements.offre`.
 
 ### 2.4 Le middleware `role` est « fail-open » — ✅ CORRIGÉ (chantier 1)
+
 `app/Http/Middleware/RoleMiddleware.php:21` faisait `Auth::user()->role ?? 'client'` : un compte dont le
 rôle est `NULL` ou vide **passait** le contrôle `role:client`. Combiné au bug de mass-assignment
 (§2.1), tout compte créé par l'inscription était traité comme un client. Un rôle absent ou inconnu
@@ -79,6 +84,7 @@ devait conduire à un 403, pas à un repli silencieux sur « client ».
 (`Compte sans rôle valide.`). Vérifié par `tests/Feature/SecurityHardeningTest.php`.
 
 ### 2.5 La vérification d'email est inopérante — ✅ CORRIGÉ
+
 `app/Models/User.php` : le contrat `MustVerifyEmail` était **commenté**, donc le middleware
 `verified` appliqué aux groupes de routes (`routes/web.php:33`) **laissait passer tout utilisateur**
 qui n'implémente pas ce contrat. La vérification d'email de la spec §17 n'était jamais appliquée,
@@ -89,13 +95,16 @@ Les comptes existants sont déjà vérifiés (`email_verified_at` renseigné par
 seeder) ; les comptes créés par l'inscription devront désormais confirmer leur adresse.
 
 ### 2.6 Le profil prestataire n'est jamais créé à l'inscription — ✅ CORRIGÉ
+
 `app/Http/Controllers/Auth/RegisteredUserController.php:46-60` :
+
 ```php
 $user = User::create([... 'role' => $request->input('account_type') ...]);
 if ($user->role === 'prestataire') {   // toujours false : 'role' a été ignoré (§2.1)
     PrestataireProfile::create([...]);
 }
 ```
+
 Double bug enchaîné : le rôle était perdu à la création (§2.1), donc le test était faux, donc **le
 `PrestataireProfile` n'était jamais créé**. Un prestataire inscrit se retrouvait sans profil →
 **invisible dans la recherche**, tableau de bord vide.
@@ -104,6 +113,7 @@ Double bug enchaîné : le rôle était perdu à la création (§2.1), donc le t
 `type_professionnel` et son `accepte_domicile`.
 
 ### 2.7 `EnsureAccountIsActive` dépend du schéma — ✅ CORRIGÉ (chantier 1)
+
 `app/Http/Middleware/EnsureAccountIsActive.php:15` testait `Schema::hasColumn('users', 'actif')` :
 si la colonne n'existe pas (base mal migrée), **la suspension n'était jamais appliquée**.
 Ce même `Schema::hasColumn` était appelé **à chaque requête HTTP** → une introspection du schéma MySQL
@@ -112,6 +122,7 @@ par requête, non mise en cache.
 existe, restaurée au chantier 0) — aucune introspection du schéma en requête.
 
 ### 2.8 Session — ✅ CORRIGÉ (chantier 1)
+
 `SESSION_ENCRYPT=false` et `SESSION_SECURE_COOKIE` non défini.
 **Corrigé au chantier 1** : `config/session.php` lit désormais `SESSION_ENCRYPT` et
 `SESSION_SECURE_COOKIE`, tous deux **à `true` en production** et à `false`/`null` ailleurs (le cookie
@@ -119,6 +130,7 @@ existe, restaurée au chantier 0) — aucune introspection du schéma en requêt
 casserait les tests). Les deux variables sont documentées dans `.env.example`.
 
 ### 2.9 Absence de limitation de débit (rate limiting) — ✅ CORRIGÉ (chantier 1)
+
 Seuls la connexion (5 tentatives / minute / `email|ip`), la vérification d'e-mail
 (`throttle:6,1`) et la réinitialisation de mot de passe (60 s) étaient limités.
 **Sans `throttle`** : l'inscription, la réservation, la messagerie, le dépôt d'avis, l'enregistrement
@@ -128,7 +140,7 @@ d'e-mail), spam de commandes (aggravé par l'absence de détection de conflit), 
 **Corrigé au chantier 1** :
 
 | Route | Limite |
-|---|---|
+| --- | --- |
 | Inscription (`routes/auth.php`) | `throttle:5,1` |
 | Connexion (`routes/auth.php`) | `throttle:5,1` |
 | Réservation | `throttle:10,1` |
@@ -138,6 +150,7 @@ d'e-mail), spam de commandes (aggravé par l'absence de détection de conflit), 
 | Abonnements | `throttle:5,1` |
 
 ### 2.10 En-têtes de sécurité et configuration serveur — ✅ CORRIGÉ (chantier 1)
+
 - Aucun en-tête `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options` ou
   `Referrer-Policy` n'était ajouté (pas de middleware de sécurité HTTP).
 - Aucune politique CSP : les pages chargeaient des polices externes (bunny.net) sans restriction.
@@ -160,14 +173,38 @@ paquet) avec `ssr.enabled => false`.
 ⚠️ Reste à faire : `barryvdh/laravel-debugbar` est en `require-dev` : ses routes `_debugbar/*` sont
 actives tant que les dépendances de développement sont installées. À exclure en production.
 
+### 2.11 Déconnexion — l'historique du navigateur réaffiche le compte connecté — ✅ CORRIGÉ (26/11/2026)
+
+La déconnexion invalidait bien la session côté serveur (`Auth::logout()`,
+`session()->invalidate()`, `regenerateToken()`), mais la réponse renvoyée au navigateur était une
+**redirection SPA** (`302`). Le client Inertia conserve la page quittée en mémoire dans
+`window.history.state` (avec les props `auth.user`) et la restaure au « Précédent » **sans aucune
+requête au serveur**, donc sans revérifier la session : le compte connecté réapparaissait à
+l'écran.
+**Corrigé le 26/11/2026** :
+
+- la déconnexion renvoie une **réponse Inertia « location visit »** (`409` + `X-Inertia-Location`) :
+  le client recharge la page en entier, ce qui détruit l'état d'historique ; le retour arrière
+  suivant repasse par le serveur, qui redirige vers `/login` (les requêtes non-Inertia restent
+  en redirection `302` classique) ;
+- `SecurityHeaders` pose `Cache-Control: no-store, no-cache, must-revalidate, private` sur les
+  réponses **authentifiées** : le document HTML du compte ne peut plus être conservé par le
+  cache HTTP ni par le « bfcache » (les pages publiques ne sont pas concernées) ;
+- `resources/js/app.js` recharge la page si un document authentifié est restauré depuis le
+  « bfcache » (`pageshow` + `event.persisted`) ;
+- la suppression du compte (`ProfileController::destroy()`) et le blocage d'un compte suspendu
+  (`EnsureAccountIsActive`), qui invalident la session eux aussi, sont traités de la même façon.
+
 ## 3. Paiements — validation serveur insuffisante — ✅ CORRIGÉ (chantier 1)
 
 `app/Http/Controllers/PaiementController.php:99-111` :
+
 ```php
 'moyen_paiement' => $request->input('moyen_paiement', 'mobile_money'),
 'statut'         => $request->input('statut', 'payé'),
 'reference'      => $request->input('reference', 'KC-' . $commande->id),
 ```
+
 - Le **statut** du paiement vient du navigateur : un client peut envoyer `statut=payé` sans payer.
   La spec §31 l'interdit explicitement (« ne jamais faire confiance uniquement aux données envoyées
   par le navigateur »).
@@ -186,6 +223,7 @@ actives tant que les dépendances de développement sont installées. À exclure
   prestataire encaisse mais ne *constate* pas l'état « payé » de la plateforme.
 
 **Corrigé au chantier 1** :
+
 - le contrôleur n'accepte plus que `moyen_paiement`, validé contre la whitelist
   `Paiement::MOYENS_PAIEMENT` ; le statut (`Paiement::STATUT_PAYE`), la `reference`
   (`KC-######-XXXXXXXX`) et les montants (commission calculée depuis le réglage global) sont produits
@@ -197,6 +235,7 @@ actives tant que les dépendances de développement sont installées. À exclure
 - l'accès est contrôlé par `PaiementPolicy::create()` (participant à la commande).
 
 ✅ **Corrigé au chantier 2** :
+
 - la commission est **figée sur la commande** au moment de la réservation
   (`commandes.taux_commission`) : le paiement utilise ce taux, pas le réglage global courant. Si le
   Super Admin modifie le taux entre deux commandes, les paiements antérieurs ne sont plus
@@ -281,6 +320,7 @@ passent par `axios` avec le jeton XSRF. ✅
 
 ✅ **Corrigé le 17/11/2026** — les deux formulaires HTML natifs qui contournaient Inertia et
 n'envoyaient pas de jeton valide ont été supprimés :
+
 - `resources/js/Pages/Client/Avis.vue` → soumission via `useForm()` / `router.post()`
 - `resources/js/Pages/Client/Notifications.vue` → idem
 
@@ -303,6 +343,7 @@ le champ `_token` était vide → **réponse 419 Token Mismatch**. Les deux fonc
 ## 7. Téléversements de fichiers
 
 `app/Http/Controllers/PrestataireProfileController.php:65-101` :
+
 - Validation `image`, `mimes:jpg,jpeg,png,webp`, `max:5120` (5 Mo) — ✅ correct.
 - Stockage sur le disque `public` via `store()` → nom de fichier généré par Laravel (pas de nom
   d'origine) ✅.
@@ -393,7 +434,7 @@ le champ `_token` était vide → **réponse 419 Token Mismatch**. Les deux fonc
 ## 11. Points à traiter en priorité
 
 | # | Point | Gravité | Fichier | État |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 1 | Modèles/migrations vides → application non fonctionnelle | **Bloquant** | `app/Models/*`, `database/migrations/*` | ✅ **corrigé (chantier 0)** |
 | 2 | Statut de paiement piloté par le navigateur | **Critique** | `PaiementController.php` | ✅ **corrigé (chantier 1)** |
 | 3 | `role` absent du `$fillable` → rôles non attribués | **Critique** | `app/Models/User.php` | ✅ **corrigé (chantier 0)** |
@@ -418,3 +459,4 @@ le champ `_token` était vide → **réponse 419 Token Mismatch**. Les deux fonc
 | 22 | Un client peut annuler une prestation non terminée ou la commande d'autrui | Moyenne | `routes/web.php` | ✅ **corrigé (chantier 2)** — `CommandePolicy::cancel()` / `::reschedule()` |
 | 23 | Quotas des offres d'abonnement non appliqués | Moyenne | `PrestataireDashboardController.php` | ✅ **corrigé (chantier 2)** — `PlanLimites` (offre gratuite : 5 prestations) |
 | 24 | Abonnements échus restant `actif` en base | Moyenne | `app/Console/Commands/ExpireAbonnements.php` | ✅ **corrigé (chantier 2)** — tâche planifiée quotidienne + filtre à la lecture |
+| 25 | Déconnexion : le bouton « Précédent » du navigateur réaffiche le compte connecté | Moyenne | `app/Http/Controllers/Auth/AuthenticatedSessionController.php` | ✅ **corrigé (26/11/2026)** — rechargement complet imposé + `no-store` sur les réponses authentifiées |

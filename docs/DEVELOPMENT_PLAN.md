@@ -17,7 +17,7 @@ et 45 tests sur 47 échouaient.
 ### 0.1 Reconstituer les 5 migrations (à partir du schéma MySQL réel, déjà relevé)
 
 | Fichier | Contenu à écrire |
-|---|---|
+| --- | --- |
 | `2026_10_07_160000_add_role_and_contact_fields_to_users_table.php` | `users.phone`, `users.adresse`, `users.role` (défaut `client`) |
 | `2026_10_07_160100_create_prestataires_profiles_table.php` | table `prestataires_profiles` (user_id unique FK CASCADE, nom_salon, bio, photo_vitrine, accepte_domicile, statut_validation) |
 | `2026_10_07_160200_create_services_table.php` | table `services` (prestataire_id FK CASCADE, nom_service, description, prix decimal(10,2), duree_minutes, type_service) |
@@ -77,7 +77,7 @@ données intactes).
 **78 tests / 463 assertions verts** (49 s). Aucune commande destructive, aucune donnée supprimée.
 
 | # | Correction | Fichiers | Priorité | Statut |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 1.1 | **Le statut d'un paiement ne doit jamais venir du navigateur** ; whitelist serveur de `moyen_paiement`, référence générée par le serveur, statut « payé » positionné par un flux validé | `PaiementController.php` | **Critique** | ✅ |
 | 1.2 | **Ne plus réécrire un paiement existant** (`updateOrCreate` → refus si paiement déjà enregistré) et **ne pas écraser le statut d'une commande annulée** ; transaction + verrou + vérification de la transition | `PaiementController.php`, `Commande.php` | **Critique** | ✅ |
 | 1.3 | **Restaurer le rôle à l'inscription** : `role` dans le `$fillable` de `User` (sinon `PrestataireProfile` n'est jamais créé et le prestataire est invisible dans la recherche) | `app/Models/User.php`, `RegisteredUserController.php` | **Critique** | ✅ (chantier 0) |
@@ -148,7 +148,7 @@ données intactes).
 les trois migrations du chantier sont **additives** (colonnes, index, contraintes).
 
 | # | Correction | Fichiers | Priorité | Statut |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 2.1 | **Détection de conflits de réservation** (spec §14) | `ReservationBooking.php`, `ReservationPlanning.php`, `2026_11_18_090000_add_reservation_details_to_commandes_table.php` | **Critique** | ✅ |
 | 2.2 | **Lire le planning au moment de réserver** | `ReservationPlanning.php` | **Critique** | ✅ |
 | 2.3 | **Reconstruire le cycle de vie de la commande** (spec §15) | `Commande.php`, `PrestataireDashboardController.php`, `Prestataire/Commandes.vue` | **Critique** | ✅ |
@@ -232,7 +232,6 @@ les trois migrations du chantier sont **additives** (colonnes, index, contrainte
 > elles sont additives (3 colonnes + 1 FK sur `commandes`, 20 index, 4 contraintes CHECK). Aucune
 > donnée n'a été supprimée ni modifiée.
 
-
 ---
 
 ## Chantier 3 — Corrections frontend (audit du 16/11/2026)
@@ -243,7 +242,7 @@ les trois migrations du chantier sont **additives** (colonnes, index, contrainte
 > d'architecture qui nécessitent l'accord du responsable.
 
 | # | Correction | Fichier | Gravité | État |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 3.1 | Formulaires `<form>` natifs sans `_token` → **erreur 419** : « Publier l'avis » et « Marquer comme lu » ne fonctionnent pas | `Client/Avis.vue`, `Client/Notifications.vue` | **Bloquant fonctionnel** | ✅ corrigé (`useForm()` + `router.post()`) |
 | 3.2 | `props.notifications` non déclaré dans `defineProps` → le panneau de notifications reste vide | `Client/Dashboard.vue` | Élevée | ✅ corrigé |
 | 3.3 | `flash.error` partagé mais jamais affiché | 8 pages concernées | Élevée | ✅ corrigé (`KcToaster` global dans les 3 layouts) |
@@ -267,13 +266,13 @@ les trois migrations du chantier sont **additives** (colonnes, index, contrainte
 > `Profile/` sont conservés** — ils sont importés par `Profile/Edit.vue`
 > et `DeleteUserForm.vue`. `Components/Modal.vue` a été **supprimé le 25/11/2026** : il n'était
 > plus importé nulle part et `KcModal` le remplace dans tous les usages.
-
+>
 > Le build CSS **fonctionne** (`npm run build` vérifié) : le conflit Tailwind v3/v4 est latent, pas actif.
 
 ### Travaux menés en complément (hors tableau ci-dessus)
 
 | Sujet | Détail |
-|---|---|
+| --- | --- |
 | Design System v2 | 27 composants `Kc*` (boutons, champs, cartes, tableaux, badges, pagination, tiroirs, onglets, toasts…), tokens Tailwind dédiés (couleurs, ombres, rayons, typographie, transitions, animations) |
 | Responsive mobile-first | Chaque tableau large existe en **deux versions** : cartes en dessous de `md`, tableau à partir de `md`. Les formulaires, menus et tableaux de bord ont été repensés (pas seulement compressés) |
 | États d'interface | États vides (`KcEmptyState`), états de chargement (`KcSkeleton`, `KcButton loading`), confirmations explicites en page (jamais `window.confirm`) |
@@ -310,7 +309,7 @@ Par ordre du « Priorité de développement » (spec §45) :
 Suivi dédié, distinct du chantier 4 (le chantier 4 reste le référentiel cahier des charges).
 
 | Point | Demande | État |
-|---|---|---|
+| --- | --- | --- |
 | 1 | Consulter la fiche avant de valider un compte professionnel | ✅ **livré le 23/11/2026** — fiche `/super-admin/professionnels/{id}`, validation déplacée du tableau de bord vers la fiche |
 | 2 | Menus de gestion des paiements, des commissions et des réglages | ✅ **livré le 23/11/2026** — pages `/super-admin/paiements` et `/super-admin/reglages` (numéro Orange Money, numéro MTN MoMo, e-mail d'administration, taux de commission) |
 | 3 | Renvoyer la charte graphique du tableau de bord et réorganiser | ✅ **livré le 23/11/2026** — `SuperAdmin/Dashboard.vue` réécrit au Design System v2 |
@@ -323,7 +322,7 @@ Suivi dédié, distinct du chantier 4 (le chantier 4 reste le référentiel cahi
 ## Chantier 5 — Qualité, outillage et exploitation
 
 | # | Action | Détail |
-|---|---|---|
+| --- | --- | --- |
 | 5.1 | **Initialiser un dépôt Git** | Le projet n'est pas versionné : aucune sauvegarde, aucun historique. `.gitignore` est déjà correct (`.env`, `vendor`, `node_modules`, `public/build` ignorés). Premier commit à faire **avant** toute modification de code. |
 | 5.2 | Ajouter les dépendances manquantes | `laravel/lang` (ou `lang/fr` à la main) pour les messages en français. |
 | 5.3 | Supprimer la double installation Tailwind | ✅ `npm uninstall @tailwindcss/vite` (18/11/2026) — build CSS revérifié. |
@@ -337,7 +336,7 @@ Suivi dédié, distinct du chantier 4 (le chantier 4 reste le référentiel cahi
 
 ## Ordre d'exécution recommandé
 
-```
+```text
 0. Restaurer l'application  ✅ 16/11/2026 ──►  application fonctionnelle, 47 tests verts
 1. Sécurité (1.1/1.2 paiement → 1.5 middleware → 1.6 plafond → 1.7 Policies → 1.8 throttle)
    ✅ 18/11/2026  ──►  rôles et paiements fiables, 78 tests verts

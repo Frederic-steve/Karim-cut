@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
+use Inertia\Support\Header;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -56,14 +58,27 @@ class AuthenticatedSessionController extends Controller
 
     /**
      * Destroy an authenticated session.
+     *
+     * La réponse envoyée au navigateur Inertia est une « location visit »
+     * (409 + `X-Inertia-Location`) : le client recharge la page en entier
+     * au lieu de faire une navigation SPA.
+     *
+     * Sans cela, la page quittée reste mémorisée dans `window.history.state`
+     * (avec les informations `auth.user`) et le bouton « Précédent » du
+     * navigateur réaffiche le compte connecté, sans repasser par le
+     * serveur — alors que la session a, elle, bien été invalidée.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): SymfonyResponse
     {
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
+
+        if ($request->header(Header::INERTIA)) {
+            return Inertia::location('/');
+        }
 
         return redirect('/');
     }

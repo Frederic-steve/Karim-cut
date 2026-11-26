@@ -5,6 +5,8 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Inertia\Support\Header;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureAccountIsActive
@@ -24,9 +26,18 @@ class EnsureAccountIsActive
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors([
+            $redirection = redirect()->route('login')->withErrors([
                 'email' => 'Ce compte est suspendu. Contactez l’équipe KARIM CUT.',
             ]);
+
+            // Réponse Inertia « location visit » : rechargement complet de la
+            // page, pour que la page quittée (qui contenait encore le compte)
+            // ne puisse pas être restaurée depuis l'historique du navigateur.
+            if ($request->header(Header::INERTIA)) {
+                return Inertia::location($redirection);
+            }
+
+            return $redirection;
         }
 
         return $next($request);

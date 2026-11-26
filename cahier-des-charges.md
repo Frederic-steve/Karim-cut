@@ -11,7 +11,7 @@
 
 ---
 
-# 1. Vision du projet
+## 1. Vision du projet
 
 KARIM-CUT est une plateforme web/mobile permettant de mettre en relation les clients avec des salons de coiffure, barbers, coiffeurs indépendants et professionnels de la beauté.
 
@@ -41,7 +41,7 @@ Le système doit fonctionner comme une **marketplace + logiciel de gestion pour 
 
 ---
 
-# 2. Les principaux acteurs
+## 2. Les principaux acteurs
 
 KARIM-CUT doit être organisé autour de plusieurs rôles.
 
@@ -57,13 +57,13 @@ KARIM-CUT doit être organisé autour de plusieurs rôles.
                   ADMIN            EMPLOYÉ
 ```
 
-## 2.1 Super Admin
+### 2.1 Super Admin
 
 Le Super Admin représente l'administration générale de KARIM-CUT.
 
 Il contrôle toute la plateforme.
 
-### Responsabilités
+#### Responsabilités
 
 - gérer les utilisateurs ;
 - gérer les professionnels ;
@@ -88,11 +88,11 @@ Il contrôle toute la plateforme.
 
 ---
 
-# 3. Tableau de bord Super Admin
+## 3. Tableau de bord Super Admin
 
 Le tableau de bord doit présenter les indicateurs principaux.
 
-## KPI
+### KPI
 
 - nombre total de clients ;
 - nombre total de professionnels ;
@@ -112,7 +112,7 @@ Le tableau de bord doit présenter les indicateurs principaux.
 - prestations les plus réservées ;
 - villes les plus actives.
 
-## Exemple
+### Exemple
 
 ```text
 KARIM-CUT ADMIN
@@ -127,7 +127,7 @@ Commissions           420 000 FCFA
 
 ---
 
-# 4. Professionnel / Admin du salon
+## 4. Professionnel / Admin du salon
 
 Chaque professionnel ou salon possède son propre espace.
 
@@ -163,11 +163,11 @@ L'administrateur peut gérer :
 
 ---
 
-# 5. Profil du professionnel
+## 5. Profil du professionnel
 
 Chaque professionnel doit disposer d'une page publique.
 
-## Informations
+### Informations
 
 - nom du salon/professionnel ;
 - photo de profil ;
@@ -188,7 +188,7 @@ Chaque professionnel doit disposer d'une page publique.
 - disponibilités ;
 - promotions.
 
-## Exemple
+### Exemple
 
 ```text
 KARIM CUT
@@ -210,11 +210,11 @@ Prestations
 
 ---
 
-# 6. Prestations
+## 6. Prestations
 
 Les prestations constituent une partie centrale du système.
 
-## Structure
+### Structure
 
 Chaque prestation peut avoir :
 
@@ -228,9 +228,9 @@ Chaque prestation peut avoir :
 - professionnel ;
 - employé pouvant réaliser la prestation.
 
-## Exemple
+### Exemple
 
-### Catégorie : Homme
+#### Catégorie : Homme
 
 | Prestation    |       Prix |  Durée |
 | ------------- | ---------: | -----: |
@@ -239,7 +239,7 @@ Chaque prestation peut avoir :
 | Coupe + barbe | 5 000 FCFA |    1 h |
 | Barbe         | 2 000 FCFA | 20 min |
 
-### Catégorie : Femme
+#### Catégorie : Femme
 
 | Prestation    |        Prix |  Durée |
 | ------------- | ----------: | -----: |
@@ -250,7 +250,7 @@ Chaque prestation peut avoir :
 
 ---
 
-# 7. Variantes de prestations
+## 7. Variantes de prestations
 
 Une prestation peut avoir plusieurs variantes.
 
@@ -274,7 +274,7 @@ Cela permet de gérer les différences de :
 
 ---
 
-# 8. Employés
+## 8. Employés
 
 Un salon peut avoir plusieurs employés.
 
@@ -303,7 +303,7 @@ Chaque employé peut avoir :
 
 ---
 
-# 9. Disponibilités
+## 9. Disponibilités
 
 Le système doit gérer les horaires individuellement.
 
@@ -325,7 +325,7 @@ Le système doit automatiquement calculer les créneaux disponibles.
 
 ---
 
-# 10. Client
+## 10. Client
 
 Le client possède son compte personnel.
 
@@ -351,7 +351,7 @@ Il peut :
 
 ---
 
-# 11. Recherche
+## 11. Recherche
 
 La recherche doit être très importante dans KARIM-CUT.
 
@@ -366,7 +366,7 @@ Exemples :
 "Coiffure à moins de 10 000 FCFA"
 ```
 
-## Filtres
+### Filtres
 
 - ville ;
 - quartier ;
@@ -382,7 +382,7 @@ Exemples :
 
 ---
 
-# 12. Galerie et modèles de coiffure
+## 12. Galerie et modèles de coiffure
 
 C'est une fonctionnalité importante pour différencier KARIM-CUT.
 
@@ -412,7 +412,7 @@ Le client peut voir un modèle puis accéder directement à la prestation corres
 
 ---
 
-# 13. Réservation
+## 13. Réservation
 
 La réservation doit fonctionner ainsi :
 
@@ -438,7 +438,7 @@ Paiement éventuel
 Rendez-vous confirmé
 ```
 
-## Exemple
+### Exemple
 
 ```text
 Client : Steve
@@ -453,7 +453,7 @@ Statut : Confirmé
 
 ---
 
-# 14. Gestion des conflits
+## 14. Gestion des conflits
 
 Le système doit empêcher deux réservations incompatibles.
 
@@ -479,7 +479,7 @@ Il faut tenir compte :
 
 ---
 
-# 15. Statuts d'une réservation
+## 15. Statuts d'une réservation
 
 Une réservation peut avoir plusieurs statuts :
 
@@ -492,7 +492,7 @@ rejected
 no_show
 ```
 
-## Cycle
+### Cycle
 
 ```text
 PENDING
@@ -512,11 +512,11 @@ CONFIRMED → NO_SHOW
 
 ---
 
-# 16. Notifications
+## 16. Notifications
 
 KARIM-CUT doit notifier les utilisateurs.
 
-## Client
+### Client
 
 - confirmation ;
 - rappel ;
@@ -526,7 +526,7 @@ KARIM-CUT doit notifier les utilisateurs.
 - promotion ;
 - nouveau message.
 
-## Professionnel
+### Professionnel
 
 - nouvelle réservation ;
 - annulation ;
@@ -544,9 +544,9 @@ Les canaux peuvent être :
 
 ---
 
-# 17. Authentification
+## 17. Authentification
 
-## Client
+### Client
 
 Possibilités :
 
@@ -554,7 +554,7 @@ Possibilités :
 - email + mot de passe ;
 - éventuellement connexion sociale.
 
-## Professionnel
+### Professionnel
 
 - téléphone/email ;
 - mot de passe ;
@@ -562,7 +562,7 @@ Possibilités :
 - validation du profil ;
 - éventuellement validation des documents.
 
-## Super Admin
+### Super Admin
 
 - email ;
 - mot de passe ;
@@ -570,7 +570,7 @@ Possibilités :
 
 ---
 
-# 18. Rôles et permissions
+## 18. Rôles et permissions
 
 Il faut éviter de donner les mêmes droits à tout le monde.
 
@@ -584,9 +584,9 @@ EMPLOYEE
 CLIENT
 ```
 
-## Exemple de permissions
+### Exemple de permissions
 
-### SUPER_ADMIN
+#### SUPER_ADMIN
 
 - users.manage
 - salons.manage
@@ -597,7 +597,7 @@ CLIENT
 - reports.manage
 - settings.manage
 
-### ADMIN_SALON
+#### ADMIN_SALON
 
 - profile.manage
 - services.manage
@@ -606,14 +606,14 @@ CLIENT
 - clients.view
 - reports.view
 
-### EMPLOYEE
+#### EMPLOYEE
 
 - calendar.view
 - bookings.view
 - bookings.update
 - profile.manage
 
-### CLIENT
+#### CLIENT
 
 - profile.manage
 - bookings.create
@@ -624,11 +624,11 @@ CLIENT
 
 ---
 
-# 19. Argent et paiements
+## 19. Argent et paiements
 
 KARIM-CUT peut fonctionner avec deux modèles.
 
-## Modèle A — paiement au salon
+### Modèle A — paiement au salon
 
 ```text
 Client
@@ -645,7 +645,7 @@ Avantage :
 - beaucoup plus simple au lancement ;
 - pas besoin de gérer immédiatement un portefeuille complexe.
 
-## Modèle B — paiement via KARIM-CUT
+### Modèle B — paiement via KARIM-CUT
 
 ```text
 Client
@@ -663,7 +663,7 @@ Versement
 
 ---
 
-# 20. Moyens de paiement au Cameroun
+## 20. Moyens de paiement au Cameroun
 
 L'architecture doit pouvoir intégrer progressivement les moyens de paiement adaptés au marché camerounais.
 
@@ -680,7 +680,7 @@ Il ne faut pas coder le système en dépendant d'un seul fournisseur.
 
 ---
 
-# 21. Commission
+## 21. Commission
 
 Le Super Admin peut définir une commission.
 
@@ -704,18 +704,18 @@ La commission peut être :
 
 ---
 
-# 22. Abonnements professionnels
+## 22. Abonnements professionnels
 
 KARIM-CUT peut proposer plusieurs formules.
 
-## FREE
+### FREE
 
 - profil ;
 - quelques prestations ;
 - réservations limitées ;
 - statistiques basiques.
 
-## BASIC
+### BASIC
 
 Exemple :
 
@@ -729,7 +729,7 @@ Exemple :
 - statistiques ;
 - galerie.
 
-## PRO
+### PRO
 
 Exemple :
 
@@ -743,7 +743,7 @@ Exemple :
 - statistiques avancées ;
 - visibilité améliorée.
 
-## PREMIUM
+### PREMIUM
 
 Exemple :
 
@@ -761,7 +761,7 @@ Les prix sont des exemples et doivent être ajustés après étude du marché.
 
 ---
 
-# 23. Mise en avant des professionnels
+## 23. Mise en avant des professionnels
 
 KARIM-CUT peut permettre aux professionnels de payer pour augmenter leur visibilité.
 
@@ -786,7 +786,7 @@ Le Super Admin doit contrôler :
 
 ---
 
-# 24. Avis et notation
+## 24. Avis et notation
 
 Après une prestation terminée, le client peut laisser :
 
@@ -800,7 +800,7 @@ Un avis doit idéalement être lié à une réservation réellement terminée.
 
 ---
 
-# 25. Fidélité
+## 25. Fidélité
 
 Fonctionnalité recommandée pour KARIM-CUT.
 
@@ -824,7 +824,7 @@ Les professionnels peuvent choisir leur propre programme de fidélité.
 
 ---
 
-# 26. Promotions
+## 26. Promotions
 
 Les professionnels peuvent créer :
 
@@ -846,7 +846,7 @@ Du lundi au mercredi
 
 ---
 
-# 27. Multi-salons
+## 27. Multi-salons
 
 Un professionnel peut posséder plusieurs établissements.
 
@@ -864,7 +864,7 @@ Le propriétaire peut avoir une seule connexion pour gérer plusieurs établisse
 
 ---
 
-# 28. Architecture financière
+## 28. Architecture financière
 
 Le système financier doit conserver les opérations.
 
@@ -890,7 +890,7 @@ Il faut conserver un historique complet afin de pouvoir produire des rapports.
 
 ---
 
-# 29. Portefeuille professionnel
+## 29. Portefeuille professionnel
 
 Chaque professionnel peut avoir un solde.
 
@@ -917,7 +917,7 @@ En attente : 25 000 FCFA
 
 ---
 
-# 30. Retraits
+## 30. Retraits
 
 Le professionnel peut demander un retrait.
 
@@ -947,7 +947,7 @@ rejected
 
 ---
 
-# 31. Sécurité financière
+## 31. Sécurité financière
 
 Le système doit enregistrer :
 
@@ -966,7 +966,7 @@ Les montants doivent être recalculés côté serveur.
 
 ---
 
-# 32. Base de données recommandée
+## 32. Base de données recommandée
 
 Pour une application Laravel, les principales tables peuvent être :
 
@@ -1030,7 +1030,7 @@ audit_logs
 
 ---
 
-# 33. Relations principales
+## 33. Relations principales
 
 ```text
 User
@@ -1068,9 +1068,9 @@ Booking
 
 ---
 
-# 34. Pages de l'application
+## 34. Pages de l'application
 
-## Client
+### Client
 
 ```text
 Accueil
@@ -1090,7 +1090,7 @@ Historique
 Avis
 ```
 
-## Professionnel
+### Professionnel
 
 ```text
 Dashboard
@@ -1111,7 +1111,7 @@ Statistiques
 Paramètres
 ```
 
-## Super Admin
+### Super Admin
 
 ```text
 Dashboard
@@ -1138,7 +1138,7 @@ Logs
 
 ---
 
-# 35. Dashboard professionnel
+## 35. Dashboard professionnel
 
 Exemple :
 
@@ -1164,7 +1164,7 @@ Nouveaux clients
 
 ---
 
-# 36. Dashboard client
+## 36. Dashboard client
 
 ```text
 Bonjour Steve 👋
@@ -1187,7 +1187,7 @@ Salons recommandés
 
 ---
 
-# 37. Dashboard Super Admin
+## 37. Dashboard Super Admin
 
 ```text
 KARIM-CUT ADMIN
@@ -1212,7 +1212,7 @@ Nouvelles réservations
 
 ---
 
-# 38. Notifications intelligentes
+## 38. Notifications intelligentes
 
 Exemple de rappel :
 
@@ -1231,7 +1231,7 @@ Prix : 4 000 FCFA
 
 ---
 
-# 39. WhatsApp
+## 39. WhatsApp
 
 Une intégration WhatsApp peut être très intéressante au Cameroun.
 
@@ -1259,7 +1259,7 @@ Cette fonctionnalité peut être ajoutée progressivement.
 
 ---
 
-# 40. Géolocalisation
+## 40. Géolocalisation
 
 KARIM-CUT doit pouvoir permettre :
 
@@ -1286,7 +1286,7 @@ La localisation précise ne doit être demandée que lorsque nécessaire.
 
 ---
 
-# 41. Système de recherche intelligent
+## 41. Système de recherche intelligent
 
 À terme, KARIM-CUT peut intégrer une recherche en langage naturel.
 
@@ -1308,11 +1308,11 @@ Puis afficher les résultats pertinents.
 
 ---
 
-# 42. Modèle économique recommandé pour le lancement
+## 42. Modèle économique recommandé pour le lancement
 
 Pour le Cameroun, une approche progressive est préférable.
 
-## Phase 1
+### Phase 1
 
 Gratuit pour attirer les professionnels.
 
@@ -1324,7 +1324,7 @@ Réservations
 Calendrier
 ```
 
-## Phase 2
+### Phase 2
 
 Abonnement professionnel.
 
@@ -1334,7 +1334,7 @@ PRO
 PREMIUM
 ```
 
-## Phase 3
+### Phase 3
 
 Paiement intégré.
 
@@ -1345,7 +1345,7 @@ Réservation
 → Solde professionnel
 ```
 
-## Phase 4
+### Phase 4
 
 Monétisation de la visibilité.
 
@@ -1358,7 +1358,7 @@ Promotions sponsorisées
 
 ---
 
-# 43. Différence que KARIM-CUT doit apporter
+## 43. Différence que KARIM-CUT doit apporter
 
 Il ne faut pas faire simplement une copie de Booksy.
 
@@ -1381,7 +1381,7 @@ Priorités :
 
 ---
 
-# 44. Architecture technique recommandée
+## 44. Architecture technique recommandée
 
 Si ton projet est développé avec Laravel :
 
@@ -1420,11 +1420,11 @@ Admin
 
 ---
 
-# 45. Priorité de développement
+## 45. Priorité de développement
 
 Ne développe pas tout en même temps.
 
-## MVP 1
+### MVP 1
 
 Commencer par :
 
@@ -1446,7 +1446,7 @@ Réservations
 Dashboard
 ```
 
-## MVP 2
+### MVP 2
 
 Ajouter :
 
@@ -1459,7 +1459,7 @@ Recherche avancée
 Promotions
 ```
 
-## MVP 3
+### MVP 3
 
 Ajouter :
 
@@ -1471,7 +1471,7 @@ Retraits
 Abonnements
 ```
 
-## MVP 4
+### MVP 4
 
 Ajouter :
 
@@ -1487,7 +1487,7 @@ Analytics avancés
 
 ---
 
-# 46. Vision finale
+## 46. Vision finale
 
 KARIM-CUT doit devenir une plateforme où :
 
@@ -1559,7 +1559,7 @@ Développe le marketplace
 
 ---
 
-# 47. Identité du projet
+## 47. Identité du projet
 
 **KARIM-CUT** est un projet de plateforme de coiffure et de beauté développé au Cameroun par **Frederic MapleDev**.
 
@@ -1569,17 +1569,17 @@ Le projet doit être conçu dès le départ avec une architecture suffisamment m
 
 ---
 
-## Principe directeur
+### Principe directeur
 
 > **KARIM-CUT : découvrir, choisir, réserver et gérer les services de coiffure et de beauté depuis une seule plateforme.**
 
-# CAHIER DES CHARGES - PROJET KARIM-CUT
+## CAHIER DES CHARGES - PROJET KARIM-CUT
 
-**Marketplace de Services de Salon & Beauté (Coiffure, Barbiers, Esthétique)**
+### Marketplace de Services de Salon & Beauté (Coiffure, Barbiers, Esthétique)
 
 ---
 
-## 1. STACK TECHNIQUE & ENVIRONNEMENT
+### 1. STACK TECHNIQUE & ENVIRONNEMENT
 
 - **Backend :** Laravel 12 (PHP 8.2+)
 - **Frontend :** Vue 3 (Composition API avec `<script setup>`), Inertia.js
@@ -1589,7 +1589,7 @@ Le projet doit être conçu dès le départ avec une architecture suffisamment m
 
 ---
 
-## 2. ARCHITECTURE DES RÔLES & PERMISSIONS
+### 2. ARCHITECTURE DES RÔLES & PERMISSIONS
 
 La plateforme gère 4 niveaux d'utilisateurs distincts via un champ `role` (ou table de rôles) sur le modèle `User` :
 
@@ -1617,25 +1617,25 @@ La plateforme gère 4 niveaux d'utilisateurs distincts via un champ `role` (ou t
 
 ---
 
-## 3. MODÈLES DE DONNÉES & BASE DE DONNÉES (MIGRATIONS CLÉS)
+### 3. MODÈLES DE DONNÉES & BASE DE DONNÉES (MIGRATIONS CLÉS)
 
 - **`users` :** `id`, `name`, `email`, `password`, `role` (super_admin, admin, prestataire, client), `phone`, `adresse`, `timestamps`
 - **`prestataires_profiles` :** Profil étendu pour les prestataires relié à `user_id` (`nom_salon`, `bio`, `photo_vitrine`, `accepte_domicile`, `statut_validation` : en_attente, valide, rejete)
 - **`services` :** `id`, `prestataire_id`, `nom_service`, `description`, `prix`, `duree_minutes`, `type_service` (salon ou domicile)
 - **`commandes` (Réservations) :**
-    - `id`, `client_id`, `prestataire_id`
-    - `montant` (prix des services)
-    - `frais_deplacement` (si applicable)
-    - `montant_total` (`montant` + `frais_deplacement`)
-    - `commission_plateforme` (calculée selon les settings)
-    - `date_rendez_vous` (DATETIME)
-    - `statut` (en_attente, acceptee, terminee, annulee)
-    - `timestamps`
+  - `id`, `client_id`, `prestataire_id`
+  - `montant` (prix des services)
+  - `frais_deplacement` (si applicable)
+  - `montant_total` (`montant` + `frais_deplacement`)
+  - `commission_plateforme` (calculée selon les settings)
+  - `date_rendez_vous` (DATETIME)
+  - `statut` (en_attente, acceptee, terminee, annulee)
+  - `timestamps`
 - **`settings` :** Table clé-valeur pour la configuration dynamique (`commission_rate`, `frais_km_defaut`, etc.)
 
 ---
 
-## 4. ROUTES & ESPACES (SECONDE SÉPARATION DES CONCERNS)
+### 4. ROUTES & ESPACES (SECONDE SÉPARATION DES CONCERNS)
 
 - Routes Publiques : `/` (Accueil/Recherche), `/prestataires/{id}` (Vitrine)
 - Espace Client : Préfixe `/client/*`, protégé par middleware `role:client`
@@ -1645,7 +1645,7 @@ La plateforme gère 4 niveaux d'utilisateurs distincts via un champ `role` (ou t
 
 ---
 
-## 5. OBJECTIFS DE DÉVELOPPEMENT (FEUILLE DE ROUTE DE L'IA)
+### 5. OBJECTIFS DE DÉVELOPPEMENT (FEUILLE DE ROUTE DE L'IA)
 
 1. **Étape 1 :** Mettre en place les migrations et les modèles Eloquent avec leurs relations (`User`, `PrestataireProfile`, `Service`, `Commande`, `Setting`).
 2. **Étape 2 :** Configurer les middlewares de rôles et les redirections post-connexion selon le rôle.

@@ -37,6 +37,16 @@ class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
+        if ($request->user()) {
+            // Une réponse authentifiée ne doit pas être conservée par le
+            // navigateur (ni cache HTTP, ni « bfcache ») : après une
+            // déconnexion, un retour arrière ne doit pas pouvoir réafficher
+            // une page qui contenait le compte connecté.
+            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+            $response->headers->set('Pragma', 'no-cache');
+            $response->headers->set('Expires', '0');
+        }
+
         return $response;
     }
 

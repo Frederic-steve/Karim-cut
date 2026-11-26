@@ -2,6 +2,134 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Audit Markdown : les 12 documents du dépôt passent le linter (26/11/2026)
+
+**Demande :** « verifier les autres documents du markdaw du depot ».
+
+### Corrigé
+
+- **Les documents Markdown du dépôt ne passaient pas le linter** — l'extension VS Code
+  `markdownlint` (markdownlint 0.42.2, version embarquée par l'extension 0.63.0) signalait des
+  manquements dans `README.md`, `KARIM_CUT_UI_UX_DOCUMENTATION.md`, `cahier-des-charges.md` et
+  les neuf documents de `docs/`. Les manquements corrigés :
+  - lignes vides manquantes ou superflues autour des titres, des listes et des blocs de code ;
+  - blocs de code sans langage déclaré ;
+  - tableaux à style de séparateur incohérent et à nombre de colonnes irrégulier ;
+  - espaces accidentels dans un code inline, et code inline à accents graves imbriqués
+    (`docs/DATABASE.md`) ;
+  - emphase utilisée en guise de titre (`KARIM_CUT_UI_UX_DOCUMENTATION.md`,
+    `cahier-des-charges.md`) ;
+  - liste imbriquée indentée sur 4 espaces au lieu de 2 (`cahier-des-charges.md`) ;
+  - **ligne vide entre deux citations consécutives** — cinq sites (`docs/ARCHITECTURE.md`,
+    `docs/FEATURES.md`, `docs/DEVELOPMENT_PLAN.md`, `docs/DATABASE.md` ×2). La ligne vide est
+    remplacée par une ligne `>`, ce qui réunit les deux citations en un seul encadré tout en
+    conservant leur séparation en paragraphes.
+- **`cahier-des-charges.md` : 48 titres de niveau 1** — le document en compte 48 (les 47
+  sections numérotées et le cahier des charges annexé) alors qu'un seul titre de niveau 1 est
+  admis. Les sections passent au niveau 2 et leurs sous-titres aux niveaux 3 et 4 ; seul
+  `# KARIM-CUT` reste au niveau 1. Le sous-titre en gras de l'annexe devient un titre.
+  **Le texte, l'ordre et le contenu ne sont pas modifiés** : seules les étiquettes de niveau
+  ont été descendues.
+
+### Ajouté
+
+- **Configuration du linter dans le dépôt** — `.markdownlint.json` (nouveau) et
+  `.vscode/settings.json` (`markdownlint.config`) fixent deux réglages identiques :
+  - `MD013` (longueur des lignes) désactivé — c'est le défaut de l'extension, il est
+    désormais explicite ; les phrases longues en français ne constituent pas une erreur ;
+  - `MD024` (titres en double) réglé sur `siblings_only` — le changelog répète volontairement
+    `### Corrigé`, `### Ajouté`, `### Vérifications` sous chaque version (format *Keep a
+    Changelog*) : ce sont des titres frères de sections différentes, pas des doublons. Régler
+    l'option évite de renommer les titres concernés.
+
+  **À savoir :** le dossier `.vscode/` est ignoré par Git (`.gitignore`, ligne 12). Le réglage
+  `markdownlint.config` de `.vscode/settings.json` est donc **local à ce poste** ; c'est
+  `.markdownlint.json`, versionné, qui fait référence pour les outils en ligne de commande
+  (markdownlint-cli2, CI). L'extension VS Code ne lit pas ce fichier automatiquement : un
+  poste qui souhaite la même configuration doit recopier les deux règles dans ses réglages
+  d'éditeur.
+
+### Vérifications
+
+- Analyse par le **moteur réel** (extension VS Code `markdownlint` 0.63.0) : **zéro
+  avertissement** sur les 12 fichiers Markdown du dépôt.
+- `C:/xampp/php/php.exe artisan test` ✅ — **224 tests / 1427 assertions** (code de sortie 0).
+- Aucune route, aucun modèle, aucune migration, aucune donnée, aucun changement de framework.
+
+## [Non publié] — Déconnexion : le bouton « Précédent » du navigateur ne réaffiche plus le compte (26/11/2026)
+
+**Demande :** « faite une mise a jour de securite, lorsque je me deconnecte d'un compte et que
+je fais le retour sur le navigateur ca rentre dans le compte chose pas normal. lorsque je me
+deconnecte et que je fais le retour sur le navigateur ca doit me demander de me reconnecter. »
+
+### Corrigé
+
+- **Le bouton « Précédent » du navigateur réaffichait le compte après la déconnexion** — la
+  déconnexion invalide bien la session côté serveur (`Auth::guard('web')->logout()`,
+  `$request->session()->invalidate()`, `$request->session()->regenerateToken()`), mais la
+  réponse envoyée au navigateur était une **redirection SPA** (`302`). Le client Inertia
+  conserve alors la page quittée **en mémoire** dans `window.history.state`, y compris les props
+  `auth.user` : le bouton « Précédent » du navigateur réaffiche cette page **sans aucune requête
+  au serveur**, donc sans revérifier la session, et le compte connecté réapparaît à l'écran.
+
+  La déconnexion renvoie désormais une **réponse Inertia « location visit »** (`409` +
+  `X-Inertia-Location`) : le client recharge la page **en entier**, ce qui détruit l'état
+  d'historique de l'application. Le retour arrière suivant est une navigation classique, qui
+  repasse par le serveur : celui-ci, session invalidée, redirige vers `/login` — l'utilisateur
+  est invité à se reconnecter. Les requêtes **non-Inertia** (formulaire HTML classique) sont
+  inchangées : redirection `302` vers `/`.
+
+- **Pages authentifiées conservées par le cache du navigateur** —
+  `app/Http/Middleware/SecurityHeaders.php` ne posait aucun en-tête `Cache-Control`. Le document
+  HTML d'un compte connecté pouvait donc être conservé par le cache HTTP **et** par le
+  « bfcache » du navigateur : un retour arrière pouvait réafficher la page du compte sans
+  repasser par le serveur. Les réponses servies à un utilisateur connecté portent désormais
+  `Cache-Control: no-store, no-cache, must-revalidate, private` (avec `Pragma: no-cache` et
+  `Expires: 0`). Les pages **publiques** ne sont pas concernées : elles restent admissibles au
+  cache du navigateur.
+
+- **Restauration depuis le « bfcache » (garde-fou client)** — `resources/js/app.js` surveille
+  l'événement `pageshow` : si un document authentifié est restauré depuis le « bfcache »
+  (`event.persisted`), la page est **rechargée**, ce qui revalide la session côté serveur.
+
+- **Les deux autres cas qui invalident la session, traités de la même façon** — la suppression
+  du compte (`ProfileController::destroy()`) et le blocage d'un compte suspendu
+  (`EnsureAccountIsActive`) renvoient désormais la même réponse « location visit » pour les
+  requêtes Inertia, afin que la page quittée ne puisse pas être restaurée depuis l'historique
+  du navigateur.
+
+  **Ce qui n'a pas changé :** l'invalidation de session côté serveur, qui reste la référence.
+  Aucune route, aucun modèle, aucune migration, aucune donnée, aucun changement de framework
+  ni de version d'Inertia.
+
+### Ajouté
+
+- **Tests de non-régression** — `tests/Feature/Auth/AuthenticationTest.php` :
+  - `test_logout_forces_a_full_page_reload_for_inertia_requests` — la déconnexion d'une
+    requête Inertia renvoie bien `409` + `X-Inertia-Location: /` (et non une redirection SPA) ;
+  - `test_a_protected_page_asks_to_log_in_again_after_logout` — après la déconnexion, une page
+    protégée renvoie l'utilisateur vers `/login` ;
+  - `test_a_suspended_account_is_disconnected_with_a_full_page_reload` — un compte suspendu est
+    déconnecté de la même façon, et le motif de la suspension reste affiché sur la page de
+    connexion.
+- `tests/Feature/SecurityHardeningTest.php` :
+  - `test_authenticated_pages_are_not_kept_in_the_browser_cache` — une réponse authentifiée
+    porte `no-store` ;
+  - `test_public_pages_can_still_be_cached_by_the_browser` — une réponse publique ne porte pas
+    `no-store`.
+
+### Vérifications
+
+- `C:/xampp/php/php.exe artisan test` ✅ — **224 tests / 1427 assertions** (33 s, code de sortie 0).
+- `C:/xampp/php/php.exe artisan test --filter="logout|protected_page|browser_cache|public_pages|suspended"` ✅ — **6 tests / 19 assertions**.
+- `C:/xampp/php/php.exe vendor/bin/pint --test` ✅ — `{"tool":"pint","result":"passed"}`.
+- `npm run build` ✅ — **56 s**, code de sortie 0.
+- Diagnostics de l'éditeur sur l'ensemble du projet ✅ — aucune erreur.
+- ⚠️ **Non vérifié dans un navigateur** : le comportement du bouton « Précédent » et la
+  restauration par le « bfcache » ne se constatent qu'à l'usage. Les tests ci-dessus vérifient
+  la **réponse du serveur** (rechargement imposé, cache désactivé, redirection vers `/login`),
+  pas le comportement du navigateur lui-même.
+
 ## [Non publié] — Correction du diagnostic « Undefined method 'favoris' » (25/11/2026)
 
 **Demande :** « corriger l'erreur favoris dans `ClientDashboardController.php:248` ».
@@ -1187,7 +1315,7 @@ supprimée, aucune route modifiée, aucune donnée supprimée.
 Les valeurs inventées ont été retirées et remplacées par des agrégats réels :
 
 | Avant (codé en dur) | Après |
-|---|---|
+| --- | --- |
 | Accueil : « 147 prestataires », « 2 440 000 FCFA », témoignages fictifs | `HomeController` : statistiques, catégories, villes, professionnels et témoignages calculés depuis la base |
 | Recherche : note « 4,9 » | `NoteAvis::parPrestataires()` : moyenne et nombre d'avis réels |
 | Dashboard admin : 147 / 640 / 2 440 000 FCFA | agrégats réels via `Libelle` |
@@ -1306,6 +1434,7 @@ développement, relevé en lecture seule.
 ## [Non publié] — Audit et documentation (16/11/2026)
 
 ### Analyse
+
 - Audit complet du code existant (backend Laravel 12, base de données, frontend Inertia/Vue).
 - Constat : **5 migrations et 4 modèles Eloquent sont des fichiers vides (0 octet)** ; l'application
   ne démarre pas (erreur fatale sur toute requête métier) et 45 tests sur 47 échouent.
@@ -1313,6 +1442,7 @@ développement, relevé en lecture seule.
   sans aucune commande destructrice.
 
 ### Documentation
+
 - Création du dossier `docs/` : `ARCHITECTURE.md`, `DATABASE.md`, `FEATURES.md`, `SECURITY.md`,
   `INSTALLATION.md`, `DEVELOPMENT_PLAN.md`, `PROGRESS.md`, `CHANGELOG.md`.
 - Réécriture du `README.md` racine (le contenu était celui du squelette Laravel par défaut).
@@ -1329,6 +1459,7 @@ développement, relevé en lecture seule.
   - `PROGRESS.md` — tableau des 12 constats de la 2ᵉ passe backend, fichiers modifiés, tests.
 
 ### Outillage
+
 - Initialisation du **dépôt Git** (autorisation du responsable, 16/11/2026) : branche `main`,
   commit initial `7ef918c` — 203 fichiers, 27 913 lignes. L'état de l'application est ainsi
   sauvegardé avant toute modification. `.env` n'est pas versionné (`.gitignore`) ; seuls
@@ -1340,6 +1471,7 @@ développement, relevé en lecture seule.
 - Aucun dépôt distant n'a été créé : la synchronisation vers GitHub/GitLab reste à faire.
 
 ### Aucune modification de code
+
 À ce stade d'audit, aucun fichier applicatif n'a été modifié : la phase est documentaire
 uniquement. Les corrections sont listées dans `docs/DEVELOPMENT_PLAN.md` et attendent la
 validation du responsable.

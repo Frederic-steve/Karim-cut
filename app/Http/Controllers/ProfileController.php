@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
+use Inertia\Support\Header;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class ProfileController extends Controller
 {
@@ -42,8 +44,12 @@ class ProfileController extends Controller
 
     /**
      * Delete the user's account.
+     *
+     * Comme pour la déconnexion, la réponse Inertia impose un rechargement
+     * complet de la page : le compte supprimé ne doit pas pouvoir être
+     * restauré depuis l'historique du navigateur.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): SymfonyResponse
     {
         $request->validate([
             'password' => ['required', 'current_password'],
@@ -57,6 +63,10 @@ class ProfileController extends Controller
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($request->header(Header::INERTIA)) {
+            return Inertia::location('/');
+        }
 
         return Redirect::to('/');
     }

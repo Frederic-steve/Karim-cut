@@ -248,6 +248,40 @@ class SecurityHardeningTest extends TestCase
     }
 
     /**
+     * Une réponse servie à un utilisateur connecté ne doit pas être
+     * conservée par le navigateur (ni cache HTTP, ni « bfcache ») : après une
+     * déconnexion, un retour arrière ne doit pas pouvoir réafficher une page
+     * qui contenait le compte connecté.
+     */
+    public function test_authenticated_pages_are_not_kept_in_the_browser_cache(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+
+        $response = $this->actingAs($client)->get('/');
+
+        // Symfony réordonne les directives : seule leur présence est vérifiée.
+        $cacheControl = (string) $response->headers->get('Cache-Control');
+
+        $this->assertStringContainsString('no-store', $cacheControl);
+        $this->assertStringContainsString('no-cache', $cacheControl);
+        $this->assertStringContainsString('private', $cacheControl);
+    }
+
+    /**
+     * Les pages publiques restent, elles, admissibles au cache du
+     * navigateur : la protection ne concerne que les réponses authentifiées.
+     */
+    public function test_public_pages_can_still_be_cached_by_the_browser(): void
+    {
+        $response = $this->get('/');
+
+        $this->assertStringNotContainsString(
+            'no-store',
+            (string) $response->headers->get('Cache-Control')
+        );
+    }
+
+    /**
      * Le serveur de developpement Vite doit etre autorise par la CSP, sinon
      * ses scripts sont bloques et la page s'affiche en blanc.
      *

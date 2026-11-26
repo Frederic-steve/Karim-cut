@@ -3,7 +3,7 @@
 ## 1. Prérequis
 
 | Outil | Version requise | Version vérifiée (16/11/2026) |
-|---|---|---|
+| --- | --- | --- |
 | PHP | ≥ 8.2 (extensions : `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `tokenizer`, `xml`, `ctype`, `json`) | 8.2.12 (ZTS, `C:\xampp\php`) |
 | Composer | ≥ 2.x | 2.10.3 |
 | Node.js | ≥ 20 | 22.21.0 |
@@ -16,9 +16,11 @@
 ## 2. Installation locale (Windows + XAMPP)
 
 ### 2.1 Démarrer XAMPP
+
 Lancer **Apache** et **MySQL** depuis le panneau XAMPP. Le port MySQL par défaut est `3306`.
 
 ### 2.2 Variables d'environnement
+
 Copier `.env.example` vers `.env`, puis adapter :
 
 ```dotenv
@@ -44,23 +46,27 @@ DB_PASSWORD=
 > Les identifiants `root` / mot de passe vide sont les valeurs par défaut de XAMPP : développement uniquement.
 
 Créer la base :
+
 ```sql
 CREATE DATABASE karim_cut_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
 ### 2.3 Dépendances
+
 ```bash
 composer install
 npm install
 ```
 
 ### 2.4 Clé d'application et stockage
+
 ```bash
 php artisan key:generate
 php artisan storage:link     # indispensable : les photos de salon sont servies depuis /storage
 ```
 
 ### 2.5 Base de données
+
 ```bash
 php artisan migrate
 php artisan db:seed          # à vérifier : le seeder actuel ne crée qu'un seul utilisateur « client »
@@ -72,17 +78,23 @@ php artisan db:seed          # à vérifier : le seeder actuel ne crée qu'un se
 > Voir `docs/PROGRESS.md`.
 
 ### 2.6 Front
+
 ```bash
 npm run dev      # Vite, rechargement à chaud
 npm run build    # build de production → public/build
 ```
 
 ### 2.7 Lancer l'application
+
 ```bash
 php artisan serve          # http://127.0.0.1:8000
+
 # ou via Apache : pointer le DocumentRoot sur le dossier public/
+
 ```
+
 Pour le développement complet (serveur + file d'attente + logs + Vite) :
+
 ```bash
 composer dev
 ```
@@ -96,7 +108,7 @@ aucune migration n'est nécessaire : les réglages vivent dans la table `setting
 Réglages à renseigner dans `/super-admin/reglages` (Super Admin) :
 
 | Clé `settings.key` | Rôle |
-|---|---|
+| --- | --- |
 | `numero_orange_money` | numéro Orange Money de la plateforme (collecteur) |
 | `numero_mtn_momo` | numéro MTN MoMo de la plateforme (collecteur) |
 | `commission_plateforme` | taux de commission en pourcentage (utilisé si la commande n'en fige pas) |
@@ -165,6 +177,7 @@ vendor/bin/pint --test                 # style de code (Laravel Pint)
 8. HTTPS obligatoire (Laravel trustworthy proxy si derrière un reverse proxy).
 
 ### Sauvegarde de la base (obligatoire avant toute migration)
+
 ```bash
 mysqldump -u root -p karim_cut_db > karim_cut_db_AAAA-MM-JJ.sql
 ```
@@ -172,8 +185,8 @@ mysqldump -u root -p karim_cut_db > karim_cut_db_AAAA-MM-JJ.sql
 ## 5. Diagnostic
 
 | Symptôme | Cause probable | Vérification |
-|---|---|---|
-| `Error: Class "App\Models\Commande" not found` | modèle vide | `Get-ChildItem app\Models -File | ? Length -eq 0` |
+| --- | --- | --- |
+| `Error: Class "App\Models\Commande" not found` | modèle vide | `Get-ChildItem app\Models -File \| ? Length -eq 0` |
 | `Class "AddRoleAndContactFieldsToUsersTable" not found` | migration vide | idem sur `database\migrations` |
 | 419 Token Mismatch | formulaire `<form>` natif sans `_token` | `resources/js/Pages/Client/Avis.vue` |
 | Images 404 | lien de stockage manquant | `php artisan storage:link` |

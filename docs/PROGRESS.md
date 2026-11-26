@@ -7,6 +7,114 @@
 
 ## Dernière intervention
 
+**Date : 26/11/2026**
+**Type :** **Audit Markdown — les 12 documents Markdown du dépôt passent le linter**
+(demande : « verifier les autres documents du markdaw du depot »).
+**Portée :** 12 documents Markdown **modifiés**, 2 fichiers de configuration **ajoutés**
+(`.markdownlint.json`, `.vscode/settings.json`).
+**Aucune route, aucun modèle, aucune migration, aucune donnée, aucun changement de framework.**
+
+### Tâches terminées — audit Markdown
+
+- [x] **Analyse par le moteur réel** — les documents ont été vérifiés avec l'extension VS Code
+      `markdownlint` 0.63.0 (markdownlint 0.42.2), le moteur exact qui affiche les
+      avertissements dans l'éditeur. Les règles ambiguës (`MD028`, `MD036`, `MD038`, `MD024`,
+      `MD025`) ont été établies par sondage du moteur avant toute correction.
+- [x] **Corrections de forme** — lignes vides autour des titres, des listes et des blocs de
+      code ; blocs de code sans langage déclaré (`text`) ; tableaux à style de séparateur et à
+      nombre de colonnes incohérents ; espaces accidentels dans un code inline et code inline à
+      accents graves imbriqués (`docs/DATABASE.md`) ; emphase utilisée en guise de titre
+      (`KARIM_CUT_UI_UX_DOCUMENTATION.md`, `cahier-des-charges.md`) ; liste imbriquée indentée
+      sur 4 espaces au lieu de 2 (`cahier-des-charges.md`).
+- [x] **Citations consécutives** — une ligne vide entre deux citations `>` était signalée.
+      Les cinq sites concernés (`docs/ARCHITECTURE.md`, `docs/FEATURES.md`,
+      `docs/DEVELOPMENT_PLAN.md`, `docs/DATABASE.md` ×2) sont corrigés : la ligne vide est
+      remplacée par une ligne `>`, ce qui réunit les deux citations en un seul encadré tout en
+      conservant leur séparation en paragraphes.
+- [x] **`cahier-des-charges.md` : un seul titre de niveau 1** — le document en comptait 48
+      (les 47 sections numérotées et le cahier des charges annexé). Les sections passent au
+      niveau 2 et leurs sous-titres aux niveaux 3 et 4 ; seul `# KARIM-CUT` reste au niveau 1.
+      **Le texte, l'ordre et le contenu sont inchangés** ; seules les étiquettes de niveau ont
+      été descendues.
+- [x] **Titres en double (MD024)** — le changelog répète volontairement `### Corrigé`,
+      `### Ajouté`, `### Vérifications` sous chaque version (format *Keep a Changelog*) : ce
+      sont des titres frères de sections différentes, pas des doublons. Le réglage
+      `siblings_only` est activé dans `.markdownlint.json` et dans `.vscode/settings.json`,
+      plutôt que de renommer les titres concernés.
+      **À savoir :** `.vscode/` est ignoré par Git (`.gitignore`, ligne 12) — le réglage de
+      l'éditeur est donc local à ce poste ; `.markdownlint.json` (versionné) fait référence
+      pour les outils en ligne de commande et la CI. L'extension VS Code ne lit pas ce
+      fichier automatiquement.
+
+### Vérifications — audit Markdown
+
+- Analyse par le **moteur réel** : **zéro avertissement** sur les 12 fichiers Markdown du
+  dépôt (`README.md`, `KARIM_CUT_UI_UX_DOCUMENTATION.md`, `cahier-des-charges.md` et les neuf
+  documents de `docs/`).
+- `C:/xampp/php/php.exe artisan test` ✅ — **224 tests / 1427 assertions** (code de sortie 0).
+- Aucune route, aucun modèle, aucune migration, aucune donnée, aucun changement de framework.
+
+---
+
+## Intervention précédente — Déconnexion : le bouton « Précédent » du navigateur ne réaffiche plus le compte (26/11/2026)
+
+**Date : 26/11/2026**
+**Type :** **Sécurité — déconnexion : le bouton « Précédent » du navigateur ne réaffiche plus le
+compte connecté** (demande : « lorsque je me déconnecte et que je fais le retour sur le
+navigateur, il doit me demander de me reconnecter »).
+**Portée :** 4 fichiers applicatifs **modifiés** (`AuthenticatedSessionController`,
+`SecurityHeaders`, `ProfileController`, `EnsureAccountIsActive`), 1 fichier front **modifié**
+(`resources/js/app.js`), 2 fichiers de test **modifiés**, 3 documents **mis à jour**.
+**Aucune route, aucun modèle, aucune migration, aucune donnée, aucun changement de framework.**
+
+### Tâches terminées — déconnexion
+
+- [x] **Diagnostic (lu dans le source d'Inertia, pas supposé)** — la déconnexion invalidait bien
+      la session côté serveur (`Auth::logout()`, `session()->invalidate()`,
+      `regenerateToken()`) : le défaut était **entièrement côté client/historique**. Le client
+      Inertia (`@inertiajs/core` 2.3.28) conserve la page entière — props `auth.user` comprises —
+      dans `window.history.state`, et son gestionnaire `popstate` la restaure **sans requête au
+      serveur** (`page.setQuietly()`). La redirection SPA `302` renvoyée par la déconnexion
+      laissait donc cette page en place : le bouton « Précédent » réaffichait le compte.
+- [x] **Déconnexion** — `AuthenticatedSessionController::destroy()` renvoie désormais, pour les
+      requêtes Inertia, une **réponse « location visit »** (`409` + `X-Inertia-Location`) : le
+      client recharge la page en entier, ce qui détruit l'état d'historique. Le retour arrière
+      suivant repasse par le serveur, qui — session invalidée — redirige vers `/login`.
+      Les requêtes non-Inertia (formulaire HTML) sont **inchangées** (`302` vers `/`).
+- [x] **Cache du navigateur** — `SecurityHeaders` pose désormais
+      `Cache-Control: no-store, no-cache, must-revalidate, private` (+ `Pragma: no-cache`,
+      `Expires: 0`) sur les réponses **authentifiées** : le document HTML du compte ne peut plus
+      être conservé par le cache HTTP ni par le « bfcache ». Les pages publiques ne sont pas
+      concernées et restent admissibles au cache.
+- [x] **Garde-fou client (« bfcache »)** — `resources/js/app.js` surveille `pageshow` : un
+      document authentifié restauré depuis le « bfcache » (`event.persisted`) déclenche un
+      rechargement complet, qui revalide la session côté serveur.
+- [x] **Les deux autres cas qui invalident la session** — la suppression du compte
+      (`ProfileController::destroy()`) et le blocage d'un compte suspendu
+      (`EnsureAccountIsActive`) ont reçu le même traitement (réponse « location visit » pour les
+      requêtes Inertia). L'erreur de suspension reste affichée sur la page de connexion.
+- [x] **Tests de non-régression** — 5 tests ajoutés (`AuthenticationTest` ×3,
+      `SecurityHardeningTest` ×2) : réponse `409` + `X-Inertia-Location` à la déconnexion,
+      redirection vers `/login` après déconnexion, déconnexion d'un compte suspendu (message de
+      suspension toujours affiché), `no-store` sur une réponse authentifiée, absence de
+      `no-store` sur une réponse publique.
+
+### Vérifications — déconnexion
+
+- `C:/xampp/php/php.exe artisan test` ✅ — **224 tests / 1427 assertions** (33 s, code de sortie 0).
+- `C:/xampp/php/php.exe artisan test --filter="logout|protected_page|browser_cache|public_pages|suspended"` ✅ — **6 tests / 19 assertions**.
+- `C:/xampp/php/php.exe vendor/bin/pint --test` ✅ — `{"tool":"pint","result":"passed"}`.
+- `npm run build` ✅ — **56 s**, code de sortie 0.
+- Diagnostics de l'éditeur sur l'ensemble du projet ✅ — aucune erreur.
+- ⚠️ **Non vérifié dans un navigateur** : le comportement du bouton « Précédent » ne se constate
+  qu'à l'usage. Les tests vérifient la **réponse du serveur**, pas le navigateur lui-même. Une
+  vérification manuelle reste à faire sur le serveur de développement (le serveur Vite de
+  développement avait été arrêté : il faut le relancer avant le test à l' navigateur).
+
+---
+
+## Intervention précédente — Correction du diagnostic « Undefined method 'favoris' » (25/11/2026)
+
 **Date : 25/11/2026**
 **Type :** **Correction du diagnostic « Undefined method 'favoris' »** (demande : « corriger
 l'erreur favoris dans `ClientDashboardController.php:248` »).
@@ -15,7 +123,7 @@ l'erreur favoris dans `ClientDashboardController.php:248` »).
 **Aucune route, aucun modèle, aucune migration, aucune donnée. Aucun changement de
 comportement à l'exécution.**
 
-### Tâches terminées — dernière intervention
+### Tâches terminées — diagnostic « Undefined method 'favoris' »
 
 - [x] **Diagnostic « Undefined method 'favoris' »** — `ClientDashboardController::estFavori()`
       annotait `$user = Auth::user();` sans préciser le modèle concret, puis appelait
@@ -33,7 +141,7 @@ comportement à l'exécution.**
       l'affirmait. Le test `test_un_visiteur_voit_la_fiche_publique_sans_favori` vérifie
       désormais que le visiteur reçoit `est_favori = false`, sans erreur.
 
-### Vérifications — dernière intervention
+### Vérifications — diagnostic « Undefined method 'favoris' »
 
 - `C:/xampp/php/php.exe artisan test` ✅ — **219 tests / 1412 assertions** (59 s, code de sortie 0).
 - `C:/xampp/php/php.exe artisan test --filter=FavorisTest` ✅ — **11 tests / 69 assertions**.
@@ -1461,6 +1569,19 @@ adaptés. **Aucune commande destructrice. Aucune donnée de la base de développ
 ---
 
 ## Fichiers modifiés lors de cette intervention
+
+### Sécurité — déconnexion et retour arrière du navigateur (26/11/2026)
+
+| Fichier | Action |
+| --- | --- |
+| `app/Http/Controllers/Auth/AuthenticatedSessionController.php` | modifié — la déconnexion renvoie une réponse Inertia « location visit » (`409` + `X-Inertia-Location`) : rechargement complet de la page, l'historique du navigateur ne peut plus réafficher le compte |
+| `app/Http/Middleware/SecurityHeaders.php` | modifié — `Cache-Control: no-store, no-cache, must-revalidate, private` (+ `Pragma`, `Expires`) sur les réponses authentifiées ; les pages publiques restent admissibles au cache |
+| `app/Http/Controllers/ProfileController.php` | modifié — suppression du compte : même réponse « location visit » pour les requêtes Inertia |
+| `app/Http/Middleware/EnsureAccountIsActive.php` | modifié — compte suspendu : même réponse « location visit » pour les requêtes Inertia (l'erreur reste affichée sur la page de connexion) |
+| `resources/js/app.js` | modifié — rechargement imposé si un document authentifié est restauré depuis le « bfcache » (`pageshow` + `event.persisted`) |
+| `tests/Feature/Auth/AuthenticationTest.php` | modifié — 2 tests (rechargement imposé à la déconnexion, redirection vers `/login` après déconnexion) |
+| `tests/Feature/SecurityHardeningTest.php` | modifié — 2 tests (`no-store` sur une réponse authentifiée, absence de `no-store` sur une réponse publique) |
+| `docs/{CHANGELOG,PROGRESS,SECURITY}.md` | modifiés |
 
 ### Espace Super Admin — fiche, paiements, réglages, notifications (23/11/2026)
 

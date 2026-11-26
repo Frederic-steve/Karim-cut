@@ -13,7 +13,7 @@ réservation de coiffeurs, barbiers et salons au Cameroun).
 ## 1. Cadre et principes
 
 | Principe | Application concrète |
-|---|---|
+| --- | --- |
 | **Refonte, pas réécriture** | Aucun contrôleur, modèle, route, migration ni règle de validation n'a été modifié. Seuls la présentation, les libellés et la couche de traduction évoluent. |
 | **Données réelles uniquement** | Les indicateurs des tableaux de bord proviennent de requêtes d'agrégation sur les tables existantes. Aucune valeur n'est codée en dur, aucun chiffre n'est extrapolé. |
 | **Thème sombre natif** | L'interface a été dessinée en mode sombre d'abord, puis déclinée en mode clair. Les deux sont_sets cohérents, pas deux applications. |
@@ -32,10 +32,10 @@ L'identité repose sur une **ardoise froide** (surfaces, texte) et un **or
 premium** (accent unique). L'accent or est réservé aux actions principales et
 aux marqueurs de marque : il ne sert jamais de couleur décorative.
 
-**Mode sombre** (par défaut de la marque)
+#### Mode sombre (par défaut de la marque)
 
 | Rôle | Token | Valeur |
-|---|---|---|
+| --- | --- | --- |
 | Fond | `--kc-bg` | `#101114` |
 | Surface | `--kc-surface` | `#23262D` |
 | Surface secondaire | `--kc-surface-2` | `#1B1D22` |
@@ -43,10 +43,10 @@ aux marqueurs de marque : il ne sert jamais de couleur décorative.
 | Texte | `--kc-text` | `#F8FAFC` |
 | Texte secondaire | `--kc-text-muted` | `#A1A1AA` |
 
-**Mode clair**
+#### Mode clair
 
 | Rôle | Token | Valeur |
-|---|---|---|
+| --- | --- | --- |
 | Fond | `--kc-bg` | `#F8FAFC` |
 | Surface | `--kc-surface` | `#FFFFFF` |
 | Surface secondaire | `--kc-surface-2` | `#F8FAFC` |
@@ -59,7 +59,7 @@ Les statuts ont leurs propres nuances, distinctes de l'accent et toujours
 doublées d'un texte (« Confirmée », « En attente ») : jamais la couleur seule.
 
 | Statut | Clair | Sombre |
-|---|---|---|
+| --- | --- | --- |
 | Succès | `#059669` | `#34D399` |
 | Alerte | `#B45309` | `#FBBF24` |
 | Erreur | `#DC2626` | `#F87171` |
@@ -118,7 +118,7 @@ Tous les composants vivent dans `resources/js/Components/` et sont préfixés
 ### 4.1 Fondations
 
 | Composant | Rôle |
-|---|---|
+| --- | --- |
 | `KcButton` | Boutons `primary` / `secondary` / `ghost` / `danger`, tailles `sm` / `md` / `lg`, état de chargement. |
 | `KcCard` | Surface de contenu, en-tête et actions optionnels. |
 | `KcBadge` | Pastille de statut, variantes `emerald` / `amber` / `rose` / `stone` / `gold`, point optionnel. |
@@ -138,7 +138,7 @@ focus.
 ### 4.2 Navigation et structure
 
 | Composant | Rôle |
-|---|---|
+| --- | --- |
 | `KcSidebar` | Barre latérale : groupes, indicateur d'onglet actif, version réduite (icônes seules), bascule de largeur mémorisée. |
 | `KcDrawer` | Tiroir mobile, avec piège de focus et fermeture par `Échap`. |
 | `KcBreadcrumb` | Fil d'Ariane. |
@@ -151,7 +151,7 @@ focus.
 ### 4.3 Retours utilisateur
 
 | Composant | Rôle |
-|---|---|
+| --- | --- |
 | `KcAlert` | Bandeau d'information, de succès, d'avertissement ou d'erreur. |
 | `KcToast` / `KcToaster` | Notifications éphémères (bouton, enregistrement, échec réseau). |
 | `KcModal` | Boîte de dialogue modale, utilisée notamment pour les confirmations destructrices. La cible du focus à l'ouverture est paramétrable (`initialFocus`) et le titre peut être enrichi (emplacement `title`). |
@@ -160,7 +160,7 @@ focus.
 ### 4.4 Marques
 
 | Composant | Rôle |
-|---|---|
+| --- | --- |
 | `KcLogo` | Logo texte + monogramme, décliné sur fond clair et fond sombre. |
 | `KcThemeToggle` | Bascule clair / sombre / système. |
 | `KcLanguageSelector` | Sélecteur de langue FR / EN. |
@@ -175,7 +175,7 @@ focus.
 Trois gabarits, une seule structure de menu :
 
 | Gabarit | Usage | Particularités |
-|---|---|---|
+| --- | --- | --- |
 | `PublicLayout` | Accueil, catalogue, page vitrine | Barre publique, pied de page, pas de menu authentifié. |
 | `GuestLayout` | Connexion, inscription, mot de passe oublié | Colonne unique centrée, fond dégradé, pas de barre latérale. |
 | `AuthenticatedLayout` | Espaces client, professionnel, employé, admin, super-admin | Barre latérale + barre supérieure, tiroir mobile. |
@@ -191,7 +191,7 @@ sur une page enfant, comme la fiche d'un prestataire).
 
 ### 6.1 Architecture
 
-```
+```text
 lang/fr/ui.php            ─┐
 lang/fr/pages/*.php        ├─► App\Support\Translations ─► prop Inertia « translations »
 lang/en/ui.php            ─┤
@@ -254,7 +254,7 @@ tc('notifications.unread', count);
 Chaque indicateur provient d'une agrégation réelle :
 
 | Espace | Indicateurs |
-|---|---|
+| --- | --- |
 | Client | Réservations à venir, notifications, prestataires recommandés (notes réelles) |
 | Professionnel | Commandes du jour, chiffre d'affaires encaissé, commandes en attente, tendance sur sept jours |
 | Employé | Rendez-vous du jour, rendez-vous à sept jours, en attente de confirmation |
@@ -270,7 +270,7 @@ aucune abréviation ambiguë).
 La page « Mon planning » est un espace à deux onglets :
 
 | Onglet | Contenu | Source des données |
-|---|---|---|
+| --- | --- | --- |
 | **Horaires d'ouverture** | Les sept journées déclarées (ouvert / fermé, heure de début et de fin), enregistrées côté serveur. | Table `disponibilites`. |
 | **Agenda** | Les rendez-vous des sept prochains jours, jour par jour, avec le créneau d'ouverture du jour, le statut de chaque rendez-vous et son lieu de réalisation. | Table `commandes` (rendez-vous du professionnel, statuts « en attente » et « confirmée ») et table `disponibilites`. |
 
@@ -284,7 +284,7 @@ Trois surfaces se partagent la taxonomie du catalogue, chacune lisible par
 un rôle différent.
 
 | Surface | Rôle | Ce que l'interface montre |
-|---|---|---|
+| --- | --- | --- |
 | **Super Admin → Catégories** | Gérer la taxonomie globale de la plateforme. | Un tableau des catégories (nom, description, nombre de prestations rattachées, statut), une modale de création / renommage et une modale de suppression qui **annonce le refus** si des prestations sont encore rattachées. |
 | **Professionnel → Mes prestations** | Rattacher une catégorie, activer ou désactiver une prestation, gérer ses variantes. | Une colonne « Catégorie », une pastille de statut (`emerald` = active, `stone` = inactive) et un compteur de variantes qui ouvre une modale de gestion (ajout, modification, suppression). |
 | **Client → Recherche** | Filtrer le catalogue public par catégorie. | Un menu déroulant dans la barre de filtres, alimenté par les catégories **actives** et par la recherche publique. |
@@ -324,7 +324,7 @@ affiche la catégorie de la prestation et la liste de ses variantes lorsqu'il y 
 ## 9. Micro-animations
 
 | Animation | Usage | Durée |
-|---|---|---|
+| --- | --- | --- |
 | `fade-up` | Entrée de carte, de statistique | 280 ms |
 | `fade-in` | Apparition de panneau, de modale | 200–220 ms |
 | `scale-in` | Ouverture de modale, de popover | 180 ms |
@@ -339,7 +339,7 @@ Courbes : `cubic-bezier(0.22, 1, 0.36, 1)` (entrées), `cubic-bezier(0.16, 1, 0.
 
 ## 10. Règles d'usage
 
-**À faire**
+### À faire
 
 - Écrire `bg-kc-surface`, `text-kc-text`, `border-kc-border` — jamais une
   couleur de palette Tailwind en dur.
@@ -349,7 +349,7 @@ Courbes : `cubic-bezier(0.22, 1, 0.36, 1)` (entrées), `cubic-bezier(0.16, 1, 0.
 - Laisser le serveur produire les libellés métier (statuts, statistiques) et
   les afficher tels quels.
 
-**À éviter**
+### À éviter
 
 - Introduire une couleur hardcodée (`#…`, `bg-white`, `text-stone-900`).
 - Écrire un libellé en dur dans un `.vue`.
@@ -362,7 +362,7 @@ Courbes : `cubic-bezier(0.22, 1, 0.36, 1)` (entrées), `cubic-bezier(0.16, 1, 0.
 ## 11. Vérification
 
 | Contrôle | Commande |
-|---|---|
+| --- | --- |
 | Tests fonctionnels | `php artisan test` |
 | Style PHP | `vendor/bin/pint --test` |
 | Compilation front | `npx vite build` |

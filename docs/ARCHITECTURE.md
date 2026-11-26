@@ -6,7 +6,7 @@
 
 ## 1. Vue d'ensemble
 
-```
+```text
 Navigateur (SPA Vue 3)
         │  Inertia 2 (JSON + props, pas d'API REST publique)
         ▼
@@ -43,7 +43,7 @@ Laravel 12 (routes/web.php)
 ## 2. Stack technique (versions vérifiées le 16/11/2026)
 
 | Composant | Version installée | Cible / commentaire |
-|---|---|---|
+| --- | --- | --- |
 | PHP | 8.2.12 (ZTS, `C:\xampp\php`) | 8.2 minimum (`composer.json` : `php: ^8.2`) |
 | Laravel | 12.69.3 | Patch 12.72.0 disponible |
 | Inertia | `inertiajs/inertia-laravel` 2.0.28 | v3 dispo mais **majeure**, non recommandée sans migration |
@@ -59,7 +59,7 @@ Laravel 12 (routes/web.php)
 ## 3. Organisation des espaces (rôles)
 
 | Espace | Middleware | Routes | Contrôleur principal |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Public | — | `/`, `/professionnels`, `/professionnels/{id}` | `ClientDashboardController` |
 | Client | `auth`, `verified`, `role:client` | `/client/*` | `ClientDashboardController` |
 | Prestataire | `auth`, `verified`, `role:prestataire` | `/prestataire/*` | `PrestataireDashboardController`, `PrestataireProfileController`, `EmployeController`, `ServiceVariantController` |
@@ -148,7 +148,7 @@ Le socle est dans `tailwind.config.js` (tokens) + `resources/js/Components/Kc*.v
 **Tokens Tailwind** (`theme.extend`) :
 
 | Famille | Tokens |
-|---|---|
+| --- | --- |
 | Couleurs | `kc-cream` (#fbfaf7, fond), `kc-ink` (#241d19, texte), `kc-rose` (accent), `kc-amber` (étoiles), `kc-sand` (bandes alternées), `kc-plum` |
 | Typographie | `font-display` (Fraunces, titres), `font-sans` (Figtree, interface), `tracking-eyebrow`, `tracking-label`, `text-2xs` |
 | Ombres | `shadow-xs`, `shadow-card`, `shadow-raised`, `shadow-floating`, `shadow-premium`, `shadow-brand` |
@@ -164,7 +164,7 @@ animations pour les utilisateurs qui le demandent.
 **Composants** (`resources/js/Components/Kc*.vue`) :
 
 | Catégorie | Composants |
-|---|---|
+| --- | --- |
 | Structure | `KcCard`, `KcPageHeader`, `KcStat`, `KcEmptyState`, `KcBreadcrumb`, `KcTabs`, `KcStepper` |
 | Données | `KcTable`, `KcPagination`, `KcRating`, `KcAvatar`, `KcBadge`, `KcProgress`, `KcSkeleton` |
 | Formulaires | `KcField`, `KcInput`, `KcSelect`, `KcTextarea`, `KcCheckbox`, `KcSwitch` |
@@ -179,6 +179,7 @@ les tailles d'écran. En dessous de `xl`, la navigation passe dans le `KcDrawer`
 et rendent le focus au bouton déclencheur.
 
 Règles d'usage :
+
 - Les notifications passent par **`KcToaster`**, monté une seule fois par layout
   (`AuthenticatedLayout`, `PublicLayout`, `GuestLayout`). Il lit `flash.success` / `flash.error`
   partagés par `HandleInertiaRequests`. Aucune page ne redéploie son propre bandeau flash.
@@ -204,7 +205,7 @@ chaque surface ne cite qu'un jeton.
 **Trois couches :**
 
 | Couche | Emplacement | Rôle |
-|---|---|---|
+| --- | --- | --- |
 | Déclaration des valeurs | `resources/css/app.css` | Les triplets RGB sont déclarés une fois dans `:root` (thème clair) et une fois dans `.dark` (thème sombre) : `--kc-bg`, `--kc-surface`, `--kc-border`, `--kc-text`, `--kc-accent`, `--kc-inverse`… |
 | Exposition à Tailwind | `tailwind.config.js` | `darkMode: 'class'` ; la palette `kc.*` expose chaque variable via `rgb(var(--kc-x) / <alpha-value>)` — le motif `<alpha-value>` **conserve les modificateurs d'opacité** (`bg-kc-surface/90`) |
 | Application | `resources/js/utils/theme.js` + `KcThemeToggle.vue` | `applyTheme()` bascule la classe `dark` sur `<html>`, fixe `style.colorScheme` et persiste la préférence ; `toggleTheme()` est l'action exposée au composant |
@@ -285,7 +286,7 @@ d'origine.
 ### 4.2 Support applicatif
 
 | Classe | Rôle |
-|---|---|
+| --- | --- |
 | `App\Support\Libelle` | Libellés français centralisés (statuts, moyens de paiement, types de professionnel, dates) |
 | `App\Support\NoteAvis` | Calcul des notes moyennes et du nombre d'avis à partir des avis réels |
 | `App\Support\PrestataireFiche` | Assemblage de la fiche publique d'un professionnel (note, avis, photo, prestations) |
@@ -314,7 +315,7 @@ planning, et `PlanLimites` porte les quotas des offres (`config/abonnements.php`
 `routes/console.php` déclare la planification du projet :
 
 | Tâche | Planification | Rôle |
-|---|---|---|
+| --- | --- | --- |
 | `karimcut:expire-abonnements` | `dailyAt('00:15')`, `withoutOverlapping()` | Fait passer en `expire` les abonnements dont la date de fin est passée |
 
 Les compteurs « actifs » excluent en outre les abonnements échus **même si la tâche n'a pas encore
@@ -451,7 +452,7 @@ Détail table par table : `docs/DATABASE.md`.
 > dépôt et fait échouer **toutes** les requêtes (`Failed opening required 'server.php'`). Un
 > correctif durable consiste à décommenter `zend_extension=opcache` dans le `php.ini` de XAMPP et à
 > passer `APP_DEBUG=false` hors développement.
-
+>
 > ✅ **Corrigé le 20/11/2026** — **isolation de l'environnement du processus** :
 > `bootstrap/app.php` appelle `Env::disablePutenv()`. Sous Apache XAMPP (`mpm_winnt`, 150 threads
 > dans un seul processus), le bloc d'environnement est **partagé** entre les threads : `putenv` y
@@ -462,7 +463,7 @@ Détail table par table : `docs/DATABASE.md`.
 
 ## 7. Modèle de données simplifié
 
-```
+```text
 users ──1:1── prestataires_profiles
   │                │
   │                └── services (prestataire_id, category_id, statut)

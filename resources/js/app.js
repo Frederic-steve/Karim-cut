@@ -30,6 +30,18 @@ createInertiaApp({
             setI18nState(event.detail.page.props);
         });
 
+        // Garde-fou securite : une page authentifiee restauree depuis le
+        // cache « bfcache » du navigateur pourrait etre reaffichée sans
+        // repasser par le serveur. On force alors un rechargement complet,
+        // qui revalide la session cote serveur.
+        if (props.initialPage.props?.auth?.user) {
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) {
+                    window.location.reload();
+                }
+            });
+        }
+
         return createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue)

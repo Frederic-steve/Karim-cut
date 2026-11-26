@@ -16,7 +16,7 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 `adresse_salon`, `telephone_salon`, `photos`, `actif`).
 
 | Fichier reconstitué | Ce qu'il crée |
-|---|---|
+| --- | --- |
 | `database/migrations/2026_10_07_160000_add_role_and_contact_fields_to_users_table.php` | `users.phone`, `users.adresse`, `users.role` |
 | `database/migrations/2026_10_07_160100_create_prestataires_profiles_table.php` | table `prestataires_profiles` |
 | `database/migrations/2026_10_07_160200_create_services_table.php` | table `services` |
@@ -24,13 +24,14 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 | `database/migrations/2026_10_07_160400_create_settings_table.php` | table `settings` |
 
 | Modèle reconstitué | Rôle |
-|---|---|
+| --- | --- |
 | `app/Models/Commande.php` | réservations |
 | `app/Models/Service.php` | catalogue de prestations |
 | `app/Models/PrestataireProfile.php` | fiche salon / vitrine |
 | `app/Models/Setting.php` | réglages clé/valeur |
 
 État vérifié après le chantier 0 :
+
 - `php artisan migrate:status` → **19 migrations « Ran »**, aucune en attente : les migrations
   reconstituées ne rejouent rien sur la base de développement, qui reste **inchangée**.
 - `php artisan test` → **47 tests / 230 assertions verts** : le schéma se recrée désormais
@@ -38,7 +39,7 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 - Données de développement intactes (contrôle par agrégats).
 
 > ⚠️ **Commandes destructives interdites sans accord explicite** : `migrate:fresh`, `migrate:reset`, `db:wipe`.
-
+>
 > **Migration du 25/11/2026 — appliquée sur la base de développement.** La migration
 > `2026_11_25_090000_create_categories_and_service_variants_tables.php` est **strictement
 > additive** (deux tables neuves, deux colonnes sur `services`, deux colonnes sur `commandes`,
@@ -49,8 +50,9 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 ## 1. Tables applicatives
 
 ### `users`
+
 | Colonne | Type | Null | Défaut |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | id | bigint unsigned PK | non | auto |
 | name | varchar(255) | non | — |
 | email | varchar(255) | non | unique (`users_email_unique`) |
@@ -64,8 +66,9 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 | created_at / updated_at | timestamp | oui | — |
 
 ### `prestataires_profiles`
+
 | Colonne | Type | Null | Défaut |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | id | bigint unsigned PK | non | auto |
 | user_id | bigint unsigned FK→users | non | **unique**, ON DELETE CASCADE |
 | nom_salon | varchar(255) | oui | — |
@@ -80,8 +83,9 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 | created_at / updated_at | timestamp | oui | — |
 
 ### `services`
+
 | Colonne | Type | Null | Défaut |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | id | bigint unsigned PK | non | auto |
 | prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
 | nom_service | varchar(255) | non | — |
@@ -95,8 +99,9 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 | created_at / updated_at | timestamp | oui | — |
 
 ### `commandes`
+
 | Colonne | Type | Null | Défaut |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | id | bigint unsigned PK | non | auto |
 | client_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
 | prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
@@ -125,8 +130,9 @@ Cycle de statut (spec §15) : `en_attente` → `confirmee` → `terminee` (ou `n
 > utilise alors le taux global du moment. Une commande nouvelle l'a toujours renseigné.
 
 ### `paiements`
+
 | Colonne | Type | Null | Défaut |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | id | bigint unsigned PK | non | auto |
 | commande_id | bigint unsigned FK→commandes | oui | ON DELETE SET NULL |
 | client_id / prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
@@ -146,8 +152,9 @@ Cycle de statut (spec §15) : `en_attente` → `confirmee` → `terminee` (ou `n
 > antérieurs restent `direct`).
 
 ### `reviews`
+
 | Colonne | Type | Null | Défaut |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | id | bigint unsigned PK | non | auto |
 | commande_id | bigint unsigned FK→commandes | non | **unique** (1 avis / commande), CASCADE |
 | client_id / prestataire_id | bigint unsigned FK→users | non | CASCADE |
@@ -156,22 +163,26 @@ Cycle de statut (spec §15) : `en_attente` → `confirmee` → `terminee` (ou `n
 | photo | varchar(255) | oui | — |
 
 ### `messages`
+
 `id`, `commande_id` FK CASCADE, `user_id` FK CASCADE, `contenu` text, `lu_le` timestamp nullable, timestamps, index `(commande_id, created_at)`.
 
 ### `disponibilites`
+
 `id`, `prestataire_id` FK CASCADE, `jour_semaine` tinyint unsigned (1–7), `ouvert` bool, `heure_debut`/`heure_fin` time nullable, timestamps, **unique (prestataire_id, jour_semaine)**.
 
 ### `abonnements`
+
 `id`, `prestataire_id` FK CASCADE, `offre` varchar, `montant` unsigned int, `statut` varchar (défaut `en_attente`), `moyen_paiement`, `reference_paiement`, `valide_par` FK users SET NULL, `debut`/`fin` timestamp, timestamps, index `(prestataire_id, statut)`.
 
 ### `settings`
+
 `id`, `key` varchar **unique**, `value` text, timestamps.
 
 Table clé/valeur utilisée pour les réglages de la plateforme. **Aucune migration n'est nécessaire**
 pour ajouter un réglage : la clé est créée à la première écriture.
 
 | Clé | Contenu | Défaut | Écrit par |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `commission_plateforme` | taux de commission en pourcentage (nombre) | `5` | Super Admin (`/super-admin/reglages`) |
 | `numero_orange_money` | numéro Orange Money de collecte de la plateforme | *(vide)* | Super Admin (`/super-admin/reglages`) |
 | `numero_mtn_momo` | numéro MTN Mobile Money de collecte de la plateforme | *(vide)* | Super Admin (`/super-admin/reglages`) |
@@ -181,21 +192,23 @@ pour ajouter un réglage : la clé est créée à la première écriture.
 > `App\Support\ReglagesPlateforme::enregistrerTexte()`).
 
 ### `notifications`
+
 Table standard Laravel : `id` uuid PK, `type`, `notifiable_type`/`notifiable_id` (morph, indexé), `data` text, `read_at`, timestamps.
 
 ### `favorites` — ✅ ajoutée le 19/11/2026 (chantier 4, vague 1a)
+
 Migration `2026_11_18_120000_create_favorites_table.php` — **additive**, aucune donnée existante
 n'est touchée.
 
 | Colonne | Type | Null | Défaut |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | id | bigint unsigned PK | non | auto |
 | user_id | bigint unsigned FK→users | non | ON DELETE CASCADE — le client |
 | prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE — le professionnel |
 | created_at / updated_at | timestamp | oui | — |
 
 | Index | Motif |
-|---|---|
+| --- | --- |
 | **unique `(user_id, prestataire_id)`** | un professionnel ne peut être mis en favori qu'une fois par client |
 | `(prestataire_id)` | compte de favoris d'un professionnel |
 
@@ -203,11 +216,12 @@ n'est touchée.
 > La suppression du client ou du professionnel supprime automatiquement ses favoris (CASCADE).
 
 ### `employees` — ✅ ajoutée le 21/11/2026 (chantier 4, vague 1b)
+
 Migration `2026_11_21_090000_create_employees_table.php` — **additive**, aucune donnée existante
 n'est touchée.
 
 | Colonne | Type | Null | Défaut |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | id | bigint unsigned PK | non | auto |
 | prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE — le salon qui l'emploie |
 | user_id | bigint unsigned FK→users | oui | ON DELETE CASCADE — **unique** : le compte de connexion (rôle `employe`) |
@@ -219,7 +233,7 @@ n'est touchée.
 | created_at / updated_at | timestamp | oui | — |
 
 | Index | Motif |
-|---|---|
+| --- | --- |
 | `(prestataire_id)` | liste des employés d'un salon |
 | **unique `(user_id)`** | un compte de connexion ne peut être lié qu'à une seule fiche employé |
 
@@ -228,18 +242,19 @@ n'est touchée.
 > employé qui a déjà des réservations n'est pas supprimé, mais passé en `inactif`.
 
 ### `employee_services` — ✅ ajoutée le 21/11/2026 (chantier 4, vague 1b)
+
 Migration `2026_11_21_090000_create_employees_table.php` — table pivot : les prestations qu'un
 employé est autorisé à réaliser.
 
 | Colonne | Type | Null | Défaut |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | id | bigint unsigned PK | non | auto |
 | employee_id | bigint unsigned FK→employees | non | ON DELETE CASCADE |
 | service_id | bigint unsigned FK→services | non | ON DELETE CASCADE |
 | created_at / updated_at | timestamp | oui | — |
 
 | Index | Motif |
-|---|---|
+| --- | --- |
 | **unique `(employee_id, service_id)`** | une prestation n'est déclarée qu'une fois par employé |
 | `(service_id)` | liste des employés autorisés sur une prestation |
 
@@ -247,11 +262,12 @@ employé est autorisé à réaliser.
 > pivot est un filtre, pas une liste blanche obligatoire.
 
 ### `services.image` — ✅ ajoutée le 22/11/2026 (illustrations des prestations)
+
 Migration `2026_11_21_160000_add_image_to_services_table.php` — **additive**, une seule colonne
 nullable, aucune ligne existante modifiée.
 
 | Colonne | Type | Null | Défaut |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | image | varchar(255) | oui | — |
 
 > La colonne contient un **chemin relatif** vers le fichier stocké sur le disque `public`
@@ -265,7 +281,7 @@ Migration `2026_11_23_090100_create_virements_table.php` — **table neuve**, au
 modifiée.
 
 | Colonne | Type | Null | Défaut |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | id | bigint unsigned PK | non | auto |
 | paiement_id | bigint unsigned FK→paiements | non | **UNIQUE**, ON DELETE CASCADE |
 | prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
@@ -294,7 +310,7 @@ Migration `2026_11_25_090000_create_categories_and_service_variants_tables.php` 
 aucune ligne existante modifiée.
 
 | Colonne | Type | Null | Défaut |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | id | bigint unsigned PK | non | auto |
 | nom | varchar(100) | non | **unique** |
 | description | text | oui | — |
@@ -314,7 +330,7 @@ Migration `2026_11_25_090000_create_categories_and_service_variants_tables.php` 
 aucune ligne existante modifiée.
 
 | Colonne | Type | Null | Défaut |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | id | bigint unsigned PK | non | auto |
 | service_id | bigint unsigned FK→services | non | ON DELETE CASCADE |
 | nom | varchar(120) | non | — |
@@ -333,6 +349,7 @@ variantes de même nom.
 > (`service_variant_id` + `nom_variante`).
 
 ## 2. Tables framework
+
 `password_reset_tokens`, `sessions` (user_id indexé **sans** FK), `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `telescope_entries`, `telescope_entries_tags`, `telescope_monitoring`, `migrations`.
 
 ## 3. Index — ✅ créés le 18/11/2026 (chantier 2)
@@ -342,7 +359,7 @@ développement. La migration est idempotente : un index déjà présent (vérifi
 `Schema::hasIndex()`) n'est pas recréé, et une colonne absente fait ignorer l'index.
 
 | Table | Index | Motif |
-|---|---|---|
+| --- | --- | --- |
 | users | `(role)`, `(actif)`, `(created_at)` | filtres de recherche et middleware, tri `latest()` |
 | commandes | `(prestataire_id)`, `(client_id)`, `(date_rendez_vous)`, `(statut)` | planning, historique, détection de conflits |
 | commandes | `(prestataire_id, statut, date_rendez_vous)` | planning du professionnel |
@@ -358,18 +375,18 @@ développement. La migration est idempotente : un index déjà présent (vérifi
 | commandes | `(service_variant_id)` | **ajouté le 25/11/2026** — variante figée sur la commande |
 
 > Note : sur MySQL/InnoDB un index est créé implicitement pour les clés étrangères ; ce n'est **pas** le cas sur SQLite, où la base de test s'exécute.
-
+>
 > ⚠️ `php artisan migrate --pretend` **n'affiche pas** le DDL des index : en mode `pretend`,
 > `Schema::hasColumn()` renvoie `false` (la requête `information_schema` ne renvoie aucune
 > ligne), donc la migration décide qu'elle n'a rien à faire. Le DDL a été vérifié séparément avec
-> `DB::pretend(...)`, qui produit bien `alter table `users` add index `users_role_index`(`role`)`.
+> `DB::pretend(...)`, qui produit bien ``alter table `users` add index `users_role_index`(`role`)``.
 
 ## 4. Contraintes `CHECK` — ✅ ajoutées le 18/11/2026 (chantier 2)
 
 Migration `2026_11_18_110000_add_check_constraints.php` — **4 contraintes** au niveau du SGBD :
 
 | Contrainte | Valeurs autorisées |
-|---|---|
+| --- | --- |
 | `chk_users_role` | `client`, `prestataire`, **`employe`**, `admin`, `super_admin` |
 | `chk_commandes_statut` | `en_attente`, `confirmee`, `refusee`, `annulee`, `terminee`, `no_show` |
 | `chk_paiements_statut` | `en_attente`, `payé` |

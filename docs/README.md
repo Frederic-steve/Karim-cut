@@ -4,7 +4,7 @@ Documentation technique du projet KARIM-CUT (marketplace de réservation de salo
 barber et beauté — Cameroun).
 
 | Document | Contenu |
-|---|---|
+| --- | --- |
 | [`../README.md`](../README.md) | Présentation générale et installation rapide |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Stack technique, organisation des espaces, points d'attention |
 | [`DATABASE.md`](DATABASE.md) | Schéma de la base, index manquants, intégrité des montants |

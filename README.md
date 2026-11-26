@@ -32,7 +32,7 @@ Le détail des corrections est consigné dans [`docs/CHANGELOG.md`](docs/CHANGEL
 ## Stack technique
 
 | | |
-|---|---|
+| --- | --- |
 | Backend | Laravel 12.69.3 · PHP 8.2 |
 | Frontend | Inertia 2 · Vue 3.5 · Tailwind CSS 3.4 · Vite 7 |
 | Base de données | MySQL 8 / MariaDB 10.4 (XAMPP en local) · SQLite pour les tests |
@@ -80,7 +80,7 @@ php artisan db:seed       # données de démonstration
 ## Espaces de l'application
 
 | Espace | Accès | Contenu |
-|---|---|---|
+| --- | --- | --- |
 | Public | libre | accueil, annuaire des professionnels, fiche salon |
 | Client | `role:client` | réservations, paiements, avis, notifications, messagerie |
 | Prestataire | `role:prestataire` | dashboard, fiche salon + galerie, prestations, planning, commandes, abonnements |
@@ -90,7 +90,7 @@ php artisan db:seed       # données de démonstration
 ## Documentation
 
 | | |
-|---|---|
+| --- | --- |
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | **Point d'entrée en session** : avancement, tâches, tests, décisions |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture technique |
 | [`docs/DATABASE.md`](docs/DATABASE.md) | Schéma de la base et intégrité des montants |

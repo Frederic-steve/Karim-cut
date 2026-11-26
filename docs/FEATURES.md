@@ -16,6 +16,7 @@
 
 Breeze / Laravel Fortify stack : inscription, connexion, déconnexion, réinitialisation de mot de passe,
 confirmation de mot de passe, vérification de l'email.
+
 - Session en base (`SESSION_DRIVER=database`), `SESSION_ENCRYPT=false` (⚠️ à activer en production).
 - Limitation de débit sur la connexion (5 tentatives / minute, clé `email|ip`).
 - ✅ **Vérification d'email active** : le contrat `MustVerifyEmail` a été rétabli sur `User`
@@ -319,7 +320,7 @@ confirmation de mot de passe, vérification de l'email.
 ## 15. Fonctionnalités du cahier des charges ❌ absentes
 
 | Fonctionnalité | Spec | Remarque |
-|---|---|---|
+| --- | --- | --- |
 | Promotions | §26 | absent |
 | Portefeuille & retraits | §29, §30 | absent (seule la table `paiements` existe) |
 | Catégories de prestations | §6 | absent (`services` sans `category_id`) |
@@ -364,7 +365,7 @@ confirmation de mot de passe, vérification de l'email.
 ### Points restant à traiter
 
 | Constat | Emplacement |
-|---|---|
+| --- | --- |
 | ~~Les 12 composants Breeze d'origine (`ApplicationLogo`, `Checkbox`, `DangerButton`, `Dropdown`, `DropdownLink`, `InputError`, `InputLabel`, `NavLink`, `PrimaryButton`, `ResponsiveNavLink`, `SecondaryButton`, `TextInput`) sont redondants avec le Design System v2~~ | ✅ supprimés le 18/11/2026 — `Modal.vue` et les trois partiels de `Profile/` sont **conservés** car importés par `Profile/Edit.vue` |
 | ~~Pages mortes contenant encore du marketing Laravel~~ | ✅ `Pages/Welcome.vue` et `Pages/Dashboard.vue` supprimés le 18/11/2026 |
 | ~~Entrée Vite redondante par page (~30 chunks inutiles)~~ | ✅ corrigé le 18/11/2026 : `app.blade.php` ne charge plus que `resources/js/app.js`, qui résout les pages via `import.meta.glob('./Pages/**/*.vue')` |
@@ -373,13 +374,14 @@ confirmation de mot de passe, vérification de l'email.
 > ✅ **Corrigé le 17/11/2026** : les deux formateurs de devise ne sont plus concurrents (rendu
 > identique vérifié des deux côtés) et la barre de progression Inertia utilise la couleur de la
 > marque (`#e11d48`).
-
+>
 > ✅ **Corrigé le 19/11/2026** : la page d'accueil s'affichait en blanc — la CSP interdisait
 > `http://[::1]:5173` (littéral IPv6 non valide comme source CSP). Le serveur Vite est désormais
 > forcé sur `127.0.0.1` (`vite.config.js`) et la CSP n'accepte plus que `localhost` et
 > `127.0.0.1`. Détail : `docs/PROGRESS.md`.
 
 ### Pages sans route
+
 Aucune : après le ménage du 18/11/2026, **toutes** les pages `resources/js/Pages/` sont rendues par
 une route (vérifié par recherche des imports orphelins).
 
@@ -723,4 +725,3 @@ une route (vérifié par recherche des imports orphelins).
   modifie la variante entre l'affichage et la confirmation : le serveur fait foi.
 - Une prestation **inactive** n'apparaît plus sur la fiche publique du professionnel : elle n'est
   plus proposée, mais elle reste gérable dans l'espace professionnel.
-
