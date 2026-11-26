@@ -10,8 +10,8 @@
 **Date : 26/11/2026**
 **Type :** **Audit Markdown — les 12 documents Markdown du dépôt passent le linter**
 (demande : « verifier les autres documents du markdaw du depot »).
-**Portée :** 12 documents Markdown **modifiés**, 2 fichiers de configuration **ajoutés**
-(`.markdownlint.json`, `.vscode/settings.json`).
+**Portée :** 12 documents Markdown **modifiés**, 1 fichier de configuration **ajouté**
+(`.markdownlint.json`), `.vscode/settings.json` **versionné**, `.gitignore` **modifié**.
 **Aucune route, aucun modèle, aucune migration, aucune donnée, aucun changement de framework.**
 
 ### Tâches terminées — audit Markdown
@@ -41,10 +41,11 @@
       sont des titres frères de sections différentes, pas des doublons. Le réglage
       `siblings_only` est activé dans `.markdownlint.json` et dans `.vscode/settings.json`,
       plutôt que de renommer les titres concernés.
-      **À savoir :** `.vscode/` est ignoré par Git (`.gitignore`, ligne 12) — le réglage de
-      l'éditeur est donc local à ce poste ; `.markdownlint.json` (versionné) fait référence
-      pour les outils en ligne de commande et la CI. L'extension VS Code ne lit pas ce
-      fichier automatiquement.
+      **À savoir :** l'extension VS Code n'utilise que le réglage `markdownlint.config` de
+      `.vscode/settings.json` (elle ne lit pas `.markdownlint.json` pour le document courant).
+      `.vscode/settings.json` est donc **versionné** — `.gitignore` n'ignore plus que le reste
+      du dossier `.vscode/` — et `.markdownlint.json` reste la référence pour markdownlint-cli2
+      et la CI.
 
 ### Vérifications — audit Markdown
 

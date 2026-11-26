@@ -42,12 +42,12 @@ Format inspiré de Keep a Changelog. Les versions sont datées.
     Changelog*) : ce sont des titres frères de sections différentes, pas des doublons. Régler
     l'option évite de renommer les titres concernés.
 
-  **À savoir :** le dossier `.vscode/` est ignoré par Git (`.gitignore`, ligne 12). Le réglage
-  `markdownlint.config` de `.vscode/settings.json` est donc **local à ce poste** ; c'est
-  `.markdownlint.json`, versionné, qui fait référence pour les outils en ligne de commande
-  (markdownlint-cli2, CI). L'extension VS Code ne lit pas ce fichier automatiquement : un
-  poste qui souhaite la même configuration doit recopier les deux règles dans ses réglages
-  d'éditeur.
+  **À savoir :** l'extension VS Code ne lit pas `.markdownlint.json` pour le document courant :
+  elle n'utilise que le réglage `markdownlint.config` de `.vscode/settings.json`. Les deux
+  fichiers portent donc les mêmes règles, et `.vscode/settings.json` est désormais
+  **versionné** (`.gitignore` n'ignore plus que le reste du dossier `.vscode/`) pour que la
+  configuration suive le dépôt. `.markdownlint.json` reste la référence pour les outils en
+  ligne de commande (markdownlint-cli2, CI).
 
 ### Vérifications
 
