@@ -42,6 +42,7 @@ return [
             'title' => 'Recommended professionals',
             'subtitle' => 'Professionals approved by KARIM CUT',
             'view_profile' => 'View the profile',
+            'book' => 'Book',
             'rating_label' => 'Rating',
             'no_review' => 'No review yet',
             'empty_title' => 'No professional',
@@ -69,6 +70,7 @@ return [
         'actions' => [
             'write' => 'Write',
             'pay' => 'Pay',
+            'pay_cash' => 'Paid at the salon',
             'reschedule' => 'Reschedule',
             'cancel' => 'Cancel',
             'validate' => 'Confirm',
@@ -84,6 +86,12 @@ return [
             'confirm' => 'Confirm the cancellation?',
             'keep' => 'Keep the booking',
         ],
+        'cash' => [
+            'title' => 'Confirm the payment at the salon?',
+            'message' => 'You declare that you paid :provider in cash for “:service”. The payment is recorded, the platform commission remains due by the professional.',
+            'confirm' => 'Confirm the payment',
+            'keep' => 'Cancel',
+        ],
         'empty' => [
             'title' => 'No order',
             'description' => 'Your appointment requests will appear here with their date, amount and status.',
@@ -91,6 +99,7 @@ return [
         'errors' => [
             'cancel' => 'The cancellation failed. Try again in a moment.',
             'reschedule' => 'The rescheduling failed.',
+            'pay_cash' => 'Recording the payment failed. Try again in a moment.',
         ],
     ],
 
@@ -397,6 +406,7 @@ return [
         ],
         'actions' => [
             'search' => 'Search',
+            'book' => 'Book',
         ],
         'reset_filters' => 'Reset the filters',
         'salon_alt' => 'Salon :name',

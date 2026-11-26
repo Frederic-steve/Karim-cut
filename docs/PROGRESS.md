@@ -8,6 +8,96 @@
 ## Dernière intervention
 
 **Date : 26/11/2026**
+**Type :** **Réservation, règlement au salon et suivi des commissions par canal**
+(demande : « je ne peux pas faire une réservation, aucun bouton d'actions et pour le paiement ?
+comment le super admin fait pour avoir un pourcentage quand le client paie en cash ? »).
+**Portée :** 7 fichiers **modifiés** (2 contrôleurs, 4 pages Vue, 2 fichiers de langue),
+1 fichier de test **ajouté**, 2 fichiers de test **mis à jour**, 3 documents **mis à jour**.
+**Aucune route ajoutée, aucun modèle, aucune migration, aucune donnée, aucun changement de
+framework.**
+
+### Diagnostic — les trois questions du responsable
+
+- **« Pourquoi je ne peux pas réserver ? aucun bouton d'actions »** — le bouton « Réserver »
+  existait **uniquement sur la fiche** du professionnel (`Client/PrestataireProfil.vue`), rendu
+  seulement pour une session de rôle `client`. Sur les **listes** (résultats de recherche et
+  « prestataires recommandés » du tableau de bord client), les services étaient affichés **sans
+  aucun bouton d'action**. Le parcours serveur était déjà fonctionnel : vérifié par test
+  d'intégration (fiche → formulaire → création de commande ; un prestataire reçoit bien un 403).
+- **« Aucun bouton de paiement »** — la route `POST client/commandes.paiement.store` acceptait
+  déjà `cash` / `especes` et calculait la commission, mais **aucun code Vue ne l'appelait** : le
+  parcours existait, il était invisible. Seul le « Payer » via le **collecteur** était exposé.
+- **« Comment le Super Admin récupère son pourcentage sur un paiement cash ? »** — sur le canal
+  `direct`, l'argent ne passe **jamais** par la plateforme et **aucun reversement** n'est créé
+  (seul le parcours collecteur en crée un). Mais les écrans du Super Admin additionnaient la
+  commission de **tous** les paiements : une commission due était affichée comme de l'argent
+  encaissé.
+
+### Tâches terminées
+
+- [x] **Bouton « Réserver » sur les listes** (`Client/Rechercher.vue`, `Client/Dashboard.vue`) —
+      cartes de résultats, tableau de recherche et cartes du tableau de bord client. Conditionné par
+      `auth.user.role === 'client'`.
+- [x] **Bouton « Payé au salon »** (`Client/Commandes.vue`) — version tableau et version mobile,
+      précédé d'une **modale de confirmation**, appelant la route existante avec `moyen_paiement =
+      'especes'`. Le serveur reste maître (statut, référence, commission au taux figé, commande
+      confirmée, un seul paiement par commande).
+- [x] **Agrégats séparés par canal** (`SuperAdminPaiementController.php`,
+      `SuperAdminDashboardController.php`) — *Montant encaissé par la plateforme*, *Commissions
+      encaissées* (`canal = collecteur`) et *Commissions à recouvrer* (`canal = direct`).
+      Suppression des agrégats `summary.commissions` et `summary.commissions_mois`, remplacés par
+      `summary.commissions_encaissees`, `summary.commissions_encaissees_mois` et
+      `summary.commissions_a_recouvrer`. Le **net à reverser** ne compte plus que le canal
+      `collecteur` : sur un règlement direct, la plateforme n'a jamais détenu la somme.
+- [x] **Libellés FR / EN** (`lang/{fr,en}/pages/superadmin.php`, `lang/{fr,en}/pages/client.php`,
+      `lang/{fr,en}/ui.php`) — six indicateurs, le bouton « Payé au salon », sa confirmation et son
+      message d'erreur.
+- [x] **Icône du 7ᵉ KPI** (`SuperAdmin/Dashboard.vue`) — `statIcon()` ne couvrait que six indices ;
+      `HandCoins` complète la liste pour les commissions à recouvrer.
+- [x] **Tests** — `tests/Feature/PaiementEspecesTest.php` (nouveau, 4 tests) ; mise à jour de
+      `tests/Feature/SuperAdminPaiementTest.php` (nouveau test « split by canal ») et de
+      `tests/Feature/SuperAdminFinanceTest.php` (canal explicite + KPI 6).
+
+### Vérifications
+
+- `C:/xampp/php/php.exe artisan test` ✅ — **229 tests / 1529 assertions** (code de sortie 0).
+- `npm run build` ✅ — build Vite sans erreur (code de sortie 0).
+- `tests/Feature/PaiementEspecesTest.php` — 4 tests / 76 assertions, exécutés isolément ✅.
+- Aucune route, aucun modèle, aucune migration, aucune donnée, aucun changement de framework.
+
+### Décision métier à trancher par le responsable
+
+- Le cahier des charges (spec §19, **Modèle A — paiement au salon**) prévoit que la plateforme
+  **ne prenne pas de commission** sur ce mode de paiement et que son revenu provienne des
+  **abonnements** des professionnels. Le code actuel **constate** la commission due et l'affiche
+  comme « à recouvrer », mais **ne prélève rien** et **ne crée aucun reversement** sur ce canal.
+- Deux options : **(a)** abandonner la commission sur le règlement au salon (conformité au Modèle A),
+  ou **(b)** l'exiger en pratique, ce qui suppose un recouvrement manuel auprès du professionnel et
+  un circuit de reversement pour le canal `direct` — aujourd'hui inexistant.
+- **Aucune des deux n'a été implémentée** : le choix appartient au responsable. Voir
+  `docs/FEATURES.md` §24.4.
+
+### Fichiers touchés
+
+- `app/Http/Controllers/SuperAdminPaiementController.php`
+- `app/Http/Controllers/SuperAdminDashboardController.php`
+- `resources/js/Pages/Client/Rechercher.vue`
+- `resources/js/Pages/Client/Dashboard.vue`
+- `resources/js/Pages/Client/Commandes.vue`
+- `resources/js/Pages/SuperAdmin/Paiements.vue`
+- `resources/js/Pages/SuperAdmin/Dashboard.vue`
+- `lang/fr/pages/client.php`, `lang/en/pages/client.php`
+- `lang/fr/pages/superadmin.php`, `lang/en/pages/superadmin.php`
+- `lang/fr/ui.php`, `lang/en/ui.php`
+- `tests/Feature/PaiementEspecesTest.php` (nouveau)
+- `tests/Feature/SuperAdminPaiementTest.php`, `tests/Feature/SuperAdminFinanceTest.php`
+- `docs/FEATURES.md` (§3, §7, §8, §12, §24), `docs/CHANGELOG.md`, `docs/PROGRESS.md`
+
+---
+
+## Intervention précédente — Audit Markdown : les 12 documents Markdown du dépôt passent le linter (26/11/2026)
+
+**Date : 26/11/2026**
 **Type :** **Audit Markdown — les 12 documents Markdown du dépôt passent le linter**
 (demande : « verifier les autres documents du markdaw du depot »).
 **Portée :** 12 documents Markdown **modifiés**, 1 fichier de configuration **ajouté**

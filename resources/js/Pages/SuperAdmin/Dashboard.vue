@@ -6,6 +6,7 @@ import {
     Banknote,
     ClipboardList,
     Eye,
+    HandCoins,
     LayoutDashboard,
     Percent,
     Settings,
@@ -62,7 +63,7 @@ function montantLabel(montant) {
  * Icone d'illustration associee a une statistique (decorative).
  */
 function statIcon(index) {
-    return [Users, Store, UserCog, ClipboardList, Banknote, Percent][index] ?? Users;
+    return [Users, Store, UserCog, ClipboardList, Banknote, Percent, HandCoins][index] ?? Users;
 }
 </script>
 

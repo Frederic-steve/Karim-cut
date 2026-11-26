@@ -89,10 +89,31 @@ function search() {
                     </KcStat>
 
                     <KcStat
+                        :label="t('pages.superadmin.paiements.stat_amount_encaisse')"
+                        :value="props.summary.montant_encaisse"
+                        :hint="t('pages.superadmin.paiements.hint_month', { value: props.summary.montant_encaisse_mois })"
+                        tone="success"
+                    >
+                        <template #icon>
+                            <Wallet class="h-4 w-4" aria-hidden="true" />
+                        </template>
+                    </KcStat>
+
+                    <KcStat
                         :label="t('pages.superadmin.paiements.stat_commissions')"
-                        :value="props.summary.commissions"
-                        :hint="t('pages.superadmin.paiements.hint_month', { value: props.summary.commissions_mois })"
+                        :value="props.summary.commissions_encaissees"
+                        :hint="t('pages.superadmin.paiements.hint_month', { value: props.summary.commissions_encaissees_mois })"
                         tone="brand"
+                    >
+                        <template #icon>
+                            <Percent class="h-4 w-4" aria-hidden="true" />
+                        </template>
+                    </KcStat>
+
+                    <KcStat
+                        :label="t('pages.superadmin.paiements.stat_commissions_due')"
+                        :value="props.summary.commissions_a_recouvrer"
+                        tone="warning"
                     >
                         <template #icon>
                             <Percent class="h-4 w-4" aria-hidden="true" />

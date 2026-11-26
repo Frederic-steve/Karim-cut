@@ -27,14 +27,24 @@ class SuperAdminDashboardController extends Controller
             ->whereIn('statut', Paiement::STATUTS_PAYES)
             ->where('created_at', '>=', $monthStart);
 
+        // Les commissions encaissees et celles qui restent a recouvrer ne se
+        // confondent pas (spec §19) : le canal `collecteur` fait passer
+        // l'argent par la plateforme, le canal `direct` laisse le montant
+        // chez le professionnel.
+        $collecteCeMois = (clone $paymentsThisMonth)->where('canal', Paiement::CANAL_COLLECTEUR);
+        $directCeMois = (clone $paymentsThisMonth)->where(function ($query) {
+            $query->where('canal', '!=', Paiement::CANAL_COLLECTEUR)->orWhereNull('canal');
+        });
+
         return Inertia::render('SuperAdmin/Dashboard', [
             'stats' => [
                 ['label' => Libelle::libelle('clients'), 'value' => (string) User::query()->where('role', 'client')->count(), 'tone' => 'neutral'],
                 ['label' => Libelle::libelle('professionnels'), 'value' => (string) User::query()->where('role', 'prestataire')->count(), 'tone' => 'brand'],
                 ['label' => Libelle::libelle('en_attente_validation'), 'value' => (string) PrestataireProfile::query()->where('statut_validation', 'en_attente')->count(), 'tone' => 'warning'],
                 ['label' => Libelle::libelle('commandes_ce_mois'), 'value' => (string) Commande::query()->where('created_at', '>=', $monthStart)->count(), 'tone' => 'neutral'],
-                ['label' => Libelle::libelle('paiements_ce_mois'), 'value' => CurrencyFormatter::format((clone $paymentsThisMonth)->sum('montant')), 'tone' => 'success'],
-                ['label' => Libelle::libelle('commissions_ce_mois'), 'value' => CurrencyFormatter::format((clone $paymentsThisMonth)->sum('commission')), 'tone' => 'success'],
+                ['label' => Libelle::libelle('paiements_encaisse_ce_mois'), 'value' => CurrencyFormatter::format((clone $collecteCeMois)->sum('montant')), 'tone' => 'success'],
+                ['label' => Libelle::libelle('commissions_encaissees_ce_mois'), 'value' => CurrencyFormatter::format((clone $collecteCeMois)->sum('commission')), 'tone' => 'success'],
+                ['label' => Libelle::libelle('commissions_a_recouvrer_ce_mois'), 'value' => CurrencyFormatter::format((clone $directCeMois)->sum('commission')), 'tone' => 'warning'],
             ],
             // Le taux est lu comme un nombre : la colonne du reglage est un texte.
             'commissionRate' => ReglagesPlateforme::commission(),

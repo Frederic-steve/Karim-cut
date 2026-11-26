@@ -10,7 +10,7 @@ import KcPagination from '@/Components/KcPagination.vue';
 import KcRating from '@/Components/KcRating.vue';
 import KcSelect from '@/Components/KcSelect.vue';
 import KcTable from '@/Components/KcTable.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { formatCurrency } from '@/utils/currency';
 import { MapPin, RotateCcw, Search } from 'lucide-vue-next';
@@ -25,6 +25,14 @@ const props = defineProps({
 });
 
 const form = useForm({ ...props.filters });
+
+/**
+ * Seul un compte client peut reserver en ligne : le bouton « Reserver »
+ * n'est propose qu'a cette session. Les autres visiteurs passent par la
+ * fiche du professionnel.
+ */
+const page = usePage();
+const isClient = computed(() => page.props.auth?.user?.role === 'client');
 
 /**
  * Messages d'erreur associes aux champs du formulaire de recherche.
@@ -286,7 +294,16 @@ function startingPrice(prestataire) {
                             </span>
 
                             <KcButton
+                                v-if="isClient"
                                 variant="primary"
+                                size="sm"
+                                :href="route('client.prestataire.reserver', prestataire.id)"
+                            >
+                                {{ t('pages.client.rechercher.actions.book') }}
+                            </KcButton>
+
+                            <KcButton
+                                variant="outline"
                                 size="sm"
                                 :href="route('client.prestataire.show', prestataire.id)"
                             >
@@ -366,13 +383,24 @@ function startingPrice(prestataire) {
                             <template v-else>—</template>
                         </td>
                         <td class="px-4 py-4 text-right">
-                            <KcButton
-                                variant="outline"
-                                size="sm"
-                                :href="route('client.prestataire.show', prestataire.id)"
-                            >
-                                {{ t('pages.client.rechercher.view_services') }}
-                            </KcButton>
+                            <div class="flex flex-wrap items-center justify-end gap-2">
+                                <KcButton
+                                    v-if="isClient"
+                                    variant="primary"
+                                    size="sm"
+                                    :href="route('client.prestataire.reserver', prestataire.id)"
+                                >
+                                    {{ t('pages.client.rechercher.actions.book') }}
+                                </KcButton>
+
+                                <KcButton
+                                    variant="outline"
+                                    size="sm"
+                                    :href="route('client.prestataire.show', prestataire.id)"
+                                >
+                                    {{ t('pages.client.rechercher.view_services') }}
+                                </KcButton>
+                            </div>
                         </td>
                     </tr>
                 </KcTable>

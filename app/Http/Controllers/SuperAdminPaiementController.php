@@ -61,6 +61,18 @@ class SuperAdminPaiementController extends Controller
         $encaisses = Paiement::query()->whereIn('statut', Paiement::STATUTS_PAYES);
         $duMois = (clone $encaisses)->where('created_at', '>=', now()->startOfMonth());
 
+        // Deux canaux, deux situations financieres (spec §19) :
+        //  - `collecteur` : l'argent est passe par le numero de la plateforme,
+        //    la commission est encaissee et le net est a reverser ;
+        //  - `direct` : le client a paye le professionnel sur place (especes,
+        //    Mobile Money), l'argent n'est jamais passe par la plateforme : la
+        //    commission est due, pas encaissee.
+        $collecte = (clone $encaisses)->where('canal', Paiement::CANAL_COLLECTEUR);
+        $direct = (clone $encaisses)->where(function ($query) {
+            $query->where('canal', '!=', Paiement::CANAL_COLLECTEUR)->orWhereNull('canal');
+        });
+        $collecteMois = (clone $collecte)->where('created_at', '>=', now()->startOfMonth());
+
         return Inertia::render('SuperAdmin/Paiements', [
             'paiements' => $paiements,
             'filters' => [
@@ -69,12 +81,24 @@ class SuperAdminPaiementController extends Controller
                 'moyen' => $moyen,
             ],
             'summary' => [
+                // Volume total traite par la plateforme, quel que soit le canal.
                 'montant' => CurrencyFormatter::format((clone $encaisses)->sum('montant')),
-                'commissions' => CurrencyFormatter::format((clone $encaisses)->sum('commission')),
-                'net' => CurrencyFormatter::format((clone $encaisses)->sum('montant_net')),
+                // Montant reellement passe par le numero collecteur.
+                'montant_encaisse' => CurrencyFormatter::format((clone $collecte)->sum('montant')),
+                // Commission prelevee sur les paiements collectes : elle est
+                // encaissée par la plateforme.
+                'commissions_encaissees' => CurrencyFormatter::format((clone $collecte)->sum('commission')),
+                // Commission portee par les paiements directs : elle est due
+                // par le professionnel, elle n'est pas encaissee.
+                'commissions_a_recouvrer' => CurrencyFormatter::format((clone $direct)->sum('commission')),
+                // Net a reverser : seul le canal collecteur a fait transiter
+                // l'argent par la plateforme. Un reglement direct ne doit pas
+                // etre compte comme une somme que la plateforme detient.
+                'net' => CurrencyFormatter::format((clone $collecte)->sum('montant_net')),
                 'transactions' => (string) (clone $encaisses)->count(),
                 'montant_mois' => CurrencyFormatter::format((clone $duMois)->sum('montant')),
-                'commissions_mois' => CurrencyFormatter::format((clone $duMois)->sum('commission')),
+                'montant_encaisse_mois' => CurrencyFormatter::format((clone $collecteMois)->sum('montant')),
+                'commissions_encaissees_mois' => CurrencyFormatter::format((clone $collecteMois)->sum('commission')),
             ],
             'moyens' => collect(Paiement::MOYENS_PAIEMENT)
                 ->map(fn (string $moyen) => [

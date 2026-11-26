@@ -1,7 +1,8 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
 import { Bell, CalendarClock, MessageCircle, ReceiptText, Search, Star, Store } from 'lucide-vue-next';
+import { computed } from 'vue';
 import { formatCurrency } from '@/utils/currency';
 import KcAvatar from '@/Components/KcAvatar.vue';
 import KcBadge from '@/Components/KcBadge.vue';
@@ -21,6 +22,13 @@ const props = defineProps({
     prestataires: Array,
     notifications: Array,
 });
+
+/**
+ * Seul un compte client peut reserver en ligne : le bouton « Reserver »
+ * n'est propose qu'a cette session.
+ */
+const page = usePage();
+const isClient = computed(() => page.props.auth?.user?.role === 'client');
 
 /**
  * Famille de statut d'une commande.
@@ -276,7 +284,16 @@ function montantLabel(montant) {
                                     </KcBadge>
                                 </div>
 
-                                <div class="mt-4">
+                                <div class="mt-4 flex flex-wrap items-center gap-2">
+                                    <KcButton
+                                        v-if="isClient"
+                                        :href="route('client.prestataire.reserver', prestataire.id)"
+                                        variant="primary"
+                                        size="sm"
+                                    >
+                                        {{ t('pages.client.dashboard.providers.book') }}
+                                    </KcButton>
+
                                     <KcButton
                                         :href="route('client.prestataire.show', prestataire.id)"
                                         variant="ghost"

@@ -51,6 +51,10 @@ confirmation de mot de passe, vérification de l'email.
 - ✅ **La note moyenne et le nombre d'avis sont calculés depuis les avis réels**
   (`App\Support\NoteAvis::parPrestataires()`) — la valeur « 4,9 » codée en dur a été supprimée le
   17/11/2026. Le format français (« 4,9 ») est converti avant l'affichage des étoiles.
+- ✅ **Ajouté le 26/11/2026** — **bouton « Réserver » sur les cartes de résultats et dans le tableau**
+  de la recherche, ainsi que sur les cartes de professionnels recommandés du tableau de bord client.
+  Le bouton n'est rendu que pour une session de rôle `client` (`auth.user.role`) : un visiteur non
+  connecté ou un autre rôle passe par la fiche du professionnel. Voir §7.
 
 ## 4. Fiche prestataire / vitrine (spec §5) ✅
 
@@ -140,6 +144,13 @@ confirmation de mot de passe, vérification de l'email.
   `commandes.commission_plateforme` et le paiement).
 - ✅ **Corrigé le 18/11/2026 (chantier 2)** — la liste des commandes du client est **paginée**
   (10 par page) et le compteur du tableau de bord n'est plus tronqué.
+- ✅ **Ajouté le 26/11/2026** — **le bouton « Réserver » est proposé partout où un client peut
+  réserver** : recherche (`/professionnels`, version cartes et version tableau), tableau de bord
+  client (professionnels recommandés) et fiche du professionnel. Le parcours complet
+  *fiche → formulaire → commande* a été **vérifié par test d'intégration** (`tests/Feature/
+  PaiementEspecesTest.php`, `test_le_parcours_de_reservation_est_accessible_par_un_client`).
+  Le serveur a toujours appliqué ses règles : jour ouvert, place disponible, montant et commission
+  recalculés côté serveur.
 - ⚠️ **Pas de choix d'heure ni d'employé** (§13) : le formulaire ne demande qu'une date. La règle
   appliquée est la capacité de la journée, pas un créneau horaire précis.
 
@@ -173,6 +184,16 @@ confirmation de mot de passe, vérification de l'email.
   la **référence de sa transaction opérateur**, et la plateforme **prélève sa commission** et
   **prépare le reversement du net** vers le compte du professionnel (table `virements`, statut
   `a_virer` → `vire`). Voir §20.
+- ✅ **Ajouté le 26/11/2026** — **règlement au salon (espèces) déclarable par le client** : bouton
+  **« Payé au salon »** dans « Mes commandes » (version tableau et version mobile), précédé d'une
+  **confirmation explicite** (modale). Il appelle la route existante
+  `POST client/commandes.paiement.store` avec le moyen `especes` : la commande passe en
+  `confirmee`, la commission est calculée par le serveur à partir du **taux figé** sur la commande,
+  et le paiement est enregistré avec le **canal `direct`** (l'argent est resté chez le professionnel).
+  Vérifié par `tests/Feature/PaiementEspecesTest.php`.
+- ✅ **Ajouté le 26/11/2026** — **le canal de paiement est affiché** dans la liste des paiements
+  (« Via la plateforme » / « Direct ») : le Super Admin distingue d'un coup d'œil ce qui est passé
+  par la plateforme de ce qui a été réglé sur place.
 - ⚠️ Pas d'intégration réelle à un PSP (Mobile Money / Stripe) : l'enregistrement est déclaratif.
 - ⚠️ Pas de portefeuille, pas de retrait, pas de journal des opérations (spec §29, §30, §31).
 
@@ -268,6 +289,11 @@ confirmation de mot de passe, vérification de l'email.
 - ✅ **Corrigé le 18/11/2026 (chantier 2)** — les compteurs ne sont plus calculés sur une collection
   tronquée : le nombre de rendez-vous à venir du dashboard professionnel et les compteurs du
   dashboard client utilisent une requête de comptage dédiée.
+- ✅ **Ajouté le 26/11/2026** — **les KPI financiers du Super Admin sont séparés par canal** :
+  *Montant encaissé par la plateforme*, *Commissions encaissées* (canal `collecteur`) et
+  *Commissions à recouvrer* (canal `direct`). Avant, une commission due sur un règlement en espèces
+  était comptée comme de l'argent en banque. Aucune statistique n'est inventée : chaque valeur est
+  la somme réelle des lignes de la table `paiements`.
 
 ## 13. Abonnements professionnels (spec §22) ✅
 
@@ -725,3 +751,62 @@ une route (vérifié par recherche des imports orphelins).
   modifie la variante entre l'affichage et la confirmation : le serveur fait foi.
 - Une prestation **inactive** n'apparaît plus sur la fiche publique du professionnel : elle n'est
   plus proposée, mais elle reste gérable dans l'espace professionnel.
+
+## 24. Réservation et règlement au salon (26/11/2026) ✅
+
+> Trois points signalés par le responsable : « je ne peux pas faire une réservation, aucun bouton
+> d'actions », « aucun bouton de paiement », et « si le client paie en cash, comment le Super Admin
+> récupère-t-il son pourcentage ? ».
+
+### 24.1 Le bouton « Réserver » manquait
+
+- **Cause réelle** : le bouton « Réserver » n'existait que sur la **fiche** du professionnel
+  (`Client/PrestataireProfil.vue`) et n'était rendu que pour une session de rôle `client`. Sur les
+  **listes** — résultats de recherche et « prestataires recommandés » du tableau de bord client —
+  les services étaient affichés mais **aucun bouton d'action** ne l'était : il fallait ouvrir la
+  fiche. Le parcours serveur, lui, fonctionnait déjà.
+- **Correctif** : un bouton « Réserver » est désormais rendu sur les **cartes de résultats** et dans
+  le **tableau** de la recherche, et sur les cartes de professionnels recommandés du tableau de bord
+  client. Le bouton est conditionné par `auth.user.role === 'client'` : un visiteur non connecté ou
+  un autre rôle n'aboutit pas à une route interdite, il passe par la fiche.
+
+### 24.2 Le règlement au salon déclaré par le client
+
+- **Bouton « Payé au salon »** dans « Mes commandes » (tableau et version mobile), **précédé d'une
+  confirmation** (modale). Il appelle la route existante `POST client/commandes.paiement.store`
+  avec le moyen `especes`.
+- Le serveur reste maître : statut `payé`, référence et montants sont produits par le serveur, la
+  commission utilise le **taux figé** sur la commande, la commande passe en `confirmee` et
+  **un seul paiement** peut être rattaché à une commande (index unique en base).
+- Le paiement créé porte le **canal `direct`** : l'argent est resté chez le professionnel, il
+  n'a jamais transité par la plateforme.
+
+### 24.3 La commission quand le client paie en espèces
+
+- **Ce que la plateforme encaisse et ce qu'elle doit recouvrer ne se confondent plus** :
+  - canal `collecteur` (le client a transféré sur le numéro de la plateforme) → la commission est
+    **encaissée**, le net est **préparé en reversement** vers le professionnel (table `virements`) ;
+  - canal `direct` (règlement au salon) → la commission est **due par le professionnel**, elle
+    n'est **pas encaissée**.
+- **Avant**, les écrans du Super Admin additionnaient la commission de **tous** les paiements : une
+  commission due sur un règlement en espèces apparaissait comme de l'argent en banque. Les
+  agrégats sont désormais **séparés par canal** sur `/super-admin/paiements` (« Commissions
+  encaissées » / « Commissions à recouvrer ») et sur le tableau de bord Super Admin.
+- Le **net à reverser** ne compte que le canal `collecteur` : sur un règlement direct, la plateforme
+  n'a jamais détenu la somme, elle ne peut donc pas la reverser.
+- **Aucune statistique inventée** : chaque valeur est la somme réelle des lignes de `paiements`,
+  filtrées sur `statut` et sur `canal`.
+
+### 24.4 Limites assumées
+
+- **Le recouvrement de la commission d'un règlement en espèces n'est pas outillé** : la plateforme
+  **constate** la commission due (elle est calculée et affichée), mais **rien n'est prélevé
+  automatiquement** et **aucune ligne de reversement** n'est créée pour ce canal. Le cahier des
+  charges (spec §19, **Modèle A — paiement au salon**) prévoit que la plateforme ne prenne pas de
+  commission sur ce mode de paiement et que son revenu provienne des **abonnements** des
+  professionnels. **La décision métier** — prélever malgré tout un pourcentage au salon, ou
+  l'abandonner au profit du seul abonnement — **n'est pas tranchée** : elle appartient au
+  responsable, et le code actuel se contente de rendre la distinction visible.
+- Le **règlement en espèces reste déclaratif** : le client déclare avoir payé, aucune somme n'est
+  comptée ou photographiée.
+- Aucune donnée existante n'a été modifiée : les agrégats ont changé, pas les lignes.

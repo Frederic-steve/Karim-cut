@@ -1,7 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
-import { CalendarClock, CalendarSync, MessageCircle, ReceiptText, Wallet, X } from 'lucide-vue-next';
+import { CalendarClock, CalendarSync, MessageCircle, ReceiptText, Wallet, X, Banknote } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { formatCurrency } from '@/utils/currency';
 import { pushToast } from '@/utils/toaster';
@@ -22,6 +22,7 @@ const props = defineProps({
 
 const busyId = ref(null);
 const pendingCancellation = ref(null);
+const pendingCashPayment = ref(null);
 const rescheduleId = ref(null);
 const rescheduleDate = ref('');
 
@@ -101,6 +102,42 @@ function confirmCancellation() {
         },
         onError: () => {
             pushToast('error', t('pages.client.commandes.errors.cancel'));
+        },
+        onFinish: () => {
+            busyId.value = null;
+        },
+    });
+}
+
+/**
+ * Reglement au salon (especes) : le client declare avoir paye le
+ * professionnel sur place. La declaration passe par une confirmation, le
+ * serveur calcule la commission et fige le canal « direct » : l'argent
+ * reste chez le professionnel, la commission plateforme reste a recouvrer.
+ */
+function requestCashPayment(commande) {
+    pendingCashPayment.value = commande;
+}
+
+function closeCashPayment() {
+    pendingCashPayment.value = null;
+}
+
+function confirmCashPayment() {
+    if (!pendingCashPayment.value) {
+        return;
+    }
+
+    const commande = pendingCashPayment.value;
+    busyId.value = commande.id;
+
+    router.post(route('client.commandes.paiement.store', commande.id), { moyen_paiement: 'especes' }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            pendingCashPayment.value = null;
+        },
+        onError: () => {
+            pushToast('error', t('pages.client.commandes.errors.pay_cash'));
         },
         onFinish: () => {
             busyId.value = null;
@@ -239,6 +276,18 @@ function submitReschedule(commande) {
                                             {{ t('pages.client.commandes.actions.pay') }}
                                         </KcButton>
 
+                                        <!-- Reglement direct au salon (especes). -->
+                                        <KcButton
+                                            v-if="commande.payable"
+                                            variant="outline"
+                                            size="sm"
+                                            :disabled="busyId !== null"
+                                            @click="requestCashPayment(commande)"
+                                        >
+                                            <Banknote class="h-4 w-4" aria-hidden="true" />
+                                            {{ t('pages.client.commandes.actions.pay_cash') }}
+                                        </KcButton>
+
                                         <template v-if="commande.reprogrammable">
                                             <KcButton
                                                 variant="outline"
@@ -342,6 +391,18 @@ function submitReschedule(commande) {
                                 >
                                     <Wallet class="h-4 w-4" aria-hidden="true" />
                                     {{ t('pages.client.commandes.actions.pay') }}
+                                </KcButton>
+
+                                <!-- Reglement direct au salon (especes). -->
+                                <KcButton
+                                    v-if="commande.payable"
+                                    variant="outline"
+                                    size="sm"
+                                    :disabled="busyId !== null"
+                                    @click="requestCashPayment(commande)"
+                                >
+                                    <Banknote class="h-4 w-4" aria-hidden="true" />
+                                    {{ t('pages.client.commandes.actions.pay_cash') }}
                                 </KcButton>
 
                                 <template v-if="commande.reprogrammable">
@@ -453,6 +514,36 @@ function submitReschedule(commande) {
                 @click="confirmCancellation"
             >
                 {{ t('pages.client.commandes.cancel.confirm') }}
+            </KcButton>
+        </template>
+    </KcModal>
+
+    <!-- Confirmation du reglement au salon : la declaration est enregistree par le serveur. -->
+    <KcModal
+        :open="pendingCashPayment !== null"
+        :title="t('pages.client.commandes.cash.title')"
+        :description="pendingCashPayment
+            ? t('pages.client.commandes.cash.message', { provider: pendingCashPayment.prestataire, service: pendingCashPayment.service })
+            : null"
+        size="md"
+        @close="closeCashPayment"
+    >
+        <template #footer>
+            <KcButton
+                variant="outline"
+                :disabled="busyId !== null"
+                @click="closeCashPayment"
+            >
+                {{ t('pages.client.commandes.cash.keep') }}
+            </KcButton>
+
+            <KcButton
+                variant="primary"
+                :loading="busyId === pendingCashPayment?.id"
+                :disabled="busyId !== null"
+                @click="confirmCashPayment"
+            >
+                {{ t('pages.client.commandes.cash.confirm') }}
             </KcButton>
         </template>
     </KcModal>

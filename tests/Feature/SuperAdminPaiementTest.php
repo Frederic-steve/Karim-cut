@@ -39,7 +39,54 @@ class SuperAdminPaiementTest extends TestCase
                 ->where('paiements.data.0.net', '9 500 FCFA')
                 ->where('summary.transactions', '1')
                 ->where('summary.montant', '10 000 FCFA')
-                ->where('summary.commissions', '500 FCFA')
+                // Le paiement n'est pas passe par le collecteur : la commission
+                // est due, pas encaissee.
+                ->where('summary.montant_encaisse', '0 FCFA')
+                ->where('summary.commissions_encaissees', '0 FCFA')
+                ->where('summary.commissions_a_recouvrer', '500 FCFA')
+            );
+    }
+
+    public function test_super_admin_sees_the_commissions_split_by_canal(): void
+    {
+        $superAdmin = User::factory()->create(['role' => 'super_admin']);
+        $client = User::factory()->create(['role' => 'client']);
+        $prestataire = User::factory()->create(['role' => 'prestataire']);
+
+        // Collecteur : l'argent est passe par la plateforme.
+        Paiement::factory()->create([
+            'client_id' => $client->id,
+            'prestataire_id' => $prestataire->id,
+            'montant' => 10000,
+            'commission' => 500,
+            'montant_net' => 9500,
+            'canal' => Paiement::CANAL_COLLECTEUR,
+            'statut' => Paiement::STATUT_PAYE,
+            'reference' => 'KC-COLLECTEUR',
+        ]);
+
+        // Direct : reglement au salon, l'argent est reste chez le professionnel.
+        Paiement::factory()->create([
+            'client_id' => $client->id,
+            'prestataire_id' => $prestataire->id,
+            'montant' => 4000,
+            'commission' => 200,
+            'montant_net' => 3800,
+            'canal' => Paiement::CANAL_DIRECT,
+            'statut' => Paiement::STATUT_PAYE,
+            'reference' => 'KC-DIRECT',
+        ]);
+
+        $this->actingAs($superAdmin)
+            ->get(route('super-admin.paiements'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('SuperAdmin/Paiements')
+                ->where('summary.transactions', '2')
+                ->where('summary.montant', '14 000 FCFA')
+                ->where('summary.montant_encaisse', '10 000 FCFA')
+                ->where('summary.commissions_encaissees', '500 FCFA')
+                ->where('summary.commissions_a_recouvrer', '200 FCFA')
             );
     }
 

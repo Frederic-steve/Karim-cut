@@ -46,6 +46,7 @@ return [
             'title' => 'Prestataires recommandés',
             'subtitle' => 'Des professionnels validés par KARIM CUT',
             'view_profile' => 'Voir le profil',
+            'book' => 'Réserver',
             'rating_label' => 'Note',
             'no_review' => 'Aucun avis pour le moment',
             'empty_title' => 'Aucun professionnel',
@@ -73,6 +74,7 @@ return [
         'actions' => [
             'write' => 'Écrire',
             'pay' => 'Payer',
+            'pay_cash' => 'Payé au salon',
             'reschedule' => 'Reprogrammer',
             'cancel' => 'Annuler',
             'validate' => 'Valider',
@@ -88,6 +90,12 @@ return [
             'confirm' => 'Confirmer l’annulation ?',
             'keep' => 'Garder la réservation',
         ],
+        'cash' => [
+            'title' => 'Confirmer le règlement au salon ?',
+            'message' => 'Vous déclarez avoir payé :provider en espèces pour « :service ». Le règlement est enregistré, la commission plateforme reste due par le professionnel.',
+            'confirm' => 'Confirmer le règlement',
+            'keep' => 'Annuler',
+        ],
         'empty' => [
             'title' => 'Aucune commande',
             'description' => 'Vos demandes de rendez-vous apparaîtront ici avec leur date, leur montant et leur statut.',
@@ -95,6 +103,7 @@ return [
         'errors' => [
             'cancel' => 'L\'annulation a échoué. Réessayez dans un instant.',
             'reschedule' => 'La reprogrammation a échoué.',
+            'pay_cash' => 'L\'enregistrement du règlement a échoué. Réessayez dans un instant.',
         ],
     ],
 
@@ -401,6 +410,7 @@ return [
         ],
         'actions' => [
             'search' => 'Rechercher',
+            'book' => 'Réserver',
         ],
         'reset_filters' => 'Réinitialiser les filtres',
         'salon_alt' => 'Salon :name',

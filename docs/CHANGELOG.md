@@ -2,6 +2,70 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Réservation, règlement au salon et suivi des commissions par canal (26/11/2026)
+
+**Demande :** « lorsque je suis connecté en tant que client, je vois bien les fiches des
+professionnelles et les services proposés mais je ne peux pas faire une réservation pourquoi ?
+aucun bouton d'actions et pour le paiement ? si un professionnel finit de coiffer un client et que
+le client décide de lui payer en cash comment le super admin fait pour avoir un pourcentage dans ce
+cas ? ».
+
+### Corrigé
+
+- **Aucun bouton d'action sur les listes de professionnels** — le bouton « Réserver » n'existait que
+  sur la **fiche** du professionnel. Les résultats de recherche et les « prestataires recommandés »
+  du tableau de bord client affichaient les services **sans aucun bouton d'action**. Un bouton
+  « Réserver » est maintenant rendu sur les **cartes de résultats**, dans le **tableau** de la
+  recherche et sur les cartes du tableau de bord client.
+  Le bouton n'apparaît que pour une session de rôle `client` (`auth.user.role`) : les autres rôles
+  et les visiteurs non connectés ne sont pas dirigés vers une route interdite. **Aucune route, aucun
+  contrôleur, aucun modèle et aucune donnée n'ont été modifiés** pour cette correction.
+- **Aucun bouton de paiement pour un règlement en espèces** — la route
+  `POST client/commandes.paiement.store` acceptait `cash` / `especes` et calculait la commission,
+  mais **aucun code Vue ne l'appelait** : le parcours était techniquement possible et invisible.
+  Un bouton **« Payé au salon »** a été ajouté dans « Mes commandes » (version tableau et version
+  mobile), **précédé d'une confirmation explicite** (modale). Le serveur reste maître : statut,
+  référence et montants sont produits par lui, la commission utilise le **taux figé** sur la
+  commande, la commande passe en `confirmee` et une commande ne porte toujours **qu'un seul
+  paiement** (index unique en base).
+- **Les commissions en espèces étaient comptées comme de l'argent en banque** — les écrans du
+  Super Admin additionnaient la commission de **tous** les paiements, y compris ceux réglés au
+  salon, alors que l'argent n'a jamais transité par la plateforme. Les agrégats sont désormais
+  **séparés par canal** :
+  - *Montant encaissé par la plateforme* et *Commissions encaissées* (canal `collecteur`) ;
+  - *Commissions à recouvrer* (canal `direct`, règlement au salon).
+  La même distinction est appliquée au tableau de bord Super Admin (deux KPI au lieu d'un), et le
+  **net à reverser** ne compte plus que le canal `collecteur` (sur un règlement direct, la
+  plateforme n'a jamais détenu la somme). Aucune statistique n'est inventée : chaque valeur est la
+  somme réelle des lignes de `paiements`.
+
+### Ajouté
+
+- **Canal de paiement affiché** dans la liste des paiements du Super Admin (« Via la plateforme » /
+  « Direct ») et dans les listes de paiements du client et du professionnel.
+- **Libellés FR / EN** pour les nouveaux indicateurs (`stat_amount_encaisse`, `stat_commissions_due`,
+  `paiements_encaisse_ce_mois`, `commissions_encaissees_ce_mois`,
+  `commissions_a_recouvrer_ce_mois`) et pour le bouton « Payé au salon » et sa confirmation.
+- **Tests de non-régression** — `tests/Feature/PaiementEspecesTest.php` (4 tests) : règlement en
+  espèces depuis l'espace client (canal `direct`, commission due, commande confirmée), refus d'un
+  second paiement sur la même commande, séparation commissions encaissées / à recouvrer côté
+  Super Admin, et accès au parcours de réservation par un client. `tests/Feature/
+  SuperAdminPaiementTest.php` et `tests/Feature/SuperAdminFinanceTest.php` ont été alignés sur la
+  nouvelle sémantique des agrégats.
+
+### Vérifications
+
+- `C:/xampp/php/php.exe artisan test` ✅ — **229 tests / 1529 assertions** (code de sortie 0).
+- `npm run build` ✅ — build Vite sans erreur (code de sortie 0).
+- Aucune route, aucun modèle, **aucune migration**, aucune donnée, aucun changement de framework.
+- **Décision métier en attente** : la commission d'un règlement en espèces est désormais **constatée**
+  (calculée et affichée comme « à recouvrer »), mais **rien n'est prélevé automatiquement** et
+  **aucune ligne de reversement** n'est créée pour ce canal. Le cahier des charges (spec §19,
+  Modèle A) prévoit que la plateforme ne prenne pas de commission sur le paiement au salon et que
+  son revenu provienne des **abonnements** des professionnels. L'arbitrage « prélever malgré tout un
+  pourcentage au salon » ou « l'abandonner au profit de l'abonnement seul » **appartient au
+  responsable** ; le code se limite à rendre la distinction visible et fiable.
+
 ## [Non publié] — Audit Markdown : les 12 documents du dépôt passent le linter (26/11/2026)
 
 **Demande :** « verifier les autres documents du markdaw du depot ».

@@ -30,6 +30,7 @@ class SuperAdminFinanceTest extends TestCase
             'commission' => 500,
             'montant_net' => 9500,
             'moyen_paiement' => 'mobile_money',
+            'canal' => Paiement::CANAL_COLLECTEUR,
             'statut' => 'payé',
             'reference' => 'KC-TEST-1',
         ]);
@@ -45,6 +46,7 @@ class SuperAdminFinanceTest extends TestCase
                 ->where('stats.2.value', '1')
                 ->where('stats.4.value', '10 000 FCFA')
                 ->where('stats.5.value', '500 FCFA')
+                ->where('stats.6.value', '0 FCFA')
                 ->where('recentPayments.0.reference', 'KC-TEST-1'));
 
         $this->patch(route('super-admin.commission.update'), ['commission' => 7.5])
