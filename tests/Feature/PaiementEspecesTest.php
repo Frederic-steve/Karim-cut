@@ -20,11 +20,11 @@ use Tests\TestCase;
  *  - `collecteur` : le client a transfere sur le numero de la plateforme, la
  *    commission est encaissee par la plateforme ;
  *  - `direct` : le client a paye le professionnel sur place (especes), l'argent
- *    n'est jamais passe par la plateforme : la commission est due, pas encaissee.
+ *    n'est jamais passe par la plateforme : aucune commission n'est prelevee.
  *
  * Ce test verifie que le reglement en especes est possible depuis l'espace
  * client, et que l'administration distingue les commissions encaissees des
- * commissions a recouvrer.
+ * reglements faits au salon.
  */
 class PaiementEspecesTest extends TestCase
 {
@@ -84,10 +84,10 @@ class PaiementEspecesTest extends TestCase
         $this->assertSame(Paiement::CANAL_DIRECT, $paiement->canal);
         $this->assertSame(Paiement::STATUT_PAYE, $paiement->statut);
 
-        // La commission reste due par le professionnel : elle est calculee
-        // par le serveur, elle n'est pas encaissee par la plateforme.
-        $this->assertSame(500.0, (float) $paiement->commission);
-        $this->assertSame(4500.0, (float) $paiement->montant_net);
+        // Reglement au salon : la plateforme n'intervient pas dans la
+        // transaction, elle ne preleve aucune commission (spec §19, modele A).
+        $this->assertSame(0.0, (float) $paiement->commission);
+        $this->assertSame(5000.0, (float) $paiement->montant_net);
 
         // La commande passe en « confirmee ».
         $this->assertSame(Commande::STATUT_CONFIRMEE, $commande->fresh()->statut);
@@ -112,7 +112,7 @@ class PaiementEspecesTest extends TestCase
         $this->assertSame(1, Paiement::where('commande_id', $commande->id)->count());
     }
 
-    public function test_l_administration_distingue_commissions_encaissees_et_commissions_a_recouvrer(): void
+    public function test_l_administration_distingue_les_commissions_encaissees_des_reglements_au_salon(): void
     {
         $superAdmin = User::factory()->create(['role' => 'super_admin']);
         $client = User::factory()->create(['role' => 'client']);
@@ -132,14 +132,15 @@ class PaiementEspecesTest extends TestCase
             'reference' => 'KC-COLLECTEUR-1',
         ]);
 
-        // Paiement au salon : commission due, jamais encaissee.
+        // Paiement au salon : l'argent est reste chez le professionnel, la
+        // plateforme n'en preleve aucune commission (spec §19, modele A).
         Paiement::create([
             'commande_id' => null,
             'client_id' => $client->id,
             'prestataire_id' => $prestataire->id,
             'montant' => 5000,
-            'commission' => 250,
-            'montant_net' => 4750,
+            'commission' => 0,
+            'montant_net' => 5000,
             'moyen_paiement' => 'especes',
             'canal' => Paiement::CANAL_DIRECT,
             'statut' => Paiement::STATUT_PAYE,
@@ -154,7 +155,10 @@ class PaiementEspecesTest extends TestCase
                 ->where('summary.montant', '15 000 FCFA')
                 ->where('summary.montant_encaisse', '10 000 FCFA')
                 ->where('summary.commissions_encaissees', '500 FCFA')
-                ->where('summary.commissions_a_recouvrer', '250 FCFA')
+                // Les reglements au salon ne sont pas des commissions a
+                // recouvrer : ils sont le volume qui ne transite pas par la
+                // plateforme.
+                ->where('summary.reglements_salon', '5 000 FCFA')
                 // Seul le canal collecteur a fait transiter l'argent par la
                 // plateforme : le net a reverser ne compte que lui.
                 ->where('summary.net', '9 500 FCFA')
@@ -168,7 +172,7 @@ class PaiementEspecesTest extends TestCase
                 ->component('SuperAdmin/Dashboard')
                 ->where('stats.4.value', '10 000 FCFA')
                 ->where('stats.5.value', '500 FCFA')
-                ->where('stats.6.value', '250 FCFA')
+                ->where('stats.6.value', '5 000 FCFA')
             );
     }
 

@@ -294,6 +294,11 @@ Par ordre du « Priorité de développement » (spec §45) :
    actif / inactif des prestations, variantes avec prix et durée propres, réservation avec
    variante recalculée par le serveur ; voir `docs/FEATURES.md` §23.)*
 4. **Promotions** (§26) — tables `promotions`, `promotion_usages`, codes promo.
+   *(✅ **livré le 12/12/2026** — vague 4b : les sept mécanismes de promotion, moteur de règles
+   **côté serveur** (`App\Support\PromotionApplicabilite`), remise recalculée par le serveur et
+   plafonnée au prix de la prestation, plafonds global et par client vérifiés contre les usages
+   réels, code promo unique par professionnel, page de gestion côté professionnel et sélection
+   côté client ; voir `docs/FEATURES.md` §29.)*
 5. **Portefeuille et retraits** (§29, §30, §31) — tables `wallets`, `withdrawals`, `transactions`,
    journal des opérations, workflow de validation des retraits.
 6. **Multi-salons** (§27) — table `salons`, un prestataire → plusieurs salons.
@@ -316,6 +321,27 @@ Suivi dédié, distinct du chantier 4 (le chantier 4 reste le référentiel cahi
 | 4 | Mode sombre / clair dans tout le système | ✅ **livré le 23/11/2026 (vague B)** — thème persistant (`localStorage`, clé `kc-theme`) restauré **avant le premier rendu** (script inline dans `app.blade.php`, pas de flash), bascule dans la barre supérieure, l'en-tête public et l'écran de connexion (`KcThemeToggle`). Les couleurs ont été converties en **jetons sémantiques** (`kc.*` → variables CSS RGB triplet, déclarées dans `:root` et `.dark`) plutôt qu'en variantes `dark:` écrites à la main : **75 fichiers Vue** ont été repris, la marque (rose / ambre / prune) restant inchangée. Les surfaces toujours sombres (accueil, pied de page, connexion, voiles) conservent leurs couleurs littérales |
 | 5 | Paiement client par le numéro de la plateforme, commission prélevée, reversement automatique au professionnel | ✅ **livré le 23/11/2026 (vague C)** — parcours « collecteur plateforme » : page `/client/commandes/{id}/paiement/collecteur` (numéro de collecte affiché, déclaration du transfert avec la référence opérateur), commission prélevée automatiquement et **reversement du net préparé à l'instant de la transaction** (table `virements`, `a_virer` → `vire`), suivi par le Super Admin sur `/super-admin/reversements`. **Contrainte assumée** : les API marchandes MTN / Orange ne sont pas connectées → le reversement est **préparé automatiquement mais exécuté manuellement** et **tracé**, ce n'est pas un virement automatique |
 | 6 | Notification au Super Admin à l'inscription d'un professionnel, notification au professionnel à la validation | ✅ **livré le 23/11/2026** — notification interne + e-mail dans les deux sens, tolérante aux pannes SMTP |
+
+---
+
+## Vague 4 — Revenus, commission, abonnements, relances et promotions (12/12/2026) ✅
+
+Suivi de la demande du responsable du 12/12/2026, dans l'ordre même où elle a été donnée.
+
+| # | Demande | État |
+| --- | --- | --- |
+| 4.1 | Corriger le revenu affiché au professionnel | ✅ **livré** — `App\Support\RevenusProfessionnel` : le revenu est mesuré **canal par canal** (règlement au salon : montant total ; règlement via le collecteur : montant net). L'ancien `SUM(montant_net)` sous-estimait le revenu des règlements au salon |
+| 4.2 | Donner au professionnel le bouton d'encaissement cash | ✅ **livré** — route `POST /prestataire/commandes/{commande}/paiement`, montant **recalculé par le serveur**, commande relue sous verrou, politique `PaiementPolicy::encaisser()`, client prévenu |
+| 4.3 | Trancher le sort de la commission sur canal direct | ✅ **tranché** — **Modèle A** de la spec §19 : **aucune commission** sur un règlement au salon ; le revenu de la plateforme vient des **abonnements** (spec §22). `CommissionPlateforme::repartition()` prend désormais le canal en compte |
+| 4.4 | Actions d'abonnement manquantes (prolonger, changer de formule) | ✅ **livré** — `PATCH /super-admin/abonnements/{abonnement}/prolonger` et `.../formule` ; formules issues de `config('abonnements.plans')`, montant recalculé par le serveur, professionnel prévenu |
+| 4.5 | Relances clients | ✅ **livré** — page « Relances », message composé par la plateforme, garde-fous serveur (un rappel par commande et par jour, réservations encore ouvertes et à venir), archive en table `relances` |
+| 4.6 | Promotions | ✅ **livré** — voir `docs/FEATURES.md` §29 |
+
+> **Migrations du 12/12/2026 — appliquées** : les trois migrations (`relances`, `promotions`,
+> `promotion_usages`, plus les deux colonnes sur `commandes`) sont **strictement additives** ; leur
+> SQL a été vérifié par `php artisan migrate --pretend`, puis elles ont été appliquées sur
+> `karim_cut_db` par `php artisan migrate --force` sur accord explicite du responsable
+> (`migrate:status` → *Ran*). **Aucune donnée existante n'a été modifiée ni supprimée.**
 
 ---
 
@@ -345,6 +371,8 @@ Suivi dédié, distinct du chantier 4 (le chantier 4 reste le référentiel cahi
                                     15 items sur 15 corrigés (3.7 / 3.8 / 3.15 corrigés le 18/11)
 4. Complétion métier              ──►  MVP 1 → 2 → 3
 5. Outillage (5.1 Git fait, 5.2 i18n fait)  ──►  continuité de travail
+6. Vague 4 (revenus, commission, abonnements, relances, promotions)
+   ✅ 12/12/2026  ──►  281 tests verts, commission Modèle A tranchée
 
 > 1.3 et 1.4 sont **déjà résolus au chantier 0** (rôle dans le `$fillable`, `MustVerifyEmail`
 > rétabli) : ils ne sont plus à reprendre au chantier 1.

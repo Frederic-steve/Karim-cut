@@ -2,6 +2,101 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Revenus du professionnel, commission Modèle A, actions d'abonnement, relances et promotions (12/12/2026)
+
+**Demande (ordre du responsable) :** « corriger d'abord le revenu affiché au professionnel et lui
+donner le bouton d'encaissement cash ; puis trancher le sort de la commission sur canal direct ;
+ensuite les actions d'abonnement manquantes (prolonger, changer de formule) ; enfin les relances
+et les promotions, qui sont des pans entiers à construire ».
+
+### Corrigé
+
+- **Le revenu affiché au professionnel était sous-estimé** — il était calculé par
+  `SUM(montant_net)` sur **tous** ses paiements. Or `montant_net` est le montant **après
+  commission** : sur un règlement au salon (canal `direct`), l'argent n'a jamais transité par la
+  plateforme et le professionnel a reçu la **totalité** du montant. La classe
+  `App\Support\RevenusProfessionnel` centralise désormais la mesure (revenus totaux, part
+  `direct`, part `collecteur`, commission réellement prélevée, nombre d'encaissements) ; les
+  écrans du professionnel et de l'administration s'appuient sur elle. Aucune statistique inventée :
+  chaque valeur est une somme réelle de lignes de `paiements`.
+- **Aucun bouton d'encaissement cash pour le professionnel** — la route
+  `POST /prestataire/commandes/{commande}/paiement` (`prestataire.commandes.paiement.store`)
+  permet désormais au professionnel de déclarer le règlement encaissé au salon. Le bouton n'est
+  proposé que si la commande est payable et sans paiement déjà posé. Le serveur reste maître :
+  moyen de paiement validé contre la liste blanche serveur, **montant recalculé côté serveur**,
+  référence générée par le serveur, statut `payé` décidé par lui, canal forcé à `direct`. La
+  commande est relue **sous verrou** dans la transaction (deux encaissements simultanés ne
+  peuvent pas créer deux paiements) et l'opération est protégée par la politique
+  `PaiementPolicy::encaisser()`. Le client est prévenu par `CashPaymentRecordedNotification`.
+- **Le sort de la commission sur canal direct est tranché** — le cahier des charges (spec §19,
+  **Modèle A**) prévoit que la plateforme ne prélève **aucune commission** sur un règlement au
+  salon et que son revenu provient des **abonnements** (spec §22).
+  `CommissionPlateforme::repartition()` prend désormais le **canal** en compte : commission nulle
+  sur `direct`, commission calculée sur `montant_total` sur `collecteur`. Le taux reste **figé sur
+  la commande** : l'historique financier ne bouge pas.
+- **Les agrégats d'administration ne promises plus une commission qui n'existe plus** —
+  « Commissions à recouvrer » est remplacé par **« Règlements au salon »**, qui mesure le volume
+  encaissé directement par les professionnels et sur lequel la plateforme ne prélève rien. Le
+  **net à reverser** ne compte toujours que le canal `collecteur`. **Aucune ligne de paiement
+  existante n'a été modifiée** : les anciens règlements directs conservent leur commission
+  historique, simplement **affichée et comptée** comme non encaissée.
+- **Les actions d'abonnement manquantes sont disponibles** — deux nouvelles routes côté Super
+  Admin : `PATCH /super-admin/abonnements/{abonnement}/prolonger` (ajout de 1 à 24 mois ; un
+  abonnement échu est **renouvelé** à partir du jour, un abonnement actif est **prolongé** à
+  partir de sa fin ; le prix ne change pas ; l'offre gratuite n'est pas prolongeable) et
+  `PATCH /super-admin/abonnements/{abonnement}/formule` (**changement de formule** ; les
+  formules viennent de `config('abonnements.plans')`, le montant est **recalculé par le
+  serveur**, la période repart du jour, les autres abonnements actifs du même compte sont clos).
+  Le professionnel est prévenu par `AbonnementModifieNotification`.
+- **Les relances de rendez-vous sont construites** — nouvelle page « Relances » et nouvelle route
+  `POST /prestataire/relances/{commande}`. La **plateforme compose le message** (date,
+  prestation, prix, salon) ; le professionnel peut le **compléter** (300 caractères maximum), il ne
+  peut ni choisir le rendez-vous ni son montant. Chaque rappel est **archivé** en base
+  (`relances`) et notifié au client (`RappelRendezVousNotification`). Garde-fous serveur : un seul
+  rappel par commande et par jour, et seules les réservations **encore ouvertes et à venir** sont
+  relançables.
+- **Les promotions sont construites de bout en bout** (spec §26) — les sept mécanismes
+  (réduction en pourcentage, réduction fixe, prestation offerte, promotion sur une période, offre
+  nouveau client, offre anniversaire, offre heures creuses) sont gérés par le professionnel
+  (`/prestataire/promotions`) et proposés au client sur la page de réservation. Toutes les règles
+  sont évaluées **côté serveur** (`App\Support\PromotionApplicabilite`) : la remise est
+  **toujours recalculée par le serveur**, plafonnée au prix de la prestation, et le navigateur
+  n'envoie qu'un `promotion_id` ou un `promotion_code`. Les plafonds global et par client sont
+  vérifiés contre les usages réels (`promotion_usages`). Une promotion **déjà utilisée** est
+  **désactivée**, jamais supprimée ; seule une promotion inutilisée est supprimée.
+
+### Ajouté
+
+- **Routes** : `GET /prestataires/{prestataire}/promotions` (liste recalculée par le serveur),
+  `POST /prestataire/commandes/{commande}/paiement` (encaissement au salon par le professionnel),
+  `GET` / `POST /prestataire/relances`, `GET` / `POST` / `PATCH` / `DELETE
+  /prestataire/promotions`, `PATCH /super-admin/abonnements/{abonnement}/prolonger`,
+  `PATCH /super-admin/abonnements/{abonnement}/formule`.
+- **Tables** : `relances`, `promotions`, `promotion_usages` ; colonnes `commandes.promotion_id` et
+  `commandes.remise`. Les migrations sont **strictement additives** (aucun `DROP`, aucune donnée
+  existante touchée) et leur SQL a été vérifié par `php artisan migrate --pretend`.
+- **Classes** : `App\Support\RevenusProfessionnel`, `App\Support\PromotionApplicabilite`,
+  `App\Models\Promotion`, `App\Models\PromotionUsage`, `App\Models\Relance`,
+  `App\Notifications\CashPaymentRecordedNotification`,
+  `App\Notifications\AbonnementModifieNotification`, `App\Notifications\PromotionNotification`,
+  `App\Notifications\RappelRendezVousNotification`.
+- **Pages** : `Prestataire/Promotions.vue`, `Prestataire/Relances.vue`.
+- **Tests** : `PrestatairePaiementTest`, `PromotionTest` (29 tests), `RelanceTest`,
+  `SuperAdminAbonnementTest` ; `PaiementEspecesTest`, `ReservationReliabilityTest`,
+  `SecurityHardeningTest` et `SuperAdminPaiementTest` mis à jour.
+
+### Vérifié
+
+- `php artisan test` → **281 tests / 1834 assertions verts**.
+- `vendor/bin/pint --test` → `passed`.
+- `npm run build` → build Vite réussi.
+- `php artisan migrate --pretend` → SQL vérifié : **3 `CREATE TABLE`, 2 `ALTER TABLE ADD COLUMN`,
+  aucun `DROP`**. Les trois migrations ont ensuite été **appliquées** sur `karim_cut_db`
+  (`migrate:status` → *Ran`) : **aucune donnée existante n'a été modifiée ni supprimée**
+  (contrôle par agrégats avant / après).
+- Aucun appel à une API marchande, aucun envoi SMS / e-mail / WhatsApp externe, aucune donnée
+  existante modifiée ou supprimée, aucun changement de framework.
+
 ## [Non publié] — Réservation, règlement au salon et suivi des commissions par canal (26/11/2026)
 
 **Demande :** « lorsque je suis connecté en tant que client, je vois bien les fiches des

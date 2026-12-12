@@ -171,8 +171,21 @@ class SuperAdminProfessionnelController extends Controller
                 'commandes' => (string) Commande::query()->where('prestataire_id', $prestataire->id)->count(),
                 'paiements' => (string) (clone $paiementsEncaisses)->count(),
                 'montant_encaisse' => CurrencyFormatter::format((clone $paiementsEncaisses)->sum('montant')),
-                'commission_generee' => CurrencyFormatter::format((clone $paiementsEncaisses)->sum('commission')),
-                'net_recu' => CurrencyFormatter::format((clone $paiementsEncaisses)->sum('montant_net')),
+                // Commission reellement prelevee par la plateforme : elle
+                // n'existe que sur les reglements passes par le collecteur
+                // (spec §19, modele A).
+                'commission_generee' => CurrencyFormatter::format(
+                    (clone $paiementsEncaisses)->where('canal', Paiement::CANAL_COLLECTEUR)->sum('commission')
+                ),
+                // Ce que le professionnel a gagne : la totalite du montant
+                // sur un reglement au salon, le net apres commission sur un
+                // reglement passe par le collecteur.
+                'net_recu' => CurrencyFormatter::format(
+                    (clone $paiementsEncaisses)->selectRaw(
+                        'COALESCE(SUM(CASE WHEN canal = ? THEN montant_net ELSE montant END), 0) as revenu',
+                        [Paiement::CANAL_COLLECTEUR]
+                    )->value('revenu')
+                ),
                 'note_moyenne' => $noteMoyenne !== null ? number_format((float) $noteMoyenne, 1, ',', ' ') : '—',
                 'nombre_avis' => (string) $nombreAvis,
                 'employes' => (string) $employes->count(),

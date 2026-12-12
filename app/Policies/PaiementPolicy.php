@@ -34,4 +34,15 @@ class PaiementPolicy
 
         return $participant && $commande->peutEtrePayee();
     }
+
+    /**
+     * L'utilisateur peut-il encaisser le reglement recu au salon ?
+     *
+     * Seul le professionnel concerne peut declarer un reglement qu'il a
+     * lui-meme recu sur place : le client declare le sien depuis son espace.
+     */
+    public function encaisser(User $user, Commande $commande): bool
+    {
+        return $user->id === $commande->prestataire_id && $commande->peutEtrePayee();
+    }
 }

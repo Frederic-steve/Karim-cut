@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Paiement;
 use App\Support\CurrencyFormatter;
 use App\Support\Libelle;
+use App\Support\RevenusProfessionnel;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -61,17 +62,19 @@ class SuperAdminPaiementController extends Controller
         $encaisses = Paiement::query()->whereIn('statut', Paiement::STATUTS_PAYES);
         $duMois = (clone $encaisses)->where('created_at', '>=', now()->startOfMonth());
 
-        // Deux canaux, deux situations financieres (spec §19) :
+        // Deux canaux, deux situations financieres (spec §19, modele A) :
         //  - `collecteur` : l'argent est passe par le numero de la plateforme,
-        //    la commission est encaissee et le net est a reverser ;
+        //    la commission est prelevee et encaissee, le net est a reverser ;
         //  - `direct` : le client a paye le professionnel sur place (especes,
-        //    Mobile Money), l'argent n'est jamais passe par la plateforme : la
-        //    commission est due, pas encaissee.
+        //    Mobile Money), l'argent n'est jamais passe par la plateforme :
+        //    aucune commission n'est prelevee, le professionnel garde la
+        //    totalite du montant.
         $collecte = (clone $encaisses)->where('canal', Paiement::CANAL_COLLECTEUR);
         $direct = (clone $encaisses)->where(function ($query) {
             $query->where('canal', '!=', Paiement::CANAL_COLLECTEUR)->orWhereNull('canal');
         });
         $collecteMois = (clone $collecte)->where('created_at', '>=', now()->startOfMonth());
+        $directMois = (clone $direct)->where('created_at', '>=', now()->startOfMonth());
 
         return Inertia::render('SuperAdmin/Paiements', [
             'paiements' => $paiements,
@@ -88,9 +91,9 @@ class SuperAdminPaiementController extends Controller
                 // Commission prelevee sur les paiements collectes : elle est
                 // encaissée par la plateforme.
                 'commissions_encaissees' => CurrencyFormatter::format((clone $collecte)->sum('commission')),
-                // Commission portee par les paiements directs : elle est due
-                // par le professionnel, elle n'est pas encaissee.
-                'commissions_a_recouvrer' => CurrencyFormatter::format((clone $direct)->sum('commission')),
+                // Reglements faits au salon : le volume qui ne transite pas par
+                // la plateforme et sur lequel aucune commission n'est prelevee.
+                'reglements_salon' => CurrencyFormatter::format((clone $direct)->sum('montant')),
                 // Net a reverser : seul le canal collecteur a fait transiter
                 // l'argent par la plateforme. Un reglement direct ne doit pas
                 // etre compte comme une somme que la plateforme detient.
@@ -99,6 +102,7 @@ class SuperAdminPaiementController extends Controller
                 'montant_mois' => CurrencyFormatter::format((clone $duMois)->sum('montant')),
                 'montant_encaisse_mois' => CurrencyFormatter::format((clone $collecteMois)->sum('montant')),
                 'commissions_encaissees_mois' => CurrencyFormatter::format((clone $collecteMois)->sum('commission')),
+                'reglements_salon_mois' => CurrencyFormatter::format((clone $directMois)->sum('montant')),
             ],
             'moyens' => collect(Paiement::MOYENS_PAIEMENT)
                 ->map(fn (string $moyen) => [
@@ -124,8 +128,10 @@ class SuperAdminPaiementController extends Controller
                 ?? $paiement->prestataire?->name
                 ?? Libelle::libelle('prestataire_supprime'),
             'montant' => CurrencyFormatter::format($paiement->montant),
-            'commission' => CurrencyFormatter::format($paiement->commission),
-            'net' => CurrencyFormatter::format($paiement->montant_net),
+            // La commission affichee est celle que la plateforme preleve
+            // reellement : aucun reglement au salon n'en supporte (spec §19).
+            'commission' => CurrencyFormatter::format(RevenusProfessionnel::commissionApplicable($paiement)),
+            'net' => CurrencyFormatter::format(RevenusProfessionnel::revenuPaiement($paiement)),
             'moyen' => Libelle::moyenPaiement($paiement->moyen_paiement),
             'moyen_brut' => $paiement->moyen_paiement,
             'canal' => Libelle::canalPaiement($paiement->canal),

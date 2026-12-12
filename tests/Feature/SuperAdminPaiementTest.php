@@ -35,15 +35,17 @@ class SuperAdminPaiementTest extends TestCase
                 ->component('SuperAdmin/Paiements')
                 ->has('paiements.data', 1)
                 ->where('paiements.data.0.reference', 'KC-TEST-9')
-                ->where('paiements.data.0.commission', '500 FCFA')
-                ->where('paiements.data.0.net', '9 500 FCFA')
+                // Reglement au salon : la plateforme n'a rien preleve, le
+                // professionnel a garde la totalite du montant (spec §19).
+                ->where('paiements.data.0.commission', '0 FCFA')
+                ->where('paiements.data.0.net', '10 000 FCFA')
                 ->where('summary.transactions', '1')
                 ->where('summary.montant', '10 000 FCFA')
-                // Le paiement n'est pas passe par le collecteur : la commission
-                // est due, pas encaissee.
+                // Le paiement n'est pas passe par le collecteur : rien n'a ete
+                // encaisse par la plateforme.
                 ->where('summary.montant_encaisse', '0 FCFA')
                 ->where('summary.commissions_encaissees', '0 FCFA')
-                ->where('summary.commissions_a_recouvrer', '500 FCFA')
+                ->where('summary.reglements_salon', '10 000 FCFA')
             );
     }
 
@@ -86,7 +88,9 @@ class SuperAdminPaiementTest extends TestCase
                 ->where('summary.montant', '14 000 FCFA')
                 ->where('summary.montant_encaisse', '10 000 FCFA')
                 ->where('summary.commissions_encaissees', '500 FCFA')
-                ->where('summary.commissions_a_recouvrer', '200 FCFA')
+                // Le reglement au salon apparait dans son propre volume :
+                // ce n'est pas une commission a recouvrer (spec §19).
+                ->where('summary.reglements_salon', '4 000 FCFA')
             );
     }
 

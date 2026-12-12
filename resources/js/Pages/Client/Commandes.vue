@@ -112,8 +112,8 @@ function confirmCancellation() {
 /**
  * Reglement au salon (especes) : le client declare avoir paye le
  * professionnel sur place. La declaration passe par une confirmation, le
- * serveur calcule la commission et fige le canal « direct » : l'argent
- * reste chez le professionnel, la commission plateforme reste a recouvrer.
+ * serveur fige le canal « direct » : l'argent reste chez le professionnel et
+ * la plateforme ne preleve aucune commission (spec §19, modele A).
  */
 function requestCashPayment(commande) {
     pendingCashPayment.value = commande;

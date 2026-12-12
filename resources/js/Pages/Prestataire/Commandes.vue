@@ -1,7 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
-import { CalendarClock, Check, CheckCircle2, MapPin, MessageCircle, UserX, X } from 'lucide-vue-next';
+import { Banknote, BellRing, CalendarClock, Check, CheckCircle2, MapPin, MessageCircle, Send, UserX, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { t } from '@/utils/i18n';
 import KcBadge from '@/Components/KcBadge.vue';
@@ -11,6 +11,7 @@ import KcModal from '@/Components/KcModal.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcPagination from '@/Components/KcPagination.vue';
 import KcTable from '@/Components/KcTable.vue';
+import KcTextarea from '@/Components/KcTextarea.vue';
 import { pushToast } from '@/utils/toaster';
 
 const props = defineProps({
@@ -20,6 +21,9 @@ const props = defineProps({
 
 const busyId = ref(null);
 const pendingRefusal = ref(null);
+const pendingCashPayment = ref(null);
+const pendingRelance = ref(null);
+const precision = ref('');
 
 const reservations = computed(() => props.commandes?.data ?? []);
 
@@ -106,6 +110,78 @@ function confirmRefusal() {
 
     updateStatus(pendingRefusal.value, 'refusee');
 }
+
+/**
+ * Encaissement au salon : le professionnel declare avoir recu l'argent sur
+ * place. Le montant est recalcule par le serveur (il n'est jamais accepte
+ * depuis le navigateur) et la commande ne peut etre enregistree qu'une fois.
+ */
+function requestCashPayment(commande) {
+    pendingCashPayment.value = commande;
+}
+
+function closeCashPayment() {
+    pendingCashPayment.value = null;
+}
+
+function confirmCashPayment() {
+    if (!pendingCashPayment.value) {
+        return;
+    }
+
+    const commande = pendingCashPayment.value;
+    busyId.value = commande.id;
+
+    router.post(route('prestataire.commandes.paiement.store', commande.id), { moyen_paiement: 'especes' }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            pendingCashPayment.value = null;
+        },
+        onError: () => {
+            pushToast('error', t('pages.prestataire.commandes.error_paiement'));
+        },
+        onFinish: () => {
+            busyId.value = null;
+        },
+    });
+}
+
+/**
+ * Rappel client : le message est compose par la plateforme, le
+ * professionnel peut seulement y ajouter une precision libre.
+ */
+function requestRelance(commande) {
+    pendingRelance.value = commande;
+    precision.value = '';
+}
+
+function cancelRelance() {
+    pendingRelance.value = null;
+    precision.value = '';
+}
+
+function confirmRelance() {
+    if (!pendingRelance.value) {
+        return;
+    }
+
+    const commande = pendingRelance.value;
+    busyId.value = commande.id;
+
+    router.post(route('prestataire.relances.store', commande.id), { message: precision.value }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            pendingRelance.value = null;
+            precision.value = '';
+        },
+        onError: () => {
+            pushToast('error', t('pages.prestataire.relances.error_send'));
+        },
+        onFinish: () => {
+            busyId.value = null;
+        },
+    });
+}
 </script>
 
 <template>
@@ -159,12 +235,41 @@ function confirmRefusal() {
                                 </td>
                                 <td class="px-4 py-4 text-sm font-black text-kc-text">{{ commande.montant }}</td>
                                 <td class="px-4 py-4">
-                                    <KcBadge :variant="statutVariant(commande.statut)" dot>
-                                        {{ statutLabel(commande) }}
-                                    </KcBadge>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <KcBadge :variant="statutVariant(commande.statut)" dot>
+                                            {{ statutLabel(commande) }}
+                                        </KcBadge>
+                                        <KcBadge v-if="commande.paiement_existe" variant="emerald">
+                                            {{ t('pages.prestataire.commandes.paid_badge') }}
+                                        </KcBadge>
+                                    </div>
                                 </td>
                                 <td class="px-4 py-4">
                                     <div class="flex items-center justify-end gap-2">
+                                        <!-- Encaissement du reglement recu au salon. -->
+                                        <KcButton
+                                            v-if="commande.payable"
+                                            variant="outline"
+                                            size="sm"
+                                            :disabled="busyId !== null"
+                                            @click="requestCashPayment(commande)"
+                                        >
+                                            <Banknote class="h-4 w-4" aria-hidden="true" />
+                                            <span class="sr-only">{{ t('pages.prestataire.commandes.encaisser') }}</span>
+                                        </KcButton>
+
+                                        <!-- Rappel client avant le rendez-vous. -->
+                                        <KcButton
+                                            v-if="commande.relanceable"
+                                            variant="outline"
+                                            size="sm"
+                                            :disabled="busyId !== null"
+                                            @click="requestRelance(commande)"
+                                        >
+                                            <BellRing class="h-4 w-4" aria-hidden="true" />
+                                            <span class="sr-only">{{ t('pages.prestataire.relances.action_remind') }}</span>
+                                        </KcButton>
+
                                         <KcButton
                                             :href="route('prestataire.messagerie.show', commande.id)"
                                             variant="outline"
@@ -205,9 +310,14 @@ function confirmRefusal() {
                                     <p class="text-base font-black text-kc-text">{{ commande.client }}</p>
                                     <p class="mt-1 text-xs text-kc-text-subtle">{{ t('pages.prestataire.commandes.reservation_ref', { id: commande.id }) }}</p>
                                 </div>
-                                <KcBadge :variant="statutVariant(commande.statut)" dot>
-                                    {{ statutLabel(commande) }}
-                                </KcBadge>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <KcBadge :variant="statutVariant(commande.statut)" dot>
+                                        {{ statutLabel(commande) }}
+                                    </KcBadge>
+                                    <KcBadge v-if="commande.paiement_existe" variant="emerald">
+                                        {{ t('pages.prestataire.commandes.paid_badge') }}
+                                    </KcBadge>
+                                </div>
                             </div>
 
                             <p class="mt-3 text-sm leading-6 text-kc-text-muted">{{ commande.service }}</p>
@@ -229,6 +339,30 @@ function confirmRefusal() {
                             <p class="mt-3 text-lg font-black text-kc-text">{{ commande.montant }}</p>
 
                             <div class="mt-4 flex flex-wrap items-center gap-2">
+                                <!-- Encaissement du reglement recu au salon. -->
+                                <KcButton
+                                    v-if="commande.payable"
+                                    variant="primary"
+                                    size="sm"
+                                    :disabled="busyId !== null"
+                                    @click="requestCashPayment(commande)"
+                                >
+                                    <Banknote class="h-4 w-4" aria-hidden="true" />
+                                    {{ t('pages.prestataire.commandes.encaisser') }}
+                                </KcButton>
+
+                                <!-- Rappel client avant le rendez-vous. -->
+                                <KcButton
+                                    v-if="commande.relanceable"
+                                    variant="outline"
+                                    size="sm"
+                                    :disabled="busyId !== null"
+                                    @click="requestRelance(commande)"
+                                >
+                                    <BellRing class="h-4 w-4" aria-hidden="true" />
+                                    {{ t('pages.prestataire.relances.action_remind') }}
+                                </KcButton>
+
                                 <KcButton
                                     :href="route('prestataire.messagerie.show', commande.id)"
                                     variant="outline"
@@ -303,6 +437,83 @@ function confirmRefusal() {
                             @click="confirmRefusal"
                         >
                             {{ t('pages.prestataire.commandes.refusal.confirm') }}
+                        </KcButton>
+                    </template>
+                </KcModal>
+
+                <!--
+                    Encaissement au salon : le professionnel declare avoir
+                    recu l'argent sur place. Le serveur recalcule le montant et
+                    n'enregistre qu'un seul reglement par commande.
+                -->
+                <KcModal
+                    :open="pendingCashPayment !== null"
+                    :title="t('pages.prestataire.commandes.cash.title')"
+                    :description="pendingCashPayment
+                        ? t('pages.prestataire.commandes.cash.message', {
+                            client: pendingCashPayment.client,
+                            service: pendingCashPayment.service,
+                            montant: pendingCashPayment.montant,
+                        })
+                        : null"
+                    size="md"
+                    @close="closeCashPayment"
+                >
+                    <template #footer>
+                        <KcButton variant="outline" :disabled="busyId !== null" @click="closeCashPayment">
+                            {{ t('pages.prestataire.commandes.cash.keep') }}
+                        </KcButton>
+
+                        <KcButton
+                            variant="primary"
+                            :loading="busyId === pendingCashPayment?.id"
+                            :disabled="busyId !== null"
+                            @click="confirmCashPayment"
+                        >
+                            {{ t('pages.prestataire.commandes.cash.confirm') }}
+                        </KcButton>
+                    </template>
+                </KcModal>
+
+                <!--
+                    Rappel client : la plateforme compose le message, le
+                    professionnel ajoute au besoin une precision libre.
+                -->
+                <KcModal
+                    :open="pendingRelance !== null"
+                    :title="t('pages.prestataire.relances.modal_title')"
+                    :description="pendingRelance
+                        ? t('pages.prestataire.relances.modal_description', {
+                            client: pendingRelance.client,
+                            service: pendingRelance.service,
+                            date: pendingRelance.date,
+                        })
+                        : null"
+                    size="md"
+                    @close="cancelRelance"
+                >
+                    <KcTextarea
+                        v-model="precision"
+                        name="message"
+                        rows="4"
+                        :label="t('pages.prestataire.relances.label_message')"
+                        :placeholder="t('pages.prestataire.relances.placeholder_message')"
+                        :hint="t('pages.prestataire.relances.hint_message')"
+                        maxlength="300"
+                    />
+
+                    <template #footer>
+                        <KcButton variant="outline" :disabled="busyId !== null" @click="cancelRelance">
+                            {{ t('pages.prestataire.common.cancel') }}
+                        </KcButton>
+                        <KcButton
+                            variant="primary"
+                            :loading="busyId === pendingRelance?.id"
+                            :disabled="busyId !== null"
+                            @click="confirmRelance"
+                        >
+                            <Send class="h-4 w-4" aria-hidden="true" />
+                            {{ t('pages.prestataire.relances.action_confirm') }}
                         </KcButton>
                     </template>
                 </KcModal>

@@ -46,6 +46,18 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 > aucun `DROP`, aucune donnée touchée). Elle a été appliquée le 25/11/2026 par
 > `php artisan migrate --force` (`migrate:status` → *Ran*) : **aucune donnée existante n'a été
 > modifiée ni supprimée**.
+>
+> **Migrations du 12/12/2026 — appliquées sur la base de développement.** Les trois migrations de
+> la vague 4 (`2026_12_12_090000_create_relances_table.php`,
+> `2026_12_12_100000_create_promotions_tables.php`,
+> `2026_12_12_100100_add_promotion_to_commandes_table.php`) sont **strictement additives** :
+> trois tables neuves (`relances`, `promotions`, `promotion_usages`) et deux colonnes sur
+> `commandes` (`promotion_id`, `remise`), **aucun `DROP`, aucune donnée existante touchée**.
+> Le SQL a été vérifié par `php artisan migrate --pretend` (voir §1), puis les trois migrations ont
+> été appliquées le 12/12/2026 sur `karim_cut_db` par `php artisan migrate --force`
+> (`migrate:status` → *Ran*) : **aucune donnée existante n'a été modifiée ni supprimée**
+> (contrôle par agrégats : 10 utilisateurs, 3 commandes, 2 paiements, 1 abonnement, 7 prestations
+> avant et après ; les 3 tables neuves sont vides, comme attendu).
 
 ## 1. Tables applicatives
 
@@ -348,6 +360,103 @@ variantes de même nom.
 > navigateur ne peut pas les fixer. La variante retenue est **figée** sur la commande
 > (`service_variant_id` + `nom_variante`).
 
+### `relances` — ✅ ajoutée le 12/12/2026 (relances de rendez-vous, vague 4a)
+
+Migration `2026_12_12_090000_create_relances_table.php` — **table neuve**, aucune ligne existante
+modifiée.
+
+| Colonne | Type | Null | Défaut |
+| --- | --- | --- | --- |
+| id | bigint unsigned PK | non | auto |
+| commande_id | bigint unsigned FK→commandes | non | ON DELETE CASCADE |
+| prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
+| client_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
+| date_rendez_vous | date | non | — |
+| message | text | non | — |
+| created_at / updated_at | timestamp | oui | — |
+
+Index : `(commande_id, created_at)` et `(prestataire_id, created_at)`.
+
+> Une relance est la **trace** d'un rappel adressé à un client pour un rendez-vous à venir. Le
+> message est **composé par le serveur** (date, prestation, prix, salon) et peut être complété
+> par un message libre du professionnel ; il est archivé tel qu'il a été envoyé, de sorte que
+> l'historique reste lisible même si la commande change ensuite. `prestataire_id` et `client_id`
+> sont **dénormalisés** à dessein : l'historique ne dépend pas de l'état courant de la commande.
+
+### `promotions` — ✅ ajoutée le 12/12/2026 (promotions des professionnels, vague 4b)
+
+Migration `2026_12_12_100000_create_promotions_tables.php` — **table neuve**, aucune ligne
+existante modifiée.
+
+| Colonne | Type | Null | Défaut |
+| --- | --- | --- | --- |
+| id | bigint unsigned PK | non | auto |
+| prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
+| type | varchar(40) | non | — |
+| titre | varchar(255) | non | — |
+| description | text | oui | — |
+| valeur | decimal(10,2) | non | `0` |
+| unite_valeur | varchar(20) | non | `pourcentage` |
+| service_id | bigint unsigned FK→services | oui | ON DELETE SET NULL |
+| date_debut | date | oui | — |
+| date_fin | date | oui | — |
+| heure_debut | time | oui | — |
+| heure_fin | time | oui | — |
+| jours | json | oui | — |
+| max_utilisations | int unsigned | oui | — |
+| max_utilisations_par_client | int unsigned | oui | — |
+| code | varchar(40) | oui | — |
+| actif | tinyint(1) | non | 1 |
+| created_at / updated_at | timestamp | oui | — |
+
+Index : `(prestataire_id, actif)`. Unicité : `(prestataire_id, code)`.
+
+> Les sept mécanismes de la spec §26 tiennent dans `type` : `reduction_pourcentage`,
+> `reduction_fixe`, `prestation_offerte`, `promotion_periode`, `offre_nouveau_client`,
+> `offre_anniversaire`, `offre_heures_creuses`. `unite_valeur` rend `valeur` non ambiguë :
+> `pourcentage` ou `montant` (FCFA), jamais les deux. `service_id` est **nullable** — une
+> promotion sans prestation vise tout le catalogue du professionnel — mais il est **obligatoire**
+> pour une prestation offerte. `jours` est un tableau JSON : `1` = lundi … `7` = dimanche.
+> Les deux plafonds sont **nullables** : `null` signifie « sans limite ». Le `code` saisi par le
+> client est **unique par professionnel**.
+
+### `promotion_usages` — ✅ ajoutée le 12/12/2026 (traces d'utilisation des promotions, vague 4b)
+
+Migration `2026_12_12_100000_create_promotions_tables.php` — **table neuve**, aucune ligne
+existante modifiée.
+
+| Colonne | Type | Null | Défaut |
+| --- | --- | --- | --- |
+| id | bigint unsigned PK | non | auto |
+| promotion_id | bigint unsigned FK→promotions | non | ON DELETE CASCADE |
+| commande_id | bigint unsigned FK→commandes | non | ON DELETE CASCADE |
+| client_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
+| remise | decimal(10,2) | non | `0` |
+| created_at / updated_at | timestamp | oui | — |
+
+Index : `(promotion_id, client_id)` et `(commande_id)`.
+
+> Une ligne par réservation ayant appliqué une promotion. C'est **cette table** qui permet de
+> vérifier les plafonds (`max_utilisations`, `max_utilisations_par_client`) et de mesurer l'effet
+> réel d'une promotion. La ligne est écrite **dans la même transaction** que la commande : un
+> usage ne peut pas exister sans la réservation qui l'a produit.
+
+### `commandes.promotion_id` et `commandes.remise` — ✅ ajoutées le 12/12/2026 (vague 4b)
+
+Migration `2026_12_12_100100_add_promotion_to_commandes_table.php` — **colonnes ajoutées**, aucune
+ligne existante modifiée ni supprimée.
+
+| Colonne | Type | Null | Défaut |
+| --- | --- | --- | --- |
+| promotion_id | bigint unsigned FK→promotions | oui | ON DELETE SET NULL |
+| remise | decimal(10,2) | non | `0` |
+
+> `promotion_id` est **nullable** : les commandes antérieures au 12/12/2026 n'en portent aucune.
+> `remise` vaut `0` par défaut : une commande sans promotion porte donc une remise nulle. Le
+> **montant total** tient déjà compte de la remise (il est recalculé par le serveur au moment de
+> la réservation) : ces deux colonnes expliquent *pourquoi* il est inférieur au prix du
+> catalogue, sans jamais le recalculer à la lecture.
+
 ## 2. Tables framework
 
 `password_reset_tokens`, `sessions` (user_id indexé **sans** FK), `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `telescope_entries`, `telescope_entries_tags`, `telescope_monitoring`, `migrations`.
@@ -425,12 +534,13 @@ Migration `2026_11_18_110000_add_check_constraints.php` — **4 contraintes** au
 
 ## 6. Entités du cahier des charges encore absentes
 
-`promotions`, `wallets`, `withdrawals`, `transactions`, `salons` (multi-salons), `loyalty_accounts`, `subscription_plans`, `galleries`, `roles`/`permissions`, `booking_status_history`, `days_off`, `availability_slots`, `cities`/`neighborhoods`.
+`wallets`, `withdrawals`, `transactions`, `salons` (multi-salons), `loyalty_accounts`, `subscription_plans`, `galleries`, `roles`/`permissions`, `booking_status_history`, `days_off`, `availability_slots`, `cities`/`neighborhoods`.
 
 > `favorites` n'y figure plus : la table existe depuis le 19/11/2026 (voir §1).
 > `employees` et `employee_services` n'y figurent plus : les tables existent depuis le 21/11/2026
 > (voir §1). `categories` et `service_variants` n'y figurent plus : les tables existent depuis le
-> 25/11/2026 (voir §1). Restent absents : le planning **par employé** (`days_off`,
+> 25/11/2026 (voir §1). `promotions` et `promotion_usages` n'y figurent plus : les tables existent
+> depuis le 12/12/2026 (voir §1). Restent absents : le planning **par employé** (`days_off`,
 > `availability_slots`) et l'historique des statuts (`booking_status_history`).
 
 `ville` et `quartier` sont des chaînes libres, pas des entités référencées.

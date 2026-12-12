@@ -12,6 +12,7 @@ use App\Support\CurrencyFormatter;
 use App\Support\Libelle;
 use App\Support\Notificateur;
 use App\Support\ReglagesPlateforme;
+use App\Support\RevenusProfessionnel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -44,7 +45,7 @@ class SuperAdminDashboardController extends Controller
                 ['label' => Libelle::libelle('commandes_ce_mois'), 'value' => (string) Commande::query()->where('created_at', '>=', $monthStart)->count(), 'tone' => 'neutral'],
                 ['label' => Libelle::libelle('paiements_encaisse_ce_mois'), 'value' => CurrencyFormatter::format((clone $collecteCeMois)->sum('montant')), 'tone' => 'success'],
                 ['label' => Libelle::libelle('commissions_encaissees_ce_mois'), 'value' => CurrencyFormatter::format((clone $collecteCeMois)->sum('commission')), 'tone' => 'success'],
-                ['label' => Libelle::libelle('commissions_a_recouvrer_ce_mois'), 'value' => CurrencyFormatter::format((clone $directCeMois)->sum('commission')), 'tone' => 'warning'],
+                ['label' => Libelle::libelle('reglements_au_salon_ce_mois'), 'value' => CurrencyFormatter::format((clone $directCeMois)->sum('montant')), 'tone' => 'neutral'],
             ],
             // Le taux est lu comme un nombre : la colonne du reglage est un texte.
             'commissionRate' => ReglagesPlateforme::commission(),
@@ -64,7 +65,9 @@ class SuperAdminDashboardController extends Controller
                         ?? $paiement->prestataire?->name
                         ?? Libelle::libelle('prestataire_supprime'),
                     'montant' => CurrencyFormatter::format($paiement->montant),
-                    'commission' => CurrencyFormatter::format($paiement->commission),
+                    // Seuls les reglements collectes portent une commission
+                    // reellement prelevee (spec §19, modele A).
+                    'commission' => CurrencyFormatter::format(RevenusProfessionnel::commissionApplicable($paiement)),
                     'moyen' => Libelle::moyenPaiement($paiement->moyen_paiement),
                     'date' => Libelle::dateHeure($paiement->created_at),
                 ])

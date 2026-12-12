@@ -62,7 +62,9 @@ class CollecteurPaiementController extends Controller
                 ->with('error', Libelle::message('commande_non_payable', [], 'Cette commande n’est plus payable.'));
         }
 
-        $repartition = CommissionPlateforme::repartition($commande);
+        // L'argent transite par le numero de la plateforme : c'est le seul
+        // canal ou la plateforme preleve sa commission (spec §19).
+        $repartition = CommissionPlateforme::repartition($commande, Paiement::CANAL_COLLECTEUR);
 
         return Inertia::render('Client/Paiement', [
             'commande' => [
@@ -142,7 +144,7 @@ class CollecteurPaiementController extends Controller
 
             // Commission prelevee automatiquement sur le montant de la
             // commande (taux fige au moment de la reservation).
-            $repartition = CommissionPlateforme::repartition($commande);
+            $repartition = CommissionPlateforme::repartition($commande, Paiement::CANAL_COLLECTEUR);
 
             $paiement = Paiement::create([
                 'commande_id' => $commande->id,

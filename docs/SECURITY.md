@@ -245,8 +245,11 @@ l'écran.
 - **une commande ne peut porter qu'un seul paiement** : garantie par un **index unique** sur
   `paiements.commande_id` (au niveau du SGBD, en plus de la vérification applicative).
 
-⚠️ **Reste à trancher** : l'autorisation au prestataire d'écrire le paiement de sa propre commande
-(à regarder au regard de la spec §19).
+✅ **Tranché le 12/12/2026** : l'autorisation au prestataire d'écrire le paiement de sa propre
+commande est **ouverte, mais par un chemin dédié et encadré** — voir § 3 ter. Le point d'entrée
+`PaiementController::store()` reste réservé au client ; le professionnel passe par
+`PaiementController::storePrestataire()`, qui recalcule tout côté serveur et applique une politique
+distincte (`PaiementPolicy::encaisser()`).
 
 ### 3 bis. Collecteur de la plateforme — montants imposés par le client — ✅ CORRIGÉ (vague C, 23/11/2026)
 
@@ -292,6 +295,63 @@ Invariants garantis :
 client. Les API marchandes MTN / Orange Money n'étant pas connectées, un client peut déclarer un
 règlement qu'il n'a pas effectué : le Super Admin doit rapprocher la référence déclarée du relevé
 du compte collecteur avant d'exécuter le virement.
+
+## 3 ter. Encaissement au salon par le professionnel, promotions et relances — ✅ CORRIGÉ (12/12/2026)
+
+La vague du 12/12/2026 ouvre trois nouveaux points d'entrée. Les trois respectent la même règle
+de la spec §31 : **le navigateur propose, le serveur calcule**.
+
+### Encaissement au salon par le professionnel
+
+`POST /prestataire/commandes/{commande}/paiement` (`PaiementController::storePrestataire()`) :
+
+- **Le seul champ accepté** est `moyen_paiement`, validé contre la liste blanche serveur
+  (`Paiement::MOYENS_PAIEMENT`). Ni le montant, ni la commission, ni le net, ni le statut, ni la
+  référence, ni le canal ne sont acceptés du navigateur : ils sont produits par le serveur.
+- **Le canal est forcé à `direct`** : l'argent n'a jamais transité par la plateforme, donc
+  **aucune commission n'est prélevée** (spec §19, Modèle A).
+- **L'accès** est contrôlé par `PaiementPolicy::encaisser()` : seul le professionnel concerné peut
+  encaisser, et seulement si la commande est **encore payable**. Un autre professionnel, un client,
+  ou un visiteur reçoit un **403**.
+- **Transaction et `lockForUpdate()`** sur la commande : deux encaissements simultanés ne peuvent
+  pas créer deux paiements (l'index unique sur `paiements.commande_id` reste la garantie de fond).
+- Une commande déjà payée n'est **jamais réécrite** ; une commande annulée n'est pas payable ; son
+  statut n'est écrasé que s'il s'agit d'une transition autorisée.
+- La route est **limitée en débit** (`throttle:10,1`).
+
+### Promotions
+
+- Le client n'envoie qu'un `promotion_id` ou un `promotion_code`. Il **n'envoie jamais** de
+  remise, de montant total ou de montant de commande : `App\Support\PromotionApplicabilite`
+  réévalue **toutes** les règles côté serveur (activité, prestation, période, nouveau client,
+  anniversaire, heures creuses, plafonds) et `App\Support\ReservationBooking` recalcule la remise,
+  plafonnée au prix de la prestation. Un `remise=4500` et un `montant_total=0` envoyés par le
+  navigateur sont **ignorés** (test dédié).
+- Une promotion **d'un autre professionnel** est refusée, de même qu'une promotion **inactive**.
+- Les plafonds global et par client sont vérifiés contre les **usages réels** (`promotion_usages`).
+- Le code de promotion est **unique par professionnel** (index unique en base) : la recherche est
+  insensible à la casse, mais un code ne peut pas être deviné pour un autre salon.
+- Un professionnel ne peut ni lire, ni modifier, ni supprimer la promotion d'un autre : le contrôle
+  est fait sur la relation de propriété côté serveur.
+
+### Relances de rendez-vous
+
+- Le professionnel ne peut relancer que **sa** réservation (`$user->commandesPrestataire()`).
+- Seules les réservations **encore ouvertes** et **à venir** sont relançables ; une prestation
+  honorée, refusée ou annulée renvoie un **409**.
+- **Un seul rappel par commande et par jour**, garanti côté serveur
+  (`Relance::whereDate('created_at', today())`) — le bouton n'est qu'un reflet de cette règle.
+- Le **message libre** est borné à 300 caractères ; la date, la prestation, le prix et le salon
+  viennent de la réservation, jamais du navigateur.
+- La route est **limitée en débit** (`throttle:20,1`).
+
+### Actions d'abonnement
+
+- Les formules proposées viennent de `config('abonnements.plans')` : le navigateur ne peut pas
+  proposer un prix, et le montant est **recalculé par le serveur** au changement de formule.
+- Le nombre de mois d'une prolongation est validé côté serveur (entier, 1 à 24).
+- Seuls un abonnement **actif** ou **échu** peuvent être modifiés ; une demande **en attente** passe
+  par la validation ou le refus.
 
 ## 3 bis. Réservation — conflits et autorisations — ✅ CORRIGÉ (chantier 2)
 
@@ -460,3 +520,8 @@ le champ `_token` était vide → **réponse 419 Token Mismatch**. Les deux fonc
 | 23 | Quotas des offres d'abonnement non appliqués | Moyenne | `PrestataireDashboardController.php` | ✅ **corrigé (chantier 2)** — `PlanLimites` (offre gratuite : 5 prestations) |
 | 24 | Abonnements échus restant `actif` en base | Moyenne | `app/Console/Commands/ExpireAbonnements.php` | ✅ **corrigé (chantier 2)** — tâche planifiée quotidienne + filtre à la lecture |
 | 25 | Déconnexion : le bouton « Précédent » du navigateur réaffiche le compte connecté | Moyenne | `app/Http/Controllers/Auth/AuthenticatedSessionController.php` | ✅ **corrigé (26/11/2026)** — rechargement complet imposé + `no-store` sur les réponses authentifiées |
+| 26 | Remise de promotion et montants de commande acceptables depuis le navigateur | **Critique** | `ReservationBooking.php`, `PromotionApplicabilite.php` | ✅ **corrigé (12/12/2026)** — la remise est **recalculée côté serveur**, plafonnée au prix de la prestation ; le navigateur n'envoie qu'un `promotion_id` ou un `promotion_code` |
+| 27 | Promotion d'un autre professionnel applicable par forge de l'identifiant | Élevée | `PrestatairePromotionController.php` | ✅ **corrigé (12/12/2026)** — la promotion est re-scopée au professionnel de la commande avant toute évaluation |
+| 28 | Encaissement par le professionnel sans contrôle d'accès ni verrou | Élevée | `PaiementController.php` | ✅ **corrigé (12/12/2026)** — `PaiementPolicy::encaisser()` + transaction + `lockForUpdate()` + canal forcé à `direct` |
+| 29 | Relance possible sur une prestation honorée ou déjà relancée | Moyenne | `PrestataireRelanceController.php` | ✅ **corrigé (12/12/2026)** — seuls les rendez-vous **encore ouverts et à venir** sont relançables, **un rappel par commande et par jour** |
+| 30 | Changement de formule d'abonnement avec un prix imposé par le navigateur | Élevée | `SuperAdminAbonnementController.php` | ✅ **corrigé (12/12/2026)** — formules issues de `config('abonnements.plans')`, montant recalculé par le serveur, période bornée (1 à 24 mois) |

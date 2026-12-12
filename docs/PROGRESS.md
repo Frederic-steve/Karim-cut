@@ -7,6 +7,159 @@
 
 ## Dernière intervention
 
+**Date : 12/12/2026**
+**Type :** **Revenus du professionnel, encaissement cash, commission Modèle A, actions
+d'abonnement, relances et promotions** (demande, dans l'ordre : « corriger d'abord le revenu
+affiché au professionnel et lui donner le bouton d'encaissement cash ; puis trancher le sort de
+la commission sur canal direct ; ensuite les actions d'abonnement manquantes (prolonger, changer
+de formule) ; enfin les relances et les promotions, qui sont des pans entiers à construire »).
+**Portée :** 8 fichiers **modifiés** (5 contrôleurs, 2 modèles, 1 politique, 1 classe de
+support), 5 fichiers **ajoutés** (2 contrôleurs, 2 modèles, 1 classe de support), 4 migrations
+**ajoutées**, 2 notifications **ajoutées**, 2 pages Vue **ajoutées**, 1 page Vue **modifiée**,
+6 fichiers de langue **modifiés**, 4 fichiers de test **ajoutés**, 4 fichiers de test **mis à
+jour**, 7 documents **mis à jour**.
+**Aucune donnée existante modifiée ou supprimée, aucun changement de framework, aucun appel à
+une API marchande.**
+
+### Diagnostic — ce qui bloquait
+
+- **Le revenu du professionnel était sous-estimé** : il était calculé par `SUM(montant_net)` sur
+  tous ses paiements. Or `montant_net` est le montant **après commission** : sur un règlement au
+  salon, le professionnel a reçu la **totalité** du montant, et le code retenait un montant
+  amputé d'une commission qui n'a jamais été prélevée.
+- **Aucun bouton d'encaissement cash côté professionnel** : seul le client pouvait déclarer un
+  règlement au salon, depuis « Mes commandes ». Le professionnel, qui encaisse réellement
+  l'argent, n'avait aucun moyen de l'enregistrer.
+- **Le sort de la commission sur canal direct n'était pas tranché** : le code calculait une
+  commission sur les deux canaux, et les écrans d'administration l'affichaient comme de l'argent
+  en banque.
+- **Les actions d'abonnement manquaient** : le Super Admin ne pouvait que valider ou refuser une
+  demande — ni prolonger une période, ni changer de formule.
+- **Les relances et les promotions n'existaient pas** : deux pans entiers, de la table au
+  contrôleur, de l'interface à la règle métier.
+
+### Tâches terminées
+
+- [x] **Vague 1 — Revenu réel et encaissement cash**
+      - `App\Support\RevenusProfessionnel` (`calculer()`, `revenuPaiement()`,
+        `commissionApplicable()`) : mesure du revenu **canal par canal**. Les paiements au canal
+        nul (antérieurs à l'ajout du canal) sont traités comme des règlements directs.
+      - `PaiementController::storePrestataire()` + route
+        `POST /prestataire/commandes/{commande}/paiement` : encaissement au salon par le
+        professionnel. Montant recalculé côté serveur, moyen de paiement validé contre la
+        liste blanche, référence et statut produits par le serveur, canal forcé à `direct`,
+        commande relue sous verrou, politique `PaiementPolicy::encaisser()`.
+      - `CashPaymentRecordedNotification` : le client est prévenu.
+      - Écrans du professionnel (tableau de bord, « Mes paiements ») et écrans d'administration
+        alignés sur la même source.
+- [x] **Vague 2 — Commission sur canal direct (Modèle A)**
+      - `CommissionPlateforme::repartition(Commande $commande, string $canal)` : commission nulle
+        sur `direct`, commission sur `montant_total` sur `collecteur`. Le taux reste figé sur la
+        commande.
+      - Les deux points d'entrée (`PaiementController::store()` et
+        `CollecteurPaiementController::store()`) passent désormais **explicitement** leur canal.
+      - « Commissions à recouvrer » devient « Règlements au salon » ; le net à reverser ne
+        compte que le canal `collecteur`.
+- [x] **Vague 3 — Actions d'abonnement**
+      - `SuperAdminAbonnementController::prolonger()` (1 à 24 mois ; renouvellement d'un
+        abonnement échu, prolongation d'un abonnement actif ; offre gratuite exclue).
+      - `SuperAdminAbonnementController::changerFormule()` (formules issues de
+        `config('abonnements.plans')`, montant recalculé par le serveur, période repartant du
+        jour, autres abonnements actifs du compte clos).
+      - `AbonnementModifieNotification` : le professionnel est prévenu dans les deux cas.
+- [x] **Vague 4a — Relances de rendez-vous**
+      - `PrestataireRelanceController` (`index()`, `store()`), table `relances`, page
+        `Prestataire/Relances.vue`, bouton « Relancer » aussi sur la liste des commandes.
+      - La plateforme compose le message ; le professionnel le complète (300 caractères max).
+      - Garde-fous serveur : un seul rappel par commande et par jour, réservations encore
+        ouvertes et à venir uniquement.
+      - `RappelRendezVousNotification`.
+- [x] **Vague 4b — Promotions (spec §26)**
+      - `App\Support\PromotionApplicabilite` : moteur de règles **côté serveur** (activité,
+        prestation, période, nouveau client, anniversaire, heures creuses, plafonds). Chaque
+        refus porte une raison explicite.
+      - `Promotion`, `PromotionUsage`, `Relance` (modèles), table `promotions` +
+        `promotion_usages`, colonnes `commandes.promotion_id` et `commandes.remise`.
+      - `ReservationBooking` recalcule la remise, la fige sur la commande et écrit l'usage
+        **dans la même transaction**. La commission est calculée sur le montant **réduit**.
+      - `PrestatairePromotionController` (CRUD + statistiques réelles), page
+        `Prestataire/Promotions.vue`, `PromotionNotification`.
+      - Côté client : page de réservation (liste des promotions applicables recalculée par le
+        serveur + saisie d'un code) et route
+        `GET /prestataires/{prestataire}/promotions`.
+      - Suppression : une promotion **utilisée** est **désactivée**, une promotion inutilisée est
+        supprimée.
+- [x] **Documentation** — `docs/FEATURES.md` (§25 à §29, table §15 corrigée),
+      `docs/DATABASE.md` (3 tables + 2 colonnes, §0 et §6 mis à jour),
+      `docs/ARCHITECTURE.md` (2 classes de support, migrations, modèle de données),
+      `docs/SECURITY.md` (§ 3 ter + points 26 à 30 du tableau de priorité),
+      `docs/DEVELOPMENT_PLAN.md` (vague 4 livrée), `docs/CHANGELOG.md`, `docs/PROGRESS.md`.
+
+### Vérifications
+
+- `php artisan test` → **281 tests / 1834 assertions verts** (durée 91,31 s).
+- `php artisan test --filter=PromotionTest` → **29 tests / 132 assertions verts**.
+- `vendor/bin/pint --test` → `{"tool":"pint","result":"passed"}`.
+- `npm run build` → build Vite réussi (`Reservation-DAB0iRnT.js` 19,71 kB).
+- `php artisan migrate --pretend` → SQL vérifié : **3 `CREATE TABLE`, 2 `ALTER TABLE ADD COLUMN`,
+  aucun `DROP`**, aucune donnée existante touchée.
+- `php artisan migrate --force` → les 3 migrations du 12/12/2026 **appliquées** sur `karim_cut_db`
+  (`migrate:status` → *Ran*). Contrôle par agrégats : **10 utilisateurs, 3 commandes, 2 paiements,
+  1 abonnement, 7 prestations** avant et après ; les 3 tables neuves sont vides, comme attendu.
+
+### Point à valider par le responsable
+
+- **Aucun.** Les trois migrations du 12/12/2026 ont été **appliquées** sur la base de
+  développement le 12/12/2026, sur accord explicite du responsable : les pages « Relances » et
+  « Promotions » sont opérationnelles sur l'application servie.
+
+### Fichiers touchés
+
+- **Contrôleurs** : `app/Http/Controllers/PaiementController.php`,
+  `app/Http/Controllers/PrestatairePromotionController.php` *(ajouté)*,
+  `app/Http/Controllers/PrestataireRelanceController.php` *(ajouté)*,
+  `app/Http/Controllers/SuperAdminAbonnementController.php`,
+  `app/Http/Controllers/ClientDashboardController.php`,
+  `app/Http/Controllers/CollecteurPaiementController.php`,
+  `app/Http/Controllers/PrestataireDashboardController.php`,
+  `app/Http/Controllers/SuperAdminDashboardController.php`,
+  `app/Http/Controllers/SuperAdminPaiementController.php`,
+  `app/Http/Controllers/SuperAdminProfessionnelController.php`,
+  `app/Http/Controllers/SuperAdminReglageController.php`
+- **Support** : `app/Support/RevenusProfessionnel.php` *(ajouté)*,
+  `app/Support/PromotionApplicabilite.php` *(ajouté)*,
+  `app/Support/CommissionPlateforme.php`, `app/Support/ReservationBooking.php`
+- **Modèles** : `app/Models/Promotion.php` *(ajouté)*, `app/Models/PromotionUsage.php` *(ajouté)*,
+  `app/Models/Relance.php` *(ajouté)*, `app/Models/Commande.php`
+- **Politique** : `app/Policies/PaiementPolicy.php` (ability `encaisser`)
+- **Notifications** : `app/Notifications/CashPaymentRecordedNotification.php` *(ajouté)*,
+  `app/Notifications/AbonnementModifieNotification.php` *(ajouté)*,
+  `app/Notifications/PromotionNotification.php` *(ajouté)*,
+  `app/Notifications/RappelRendezVousNotification.php` *(ajouté)*
+- **Migrations** : `database/migrations/2026_12_12_090000_create_relances_table.php` *(ajouté)*,
+  `database/migrations/2026_12_12_100000_create_promotions_tables.php` *(ajouté)*,
+  `database/migrations/2026_12_12_100100_add_promotion_to_commandes_table.php` *(ajouté)*
+- **Routes** : `routes/web.php`, `resources/js/utils/navigation.js`
+- **Interface** : `resources/js/Pages/Prestataire/Promotions.vue` *(ajouté)*,
+  `resources/js/Pages/Prestataire/Relances.vue` *(ajouté)*,
+  `resources/js/Pages/Prestataire/Commandes.vue`, `resources/js/Pages/Prestataire/Paiements.vue`,
+  `resources/js/Pages/Client/Reservation.vue`, `resources/js/Pages/Client/Commandes.vue`,
+  `resources/js/Pages/SuperAdmin/Abonnements.vue`, `resources/js/Pages/SuperAdmin/Paiements.vue`
+- **Langues** : `lang/{fr,en}/ui.php`, `lang/{fr,en}/pages/client.php`,
+  `lang/{fr,en}/pages/prestataire.php`, `lang/{fr,en}/pages/superadmin.php`
+- **Tests** : `tests/Feature/PromotionTest.php` *(ajouté)*,
+  `tests/Feature/RelanceTest.php` *(ajouté)*,
+  `tests/Feature/PrestatairePaiementTest.php` *(ajouté)*,
+  `tests/Feature/SuperAdminAbonnementTest.php` *(ajouté)*,
+  `tests/Feature/PaiementEspecesTest.php`, `tests/Feature/ReservationReliabilityTest.php`,
+  `tests/Feature/SecurityHardeningTest.php`, `tests/Feature/SuperAdminPaiementTest.php`
+- **Documents** : `docs/FEATURES.md`, `docs/DATABASE.md`, `docs/ARCHITECTURE.md`,
+  `docs/SECURITY.md`, `docs/DEVELOPMENT_PLAN.md`, `docs/CHANGELOG.md`, `docs/PROGRESS.md`
+
+---
+
+## Intervention précédente — Réservation, règlement au salon et suivi des commissions par canal (26/11/2026)
+
 **Date : 26/11/2026**
 **Type :** **Réservation, règlement au salon et suivi des commissions par canal**
 (demande : « je ne peux pas faire une réservation, aucun bouton d'actions et pour le paiement ?

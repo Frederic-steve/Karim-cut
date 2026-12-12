@@ -14,6 +14,8 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\PrestataireDashboardController;
 use App\Http\Controllers\PrestataireProfileController;
+use App\Http\Controllers\PrestatairePromotionController;
+use App\Http\Controllers\PrestataireRelanceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ServiceVariantController;
@@ -102,6 +104,10 @@ Route::middleware(['auth', 'role:client'])->prefix('client')->name('client.')->g
     Route::post('/prestataires/{prestataire}/reserver', [ClientDashboardController::class, 'storeReservation'])
         ->middleware('throttle:10,1')
         ->name('prestataire.reserver.store');
+    // Promotions disponibles chez un professionnel (spec §26) : la liste et
+    // les remises sont recalculees par le serveur a chaque changement.
+    Route::get('/prestataires/{prestataire}/promotions', [ClientDashboardController::class, 'promotionsDisponibles'])
+        ->name('prestataire.promotions');
 });
 
 Route::middleware(['auth', 'role:prestataire'])->prefix('prestataire')->name('prestataire.')->group(function () {
@@ -122,11 +128,31 @@ Route::middleware(['auth', 'role:prestataire'])->prefix('prestataire')->name('pr
     Route::delete('/variantes/{variante}', [ServiceVariantController::class, 'destroy'])->name('variantes.destroy');
     Route::get('/commandes', [PrestataireDashboardController::class, 'commandes'])->name('commandes');
     Route::patch('/commandes/{commande}', [PrestataireDashboardController::class, 'updateCommande'])->name('commandes.update');
+    // Encaissement au salon : le professionnel declare le reglement qu'il a
+    // recu sur place (especes ou Mobile Money verse directement au salon).
+    // Le montant est recalcule par le serveur, le canal est « direct ».
+    Route::post('/commandes/{commande}/paiement', [PaiementController::class, 'storePrestataire'])
+        ->middleware('throttle:10,1')
+        ->name('commandes.paiement.store');
     Route::get('/commandes/{commande}/messages', [MessagerieController::class, 'show'])->name('messagerie.show');
     Route::post('/commandes/{commande}/messages', [MessagerieController::class, 'store'])
         ->middleware('throttle:20,1')
         ->name('messagerie.store');
     Route::get('/messagerie', [MessagerieController::class, 'prestataireIndex'])->name('messagerie');
+    // Relances de rendez-vous (spec §16 « rappel », §38) : le professionnel
+    // rappelle ses clients sur les reservations a venir.
+    Route::get('/relances', [PrestataireRelanceController::class, 'index'])->name('relances');
+    Route::post('/relances/{commande}', [PrestataireRelanceController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('relances.store');
+    // Promotions (spec §26) : le professionnel definit ses reductions, la
+    // plateforme les applique a la reservation.
+    Route::get('/promotions', [PrestatairePromotionController::class, 'index'])->name('promotions');
+    Route::post('/promotions', [PrestatairePromotionController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('promotions.store');
+    Route::patch('/promotions/{promotion}', [PrestatairePromotionController::class, 'update'])->name('promotions.update');
+    Route::delete('/promotions/{promotion}', [PrestatairePromotionController::class, 'destroy'])->name('promotions.destroy');
     Route::get('/paiements', [PaiementController::class, 'prestataireIndex'])->name('paiements');
     Route::get('/abonnements', [AbonnementController::class, 'index'])->name('abonnements');
     Route::post('/abonnements', [AbonnementController::class, 'store'])
@@ -169,6 +195,13 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('su
     Route::patch('/reglages', [SuperAdminReglageController::class, 'update'])->name('reglages.update');
     Route::get('/abonnements', [SuperAdminAbonnementController::class, 'index'])->name('abonnements');
     Route::patch('/abonnements/{abonnement}', [SuperAdminAbonnementController::class, 'update'])->name('abonnements.update');
+    // Actions commerciales sur un abonnement deja arbitre : prolongation de
+    // la periode de couverture et changement de formule. Le montant est
+    // toujours recalcule par le serveur.
+    Route::patch('/abonnements/{abonnement}/prolonger', [SuperAdminAbonnementController::class, 'prolonger'])
+        ->name('abonnements.prolonger');
+    Route::patch('/abonnements/{abonnement}/formule', [SuperAdminAbonnementController::class, 'changerFormule'])
+        ->name('abonnements.formule');
     Route::get('/utilisateurs', [SuperAdminUserController::class, 'index'])->name('utilisateurs');
     Route::patch('/utilisateurs/{user}/statut', [SuperAdminUserController::class, 'updateStatus'])->name('utilisateurs.statut');
     // Categories de prestations (spec §2.1, §6) : taxonomie globale de la

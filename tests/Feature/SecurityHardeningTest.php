@@ -91,8 +91,9 @@ class SecurityHardeningTest extends TestCase
         $paiement = Paiement::where('commande_id', $commande->id)->firstOrFail();
 
         $this->assertSame(3000.0, (float) $paiement->montant);
-        $this->assertSame(150.0, (float) $paiement->commission);
-        $this->assertSame(2850.0, (float) $paiement->montant_net);
+        // Reglement au salon : la plateforme ne preleve rien (spec §19).
+        $this->assertSame(0.0, (float) $paiement->commission);
+        $this->assertSame(3000.0, (float) $paiement->montant_net);
     }
 
     public function test_an_unknown_payment_method_is_rejected(): void

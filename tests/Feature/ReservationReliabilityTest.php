@@ -96,6 +96,9 @@ class ReservationReliabilityTest extends TestCase
     public function test_the_payment_uses_the_commission_rate_frozen_on_the_order(): void
     {
         Setting::create(['key' => 'commission_plateforme', 'value' => '10']);
+        // Un numero de collecte est necessaire pour que le canal collecteur
+        // soit propose au client.
+        Setting::create(['key' => 'numero_orange_money', 'value' => '650123456']);
 
         $client = User::factory()->create(['role' => 'client']);
         $prestataire = $this->prestataire();
@@ -109,7 +112,11 @@ class ReservationReliabilityTest extends TestCase
         $commande = Commande::where('client_id', $client->id)->firstOrFail();
 
         $this->actingAs($client)
-            ->post(route('client.commandes.paiement.store', $commande), ['moyen_paiement' => 'cash'])
+            ->post(route('client.commandes.paiement.collecteur.store', $commande), [
+                'canal' => 'orange_money',
+                'reference_transaction' => 'MP260723.1234.A12345',
+                'confirmation' => '1',
+            ])
             ->assertRedirect();
 
         $paiement = Paiement::where('commande_id', $commande->id)->firstOrFail();
@@ -117,6 +124,30 @@ class ReservationReliabilityTest extends TestCase
         // La commission suit le taux fige (10 %), pas le taux global (20 %).
         $this->assertSame(1000.0, (float) $paiement->commission);
         $this->assertSame(9000.0, (float) $paiement->montant_net);
+    }
+
+    public function test_a_direct_payment_carries_no_commission(): void
+    {
+        Setting::create(['key' => 'commission_plateforme', 'value' => '10']);
+
+        $client = User::factory()->create(['role' => 'client']);
+        $prestataire = $this->prestataire();
+        $service = $this->service($prestataire, ['prix' => 10000, 'duree_minutes' => 60]);
+
+        $this->reserver($client, $prestataire, $service, now()->addDay()->toDateString());
+
+        $commande = Commande::where('client_id', $client->id)->firstOrFail();
+
+        $this->actingAs($client)
+            ->post(route('client.commandes.paiement.store', $commande), ['moyen_paiement' => 'cash'])
+            ->assertRedirect();
+
+        $paiement = Paiement::where('commande_id', $commande->id)->firstOrFail();
+
+        // Reglement au salon : la plateforme ne preleve aucune commission,
+        // le professionnel garde la totalite du montant (spec §19, modele A).
+        $this->assertSame(0.0, (float) $paiement->commission);
+        $this->assertSame(10000.0, (float) $paiement->montant_net);
     }
 
     public function test_a_booking_on_a_closed_day_is_refused(): void

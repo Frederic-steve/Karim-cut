@@ -1,7 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
-import { BadgeCheck, LayoutDashboard, Sparkles, X } from 'lucide-vue-next';
+import { BadgeCheck, CalendarClock, LayoutDashboard, Sparkles, Repeat, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { formatCurrency } from '@/utils/currency';
 import KcAlert from '@/Components/KcAlert.vue';
@@ -9,8 +9,11 @@ import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
+import KcInput from '@/Components/KcInput.vue';
+import KcModal from '@/Components/KcModal.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcPagination from '@/Components/KcPagination.vue';
+import KcSelect from '@/Components/KcSelect.vue';
 import KcStat from '@/Components/KcStat.vue';
 import KcTable from '@/Components/KcTable.vue';
 import { pushToast } from '@/utils/toaster';
@@ -20,10 +23,19 @@ import { statutLabel, statutVariant } from '@/utils/statut';
 const props = defineProps({
     summary: Object,
     abonnements: Object,
+    /** Formules vendues par la plateforme (liste fournie par le serveur). */
+    formules: {
+        type: Array,
+        default: () => [],
+    },
 });
 
 const busyId = ref(null);
 const pendingRefusal = ref(null);
+const pendingProlongation = ref(null);
+const pendingFormule = ref(null);
+const moisProlongation = ref('1');
+const formuleChoisie = ref('');
 
 /**
  * Le backend renvoie deja un montant formate ("12 000 FCFA") :
@@ -52,7 +64,7 @@ function montantLabel(montant) {
  * Les libelles de formules proviennent de la configuration serveur
  * (config/abonnements.php) : on regroupe les abonnements par formule.
  */
-const formules = computed(() => {
+const repartition = computed(() => {
     const regroupement = new Map();
 
     for (const abonnement of props.abonnements?.data ?? []) {
@@ -79,6 +91,19 @@ const formules = computed(() => {
 
     return Array.from(regroupement.values()).sort((a, b) => b.actifs - a.actifs || b.total - a.total);
 });
+
+/**
+ * Options du select de changement de formule.
+ *
+ * La liste et les prix viennent du serveur : le navigateur ne peut pas
+ * inventer une formule ni son tarif.
+ */
+const optionsFormules = computed(() =>
+    props.formules.map((formule) => ({
+        value: formule.code,
+        label: `${formule.nom} — ${formule.prix_formate}`,
+    })),
+);
 
 /**
  * Statut d'une formule, deduit des abonnements qui lui appartiennent.
@@ -135,6 +160,78 @@ function confirmRefusal() {
 
     moderate(pendingRefusal.value, 'refuse');
 }
+
+/**
+ * Prolonger la periode de couverture d'un abonnement en cours.
+ */
+function openProlongation(subscription) {
+    pendingProlongation.value = subscription;
+    moisProlongation.value = '1';
+}
+
+function closeProlongation() {
+    pendingProlongation.value = null;
+}
+
+function confirmProlongation() {
+    if (!pendingProlongation.value) {
+        return;
+    }
+
+    const subscription = pendingProlongation.value;
+    const mois = Number.parseInt(moisProlongation.value, 10);
+
+    busyId.value = subscription.id;
+
+    router.patch(route('super-admin.abonnements.prolonger', subscription.id), { mois }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            pendingProlongation.value = null;
+        },
+        onError: () => {
+            pushToast('error', t('pages.superadmin.abonnements.error_prolonger'));
+        },
+        onFinish: () => {
+            busyId.value = null;
+        },
+    });
+}
+
+/**
+ * Changer la formule d'un abonnement : la nouvelle periode repart de la
+ * date du jour et le montant est recalcule par le serveur.
+ */
+function openFormule(subscription) {
+    pendingFormule.value = subscription;
+    formuleChoisie.value = '';
+}
+
+function closeFormule() {
+    pendingFormule.value = null;
+}
+
+function confirmFormule() {
+    if (!pendingFormule.value || !formuleChoisie.value) {
+        return;
+    }
+
+    const subscription = pendingFormule.value;
+
+    busyId.value = subscription.id;
+
+    router.patch(route('super-admin.abonnements.formule', subscription.id), { offre: formuleChoisie.value }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            pendingFormule.value = null;
+        },
+        onError: () => {
+            pushToast('error', t('pages.superadmin.abonnements.error_formule'));
+        },
+        onFinish: () => {
+            busyId.value = null;
+        },
+    });
+}
 </script>
 
 <template>
@@ -190,9 +287,9 @@ function confirmRefusal() {
                         </p>
                     </div>
 
-                    <div v-if="formules.length" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                    <div v-if="repartition.length" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
                         <KcCard
-                            v-for="formule in formules"
+                            v-for="formule in repartition"
                             :key="formule.nom"
                             :featured="formule.actifs > 0"
                         >
@@ -308,30 +405,62 @@ function confirmRefusal() {
                                     </td>
                                     <td class="px-4 py-4 text-sm text-kc-text-subtle">{{ item.date }}</td>
                                     <td class="px-4 py-4 text-right">
-                                        <div v-if="item.modifiable" class="flex flex-wrap justify-end gap-2">
-                                            <KcButton
-                                                type="button"
-                                                variant="dark"
-                                                size="sm"
-                                                :loading="busyId === item.id"
-                                                :disabled="busyId !== null"
-                                                @click="moderate(item, 'actif')"
-                                            >
-                                                <BadgeCheck class="h-4 w-4" aria-hidden="true" />
-                                                <span>{{ t('pages.superadmin.abonnements.action_validate') }}</span>
-                                            </KcButton>
-                                            <KcButton
-                                                type="button"
-                                                variant="danger"
-                                                size="sm"
-                                                :disabled="busyId !== null"
-                                                @click="requestRefusal(item)"
-                                            >
-                                                <X class="h-4 w-4" aria-hidden="true" />
-                                                <span>{{ t('pages.superadmin.abonnements.action_refuse') }}</span>
-                                            </KcButton>
+                                        <div class="flex flex-wrap justify-end gap-2">
+                                            <template v-if="item.modifiable">
+                                                <KcButton
+                                                    type="button"
+                                                    variant="dark"
+                                                    size="sm"
+                                                    :loading="busyId === item.id"
+                                                    :disabled="busyId !== null"
+                                                    @click="moderate(item, 'actif')"
+                                                >
+                                                    <BadgeCheck class="h-4 w-4" aria-hidden="true" />
+                                                    <span>{{ t('pages.superadmin.abonnements.action_validate') }}</span>
+                                                </KcButton>
+                                                <KcButton
+                                                    type="button"
+                                                    variant="danger"
+                                                    size="sm"
+                                                    :disabled="busyId !== null"
+                                                    @click="requestRefusal(item)"
+                                                >
+                                                    <X class="h-4 w-4" aria-hidden="true" />
+                                                    <span>{{ t('pages.superadmin.abonnements.action_refuse') }}</span>
+                                                </KcButton>
+                                            </template>
+
+                                            <template v-if="item.prolongeable">
+                                                <KcButton
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    :disabled="busyId !== null"
+                                                    @click="openProlongation(item)"
+                                                >
+                                                    <CalendarClock class="h-4 w-4" aria-hidden="true" />
+                                                    <span>{{ t('pages.superadmin.abonnements.action_prolonger') }}</span>
+                                                </KcButton>
+                                            </template>
+
+                                            <template v-if="item.formule_modifiable">
+                                                <KcButton
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    :disabled="busyId !== null"
+                                                    @click="openFormule(item)"
+                                                >
+                                                    <Repeat class="h-4 w-4" aria-hidden="true" />
+                                                    <span>{{ t('pages.superadmin.abonnements.action_change_formule') }}</span>
+                                                </KcButton>
+                                            </template>
+
+                                            <span
+                                                v-if="!item.modifiable && !item.prolongeable && !item.formule_modifiable"
+                                                class="text-xs font-bold uppercase tracking-label text-kc-text-subtle"
+                                            >—</span>
                                         </div>
-                                        <span v-else class="text-xs font-bold uppercase tracking-label text-kc-text-subtle">—</span>
                                     </td>
                                 </tr>
                             </KcTable>
@@ -378,28 +507,56 @@ function confirmRefusal() {
                                     </div>
                                 </dl>
 
-                                <div v-if="item.modifiable" class="mt-4 flex flex-wrap gap-2">
-                                    <KcButton
-                                        type="button"
-                                        variant="dark"
-                                        size="sm"
-                                        :loading="busyId === item.id"
-                                        :disabled="busyId !== null"
-                                        @click="moderate(item, 'actif')"
-                                    >
-                                        <BadgeCheck class="h-4 w-4" aria-hidden="true" />
-                                        {{ t('pages.superadmin.abonnements.action_validate') }}
-                                    </KcButton>
-                                    <KcButton
-                                        type="button"
-                                        variant="danger"
-                                        size="sm"
-                                        :disabled="busyId !== null"
-                                        @click="requestRefusal(item)"
-                                    >
-                                        <X class="h-4 w-4" aria-hidden="true" />
-                                        {{ t('pages.superadmin.abonnements.action_refuse') }}
-                                    </KcButton>
+                                <div class="mt-4 flex flex-wrap gap-2">
+                                    <template v-if="item.modifiable">
+                                        <KcButton
+                                            type="button"
+                                            variant="dark"
+                                            size="sm"
+                                            :loading="busyId === item.id"
+                                            :disabled="busyId !== null"
+                                            @click="moderate(item, 'actif')"
+                                        >
+                                            <BadgeCheck class="h-4 w-4" aria-hidden="true" />
+                                            {{ t('pages.superadmin.abonnements.action_validate') }}
+                                        </KcButton>
+                                        <KcButton
+                                            type="button"
+                                            variant="danger"
+                                            size="sm"
+                                            :disabled="busyId !== null"
+                                            @click="requestRefusal(item)"
+                                        >
+                                            <X class="h-4 w-4" aria-hidden="true" />
+                                            {{ t('pages.superadmin.abonnements.action_refuse') }}
+                                        </KcButton>
+                                    </template>
+
+                                    <template v-if="item.prolongeable">
+                                        <KcButton
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            :disabled="busyId !== null"
+                                            @click="openProlongation(item)"
+                                        >
+                                            <CalendarClock class="h-4 w-4" aria-hidden="true" />
+                                            {{ t('pages.superadmin.abonnements.action_prolonger') }}
+                                        </KcButton>
+                                    </template>
+
+                                    <template v-if="item.formule_modifiable">
+                                        <KcButton
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            :disabled="busyId !== null"
+                                            @click="openFormule(item)"
+                                        >
+                                            <Repeat class="h-4 w-4" aria-hidden="true" />
+                                            {{ t('pages.superadmin.abonnements.action_change_formule') }}
+                                        </KcButton>
+                                    </template>
                                 </div>
                             </article>
                         </div>
@@ -423,5 +580,84 @@ function confirmRefusal() {
                 </section>
             </div>
         </div>
+
+        <!-- Prolongation de la periode de couverture -->
+        <KcModal
+            :open="pendingProlongation !== null"
+            size="sm"
+            :title="t('pages.superadmin.abonnements.modal_prolonger_title')"
+            :description="t('pages.superadmin.abonnements.modal_prolonger_description')"
+            @close="closeProlongation"
+        >
+            <KcInput
+                v-model="moisProlongation"
+                type="number"
+                name="mois"
+                :label="t('pages.superadmin.abonnements.label_months')"
+                :hint="t('pages.superadmin.abonnements.hint_months')"
+                min="1"
+                max="24"
+                required
+            />
+
+            <template #footer>
+                <KcButton
+                    type="button"
+                    variant="outline"
+                    :disabled="busyId !== null"
+                    @click="closeProlongation"
+                >
+                    {{ t('pages.superadmin.abonnements.action_cancel') }}
+                </KcButton>
+                <KcButton
+                    type="button"
+                    variant="dark"
+                    :loading="busyId === pendingProlongation?.id"
+                    :disabled="busyId !== null"
+                    @click="confirmProlongation"
+                >
+                    {{ t('pages.superadmin.abonnements.action_confirm_prolonger') }}
+                </KcButton>
+            </template>
+        </KcModal>
+
+        <!-- Changement de formule -->
+        <KcModal
+            :open="pendingFormule !== null"
+            size="sm"
+            :title="t('pages.superadmin.abonnements.modal_formule_title')"
+            :description="t('pages.superadmin.abonnements.modal_formule_description')"
+            @close="closeFormule"
+        >
+            <KcSelect
+                v-model="formuleChoisie"
+                name="offre"
+                :label="t('pages.superadmin.abonnements.label_new_formule')"
+                :placeholder="t('pages.superadmin.abonnements.placeholder_new_formule')"
+                :options="optionsFormules"
+                :hint="t('pages.superadmin.abonnements.hint_new_formule')"
+                required
+            />
+
+            <template #footer>
+                <KcButton
+                    type="button"
+                    variant="outline"
+                    :disabled="busyId !== null"
+                    @click="closeFormule"
+                >
+                    {{ t('pages.superadmin.abonnements.action_cancel') }}
+                </KcButton>
+                <KcButton
+                    type="button"
+                    variant="dark"
+                    :loading="busyId === pendingFormule?.id"
+                    :disabled="busyId !== null || !formuleChoisie"
+                    @click="confirmFormule"
+                >
+                    {{ t('pages.superadmin.abonnements.action_confirm_formule') }}
+                </KcButton>
+            </template>
+        </KcModal>
     </AuthenticatedLayout>
 </template>

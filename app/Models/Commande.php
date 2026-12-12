@@ -115,6 +115,8 @@ class Commande extends Model
         'montant',
         'frais_deplacement',
         'montant_total',
+        'promotion_id',
+        'remise',
         'commission_plateforme',
         'taux_commission',
         'date_rendez_vous',
@@ -125,6 +127,7 @@ class Commande extends Model
         'montant' => 'decimal:2',
         'frais_deplacement' => 'decimal:2',
         'montant_total' => 'decimal:2',
+        'remise' => 'decimal:2',
         'commission_plateforme' => 'decimal:2',
         'taux_commission' => 'decimal:2',
         'date_rendez_vous' => 'datetime',
@@ -167,6 +170,16 @@ class Commande extends Model
     public function serviceVariant(): BelongsTo
     {
         return $this->belongsTo(ServiceVariant::class);
+    }
+
+    /**
+     * Promotion appliquee a la commande (spec §26).
+     *
+     * Nullable : les commandes anterieures n'en portent aucune.
+     */
+    public function promotion(): BelongsTo
+    {
+        return $this->belongsTo(Promotion::class);
     }
 
     public function messages(): HasMany

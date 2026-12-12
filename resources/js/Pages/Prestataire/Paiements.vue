@@ -130,6 +130,7 @@ function montantLabel(montant) {
                         :key="item.label"
                         :label="item.label"
                         :value="item.value"
+                        :hint="item.hint"
                         tone="brand"
                     >
                         <template #icon>
@@ -162,7 +163,7 @@ function montantLabel(montant) {
                                     <td class="px-4 py-4 text-sm text-kc-text-subtle">{{ paiement.date }}</td>
                                     <td class="px-4 py-4 text-sm text-kc-text-muted">{{ paiement.moyen }}</td>
                                     <td class="px-4 py-4 text-sm font-black text-kc-text">{{ montantLabel(paiement.montant) }}</td>
-                                    <td class="px-4 py-4 text-sm font-bold text-kc-success">{{ montantLabel(paiement.net) }}</td>
+                                    <td class="px-4 py-4 text-sm font-bold text-kc-success">{{ montantLabel(paiement.revenu ?? paiement.net) }}</td>
                                     <td class="px-4 py-4">
                                         <KcBadge v-if="paiement.virement_libelle" :variant="paiement.virement_variant" dot>
                                             {{ paiement.virement_libelle }}
@@ -209,7 +210,7 @@ function montantLabel(montant) {
                                 </p>
 
                                 <p class="mt-1 text-sm text-kc-success">
-                                    {{ t('pages.prestataire.paiements.net_label', { montant: montantLabel(paiement.net) }) }}
+                                    {{ t('pages.prestataire.paiements.net_label', { montant: montantLabel(paiement.revenu ?? paiement.net) }) }}
                                 </p>
 
                                 <p v-if="paiement.virement_libelle" class="mt-1 text-xs uppercase tracking-label text-kc-text-subtle">

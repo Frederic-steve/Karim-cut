@@ -300,6 +300,8 @@ d'origine.
 | `App\Support\Notificateur` | **23/11/2026** — envoi de notification tolérant aux pannes du transport e-mail (échec journalisé, action métier préservée) |
 | `App\Support\CommissionPlateforme` | **23/11/2026** — répartition d'un montant entre la plateforme et le professionnel (montant, commission, net, taux figé sur la commande) ; source unique utilisée par le paiement direct **et** le paiement via le collecteur |
 | `App\Support\CollecteurPlateforme` | **23/11/2026** — canaux de collecte réellement configurés (un canal sans numéro n'est pas proposé), numéro de collecte, compte Mobile Money de destination du professionnel, référence de reversement |
+| `App\Support\RevenusProfessionnel` | **12/12/2026** — revenus réels d'un professionnel, **canal par canal** (règlement au salon : montant total ; règlement via le collecteur : montant net), commission réellement prélevée par la plateforme ; source unique des agrégats du professionnel et de l'administration |
+| `App\Support\PromotionApplicabilite` | **12/12/2026** — moteur de règles des promotions (spec §26) : activité, prestation, période, nouveau client, anniversaire, heures creuses, plafonds global et par client ; évalue côté serveur et renvoie une raison de refus explicite |
 
 Les quatre premières classes ont été introduites avec la refonte UI (17/11/2026) pour **supprimer les
 valeurs codées en dur** (notes « 4,9 », statistiques « 147 prestataires ») qui figuraient dans les
@@ -323,13 +325,16 @@ tourné** : il n'y a donc pas de fenêtre d'erreur visible entre deux exécution
 
 ## 5. Base de données
 
-- 30 migrations (5 d'entre elles ont été **vides** et ont été reconstituées, voir `docs/PROGRESS.md`) ;
-  la dernière, `2026_11_25_090000_create_categories_and_service_variants_tables.php`, est
-  **strictement additive** (deux tables neuves, deux colonnes sur `services`, deux colonnes sur
-  `commandes`).
-- 28 tables dans la base de développement MySQL (`karim_cut_db`), dont `virements` (créée le 23/11/2026
-  pour le collecteur de la plateforme) et `categories` + `service_variants` (créées le 25/11/2026
-  pour la taxonomie et les variantes de prestations).
+- 33 migrations (5 d'entre elles ont été **vides** et ont été reconstituées, voir `docs/PROGRESS.md`) ;
+  les trois dernières, du 12/12/2026, sont **strictement additives** (deux tables neuves —
+  `relances`, `promotions` + `promotion_usages` — et deux colonnes sur `commandes` :
+  `promotion_id` et `remise`). Leur SQL a été vérifié par `php artisan migrate --pretend`, puis
+  appliquées le 12/12/2026 sur la base de développement (`migrate:status` → *Ran*) : aucune donnée
+  existante n'a été modifiée ni supprimée.
+- **31 tables** dans la base de développement MySQL (`karim_cut_db`), dont `virements` (créée le
+  23/11/2026 pour le collecteur de la plateforme), `categories` + `service_variants` (créées le
+  25/11/2026 pour la taxonomie et les variantes de prestations) et `relances`, `promotions` +
+  `promotion_usages` (créées le 12/12/2026 pour les relances et les promotions).
 - Tests : SQLite `:memory:` (`phpunit.xml`), jamais la base de développement.
 - Devise : XAF / FCFA, 0 décimale.
 
@@ -472,14 +477,18 @@ users ──1:1── prestataires_profiles
   │                         └──1:n── service_variants (unique service_id + nom)
   │
   ├──1:n── commandes (client_id / prestataire_id / service_id / employee_id
-  │                   / service_variant_id + nom_variante figés)
+  │                   / service_variant_id + nom_variante figés
+  │                   / promotion_id + remise)
   │             ├──1:n── messages
   │             ├──1:1── paiements (unique commande_id)
-  │             └──1:1── reviews (unique commande_id)
+  │             ├──1:1── reviews (unique commande_id)
+  │             ├──1:n── relances (prestataire_id / client_id dénormalisés)
+  │             └──1:n── promotion_usages (promotion_id, client_id, remise)
   │
   ├──1:n── abonnements (prestataire_id, validé_par)
   ├──1:n── disponibilites (prestataire_id, unique jour_semaine)
   ├──1:n── favorites (user_id / prestataire_id, unique paire)
+  ├──1:n── promotions (prestataire_id, unique prestataire_id + code)
   │
   └──1:n── employees (prestataire_id, user_id unique)
                  │
@@ -493,3 +502,11 @@ users ──1:1── prestataires_profiles
 Super Admin, qui la gère (`SuperAdminCategorieController`). `service_variants` appartient au
 professionnel : une variante porte son propre prix et sa propre durée, et la commande fige la
 variante retenue (`service_variant_id` + `nom_variante`).
+
+`promotions` appartient au professionnel (spec §26) : elle peut viser **une prestation**
+(`service_id`) ou **tout son catalogue**. `promotion_usages` est la trace des réservations qui ont
+appliqué une promotion : c'est elle qui permet de vérifier les plafonds et de mesurer l'effet
+réel d'une promotion. La commande fige `promotion_id` et `remise` ; son **montant total** tient
+déjà compte de la remise, recalculée par le serveur au moment de la réservation. `relances`
+archive le **message réellement adresse** au client : `prestataire_id` et `client_id` y sont
+dénormalisés pour que l'historique ne dépende pas de l'état courant de la commande.

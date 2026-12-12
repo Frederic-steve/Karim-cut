@@ -26,16 +26,21 @@ class SuperAdminReglageController extends Controller
      */
     public function index(): Response
     {
-        $encaisses = Paiement::query()->whereIn('statut', Paiement::STATUTS_PAYES);
-        $duMois = (clone $encaisses)->where('created_at', '>=', now()->startOfMonth());
+        // La plateforme ne preleve sa commission que sur les reglements
+        // passes par son numero collecteur (spec §19, modele A) : les
+        // reglements faits au salon ne lui rapportent rien.
+        $collectes = Paiement::query()
+            ->whereIn('statut', Paiement::STATUTS_PAYES)
+            ->where('canal', Paiement::CANAL_COLLECTEUR);
+        $collectesMois = (clone $collectes)->where('created_at', '>=', now()->startOfMonth());
 
         return Inertia::render('SuperAdmin/Reglages', [
             'reglages' => ReglagesPlateforme::tous(),
             'resume' => [
-                'montant_encaisse' => CurrencyFormatter::format((clone $encaisses)->sum('montant')),
-                'commissions' => CurrencyFormatter::format((clone $encaisses)->sum('commission')),
-                'commissions_mois' => CurrencyFormatter::format((clone $duMois)->sum('commission')),
-                'transactions' => (string) (clone $encaisses)->count(),
+                'montant_encaisse' => CurrencyFormatter::format((clone $collectes)->sum('montant')),
+                'commissions' => CurrencyFormatter::format((clone $collectes)->sum('commission')),
+                'commissions_mois' => CurrencyFormatter::format((clone $collectesMois)->sum('commission')),
+                'transactions' => (string) (clone $collectes)->count(),
             ],
         ]);
     }

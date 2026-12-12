@@ -112,11 +112,12 @@ function search() {
 
                     <KcStat
                         :label="t('pages.superadmin.paiements.stat_commissions_due')"
-                        :value="props.summary.commissions_a_recouvrer"
-                        tone="warning"
+                        :value="props.summary.reglements_salon"
+                        :hint="t('pages.superadmin.paiements.hint_month', { value: props.summary.reglements_salon_mois })"
+                        tone="neutral"
                     >
                         <template #icon>
-                            <Percent class="h-4 w-4" aria-hidden="true" />
+                            <Banknote class="h-4 w-4" aria-hidden="true" />
                         </template>
                     </KcStat>
 

@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Categorie;
 use App\Models\Commande;
-use App\Models\Paiement;
+use App\Models\Relance;
 use App\Models\Service;
 use App\Models\ServiceVariant;
 use App\Models\User;
@@ -13,6 +13,7 @@ use App\Support\CurrencyFormatter;
 use App\Support\ImageFichier;
 use App\Support\Libelle;
 use App\Support\PlanLimites;
+use App\Support\RevenusProfessionnel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -36,7 +37,11 @@ class PrestataireDashboardController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $paidStatuses = Paiement::STATUTS_PAYES;
+
+        // Les revenus du professionnel sont mesures canal par canal : un
+        // reglement au salon lui laisse la totalite du montant (spec §19).
+        $revenus = RevenusProfessionnel::calculer((int) $user->id);
+
         $upcoming = $user->commandesPrestataire()
             ->with('client')
             ->whereIn('statut', [Commande::STATUT_EN_ATTENTE, Commande::STATUT_CONFIRMEE])
@@ -57,7 +62,7 @@ class PrestataireDashboardController extends Controller
                 ['label' => Libelle::libelle('rendez_vous_venir'), 'value' => (string) $totalUpcoming, 'trend' => Libelle::libelle('confirmes_et_en_attente')],
                 ['label' => Libelle::libelle('prestations'), 'value' => (string) $user->services()->count(), 'trend' => Libelle::libelle('dans_votre_catalogue')],
                 ['label' => Libelle::libelle('demandes_en_attente'), 'value' => (string) $user->commandesPrestataire()->where('statut', 'en_attente')->count(), 'trend' => Libelle::libelle('a_traiter')],
-                ['label' => Libelle::libelle('revenus_nets_encaisse'), 'value' => CurrencyFormatter::format($user->paiementsRecus()->whereIn('statut', $paidStatuses)->sum('montant_net')), 'trend' => Libelle::libelle('paiements_regles')],
+                ['label' => Libelle::libelle('revenus_encaisse'), 'value' => CurrencyFormatter::format($revenus['revenus']), 'trend' => Libelle::libelle('paiements_regles')],
             ],
             'upcoming' => $upcoming->map(fn (Commande $commande) => [
                 'id' => $commande->id,
@@ -391,10 +396,18 @@ class PrestataireDashboardController extends Controller
         $user = Auth::user();
 
         $commandes = $user->commandesPrestataire()
-            ->with('client')
+            ->with(['client', 'paiement'])
             ->latest()
             ->paginate(self::PAR_PAGE)
             ->withQueryString();
+
+        // Commandes deja relancees aujourd'hui : le professionnel ne peut
+        // envoyer qu'un rappel par reservation et par jour.
+        $relanceesAujourdhui = Relance::where('prestataire_id', $user->id)
+            ->whereDate('created_at', today())
+            ->pluck('commande_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
 
         return Inertia::render('Prestataire/Commandes', [
             'commandes' => $commandes->through(fn (Commande $commande) => [
@@ -411,6 +424,19 @@ class PrestataireDashboardController extends Controller
                 // serveur reste seul juge des transitions autorisees.
                 'actions' => $commande->statutsAutorises(),
                 'modifiable' => $commande->statut === Commande::STATUT_EN_ATTENTE,
+                // Le professionnel peut encaisser le reglement recu au salon :
+                // la commande doit etre payable et sans paiement deja pose.
+                'payable' => $commande->peutEtrePayee() && $commande->paiement === null,
+                'paiement_existe' => $commande->paiement !== null,
+                'paiement_statut' => $commande->paiement?->statut,
+                // Rappel client : possible sur une reservation encore
+                // ouverte, a venir, et non encore relancee aujourd'hui.
+                'relanceable' => in_array($commande->statut, [
+                    Commande::STATUT_EN_ATTENTE,
+                    Commande::STATUT_CONFIRMEE,
+                ], true)
+                    && $commande->date_rendez_vous?->startOfDay()->gte(today())
+                    && ! in_array((int) $commande->id, $relanceesAujourdhui, true),
             ]),
         ]);
     }

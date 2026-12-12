@@ -347,7 +347,6 @@ confirmation de mot de passe, vérification de l'email.
 
 | Fonctionnalité | Spec | Remarque |
 | --- | --- | --- |
-| Promotions | §26 | absent |
 | Portefeuille & retraits | §29, §30 | absent (seule la table `paiements` existe) |
 | Catégories de prestations | §6 | absent (`services` sans `category_id`) |
 | Variantes de prestations | §7 | absent |
@@ -362,6 +361,10 @@ confirmation de mot de passe, vérification de l'email.
 | RBAC granulaire (permissions) | §18 | un simple champ `role` |
 | Galerie de modèles de coiffure consultable | §12 | absent (seule la vitrine du salon existe) |
 | Annulation / reprogrammation par le client | §10 | ✅ **présent depuis le 18/11/2026** (chantier 2) |
+
+> `promotions` n'y figure plus : la fonctionnalité est **présente depuis le 12/12/2026** (voir §29).
+> `categories` et `service_variants` y figurent encore par erreur : ces deux tables existent
+> depuis le 25/11/2026 (voir §23).
 
 ## 16. Interface et expérience utilisateur ✅ (refonte du 17/11/2026)
 
@@ -810,3 +813,267 @@ une route (vérifié par recherche des imports orphelins).
 - Le **règlement en espèces reste déclaratif** : le client déclare avoir payé, aucune somme n'est
   comptée ou photographiée.
 - Aucune donnée existante n'a été modifiée : les agrégats ont changé, pas les lignes.
+
+## 25. Revenus réels du professionnel et encaissement au salon (12/12/2026) ✅ (vague 1)
+
+> Première étape de la commande du responsable : « corriger d'abord le revenu affiché au
+> professionnel et lui donner le bouton d'encaissement cash ».
+
+### 25.1 Le revenu affiché était sous-estimé
+
+- **Cause réelle** : le revenu du professionnel était calculé par
+  `SUM(montant_net)` sur **tous** ses paiements. Or le `montant_net` est le montant **après
+  commission**. Sur un règlement au salon (canal `direct`), l'argent n'a jamais transité par la
+  plateforme : le professionnel a reçu la **totalité** du montant. Additionner les deux canaux
+  sous-estimait donc son revenu, et d'autant plus que la commission du canal direct n'est
+  aujourd'hui **plus prélevée** (voir §26).
+- **Correctif** : la classe `App\Support\RevenusProfessionnel` centralise la mesure :
+  - `calculer(int $prestataireId)` → revenus totaux, part `direct`, part `collecteur`, commission
+    réellement prélevée, nombre d'encaissements ;
+  - `revenuPaiement(Paiement $p)` → le revenu d'un règlement donné ;
+  - `commissionApplicable(Paiement $p)` → la commission réellement encaissée par la plateforme.
+- Les écrans du professionnel (« Mes revenus », tableau de bord, « Mes paiements ») et les écrans
+  d'administration s'appuient désormais sur cette source unique. **Aucune statistique inventée** :
+  chaque valeur est une somme réelle de lignes de `paiements`.
+- Les paiements dont le `canal` est **nul** (lignes antérieures à l'ajout du canal) sont traités
+  comme des règlements directs, de la même manière que dans l'espace d'administration.
+
+### 25.2 Le bouton d'encaissement cash
+
+- Une nouvelle route `POST /prestataire/commandes/{commande}/paiement`
+  (`prestataire.commandes.paiement.store`) permet au **professionnel** de déclarer le règlement
+  qu'il a encaissé au salon (espèces ou Mobile Money versé directement au salon).
+- Le bouton n'est proposé que si la commande est **payable** et **sans paiement déjà posé** ; il
+  est désactivé dans le cas contraire.
+- **Le serveur reste maître** : le moyen de paiement est validé contre la liste blanche serveur
+  (`Paiement::MOYENS_PAIEMENT`), le montant est **recalculé** côté serveur, la référence est
+  générée par le serveur, le statut `payé` est décidé par lui, et le canal est forcé à `direct`.
+  La commande passe en `confirmée` si elle était encore en attente ; un statut déjà avancé n'est
+  pas écrasé.
+- La commande est relue **sous verrou** dans la transaction : deux encaissements simultanés ne
+  peuvent pas créer deux lignes de paiement.
+- L'opération est protégée par la **politique** `PaiementPolicy::encaisser()` : seul le
+  professionnel concerné peut encaisser le règlement de sa commande, et seulement si elle est
+  encore payable.
+- Le **client** est prévenu par la notification `CashPaymentRecordedNotification` que son
+  règlement a été enregistré.
+
+### 25.3 Limites assumées
+
+- Le règlement cash reste **déclaratif** : aucune somme n'est comptée ni photographiée.
+- Le professionnel ne peut pas encaisser une commande déjà payée, ni une commande annulée ou
+  terminée.
+- Aucun montant envoyé par le navigateur n'est pris en compte : le serveur recalcule tout.
+
+## 26. Commission sur canal direct — décision Modèle A (12/12/2026) ✅ (vague 2)
+
+> Deuxième étape de la commande du responsable : « trancher le sort de la commission sur canal
+> direct ».
+
+### 26.1 La décision
+
+- Le cahier des charges (spec §19, **Modèle A — paiement au salon**) prévoit que la plateforme
+  **ne prélève aucune commission** sur un règlement effectué au salon, et que son propre revenu
+  provient des **abonnements** des professionnels (spec §22).
+- Le code applique désormais cette règle : `CommissionPlateforme::repartition(Commande $commande,
+  string $canal)` prend désormais le canal en compte.
+  - canal `collecteur` (l'argent transite par le numéro de la plateforme) → la commission est
+    **prélevée** sur le montant total et le net est **préparé en reversement** ;
+  - canal `direct` (règlement au salon) → la commission est **nulle**.
+- Le taux reste **figé sur la commande** au moment de la réservation : l'historique financier ne
+  bouge pas. Une commande antérieure sans taux figé utilise le taux global du moment.
+
+### 26.2 Ce que cela change dans les écrans
+
+- Les commissions **dues mais jamais encaissées** disparaissent des écrans d'administration :
+  elles n'existent plus sur un nouveau règlement direct.
+- Les agrégats du Super Admin sont renommés pour dire ce qu'ils mesurent :
+  - « Commissions encaissées » (canal `collecteur`) ;
+  - « Règlements au salon » — le **volume** encaissé directement par les professionnels, sur
+    lequel la plateforme ne prélève rien (ce n'est plus une « commission à recouvrer »).
+- Le **net à reverser** ne compte que le canal `collecteur` : sur un règlement direct, la
+  plateforme n'a jamais détenu la somme.
+- Les lignes de paiement affichent la commission **réellement prélevée**
+  (`RevenusProfessionnel::commissionApplicable()`) et le **revenu du professionnel**
+  (`RevenusProfessionnel::revenuPaiement()`).
+
+### 26.3 Limites assumées
+
+- **Aucune ligne de paiement existante n'a été modifiée** : les anciens règlements directs
+  conservent la commission historique qu'ils portaient ; elle est simplement **affichée et
+  comptée** comme non encaissée, jamais comme de l'argent en banque.
+- Aucun recouvrement automatique n'est mis en place : la plateforme ne prélève rien sur ce
+  canal, elle n'a donc rien à recouvrer.
+- Le reversement du canal `collecteur` reste **manuel** (aucun lien avec les API marchandes MTN
+  ou Orange) : le reversement est préparé puis exécuté à la main.
+
+## 27. Actions sur les abonnements : prolonger, changer de formule (12/12/2026) ✅ (vague 3)
+
+> Troisième étape de la commande du responsable : « les actions d'abonnement manquantes
+> (prolonger, changer de formule) ».
+
+### 27.1 Prolonger un abonnement
+
+- Nouvelle route `PATCH /super-admin/abonnements/{abonnement}/prolonger`
+  (`superadmin.abonnements.prolonger`) : l'administration ajoute un nombre de mois (de 1 à 24)
+  à la période de couverture d'un abonnement.
+- Un abonnement **échu** est **renouvelé** : la nouvelle période commence à la date du jour. Un
+  abonnement **actif** est **prolongé** à partir de sa date de fin.
+- Le **prix ne change pas** : c'est celui de la formule qui a été validée. Le revenu mensuel
+  affiché reste donc exact.
+- L'offre **gratuite** n'a pas de limite de temps : elle n'est pas prolongeable.
+- Une demande **en attente** passe d'abord par la validation ou le refus : la prolongation ne
+  s'applique qu'à un abonnement déjà arbitré.
+
+### 27.2 Changer de formule
+
+- Nouvelle route `PATCH /super-admin/abonnements/{abonnement}/formule`
+  (`superadmin.abonnements.formule`) : l'administration bascule l'abonnement vers une autre
+  formule.
+- Les formules proposées viennent de la **configuration serveur** (`config('abonnements.plans')`) :
+  le navigateur ne peut pas proposer un prix, et le montant est **recalculé par le serveur**.
+- La période **repart de la date du jour** et l'abonnement repasse en `actif`.
+- Un professionnel n'a qu'**une formule active à la fois** : les autres abonnements actifs du
+  même compte sont clos au moment du changement.
+- Choisir la formule déjà active est refusé avec un message explicite.
+
+### 27.3 Ce qui a été ajouté à l'interface
+
+- La page « Abonnements » de l'espace Super Admin affiche désormais, pour chaque ligne, la
+  période (`début` / `fin`), la formule en clair, et **deux actions** quand elles sont possibles :
+  « Prolonger » et « Changer de formule ».
+- Le professionnel concerné est prévenu par la notification `AbonnementModifieNotification` (un
+  type par action : prolongation ou changement de formule).
+
+### 27.4 Limites assumées
+
+- La prolongation porte sur la **période**, pas sur le prix : une remise commerciale ne se
+  règle pas depuis cet écran.
+- Aucun encaissement n'est déclenché : prolonger ou changer de formule est une décision
+  commerciale **gratuite** de la plateforme, elle ne génère pas de ligne de paiement.
+- La limite de 24 mois par prolongation est posée par le serveur.
+
+## 28. Relances de rendez-vous (12/12/2026) ✅ (vague 4a)
+
+> Quatrième étape de la commande du responsable : « les relances et les promotions, qui sont des
+> pans entiers à construire ».
+
+### 28.1 Le périmètre
+
+- Nouvelle page **« Relances »** (`/prestataire/relances`, `Prestataire/Relances.vue`) : le
+  professionnel voit ses réservations **encore ouvertes et à venir**, avec un bouton « Relancer »
+  pour chacune, et l'historique de ses rappels.
+- Le bouton « Relancer » est aussi disponible **directement sur la liste des commandes** du
+  professionnel.
+
+### 28.2 Ce que la plateforme compose
+
+- **La plateforme est l'unique source du message** : date du rendez-vous, prestation, prix et
+  salon sont repris de la réservation. Le professionnel peut **compléter** le texte (300
+  caractères maximum), il ne peut ni choisir le rendez-vous ni son montant.
+- Le message est **archivé** dans la table `relances` : l'historique reste lisible même si la
+  commande change ensuite.
+- Le client reçoit une notification `RappelRendezVousNotification`.
+
+### 28.3 Les garde-fous
+
+- Seul le professionnel concerné peut relancer **sa** réservation.
+- Seules les réservations **encore ouvertes** (`en_attente` ou `confirmée`) et **à venir** sont
+  relançables : une prestation honorée, refusée ou annulée n'a plus rien à rappeler.
+- **Un seul rappel par commande et par jour** : le bouton est désactivé dans la journée, et le
+  serveur refuse une seconde relance le même jour.
+- Le message libre est donné **tel quel** : une donnée saisie par un utilisateur n'est jamais
+  traduite.
+
+### 28.4 Limites assumées
+
+- La relance est **déclarative** : elle part par la notification interne de la plateforme, aucun
+  envoi SMS, e-mail ou WhatsApp externe n'est branché.
+- L'historique affiché est limité aux **20 derniers** rappels.
+
+## 29. Promotions (12/12/2026) ✅ (vague 4b)
+
+> Spec §26. Les promotions sont un pan entier : elles sont construites **de bout en bout**, du
+> catalogue du professionnel jusqu'à la remise appliquée sur la réservation.
+
+### 29.1 Les sept mécanismes
+
+Le professionnel choisit parmi sept types de promotion :
+
+| Type | Effet | Conditions |
+| --- | --- | --- |
+| `reduction_pourcentage` | Pourcentage sur le prix de la prestation | Valeur en pourcentage |
+| `reduction_fixe` | Montant fixe en FCFA | Valeur en montant |
+| `prestation_offerte` | La prestation est offerte | Prestation obligatoire |
+| `promotion_periode` | Réduction sur une période donnée | Dates de début et de fin obligatoires |
+| `offre_nouveau_client` | Réduction pour un premier client | Aucune visite préalable |
+| `offre_anniversaire` | Réduction pour un client fidèle | Mois et jour du premier rendez-vous |
+| `offre_heures_creuses` | Réduction sur des heures creuses | Jours et plage horaire |
+
+- L'**unité** de la valeur est stockée avec elle (`unite_valeur` = `pourcentage` ou `montant`) :
+  un même champ ne porte jamais « 20 % » et « 2 000 FCFA » à la fois.
+- Une promotion peut viser **une prestation** ou **tout le catalogue** du professionnel.
+
+### 29.2 Le moteur de règles est côté serveur
+
+- La classe `App\Support\PromotionApplicabilite` porte **toutes** les règles : activité,
+  prestation, période, premier client, anniversaire, heures creuses, plafonds global et par
+  client. Chaque refus porte une **raison** explicite, affichée au client.
+- La remise est **toujours recalculée par le serveur** (spec §31) : le navigateur n'envoie qu'un
+  `promotion_id` ou un `promotion_code`. Un client qui forge une `remise` ou un `montant_total`
+  dans sa requête voit ses valeurs **ignorées**.
+- La remise est **plafonnée au prix de la prestation** : elle ne peut pas rendre le total
+  négatif.
+- La commission plateforme est calculée sur le **montant réduit** : le canal `collecteur` et le
+  canal `direct` restent cohérents entre eux.
+
+### 29.3 Les plafonds et la traçabilité
+
+- `max_utilisations` (plafond global) et `max_utilisations_par_client` (plafond par client) sont
+  vérifiés **au moment de la réservation**, contre les usages réels.
+- Chaque réservation qui applique une promotion écrit une ligne dans `promotion_usages` : c'est
+  ce qui permet de compter les usages, de mesurer l'effet réel d'une promotion et d'afficher la
+  remise totale accordée au professionnel.
+- La commande conserve `promotion_id` et `remise` : le montant total explique **pourquoi** il est
+  inférieur au prix du catalogue, sans jamais être recalculé à la lecture.
+
+### 29.4 Côté professionnel
+
+- Nouvelle page **« Promotions »** (`/prestataire/promotions`, `Prestataire/Promotions.vue`) :
+  création, modification, activation/désactivation et suppression, avec quatre indicateurs
+  (promotions actives, total, utilisations, remise accordée).
+- Le code de promotion est **unique par professionnel**.
+- **Politique de suppression** : une promotion **déjà utilisée** est **désactivée**, jamais
+  supprimée — l'historique des réservations doit rester lisible. Seule une promotion inutilisée
+  est supprimée définitivement.
+- Un professionnel ne peut ni voir ni modifier la promotion d'un autre : le contrôle est fait
+  côté serveur.
+- La **création** d'une promotion prévient les clients du professionnel
+  (`PromotionNotification`).
+
+### 29.5 Côté client
+
+- La page de réservation affiche les promotions **applicables** du salon, recalculées par le
+  serveur à chaque changement de prestation ou de date, via la route
+  `GET /prestataires/{prestataire}/promotions` (`client.prestataire.promotions`).
+- Le client peut appliquer une promotion d'un clic, ou saisir un **code**. Un code inconnu ou non
+  applicable affiche un message explicite ; la recherche est **insensible à la casse**.
+- La remise estimée est affichée dans le récapitulatif du total. Tant qu'aucune prestation n'est
+  choisie, aucune remise ne peut être calculée : le serveur renvoie alors `0` et l'interface
+  n'affiche aucun montant.
+- **La réservation reste possible sans promotion** : un échec de chargement de la liste n'empêche
+  jamais de réserver.
+
+### 29.6 Limites assumées
+
+- **« Anniversaire »** : la table `users` ne porte pas de date de naissance. L'éligibilité se
+  base donc sur le **mois et le jour du premier rendez-vous** du client chez ce professionnel —
+  des données réelles, sans modification du schéma.
+- **« Heures creuses »** : le formulaire de réservation ne demande qu'une date (le rendez-vous est
+  placé à l'heure d'ouverture du salon). L'éligibilité repose donc sur la **liste de jours** et
+  sur le **chevauchement** entre la plage horaire de la promotion et l'heure d'ouverture du
+  salon : c'est une approximation documentée.
+- Le **plafond par client** est vérifié sur les usages déjà enregistrés, pas sur une table de
+  fidélité : il n'existe pas de système de points (spec §25, absent).
+- Les règles sont évaluées à la **réservation** : une promotion créée après une réservation
+  ne s'applique pas rétroactivement à cette réservation.

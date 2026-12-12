@@ -5,15 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\Categorie;
 use App\Models\Commande;
 use App\Models\Employee;
+use App\Models\Promotion;
 use App\Models\User;
 use App\Notifications\ReservationRequestedNotification;
 use App\Support\CurrencyFormatter;
 use App\Support\Libelle;
 use App\Support\NoteAvis;
 use App\Support\PrestataireFiche;
+use App\Support\PromotionApplicabilite;
 use App\Support\ReservationBooking;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -259,6 +263,9 @@ class ClientDashboardController extends Controller
             abort(404);
         }
 
+        /** @var User $client */
+        $client = Auth::user();
+
         return Inertia::render('Client/Reservation', [
             'prestataire' => [
                 'id' => $prestataire->id,
@@ -310,6 +317,121 @@ class ClientDashboardController extends Controller
                         'toutes_prestations' => $employe->services->isEmpty(),
                     ];
                 })->all(),
+            // Promotions du salon (spec §26) : la liste est recalculee par le
+            // serveur a chaque changement de prestation ou de date (voir
+            // `ClientDashboardController::promotionsDisponibles`), la remise
+            // annoncee ici ne vaut que pour la prestation selectionnee.
+            'promotions' => $this->promotionsPour($prestataire, $client),
+        ]);
+    }
+
+    /**
+     * Promotions du salon, evaluees pour la prestation et la date choisies.
+     *
+     * Les regles sont celles de la reservation (voir
+     * `App\Support\PromotionApplicabilite`) : le client ne voit que les
+     * promotions reellement applicables, et la remise annoncee est celle que
+     * le serveur recalculera.
+     *
+     * Une promotion saisie par son code est ajoutee a la liste : le code
+     * donne acces a une promotion que le client ne parcourt pas
+     * habituellement.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function promotionsPour(
+        User $prestataire,
+        User $client,
+        ?int $serviceId = null,
+        ?string $dateRendezVous = null,
+        ?string $code = null,
+    ): array {
+        $service = null;
+        $montant = 0;
+
+        if (! blank($serviceId)) {
+            $service = $prestataire->services()->find($serviceId);
+
+            if ($service === null) {
+                abort(404);
+            }
+
+            $montant = (int) round((float) $service->prix);
+        }
+
+        $date = blank($dateRendezVous)
+            ? Carbon::today()
+            : Carbon::parse($dateRendezVous)->startOfDay();
+
+        $promotions = PromotionApplicabilite::candidats($prestataire, $client, $service, $date, $montant);
+
+        // Promotion saisie par son code : elle est ajoutee si elle n'est pas
+        // deja listee.
+        $code = trim((string) ($code ?? ''));
+
+        if ($code !== '') {
+            $parCode = Promotion::query()
+                ->where('prestataire_id', $prestataire->id)
+                ->whereRaw('UPPER(code) = ?', [mb_strtoupper($code)])
+                ->first();
+
+            if ($parCode !== null && ! collect($promotions)->contains(fn (array $promotion) => $promotion['id'] === (int) $parCode->id)) {
+                $evaluation = $service === null
+                    ? PromotionApplicabilite::evaluerSansService($parCode, $client, $prestataire, $date)
+                    : PromotionApplicabilite::evaluer($parCode, $client, $prestataire, $service, $date, $montant);
+
+                $promotions[] = [
+                    'id' => (int) $parCode->id,
+                    'code' => $parCode->code,
+                    'titre' => $parCode->titre,
+                    'description' => $parCode->description,
+                    'type' => $parCode->type,
+                    'applicable' => $evaluation['applicable'],
+                    'remise' => $evaluation['remise'],
+                    'raison' => $evaluation['raison'],
+                ];
+            }
+        }
+
+        return array_map(fn (array $promotion) => [
+            'id' => $promotion['id'],
+            'code' => $promotion['code'],
+            'titre' => $promotion['titre'],
+            'description' => $promotion['description'],
+            'type' => $promotion['type'],
+            'applicable' => $promotion['applicable'],
+            'remise' => $promotion['remise'],
+            'raison' => $promotion['raison'],
+        ], $promotions);
+    }
+
+    /**
+     * Point d'entree JSON du formulaire de reservation : la liste des
+     * promotions est recalculee a chaque changement de prestation ou de date.
+     */
+    public function promotionsDisponibles(Request $request, User $prestataire): JsonResponse
+    {
+        if ($prestataire->role !== 'prestataire' || $prestataire->prestataireProfile?->statut_validation !== 'valide') {
+            abort(404);
+        }
+
+        /** @var User $client */
+        $client = Auth::user();
+
+        $validated = $request->validate([
+            'service_id' => ['nullable', 'integer'],
+            'date_rendez_vous' => ['nullable', 'date'],
+            'code' => ['nullable', 'string', 'max:40'],
+        ]);
+
+        return response()->json([
+            'promotions' => $this->promotionsPour(
+                $prestataire,
+                $client,
+                $validated['service_id'] ?? null,
+                $validated['date_rendez_vous'] ?? null,
+                $validated['code'] ?? null,
+            ),
         ]);
     }
 
@@ -341,6 +463,11 @@ class ClientDashboardController extends Controller
                         ->where('statut', 'actif');
                 }),
             ],
+            // Promotion appliquee (spec §26) : le client choisit soit une
+            // promotion de la liste, soit un code. Le serveur la retrouve chez
+            // ce professionnel et recalcule la remise (spec §31).
+            'promotion_id' => ['nullable', 'integer'],
+            'promotion_code' => ['nullable', 'string', 'max:40'],
         ]);
 
         $service = $prestataire->services()->findOrFail($validated['service_id']);
@@ -389,6 +516,10 @@ class ClientDashboardController extends Controller
                 // Variante retenue (spec §7) : prix et duree recalcules par le
                 // serveur a partir de la variante.
                 'service_variant_id' => $validated['service_variant_id'] ?? null,
+                // Promotion demandee (spec §26) : le serveur verifie son
+                // appartenance au salon et recalcule la remise.
+                'promotion_id' => $validated['promotion_id'] ?? null,
+                'promotion_code' => $validated['promotion_code'] ?? null,
             ],
         );
 

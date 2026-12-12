@@ -1,8 +1,8 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
-import { Check, Clock, MapPin, Scissors, Store, Tag } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { Check, Clock, MapPin, Percent, Scissors, Store, Tag } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
 import { formatCurrency } from '@/utils/currency';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcButton from '@/Components/KcButton.vue';
@@ -18,6 +18,8 @@ const props = defineProps({
     prestataire: Object,
     services: Array,
     employes: Array,
+    /** Promotions du salon, evaluees par le serveur pour le choix courant. */
+    promotions: Array,
 });
 
 const errorMessage = ref(null);
@@ -29,7 +31,18 @@ const form = useForm({
     date_rendez_vous: '',
     frais_deplacement: 0,
     adresse_rendez_vous: '',
+    promotion_id: null,
+    promotion_code: '',
 });
+
+/**
+ * Promotions proposees : la liste initiale vient du serveur, elle est
+ * recalculee a chaque changement de prestation ou de date.
+ */
+const promotions = ref(props.promotions ?? []);
+const promotionsEnCours = ref(false);
+const codePromotion = ref('');
+const erreurCode = ref(null);
 
 const selectedService = computed(() => (props.services ?? []).find((service) => String(service.id) === String(form.service_id)) ?? null);
 
@@ -60,7 +73,160 @@ const prixPrestation = computed(() => Number(selectedVariante.value?.prix ?? sel
 
 const dureePrestation = computed(() => Number(selectedVariante.value?.duree ?? selectedService?.duree ?? 0));
 
-const totalEstimate = computed(() => prixPrestation.value + Number(form.frais_deplacement || 0));
+/**
+ * Promotions reellement applicables au choix courant.
+ *
+ * Les remises annoncees proviennent du serveur : le client ne voit que des
+ * reductions que la plateforme recalculera a l'identique.
+ */
+const promotionsApplicables = computed(() => (promotions.value ?? []).filter((promotion) => promotion.applicable));
+
+/**
+ * Promotion retenue par le client.
+ */
+const promotionChoisie = computed(() => (promotions.value ?? []).find(
+    (promotion) => String(promotion.id) === String(form.promotion_id),
+) ?? null);
+
+/**
+ * Remise annoncee : elle provient du serveur, elle ne se calcule pas ici.
+ */
+const remiseEstimee = computed(() => Number(promotionChoisie.value?.remise ?? 0));
+
+const totalEstimate = computed(() => Math.max(
+    0,
+    prixPrestation.value + Number(form.frais_deplacement || 0) - remiseEstimee.value,
+));
+
+/**
+ * Recalcule la liste des promotions pour la prestation et la date courantes.
+ *
+ * La liste et les remises sont fournies par le serveur : le navigateur ne
+ * decide ni de l'eligibilite, ni du montant de la remise (spec §31).
+ */
+async function rechargerPromotions(code = null) {
+    promotionsEnCours.value = true;
+
+    const parametres = new URLSearchParams();
+
+    if (form.service_id) {
+        parametres.set('service_id', String(form.service_id));
+    }
+
+    if (form.date_rendez_vous) {
+        parametres.set('date_rendez_vous', String(form.date_rendez_vous));
+    }
+
+    if (code) {
+        parametres.set('code', String(code));
+    }
+
+    try {
+        const reponse = await fetch(
+            `${route('client.prestataire.promotions', props.prestataire.id)}?${parametres.toString()}`,
+            {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+            },
+        );
+
+        if (!reponse.ok) {
+            return [];
+        }
+
+        const donnees = await reponse.json();
+
+        promotions.value = donnees.promotions ?? [];
+
+        return promotions.value;
+    } catch (erreur) {
+        // Un echec de chargement ne doit pas empecher la reservation :
+        // le client reserves simplement sans promotion.
+        promotions.value = [];
+
+        return [];
+    } finally {
+        promotionsEnCours.value = false;
+    }
+}
+
+/**
+ * Applique une promotion : elle est rejouee par le serveur au moment de la
+ * reservation, la remise affichee n'est qu'un affichage.
+ */
+function appliquerPromotion(promotion) {
+    form.promotion_id = promotion.id;
+    form.promotion_code = '';
+    erreurCode.value = null;
+}
+
+/**
+ * Retire la promotion retenue.
+ */
+function retirerPromotion() {
+    form.promotion_id = null;
+    form.promotion_code = '';
+    erreurCode.value = null;
+}
+
+/**
+ * Applique une promotion saisie par son code.
+ */
+async function appliquerCode() {
+    const code = codePromotion.value.trim();
+
+    if (code === '') {
+        return;
+    }
+
+    erreurCode.value = null;
+
+    await rechargerPromotions(code);
+
+    const trouvee = (promotions.value ?? []).find(
+        (promotion) => String(promotion.code ?? '').toUpperCase() === code.toUpperCase(),
+    );
+
+    if (trouvee && trouvee.applicable) {
+        form.promotion_id = trouvee.id;
+        form.promotion_code = '';
+        codePromotion.value = '';
+        erreurCode.value = null;
+
+        return;
+    }
+
+    // Le code est inconnu ou ne s'applique pas : le client est prevenu, la
+    // reservation reste possible sans promotion.
+    erreurCode.value = t('pages.client.reservation.promotions.error');
+}
+
+// La liste des promotions depend de la prestation et de la date choisies :
+// elle est redemandee au serveur a chaque changement.
+watch(
+    () => [form.service_id, form.date_rendez_vous],
+    async () => {
+        const liste = await rechargerPromotions();
+
+        // La promotion retenue peut ne plus etre applicable apres le
+        // changement : elle est retiree plutot que laissee en place.
+        if (form.promotion_id === null) {
+            return;
+        }
+
+        const retenue = (liste ?? []).find(
+            (promotion) => String(promotion.id) === String(form.promotion_id),
+        );
+
+        if (!retenue || !retenue.applicable) {
+            form.promotion_id = null;
+        }
+    },
+);
 
 /**
  * Employe selectionne dans le parcours.
@@ -108,6 +274,9 @@ const setService = (service) => {
     form.service_variant_id = '';
     // L'employe choisi peut ne pas etre autorise sur la nouvelle prestation.
     form.employee_id = '';
+    // La promotion retenue vise peut-etre l'ancienne prestation : elle est
+    // reevaluee par le serveur apres le changement.
+    form.promotion_id = null;
 };
 
 /**
@@ -442,6 +611,102 @@ function firstError(errors, key) {
                                 />
                             </template>
 
+                            <!--
+                                Promotions du professionnel (spec §26) : la
+                                liste et les remises sont fournies par le
+                                serveur, jamais calculees ici.
+                            -->
+                            <fieldset>
+                                <legend class="text-sm font-bold text-kc-text">
+                                    {{ t('pages.client.reservation.promotions.title') }}
+                                </legend>
+                                <p class="mt-1 text-xs text-kc-text-subtle">
+                                    {{ t('pages.client.reservation.promotions.subtitle') }}
+                                </p>
+
+                                <div v-if="promotionsApplicables.length" class="mt-3 space-y-2">
+                                    <div
+                                        v-for="promotion in promotionsApplicables"
+                                        :key="promotion.id"
+                                        class="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
+                                        :class="String(form.promotion_id) === String(promotion.id)
+                                            ? 'border-kc-accent bg-kc-accent-soft'
+                                            : 'border-kc-border bg-kc-surface'"
+                                    >
+                                        <div class="min-w-0">
+                                            <p class="text-sm font-black text-kc-text">{{ promotion.titre }}</p>
+                                            <p v-if="promotion.description" class="mt-0.5 text-xs leading-5 text-kc-text-subtle">
+                                                {{ promotion.description }}
+                                            </p>
+                                            <p v-if="promotion.remise > 0" class="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-kc-accent-strong">
+                                                -{{ formatCurrency(promotion.remise) }}
+                                            </p>
+                                        </div>
+
+                                        <KcButton
+                                            v-if="String(form.promotion_id) === String(promotion.id)"
+                                            variant="outline"
+                                            size="sm"
+                                            @click="retirerPromotion"
+                                        >
+                                            {{ t('pages.client.reservation.promotions.clear') }}
+                                        </KcButton>
+                                        <KcButton
+                                            v-else
+                                            variant="primary"
+                                            size="sm"
+                                            :disabled="promotionsEnCours"
+                                            @click="appliquerPromotion(promotion)"
+                                        >
+                                            {{ t('pages.client.reservation.promotions.select') }}
+                                        </KcButton>
+                                    </div>
+                                </div>
+
+                                <KcEmptyState
+                                    v-else-if="!promotionsEnCours"
+                                    :title="t('pages.client.reservation.promotions.empty_title')"
+                                    :description="t('pages.client.reservation.promotions.empty_description')"
+                                >
+                                    <template #icon>
+                                        <Percent class="h-4 w-4" aria-hidden="true" />
+                                    </template>
+                                </KcEmptyState>
+
+                                <p v-if="promotionsEnCours" class="mt-3 text-xs text-kc-text-subtle">
+                                    {{ t('pages.client.reservation.promotions.loading') }}
+                                </p>
+
+                                <div class="mt-4 flex flex-wrap items-end gap-3">
+                                    <div class="min-w-0 flex-1">
+                                        <KcInput
+                                            id="promotion_code"
+                                            v-model="codePromotion"
+                                            name="promotion_code"
+                                            :label="t('pages.client.reservation.promotions.code_label')"
+                                            :placeholder="t('pages.client.reservation.promotions.code_placeholder')"
+                                            :hint="t('pages.client.reservation.promotions.code_hint')"
+                                            maxlength="40"
+                                        />
+                                    </div>
+                                    <KcButton
+                                        variant="outline"
+                                        :disabled="promotionsEnCours || codePromotion.trim() === ''"
+                                        @click="appliquerCode"
+                                    >
+                                        {{ t('pages.client.reservation.promotions.code_apply') }}
+                                    </KcButton>
+                                </div>
+
+                                <p v-if="erreurCode" class="mt-2 text-sm font-semibold text-kc-danger">
+                                    {{ erreurCode }}
+                                </p>
+
+                                <p v-if="firstError(form.errors, 'promotion_id')" class="mt-2 text-sm text-kc-danger">
+                                    {{ firstError(form.errors, 'promotion_id') }}
+                                </p>
+                            </fieldset>
+
                             <div class="rounded-lg bg-stone-950 p-6 text-white shadow-xl shadow-stone-900/10">
                                 <p class="text-xs font-bold uppercase tracking-[0.19em] text-amber-300">{{ t('pages.client.reservation.appointment.total_label') }}</p>
                                 <p class="mt-3 text-3xl font-black leading-none text-white">{{ formatCurrency(totalEstimate) }}</p>
@@ -457,6 +722,10 @@ function firstError(errors, key) {
                                     <p class="flex items-center justify-between gap-3">
                                         <span>{{ t('pages.client.reservation.appointment.summary_travel') }}</span>
                                         <span class="font-bold text-white">{{ formatCurrency(Number(form.frais_deplacement || 0)) }}</span>
+                                    </p>
+                                    <p v-if="remiseEstimee > 0" class="flex items-center justify-between gap-3">
+                                        <span>{{ t('pages.client.reservation.promotions.summary_remise') }}</span>
+                                        <span class="font-bold text-amber-300">-{{ formatCurrency(remiseEstimee) }}</span>
                                     </p>
                                 </div>
                                 <p v-if="selectedService" class="mt-3 text-xs capitalize text-white/60">
