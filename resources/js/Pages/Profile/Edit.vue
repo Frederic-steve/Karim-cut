@@ -23,28 +23,26 @@ defineProps({
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.auth.profile.eyebrow')"
                 :title="t('pages.auth.profile.title')"
                 :subtitle="t('pages.auth.profile.subtitle')"
             />
         </template>
 
-        <div class="bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <div class="rounded-lg border border-kc-border bg-kc-surface p-4 shadow-sm sm:p-8">
+        <div class="max-w-3xl">
+            <div class="space-y-6">
+                <div class="rounded-xl border border-kc-border bg-kc-surface p-5 sm:p-6">
                     <UpdateProfileInformationForm
                         :must-verify-email="mustVerifyEmail"
                         :status="status"
-                        class="max-w-xl"
-                    />
+                                            />
                 </div>
 
-                <div class="rounded-lg border border-kc-border bg-kc-surface p-4 shadow-sm sm:p-8">
-                    <UpdatePasswordForm class="max-w-xl" />
+                <div class="rounded-xl border border-kc-border bg-kc-surface p-5 sm:p-6">
+                    <UpdatePasswordForm />
                 </div>
 
-                <div class="rounded-lg border border-kc-accent-border bg-kc-surface p-4 shadow-sm sm:p-8">
-                    <DeleteUserForm class="max-w-xl" />
+                <div class="rounded-xl border border-kc-danger-border bg-kc-surface p-5 sm:p-6">
+                    <DeleteUserForm />
                 </div>
             </div>
         </div>

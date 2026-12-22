@@ -55,7 +55,7 @@ const icon = computed(() => icons[props.variant] ?? Info);
         <component :is="icon" class="mt-0.5 h-5 w-5 shrink-0" :class="iconClasses[variant]" aria-hidden="true" />
 
         <div class="min-w-0 flex-1">
-            <p v-if="title" class="text-sm font-bold">{{ title }}</p>
+            <p v-if="title" class="text-sm font-medium">{{ title }}</p>
             <p class="text-sm leading-6"><slot /></p>
         </div>
 

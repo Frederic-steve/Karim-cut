@@ -43,7 +43,7 @@ function onChange() {
 <template>
     <div class="flex items-start justify-between gap-4">
         <div v-if="label || description" class="min-w-0">
-            <label :for="id" class="block text-sm font-bold text-kc-text">{{ label }}</label>
+            <label :for="id" class="block text-sm font-medium text-kc-text">{{ label }}</label>
             <p v-if="description" class="mt-1 text-xs leading-5 text-kc-text-subtle">{{ description }}</p>
         </div>
 
@@ -55,11 +55,11 @@ function onChange() {
             :aria-label="label || undefined"
             :disabled="disabled"
             class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition duration-base ease-brand disabled:cursor-not-allowed disabled:opacity-50"
-            :class="modelValue ? 'bg-kc-accent' : 'bg-kc-border-strong'"
+            :class="modelValue ? 'bg-kc-accent' : 'bg-kc-field'"
             @click="onChange"
         >
             <span
-                class="inline-block h-5 w-5 transform rounded-full bg-kc-surface shadow-sm transition duration-base ease-brand"
+                class="inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition duration-base ease-brand"
                 :class="modelValue ? 'translate-x-5' : 'translate-x-0.5'"
             />
         </button>

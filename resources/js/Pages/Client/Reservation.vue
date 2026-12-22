@@ -69,9 +69,9 @@ const selectedVariantes = computed(() => selectedService.value?.variantes ?? [])
  * Prix de reference : celui de la variante retenue, celui de la prestation
  * quand aucune variante n'est choisie.
  */
-const prixPrestation = computed(() => Number(selectedVariante.value?.prix ?? selectedService?.prix ?? 0));
+const prixPrestation = computed(() => Number(selectedVariante.value?.prix ?? selectedService.value?.prix ?? 0));
 
-const dureePrestation = computed(() => Number(selectedVariante.value?.duree ?? selectedService?.duree ?? 0));
+const dureePrestation = computed(() => Number(selectedVariante.value?.duree ?? selectedService.value?.duree ?? 0));
 
 /**
  * Promotions reellement applicables au choix courant.
@@ -370,7 +370,6 @@ function firstError(errors, key) {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.client.reservation.eyebrow')"
                 :title="t('pages.client.reservation.headline', { name: props.prestataire.nom })"
                 :subtitle="t('pages.client.reservation.subtitle')"
             >
@@ -382,9 +381,9 @@ function firstError(errors, key) {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <div class="mb-8 rounded-lg border border-kc-border bg-kc-surface p-5 shadow-card">
+        <div>
+            <div class="mx-auto max-w-6xl">
+                <div class="mb-8 rounded-xl border border-kc-border bg-kc-surface p-5">
                     <KcStepper :steps="steps" :current="currentStep" />
                 </div>
 
@@ -397,7 +396,7 @@ function firstError(errors, key) {
                     {{ errorMessage }}
                 </KcAlert>
 
-                <div class="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+                <div class="grid items-start gap-6 lg:grid-cols-[0.95fr_1.05fr]">
                     <KcCard
                         :title="t('pages.client.reservation.services.title')"
                         :subtitle="t('pages.client.reservation.services.subtitle')"
@@ -414,7 +413,7 @@ function firstError(errors, key) {
                                 type="button"
                                 :aria-pressed="String(form.service_id) === String(service.id)"
                                 :aria-disabled="!accepteDomicile(service) ? 'true' : undefined"
-                                class="w-full rounded-lg border p-4 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
+                                class="w-full rounded-lg border p-4 text-left transition"
                                 :class="String(form.service_id) === String(service.id)
                                     ? 'border-kc-accent bg-kc-accent-soft'
                                     : accepteDomicile(service)
@@ -423,10 +422,10 @@ function firstError(errors, key) {
                                 @click="setService(service)"
                             >
                                 <div class="flex items-center justify-between gap-3">
-                                    <span class="text-sm font-black text-kc-text">{{ service.nom }}</span>
-                                    <span class="text-sm font-black text-kc-text">{{ formatCurrency(service.prix) }}</span>
+                                    <span class="text-sm font-semibold text-kc-text">{{ service.nom }}</span>
+                                    <span class="text-sm font-semibold text-kc-text">{{ formatCurrency(service.prix) }}</span>
                                 </div>
-                                <p class="mt-1.5 inline-flex flex-wrap items-center gap-1.5 text-sm text-kc-text-subtle">
+                                <p class="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-kc-text-subtle">
                                     <Clock class="h-4 w-4" aria-hidden="true" />
                                     {{ service.duree }} {{ t('pages.client.reservation.services.duration_unit') }} ·
                                     <Store v-if="service.type !== 'domicile'" class="h-4 w-4" aria-hidden="true" />
@@ -435,23 +434,23 @@ function firstError(errors, key) {
                                         ? t('pages.client.reservation.services.at_home')
                                         : t('pages.client.reservation.services.at_salon') }}
                                 </p>
-                                <p v-if="service.categorie" class="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                <p v-if="service.categorie" class="mt-1.5 flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                     <Tag class="h-3.5 w-3.5" aria-hidden="true" />
                                     {{ service.categorie }}
                                 </p>
-                                <p v-if="service.variantes?.length" class="mt-1.5 text-xs text-kc-text-subtle">
+                                <p v-if="service.variantes?.length" class="mt-1.5 text-sm text-kc-text-subtle">
                                     {{ t('pages.client.reservation.services.variants_title') }} :
                                     {{ service.variantes.map((variante) => variante.nom).join(' · ') }}
                                 </p>
                                 <p
                                     v-if="service.type === 'domicile' && !accepteDomicile(service)"
-                                    class="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle"
+                                    class="mt-2 text-sm font-semibold text-kc-text-subtle"
                                 >
                                     {{ t('pages.client.reservation.services.home_unavailable') }}
                                 </p>
                                 <p
                                     v-else-if="String(form.service_id) === String(service.id)"
-                                    class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-kc-accent"
+                                    class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-kc-accent-strong"
                                 >
                                     <Check class="h-4 w-4" aria-hidden="true" />
                                     {{ t('pages.client.reservation.services.selected') }}
@@ -481,10 +480,10 @@ function firstError(errors, key) {
                         <form class="space-y-5" @submit.prevent="submit">
                             <!-- Variantes de la prestation choisie (spec §7). -->
                             <fieldset v-if="selectedVariantes.length">
-                                <legend class="text-sm font-bold text-kc-text">
+                                <legend class="text-sm font-semibold text-kc-text">
                                     {{ t('pages.client.reservation.services.variants_title') }}
                                 </legend>
-                                <p class="mt-1 text-xs text-kc-text-subtle">
+                                <p class="mt-1 text-sm text-kc-text-subtle">
                                     {{ t('pages.client.reservation.services.variants_hint') }}
                                 </p>
 
@@ -494,27 +493,27 @@ function firstError(errors, key) {
                                         :key="variante.id"
                                         type="button"
                                         :aria-pressed="String(form.service_variant_id) === String(variante.id)"
-                                        class="flex w-full items-center gap-3 rounded-lg border p-3 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
+                                        class="flex w-full items-center gap-3 rounded-lg border p-3 text-left transition"
                                         :class="String(form.service_variant_id) === String(variante.id)
                                             ? 'border-kc-accent bg-kc-accent-soft'
                                             : 'border-kc-border bg-kc-surface hover:border-kc-accent-border'"
                                         @click="setVariante(variante)"
                                     >
                                         <span class="min-w-0 flex-1">
-                                            <span class="block text-sm font-black text-kc-text">{{ variante.nom }}</span>
-                                            <span v-if="variante.description" class="mt-0.5 block text-xs leading-5 text-kc-text-subtle">
+                                            <span class="block text-sm font-semibold text-kc-text">{{ variante.nom }}</span>
+                                            <span v-if="variante.description" class="mt-0.5 block text-sm text-kc-text-subtle">
                                                 {{ variante.description }}
                                             </span>
                                         </span>
 
                                         <span class="shrink-0 text-right">
-                                            <span class="block text-sm font-black text-kc-text">{{ formatCurrency(variante.prix) }}</span>
-                                            <span class="block text-xs text-kc-text-subtle">{{ variante.duree }} {{ t('pages.client.reservation.services.duration_unit') }}</span>
+                                            <span class="block text-sm font-semibold text-kc-text">{{ formatCurrency(variante.prix) }}</span>
+                                            <span class="block text-sm text-kc-text-subtle">{{ variante.duree }} {{ t('pages.client.reservation.services.duration_unit') }}</span>
                                         </span>
 
                                         <Check
                                             v-if="String(form.service_variant_id) === String(variante.id)"
-                                            class="h-4 w-4 shrink-0 text-kc-accent"
+                                            class="h-4 w-4 shrink-0 text-kc-accent-strong"
                                             aria-hidden="true"
                                         />
                                     </button>
@@ -526,8 +525,8 @@ function firstError(errors, key) {
                             </fieldset>
 
                             <fieldset v-if="employesAutorises.length">
-                                <legend class="text-sm font-bold text-kc-text">{{ t('pages.client.reservation.appointment.who_title') }}</legend>
-                                <p class="mt-1 text-xs text-kc-text-subtle">
+                                <legend class="text-sm font-semibold text-kc-text">{{ t('pages.client.reservation.appointment.who_title') }}</legend>
+                                <p class="mt-1 text-sm text-kc-text-subtle">
                                     {{ t('pages.client.reservation.appointment.who_hint') }}
                                 </p>
 
@@ -537,7 +536,7 @@ function firstError(errors, key) {
                                         :key="employe.id"
                                         type="button"
                                         :aria-pressed="String(form.employee_id) === String(employe.id)"
-                                        class="flex w-full items-center gap-3 rounded-lg border p-3 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
+                                        class="flex w-full items-center gap-3 rounded-lg border p-3 text-left transition"
                                         :class="String(form.employee_id) === String(employe.id)
                                             ? 'border-kc-accent bg-kc-accent-soft'
                                             : 'border-kc-border bg-kc-surface hover:border-kc-accent-border'"
@@ -551,20 +550,20 @@ function firstError(errors, key) {
                                         />
                                         <span
                                             v-else
-                                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-kc-surface-3 text-xs font-black text-kc-text-muted"
+                                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-kc-surface-3 text-sm font-semibold text-kc-text-muted"
                                             aria-hidden="true"
                                         >
                                             {{ employe.nom.slice(0, 2).toUpperCase() }}
                                         </span>
 
                                         <span class="min-w-0 flex-1">
-                                            <span class="block text-sm font-black text-kc-text">{{ employe.nom }}</span>
-                                            <span class="block text-xs text-kc-text-subtle">{{ employe.poste }}</span>
+                                            <span class="block text-sm font-semibold text-kc-text">{{ employe.nom }}</span>
+                                            <span class="block text-sm text-kc-text-subtle">{{ employe.poste }}</span>
                                         </span>
 
                                         <Check
                                             v-if="String(form.employee_id) === String(employe.id)"
-                                            class="h-4 w-4 shrink-0 text-kc-accent"
+                                            class="h-4 w-4 shrink-0 text-kc-accent-strong"
                                             aria-hidden="true"
                                         />
                                     </button>
@@ -617,10 +616,10 @@ function firstError(errors, key) {
                                 serveur, jamais calculees ici.
                             -->
                             <fieldset>
-                                <legend class="text-sm font-bold text-kc-text">
+                                <legend class="text-sm font-semibold text-kc-text">
                                     {{ t('pages.client.reservation.promotions.title') }}
                                 </legend>
-                                <p class="mt-1 text-xs text-kc-text-subtle">
+                                <p class="mt-1 text-sm text-kc-text-subtle">
                                     {{ t('pages.client.reservation.promotions.subtitle') }}
                                 </p>
 
@@ -634,11 +633,11 @@ function firstError(errors, key) {
                                             : 'border-kc-border bg-kc-surface'"
                                     >
                                         <div class="min-w-0">
-                                            <p class="text-sm font-black text-kc-text">{{ promotion.titre }}</p>
-                                            <p v-if="promotion.description" class="mt-0.5 text-xs leading-5 text-kc-text-subtle">
+                                            <p class="text-sm font-semibold text-kc-text">{{ promotion.titre }}</p>
+                                            <p v-if="promotion.description" class="mt-0.5 text-sm text-kc-text-subtle">
                                                 {{ promotion.description }}
                                             </p>
-                                            <p v-if="promotion.remise > 0" class="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-kc-accent-strong">
+                                            <p v-if="promotion.remise > 0" class="mt-1 text-sm font-semibold text-kc-accent-strong">
                                                 -{{ formatCurrency(promotion.remise) }}
                                             </p>
                                         </div>
@@ -653,7 +652,7 @@ function firstError(errors, key) {
                                         </KcButton>
                                         <KcButton
                                             v-else
-                                            variant="primary"
+                                            variant="outline"
                                             size="sm"
                                             :disabled="promotionsEnCours"
                                             @click="appliquerPromotion(promotion)"
@@ -673,11 +672,11 @@ function firstError(errors, key) {
                                     </template>
                                 </KcEmptyState>
 
-                                <p v-if="promotionsEnCours" class="mt-3 text-xs text-kc-text-subtle">
+                                <p v-if="promotionsEnCours" class="mt-3 text-sm text-kc-text-subtle">
                                     {{ t('pages.client.reservation.promotions.loading') }}
                                 </p>
 
-                                <div class="mt-4 flex flex-wrap items-end gap-3">
+                                <div class="mt-4 flex items-start gap-3">
                                     <div class="min-w-0 flex-1">
                                         <KcInput
                                             id="promotion_code"
@@ -691,6 +690,7 @@ function firstError(errors, key) {
                                     </div>
                                     <KcButton
                                         variant="outline"
+                                        class="mt-[26px] h-11 shrink-0"
                                         :disabled="promotionsEnCours || codePromotion.trim() === ''"
                                         @click="appliquerCode"
                                     >
@@ -707,28 +707,28 @@ function firstError(errors, key) {
                                 </p>
                             </fieldset>
 
-                            <div class="rounded-lg bg-stone-950 p-6 text-white shadow-xl shadow-stone-900/10">
-                                <p class="text-xs font-bold uppercase tracking-[0.19em] text-amber-300">{{ t('pages.client.reservation.appointment.total_label') }}</p>
-                                <p class="mt-3 text-3xl font-black leading-none text-white">{{ formatCurrency(totalEstimate) }}</p>
-                                <div class="mt-4 space-y-1.5 border-t border-white/15 pt-4 text-sm text-white/75">
+                            <div class="dark rounded-xl border border-kc-border bg-kc-surface-2 p-5 text-kc-text">
+                                <p class="text-sm font-medium text-kc-accent-strong">{{ t('pages.client.reservation.appointment.total_label') }}</p>
+                                <p class="tabular mt-1 text-3xl font-semibold leading-tight">{{ formatCurrency(totalEstimate) }}</p>
+                                <div class="mt-4 space-y-1.5 border-t border-kc-border-strong pt-4 text-sm text-kc-text-muted">
                                     <p class="flex items-center justify-between gap-3">
                                         <span>{{ t('pages.client.reservation.appointment.summary_service') }}</span>
-                                        <span class="font-bold text-white">{{ formatCurrency(prixPrestation) }}</span>
+                                        <span class="tabular font-medium text-kc-text">{{ formatCurrency(prixPrestation) }}</span>
                                     </p>
                                     <p v-if="selectedVariante" class="flex items-center justify-between gap-3">
                                         <span>{{ t('pages.client.reservation.appointment.summary_variant') }}</span>
-                                        <span class="font-bold text-white">{{ selectedVariante.nom }}</span>
+                                        <span class="tabular font-medium text-kc-text">{{ selectedVariante.nom }}</span>
                                     </p>
                                     <p class="flex items-center justify-between gap-3">
                                         <span>{{ t('pages.client.reservation.appointment.summary_travel') }}</span>
-                                        <span class="font-bold text-white">{{ formatCurrency(Number(form.frais_deplacement || 0)) }}</span>
+                                        <span class="tabular font-medium text-kc-text">{{ formatCurrency(Number(form.frais_deplacement || 0)) }}</span>
                                     </p>
                                     <p v-if="remiseEstimee > 0" class="flex items-center justify-between gap-3">
                                         <span>{{ t('pages.client.reservation.promotions.summary_remise') }}</span>
-                                        <span class="font-bold text-amber-300">-{{ formatCurrency(remiseEstimee) }}</span>
+                                        <span class="font-semibold text-kc-accent-strong">-{{ formatCurrency(remiseEstimee) }}</span>
                                     </p>
                                 </div>
-                                <p v-if="selectedService" class="mt-3 text-xs capitalize text-white/60">
+                                <p v-if="selectedService" class="mt-3 text-sm text-kc-text-subtle">
                                     <template v-if="selectedEmploye">
                                         {{ t('pages.client.reservation.appointment.summary_line', {
                                             type: selectedService.type === 'domicile'

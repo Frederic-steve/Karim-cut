@@ -1,5 +1,8 @@
 # KARIM-CUT — Documentation UI/UX
 
+> **Document historique.** Il décrit l'interface d'avant la refonte de décembre 2026. La référence
+> actuelle est [DESIGN_SYSTEM_KARIM_CUT.md](DESIGN_SYSTEM_KARIM_CUT.md).
+
 Refonte professionnelle de l'interface existante de KARIM-CUT (marketplace de
 réservation de coiffeurs, barbiers et salons au Cameroun).
 

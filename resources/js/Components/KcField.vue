@@ -40,10 +40,10 @@ const messageIdentifier = props.messageId ?? `kc-message-${generatedId}`;
         <label
             v-if="label || $slots.label"
             :for="$props.for ?? undefined"
-            class="kc-label mb-2 block"
+            class="mb-1.5 block text-sm font-medium text-kc-text"
         >
             <slot name="label">{{ label }}</slot>
-            <span v-if="required" class="ml-1 text-kc-danger">*</span>
+            <span v-if="required" class="ml-0.5 text-kc-danger" aria-hidden="true">*</span>
         </label>
 
         <slot :message-id="messageIdentifier" :invalid="Boolean(error)" />
@@ -51,14 +51,14 @@ const messageIdentifier = props.messageId ?? `kc-message-${generatedId}`;
         <p
             v-if="error"
             :id="messageIdentifier"
-            class="mt-2 text-sm font-medium text-kc-danger"
+            class="mt-1.5 text-sm font-medium text-kc-danger"
         >
             {{ error }}
         </p>
         <p
             v-else-if="hint"
             :id="messageIdentifier"
-            class="mt-2 text-xs text-kc-text-subtle"
+            class="mt-1.5 text-sm text-kc-text-subtle"
         >
             {{ hint }}
         </p>

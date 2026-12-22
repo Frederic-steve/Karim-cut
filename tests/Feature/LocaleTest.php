@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
+use App\Notifications\CashPaymentRecordedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -255,5 +256,29 @@ class LocaleTest extends TestCase
         }
 
         return $keys;
+    }
+
+    public function test_the_client_dashboard_translates_its_notifications(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+        $client->notify(new CashPaymentRecordedNotification('Salon Test', 'Coupe', '7 200 FCFA', '/client/paiements'));
+
+        $this->actingAs($client)
+            ->withCookie(SetLocale::COOKIE, 'en')
+            ->get(route('client.dashboard'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('notifications.0.title', 'Payment at the salon recorded')
+                ->where('notifications.0.message', 'Your payment of 7 200 FCFA for “Coupe” was recorded by Salon Test.')
+            );
+    }
+
+    public function test_an_unknown_address_is_a_404_in_the_visitor_language(): void
+    {
+        $this->get('/adresse-inconnue')->assertNotFound()->assertSee('Page introuvable');
+
+        $this->withCookie(SetLocale::COOKIE, 'en')
+            ->get('/adresse-inconnue')
+            ->assertNotFound()
+            ->assertSee('lang="en"', false);
     }
 }

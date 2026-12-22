@@ -37,7 +37,7 @@ const percent = computed(() => {
 });
 
 const toneClasses = {
-    brand: 'bg-gradient-to-r from-kc-accent-strong to-kc-accent',
+    brand: 'bg-kc-accent',
     success: 'bg-kc-success',
     warning: 'bg-kc-warning',
     neutral: 'bg-kc-text-faint',
@@ -47,8 +47,8 @@ const toneClasses = {
 <template>
     <div>
         <div v-if="label" class="mb-2 flex items-center justify-between gap-3">
-            <p class="text-xs font-bold text-kc-text-body">{{ label }}</p>
-            <p class="text-xs font-bold text-kc-text">{{ percent }} %</p>
+            <p class="text-xs font-medium text-kc-text-body">{{ label }}</p>
+            <p class="text-xs font-medium text-kc-text">{{ percent }} %</p>
         </div>
 
         <div

@@ -31,7 +31,7 @@ class ReviewController extends Controller
                 'id' => $commande->id,
                 'prestataire' => $commande->prestataire?->prestataireProfile?->nom_salon ?? $commande->prestataire?->name ?? 'Prestataire',
                 'service' => $commande->nom_service ?? 'Service',
-                'date' => $commande->date_rendez_vous?->format('d M Y H:i') ?? 'À planifier',
+                'date' => Libelle::dateHeure($commande->date_rendez_vous),
                 'can_review' => ! Review::where('commande_id', $commande->id)->exists(),
             ]);
 
@@ -45,7 +45,7 @@ class ReviewController extends Controller
                 'prestataire' => $review->prestataire?->prestataireProfile?->nom_salon ?? $review->prestataire?->name ?? 'Prestataire',
                 'note' => $review->note,
                 'commentaire' => $review->commentaire,
-                'date' => $review->created_at?->format('d M Y H:i') ?? 'Aujourd\'hui',
+                'date' => Libelle::dateHeure($review->created_at),
             ]);
 
         return Inertia::render('Client/Avis', [

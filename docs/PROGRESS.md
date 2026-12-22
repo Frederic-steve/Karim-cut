@@ -7,17 +7,83 @@
 
 ## Dernière intervention
 
+**Date : 14/12/2026**
+**Type :** **Refonte UI/UX « KARIM-CUT Signature Experience »** de l'interface existante
+(demande : « PROMPT MASTER 3.0 — KARIM-CUT WORLD CLASS UI/UX DESIGN »), et correction de
+l'erreur « Fatal Error VirtualProtect() failed » signalée le 14/12/2026.
+**Aucune migration, aucune donnée modifiée, aucune dépendance ajoutée, aucun changement de
+framework.** Rien n'est encore commité.
+
+### Tâches terminées — refonte
+
+- [x] **Identité** : palettes Ivory Luxury et Obsidian Luxury, motif du peigne, polices locales.
+- [x] **Navigation** : barre latérale groupée, barre du bas sur mobile, un seul titre par page.
+- [x] **Toutes les interfaces** : public, authentification, client, professionnel, employé,
+      administration, super administration, messagerie, notifications, profil, pages d'erreur.
+- [x] **Défauts trouvés et corrigés** : erreur 500 de l'administration sans avis, récapitulatif
+      de réservation à 0 FCFA, favoris bloqués, notifications et 404 non traduites, montants
+      écrits de deux façons, débordements sur petit écran.
+- **Corrections côté serveur, limitées et justifiées** :
+  - `AdminDashboardController` : `['note'] ?? null` (erreur 500 sans avis) ;
+  - `ReviewController` : dates par `Libelle::dateHeure()` (mois en anglais) ;
+  - `ClientDashboardController` : notifications retraduites dans la langue du lecteur ;
+  - `AbonnementController` : avantages et période des offres traduits ;
+  - `routes/web.php` : `Route::fallback(fn () => abort(404))`, pour que la 404 suive la langue ;
+  - `AppServiceProvider` : `Vite::prefetch()` retiré (136 requêtes à l'accueil, 31 ensuite) ;
+  - modèles de rappel et de promotion : émoji retirés (les messages déjà envoyés sont inchangés).
+
+### Erreur « VirtualProtect() failed » (14/12/2026)
+
+- **Cause** : les serveurs PHP de recette lancés pendant la refonte partageaient le cache
+  OPcache du serveur de l'utilisateur avec une taille différente (96 Mo contre 128 Mo) ; sous
+  Windows, le second serveur ne peut pas se rattacher au cache et s'arrête. Reproduit, puis
+  disparu une fois ces serveurs arrêtés.
+- **Corrigé** : les serveurs de recette utilisent un `opcache.cache_id` distinct. `php.ini`
+  n'a pas été modifié.
+- **Effets associés** : MySQL n'était pas démarré (redémarré) ; un `public/hot` périmé, laissé
+  par l'arrêt de `npm run dev`, aurait donné une page blanche (supprimé).
+
+### Vérifications — refonte
+
+- `php artisan test` → **285 tests / 1876 assertions verts** ; `vendor/bin/pint --test` →
+  `passed` ; `npm run build` réussi.
+- Navigateur : parcours fonctionnel 22/22 ; balayage de 45 pages à 9 largeurs (405 états) sans
+  anomalie en français ; axe-core sans violation ; Lighthouse mesuré. Détail et limites :
+  `KARIM_CUT_TEST_REPORT.md`.
+
+### Fichiers touchés — refonte
+
+- **Socle** : `resources/css/app.css`, `tailwind.config.js`, `resources/views/app.blade.php`,
+  `resources/js/app.js`, `public/fonts/`, `public/images/marque/`, `public/favicon.svg`.
+- **Interface** : 7 composants ajoutés (`KcMonogram`, `KcMedia`, `KcSalonCard`, `KcFicheSalon`,
+  `KcNavList`, `KcBottomNav`, `KcTooltip`), la plupart des autres `Kc*` repris, les trois layouts,
+  les 48 pages, `navigation.js`, `statut.js`, `role.js`, `currency.js`.
+- **Vues d'erreur** : `generic.blade.php` et `403`, `404`, `419`, `429`, `500`, `503`.
+- **Serveur (petites corrections, justifiées ci-dessus)** : `AdminDashboardController`,
+  `ReviewController`, `ClientDashboardController`, `AbonnementController`,
+  `PrestataireRelanceController`, `PromotionNotification`, `RappelRendezVousNotification`,
+  `AppServiceProvider`, `routes/web.php` (`Route::fallback`).
+- **Traductions** : `lang/{fr,en}/ui.php`, `pages/admin.php`, `pages/client.php`,
+  `pages/prestataire.php`.
+- **Tests** : `tests/Feature/AdminEspaceTest.php` *(ajouté)*, `tests/Feature/LocaleTest.php`.
+- **Documentation** : quatre documents à la racine (`DESIGN_SYSTEM_KARIM_CUT.md`,
+  `KARIM_CUT_UI_UX_AUDIT.md`, `KARIM_CUT_CHANGELOG.md`, `KARIM_CUT_TEST_REPORT.md`),
+  `KARIM_CUT_UI_UX_DOCUMENTATION.md` marqué historique, `docs/ARCHITECTURE.md`,
+  `docs/FEATURES.md`, `docs/CHANGELOG.md`, `docs/PROGRESS.md`.
+
+## Intervention précédente — Revenus, commission Modèle A, abonnements, relances et promotions (12/12/2026)
+
 **Date : 12/12/2026**
 **Type :** **Revenus du professionnel, encaissement cash, commission Modèle A, actions
 d'abonnement, relances et promotions** (demande, dans l'ordre : « corriger d'abord le revenu
 affiché au professionnel et lui donner le bouton d'encaissement cash ; puis trancher le sort de
 la commission sur canal direct ; ensuite les actions d'abonnement manquantes (prolonger, changer
 de formule) ; enfin les relances et les promotions, qui sont des pans entiers à construire »).
-**Portée :** 8 fichiers **modifiés** (5 contrôleurs, 2 modèles, 1 politique, 1 classe de
-support), 5 fichiers **ajoutés** (2 contrôleurs, 2 modèles, 1 classe de support), 4 migrations
-**ajoutées**, 2 notifications **ajoutées**, 2 pages Vue **ajoutées**, 1 page Vue **modifiée**,
-6 fichiers de langue **modifiés**, 4 fichiers de test **ajoutés**, 4 fichiers de test **mis à
-jour**, 7 documents **mis à jour**.
+**Portée (relevée sur le commit `1b3e143`) :** 9 contrôleurs **modifiés** et 2 **ajoutés**,
+1 modèle **modifié** et 3 **ajoutés**, 1 politique **modifiée**, 2 classes de support **modifiées**
+et 2 **ajoutées**, 3 migrations **ajoutées**, 4 notifications **ajoutées**, 2 pages Vue
+**ajoutées** et 6 **modifiées**, 8 fichiers de langue **modifiés**, 4 fichiers de test **ajoutés**
+et 4 **modifiés**.
 **Aucune donnée existante modifiée ou supprimée, aucun changement de framework, aucun appel à
 une API marchande.**
 
@@ -104,14 +170,16 @@ une API marchande.**
 - `php artisan migrate --pretend` → SQL vérifié : **3 `CREATE TABLE`, 2 `ALTER TABLE ADD COLUMN`,
   aucun `DROP`**, aucune donnée existante touchée.
 - `php artisan migrate --force` → les 3 migrations du 12/12/2026 **appliquées** sur `karim_cut_db`
-  (`migrate:status` → *Ran*). Contrôle par agrégats : **10 utilisateurs, 3 commandes, 2 paiements,
-  1 abonnement, 7 prestations** avant et après ; les 3 tables neuves sont vides, comme attendu.
+  (`migrate:status` → *Ran*). Effectifs relevés **après** la migration : **10 utilisateurs,
+  3 commandes, 2 paiements, 1 abonnement, 7 prestations** ; les 3 tables neuves sont vides. Aucun
+  relevé n'avait été fait avant la migration.
 
 ### Point à valider par le responsable
 
 - **Aucun.** Les trois migrations du 12/12/2026 ont été **appliquées** sur la base de
   développement le 12/12/2026, sur accord explicite du responsable : les pages « Relances » et
-  « Promotions » sont opérationnelles sur l'application servie.
+  « Promotions » ont été vérifiées dans un navigateur le 13/12/2026 (voir
+  `KARIM_CUT_TEST_REPORT.md` à la racine).
 
 ### Fichiers touchés
 

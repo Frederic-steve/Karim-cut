@@ -19,9 +19,9 @@ export const ROLE_LABELS = {
 
 /** Libelle court du role et variante de pastille. */
 export const ROLE_BADGES = {
-    client: { key: 'role_labels.client', variant: 'rose' },
-    prestataire: { key: 'role_labels.prestataire', variant: 'amber' },
-    employe: { key: 'role_labels.employe', variant: 'emerald' },
+    client: { key: 'role_labels.client', variant: 'neutral' },
+    prestataire: { key: 'role_labels.prestataire', variant: 'gold' },
+    employe: { key: 'role_labels.employe', variant: 'neutral' },
     admin: { key: 'role_labels.admin', variant: 'stone' },
     super_admin: { key: 'role_labels.super_admin', variant: 'dark' },
 };

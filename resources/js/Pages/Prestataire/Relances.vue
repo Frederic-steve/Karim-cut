@@ -82,41 +82,40 @@ function confirmRelance() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.prestataire.relances.eyebrow')"
                 :title="t('pages.prestataire.relances.title')"
                 :subtitle="t('pages.prestataire.relances.subtitle')"
             >
                 <template #actions>
-                    <KcButton :href="route('prestataire.commandes')" variant="outline" size="lg">
+                    <KcButton :href="route('prestataire.commandes')" variant="outline">
                         {{ t('pages.prestataire.relances.action_commandes') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
 
                 <KcCard
                     :title="t('pages.prestataire.relances.upcoming_title')"
                     :subtitle="t('pages.prestataire.relances.upcoming_subtitle')"
                 >
                     <template v-if="rendezVous.length">
-                        <ul class="space-y-3">
+                        <ul class="divide-y divide-kc-border">
                             <li
                                 v-for="commande in rendezVous"
                                 :key="commande.id"
-                                class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-kc-border bg-kc-surface-2 p-4"
+                                class="flex flex-wrap items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
                             >
                                 <div class="min-w-0">
-                                    <p class="text-sm font-black text-kc-text">{{ commande.client }}</p>
+                                    <p class="text-sm font-semibold text-kc-text">{{ commande.client }}</p>
                                     <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ commande.service }}</p>
-                                    <p class="mt-1 inline-flex items-center gap-1.5 text-xs text-kc-text-subtle">
+                                    <p class="mt-1 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                         <CalendarClock class="h-4 w-4" aria-hidden="true" />
                                         {{ commande.date }}
                                         · {{ commande.montant }}
                                     </p>
-                                    <p v-if="commande.derniere_relance" class="mt-1 text-xs text-kc-text-subtle">
+                                    <p v-if="commande.derniere_relance" class="mt-1 text-sm text-kc-text-subtle">
                                         {{ t('pages.prestataire.relances.last_reminder', { date: commande.derniere_relance }) }}
                                     </p>
                                 </div>
@@ -129,7 +128,7 @@ function confirmRelance() {
                                     <KcButton
                                         v-if="commande.relance_possible"
                                         type="button"
-                                        variant="primary"
+                                        variant="outline"
                                         size="sm"
                                         :disabled="busyId !== null"
                                         @click="requestRelance(commande)"
@@ -138,7 +137,7 @@ function confirmRelance() {
                                         {{ t('pages.prestataire.relances.action_remind') }}
                                     </KcButton>
 
-                                    <span v-else class="text-xs font-bold uppercase tracking-label text-kc-text-subtle">
+                                    <span v-else class="text-sm font-semibold text-kc-text-subtle">
                                         {{ t('pages.prestataire.relances.already_sent') }}
                                     </span>
                                 </div>
@@ -162,21 +161,21 @@ function confirmRelance() {
                     :subtitle="t('pages.prestataire.relances.history_subtitle')"
                 >
                     <template v-if="historique.length">
-                        <ul class="space-y-4">
+                        <ul class="divide-y divide-kc-border">
                             <li
                                 v-for="relance in historique"
                                 :key="relance.id"
-                                class="rounded-lg border border-kc-border bg-kc-surface-2 p-4"
+                                class="py-4 first:pt-0 last:pb-0"
                             >
                                 <div class="flex flex-wrap items-center justify-between gap-3">
-                                    <p class="text-sm font-black text-kc-text">{{ relance.client }}</p>
-                                    <p class="inline-flex items-center gap-1.5 text-xs text-kc-text-subtle">
+                                    <p class="text-sm font-semibold text-kc-text">{{ relance.client }}</p>
+                                    <p class="inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                         <History class="h-4 w-4" aria-hidden="true" />
                                         {{ relance.envoye_le }}
                                     </p>
                                 </div>
 
-                                <p class="mt-1 text-xs text-kc-text-subtle">
+                                <p class="mt-1 text-sm text-kc-text-subtle">
                                     {{ t('pages.prestataire.relances.appointment_on', { date: relance.date_rendez_vous }) }}
                                 </p>
 
@@ -196,8 +195,8 @@ function confirmRelance() {
                     </KcEmptyState>
                 </KcCard>
 
-                <div class="flex items-start gap-3 rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-kc-accent-soft text-kc-accent">
+                <div class="flex items-start gap-3 rounded-xl border border-kc-border bg-kc-surface p-5">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-kc-accent-soft text-kc-accent-strong">
                         <BellRing class="h-4 w-4" aria-hidden="true" />
                     </span>
                     <p class="text-sm leading-6 text-kc-text-muted">

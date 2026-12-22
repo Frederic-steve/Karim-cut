@@ -71,16 +71,15 @@ function statutVariant(statut) {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.prestataire.dashboard.eyebrow')"
                 :title="t('pages.prestataire.dashboard.title')"
                 :subtitle="t('pages.prestataire.dashboard.subtitle')"
             >
                 <template #actions>
-                    <KcButton :href="route('prestataire.services')" variant="primary" size="lg">
+                    <KcButton :href="route('prestataire.services')" variant="primary">
                         <Scissors class="h-4 w-4" aria-hidden="true" />
                         {{ t('pages.prestataire.dashboard.action_services') }}
                     </KcButton>
-                    <KcButton :href="route('prestataire.planning')" variant="outline" size="lg">
+                    <KcButton :href="route('prestataire.planning')" variant="outline">
                         <CalendarClock class="h-4 w-4" aria-hidden="true" />
                         {{ t('pages.prestataire.dashboard.action_planning') }}
                     </KcButton>
@@ -88,9 +87,9 @@ function statutVariant(statut) {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+            <div>
+                <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                     <KcStat
                         v-for="item in statistiques"
                         :key="item.label"
@@ -105,7 +104,7 @@ function statutVariant(statut) {
                     </KcStat>
                 </div>
 
-                <div class="mt-10 grid gap-6 lg:grid-cols-2">
+                <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
                     <KcCard
                         :title="t('pages.prestataire.dashboard.upcoming.title')"
                         :subtitle="t('pages.prestataire.dashboard.upcoming.subtitle')"
@@ -113,18 +112,18 @@ function statutVariant(statut) {
                         <template v-if="rendezVous.length">
                             <!-- Version tableau : à partir de md -->
                             <div class="hidden md:block">
-                                <KcTable dense :caption="t('pages.prestataire.dashboard.upcoming.caption')">
+                                <KcTable :caption="t('pages.prestataire.dashboard.upcoming.caption')">
                                     <template #head>
                                         <tr>
-                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.dashboard.columns.client') }}</th>
-                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.dashboard.columns.service') }}</th>
-                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.dashboard.columns.appointment') }}</th>
-                                            <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.dashboard.columns.status') }}</th>
+                                            <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.dashboard.columns.client') }}</th>
+                                            <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.dashboard.columns.service') }}</th>
+                                            <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.dashboard.columns.appointment') }}</th>
+                                            <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.dashboard.columns.status') }}</th>
                                         </tr>
                                     </template>
 
                                     <tr v-for="rdv in rendezVous" :key="rdv.id" class="align-top">
-                                        <td class="px-4 py-4 text-sm font-bold text-kc-text">{{ rdv.client }}</td>
+                                        <td class="px-4 py-4 text-sm font-semibold text-kc-text">{{ rdv.client }}</td>
                                         <td class="px-4 py-4 text-sm leading-6 text-kc-text-muted">{{ rdv.service }}</td>
                                         <td class="px-4 py-4 text-sm text-kc-text-body">{{ rdv.heure ?? '—' }}</td>
                                         <td class="px-4 py-4">
@@ -137,14 +136,14 @@ function statutVariant(statut) {
                             </div>
 
                             <!-- Version carte : mobile -->
-                            <div class="space-y-3 md:hidden">
+                            <div class="divide-y divide-kc-border md:hidden">
                                 <article
                                     v-for="rdv in rendezVous"
                                     :key="rdv.id"
-                                    class="rounded-lg border border-kc-border bg-kc-surface p-4"
+                                    class="py-4 first:pt-0 last:pb-0"
                                 >
                                     <div class="flex flex-wrap items-start justify-between gap-3">
-                                        <p class="text-sm font-bold text-kc-text">{{ rdv.client }}</p>
+                                        <p class="text-sm font-semibold text-kc-text">{{ rdv.client }}</p>
                                         <KcBadge :variant="statutVariant(rdv.statut)" dot>
                                             {{ rdv.statut ?? '—' }}
                                         </KcBadge>
@@ -176,17 +175,17 @@ function statutVariant(statut) {
                         :title="t('pages.prestataire.dashboard.services.title')"
                         :subtitle="t('pages.prestataire.dashboard.services.subtitle')"
                     >
-                        <ul v-if="prestations.length" class="space-y-3">
+                        <ul v-if="prestations.length" class="divide-y divide-kc-border">
                             <li
                                 v-for="service in prestations"
                                 :key="service.nom"
-                                class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-kc-border p-4"
+                                class="flex items-baseline justify-between gap-4 py-3 first:pt-0 last:pb-0"
                             >
                                 <div class="min-w-0">
-                                    <p class="text-sm font-bold text-kc-text">{{ service.nom }}</p>
-                                    <p class="mt-1 text-sm leading-6 text-kc-text-subtle">{{ service.type }}</p>
+                                    <p class="text-sm font-semibold text-kc-text">{{ service.nom }}</p>
+                                    <p class="text-sm text-kc-text-subtle">{{ service.type }}</p>
                                 </div>
-                                <span class="text-sm font-black text-kc-text">{{ service.prix }}</span>
+                                <span class="tabular shrink-0 text-sm font-semibold text-kc-text">{{ service.prix }}</span>
                             </li>
                         </ul>
 

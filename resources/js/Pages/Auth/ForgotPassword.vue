@@ -31,10 +31,9 @@ onMounted(() => {
     <GuestLayout>
         <Head :title="t('pages.auth.forgot_password.page_title')" />
 
-        <div class="auth-reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">{{ t('pages.auth.forgot_password.eyebrow') }}</p>
-            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">{{ t('pages.auth.forgot_password.title') }}</h2>
-            <p class="mt-3 text-sm leading-6 text-kc-text-muted">{{ t('pages.auth.forgot_password.subtitle') }}</p>
+        <div>
+            <h1 class="font-display text-[2rem] font-medium leading-tight text-kc-text sm:text-4xl">{{ t('pages.auth.forgot_password.title') }}</h1>
+            <p class="mt-2 text-base leading-7 text-kc-text-muted">{{ t('pages.auth.forgot_password.subtitle') }}</p>
         </div>
 
         <KcAlert v-if="status" variant="success" :title="t('pages.auth.forgot_password.success_title')" class="mt-6">
@@ -74,7 +73,7 @@ onMounted(() => {
                 {{ form.processing ? t('pages.auth.forgot_password.submitting') : t('pages.auth.forgot_password.submit') }}
             </KcButton>
 
-            <p class="flex items-center justify-center gap-2 text-xs text-kc-text-subtle">
+            <p class="flex items-center justify-center gap-2 text-sm text-kc-text-subtle">
                 <KeyRound class="h-4 w-4" aria-hidden="true" />
                 {{ t('pages.auth.forgot_password.hint') }}
             </p>

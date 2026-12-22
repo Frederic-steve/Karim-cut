@@ -64,11 +64,13 @@ class ClientDashboardController extends Controller
 
         $notifications = $user->notifications()->latest()->take(3)->get()->map(function ($notification) {
             $data = $notification->data ?? [];
+            $params = (array) ($data['params'] ?? []);
 
             return [
                 'id' => $notification->id,
-                'title' => $data['title'] ?? 'Notification',
-                'message' => $data['message'] ?? '',
+                // Retraduit dans la langue du lecteur, comme dans NotificationFeed.
+                'title' => Libelle::notif((string) ($data['title_key'] ?? ''), $params, (string) ($data['title'] ?? 'Notification')),
+                'message' => Libelle::notif((string) ($data['message_key'] ?? ''), $params, (string) ($data['message'] ?? '')),
                 'type' => $data['type'] ?? 'info',
                 'created_at' => Libelle::dateHeure($notification->created_at),
             ];

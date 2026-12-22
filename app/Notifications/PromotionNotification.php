@@ -36,7 +36,7 @@ class PromotionNotification extends KcNotification
             'message' => Libelle::notifFr(
                 'message.promotion',
                 $params,
-                'Bonjour '.$this->prenom.' 👋 '.$this->salon.' vous propose « '.$this->titre
+                'Bonjour '.$this->prenom.', '.$this->salon.' vous propose « '.$this->titre
                     .' » : '.$this->remise.'. '.$this->conditions
             ),
             'title_key' => 'titre.promotion',

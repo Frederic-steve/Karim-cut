@@ -33,7 +33,6 @@ const props = defineProps({
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.admin.eyebrow')"
                 :title="t('pages.admin.prestataires.title')"
                 :subtitle="t('pages.admin.prestataires.subtitle')"
             >
@@ -46,12 +45,12 @@ const props = defineProps({
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div>
                 <section :aria-label="t('pages.admin.prestataires.aria_directory')">
                     <div
                         v-if="props.prestataires?.data?.length"
-                        class="grid gap-5 md:grid-cols-2 xl:grid-cols-3"
+                        class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
                     >
                         <KcCard
                             v-for="prestataire in props.prestataires.data"
@@ -62,7 +61,7 @@ const props = defineProps({
                                 <KcAvatar :name="prestataire.nom" size="lg" />
 
                                 <div class="min-w-0 flex-1">
-                                    <h2 class="truncate text-base font-black leading-tight text-kc-text">
+                                    <h2 class="truncate text-base font-semibold leading-tight text-kc-text">
                                         {{ prestataire.nom }}
                                     </h2>
 
@@ -95,11 +94,11 @@ const props = defineProps({
                                     </span>
                                 </div>
 
-                                <p v-if="prestataire.quartier" class="mt-3 text-xs text-kc-text-subtle">
+                                <p v-if="prestataire.quartier" class="mt-3 text-sm text-kc-text-subtle">
                                     {{ prestataire.quartier }}
                                 </p>
 
-                                <p v-if="prestataire.inscrit_le" class="mt-1 text-xs text-kc-text-subtle">
+                                <p v-if="prestataire.inscrit_le" class="mt-1 text-sm text-kc-text-subtle">
                                     {{ t('pages.admin.prestataires.registered_on', { date: prestataire.inscrit_le }) }}
                                 </p>
                             </div>

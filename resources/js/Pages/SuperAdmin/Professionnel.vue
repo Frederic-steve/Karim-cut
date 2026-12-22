@@ -22,7 +22,7 @@ import KcButton from '@/Components/KcButton.vue';
 import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
-import KcStat from '@/Components/KcStat.vue';
+import KcRating from '@/Components/KcRating.vue';
 import KcTable from '@/Components/KcTable.vue';
 import { pushToast } from '@/utils/toaster';
 import { t, tc } from '@/utils/i18n';
@@ -108,7 +108,6 @@ function confirmRefusal() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.superadmin.eyebrow')"
                 :title="props.professionnel?.nom ?? t('pages.superadmin.professionnel.title_fallback')"
                 :subtitle="sousTitre"
             >
@@ -121,8 +120,8 @@ function confirmRefusal() {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
 
                 <!-- Bandeau de validation -->
                 <KcAlert
@@ -186,7 +185,7 @@ function confirmRefusal() {
 
                     <div class="mt-3 flex flex-wrap items-center gap-3">
                         <KcButton
-                            variant="danger"
+                            variant="danger-ghost"
                             size="sm"
                             :loading="busy"
                             :disabled="busy"
@@ -219,11 +218,11 @@ function confirmRefusal() {
                                 <dl class="grid flex-1 gap-x-8 gap-y-4 sm:grid-cols-2">
                                     <div>
                                         <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_salon_name') }}</dt>
-                                        <dd class="mt-1 text-sm font-bold text-kc-text">{{ props.professionnel?.nom_salon ?? '—' }}</dd>
+                                        <dd class="mt-1 text-sm font-semibold text-kc-text">{{ props.professionnel?.nom_salon ?? '—' }}</dd>
                                     </div>
                                     <div>
                                         <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_job') }}</dt>
-                                        <dd class="mt-1 text-sm font-bold text-kc-text">
+                                        <dd class="mt-1 text-sm font-semibold text-kc-text">
                                             {{ typeProfessionnelLabel(props.professionnel?.metier_brut) }}
                                         </dd>
                                     </div>
@@ -337,11 +336,11 @@ function confirmRefusal() {
                             :subtitle="t('pages.superadmin.professionnel.services_subtitle')"
                         >
                             <template v-if="props.services?.length">
-                                <ul class="space-y-4">
+                                <ul class="divide-y divide-kc-border">
                                     <li
                                         v-for="service in props.services"
                                         :key="service.id"
-                                        class="flex flex-wrap items-start gap-4 rounded-lg border border-kc-border p-4"
+                                        class="flex flex-wrap items-start gap-4 py-4 first:pt-0 last:pb-0"
                                     >
                                         <img
                                             v-if="service.image"
@@ -358,16 +357,16 @@ function confirmRefusal() {
                                         </div>
 
                                         <div class="min-w-0 flex-1">
-                                            <p class="text-sm font-bold text-kc-text">{{ service.nom }}</p>
+                                            <p class="text-sm font-semibold text-kc-text">{{ service.nom }}</p>
                                             <p class="mt-1 text-sm leading-6 text-kc-text-muted">
                                                 {{ service.description ?? t('pages.superadmin.professionnel.service_description_empty') }}
                                             </p>
-                                            <p class="mt-1 text-xs text-kc-text-subtle">
+                                            <p class="mt-1 text-sm text-kc-text-subtle">
                                                 {{ service.type }} · {{ service.duree }} min
                                             </p>
                                         </div>
 
-                                        <p class="text-sm font-black text-kc-text">{{ service.prix }}</p>
+                                        <p class="text-sm font-semibold text-kc-text">{{ service.prix }}</p>
                                     </li>
                                 </ul>
                             </template>
@@ -385,25 +384,14 @@ function confirmRefusal() {
 
                         <KcCard :title="t('pages.superadmin.professionnel.reviews_title')" :subtitle="resumeAvis">
                             <template v-if="props.avis?.length">
-                                <ul class="space-y-4">
-                                    <li v-for="avis in props.avis" :key="avis.id" class="rounded-lg border border-kc-border p-4">
+                                <ul class="divide-y divide-kc-border">
+                                    <li v-for="avis in props.avis" :key="avis.id" class="py-4 first:pt-0 last:pb-0">
                                         <div class="flex flex-wrap items-center justify-between gap-2">
-                                            <p class="text-sm font-bold text-kc-text">{{ avis.auteur }}</p>
-                                            <p class="text-xs text-kc-text-subtle">{{ avis.date }}</p>
+                                            <p class="text-sm font-semibold text-kc-text">{{ avis.auteur }}</p>
+                                            <p class="text-sm text-kc-text-subtle">{{ avis.date }}</p>
                                         </div>
 
-                                        <p class="mt-1 flex items-center gap-1 text-kc-warning">
-                                            <Star
-                                                v-for="etoile in 5"
-                                                :key="etoile"
-                                                class="h-3.5 w-3.5"
-                                                :class="etoile <= avis.note ? 'fill-current' : 'text-kc-text-faint'"
-                                                aria-hidden="true"
-                                            />
-                                            <span class="sr-only">
-                                                {{ t('pages.superadmin.professionnel.rating_out_of_five', { note: avis.note }) }}
-                                            </span>
-                                        </p>
+                                        <KcRating class="mt-1" :note="Number(avis.note)" size="sm" />
 
                                         <p class="mt-2 text-sm leading-6 text-kc-text-body">{{ avis.commentaire ?? '—' }}</p>
                                     </li>
@@ -426,14 +414,14 @@ function confirmRefusal() {
                             :subtitle="t('pages.superadmin.professionnel.bookings_subtitle')"
                         >
                             <template v-if="props.commandes?.length">
-                                <KcTable :caption="t('pages.superadmin.professionnel.bookings_caption')" dense>
+                                <KcTable :caption="t('pages.superadmin.professionnel.bookings_caption')">
                                     <template #head>
                                         <tr>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnel.col_client') }}</th>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnel.col_service') }}</th>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('common.date') }}</th>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('common.amount') }}</th>
-                                            <th scope="col" class="px-3 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('common.status') }}</th>
+                                            <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.professionnel.col_client') }}</th>
+                                            <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.professionnel.col_service') }}</th>
+                                            <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('common.date') }}</th>
+                                            <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('common.amount') }}</th>
+                                            <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('common.status') }}</th>
                                         </tr>
                                     </template>
 
@@ -442,13 +430,13 @@ function confirmRefusal() {
                                         :key="commande.id"
                                         class="align-top transition hover:bg-kc-surface-2"
                                     >
-                                        <td class="px-3 py-4 text-sm font-bold text-kc-text">{{ commande.client }}</td>
+                                        <td class="px-3 py-4 text-sm font-semibold text-kc-text">{{ commande.client }}</td>
                                         <td class="px-3 py-4 text-sm text-kc-text-body">
                                             {{ commande.service }}
-                                            <span class="mt-1 block text-xs text-kc-text-subtle">{{ commande.lieu }}</span>
+                                            <span class="mt-1 block text-sm text-kc-text-subtle">{{ commande.lieu }}</span>
                                         </td>
                                         <td class="px-3 py-4 text-sm text-kc-text-muted">{{ commande.date }}</td>
-                                        <td class="px-3 py-4 text-sm font-bold text-kc-text">{{ commande.montant }}</td>
+                                        <td class="px-3 py-4 text-sm font-semibold text-kc-text whitespace-nowrap">{{ commande.montant }}</td>
                                         <td class="px-3 py-4">
                                             <KcBadge :variant="statutVariant(commande.statut, 'commande')" dot>
                                                 {{ statutLabel(commande.statut, 'commande') }}
@@ -474,15 +462,15 @@ function confirmRefusal() {
                             :title="t('pages.superadmin.professionnel.employees_title')"
                             :subtitle="t('pages.superadmin.professionnel.employees_subtitle')"
                         >
-                            <ul class="space-y-3">
+                            <ul class="divide-y divide-kc-border">
                                 <li
                                     v-for="employe in props.employes"
                                     :key="employe.id"
-                                    class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-kc-border p-4"
+                                    class="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-0 last:pb-0"
                                 >
                                     <div class="min-w-0">
-                                        <p class="text-sm font-bold text-kc-text">{{ employe.nom }}</p>
-                                        <p class="mt-1 text-xs text-kc-text-subtle">
+                                        <p class="text-sm font-semibold text-kc-text">{{ employe.nom }}</p>
+                                        <p class="mt-1 text-sm text-kc-text-subtle">
                                             {{ employe.poste ?? '—' }} ·
                                             {{ employe.telephone ?? t('pages.superadmin.professionnel.phone_missing') }}
                                         </p>
@@ -501,28 +489,26 @@ function confirmRefusal() {
                             :title="t('pages.superadmin.professionnel.activity_title')"
                             :subtitle="t('pages.superadmin.professionnel.activity_subtitle')"
                         >
-                            <div class="grid gap-4 sm:grid-cols-2">
-                                <KcStat :label="t('pages.superadmin.professionnel.stat_bookings')" :value="props.activite?.commandes ?? '0'" tone="neutral">
-                                    <template #icon>
-                                        <CalendarDays class="h-4 w-4" aria-hidden="true" />
-                                    </template>
-                                </KcStat>
-
-                                <KcStat :label="t('pages.superadmin.professionnel.stat_payments')" :value="props.activite?.paiements ?? '0'" tone="success">
-                                    <template #icon>
-                                        <BadgeCheck class="h-4 w-4" aria-hidden="true" />
-                                    </template>
-                                </KcStat>
-
-                                <KcStat :label="t('pages.superadmin.professionnel.stat_amount')" :value="props.activite?.montant_encaisse ?? '—'" tone="success" />
-
-                                <KcStat :label="t('pages.superadmin.professionnel.stat_net')" :value="props.activite?.net_recu ?? '—'" tone="brand" />
-                            </div>
-
-                            <dl class="mt-5 space-y-2 border-t border-kc-border pt-4 text-sm leading-6">
+                            <dl class="space-y-2 text-sm leading-6">
+                                <div class="flex items-start justify-between gap-3">
+                                    <dt class="kc-label">{{ t('pages.superadmin.professionnel.stat_bookings') }}</dt>
+                                    <dd class="tabular text-right font-semibold text-kc-text">{{ props.activite?.commandes ?? '0' }}</dd>
+                                </div>
+                                <div class="flex items-start justify-between gap-3">
+                                    <dt class="kc-label">{{ t('pages.superadmin.professionnel.stat_payments') }}</dt>
+                                    <dd class="tabular text-right font-semibold text-kc-text">{{ props.activite?.paiements ?? '0' }}</dd>
+                                </div>
+                                <div class="flex items-start justify-between gap-3">
+                                    <dt class="kc-label">{{ t('pages.superadmin.professionnel.stat_amount') }}</dt>
+                                    <dd class="tabular text-right font-semibold text-kc-text">{{ props.activite?.montant_encaisse ?? '—' }}</dd>
+                                </div>
+                                <div class="flex items-start justify-between gap-3">
+                                    <dt class="kc-label">{{ t('pages.superadmin.professionnel.stat_net') }}</dt>
+                                    <dd class="tabular text-right font-semibold text-kc-text">{{ props.activite?.net_recu ?? '—' }}</dd>
+                                </div>
                                 <div class="flex items-start justify-between gap-3">
                                     <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_commission') }}</dt>
-                                    <dd class="text-right font-bold text-kc-success">{{ props.activite?.commission_generee ?? '—' }}</dd>
+                                    <dd class="text-right font-semibold text-kc-success">{{ props.activite?.commission_generee ?? '—' }}</dd>
                                 </div>
                                 <div class="flex items-start justify-between gap-3">
                                     <dt class="kc-label">{{ t('pages.superadmin.professionnel.label_average_rating') }}</dt>
@@ -551,7 +537,7 @@ function confirmRefusal() {
                                     </li>
                                 </ul>
 
-                                <p class="mt-4 text-xs leading-5 text-kc-text-subtle">
+                                <p class="mt-4 text-sm text-kc-text-subtle">
                                     {{ t('pages.superadmin.professionnel.points_hint') }}
                                 </p>
                             </template>

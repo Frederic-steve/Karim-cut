@@ -48,8 +48,8 @@ function select() {
     <label
         class="flex cursor-pointer items-start gap-3 rounded-lg border bg-kc-surface p-4 transition"
         :class="checked
-            ? 'border-kc-accent bg-kc-accent-soft shadow-sm'
-            : 'border-kc-border-strong hover:border-kc-border-strong'"
+            ? 'border-kc-accent bg-kc-accent-soft ring-1 ring-kc-accent'
+            : 'border-kc-border-strong hover:border-kc-field'"
     >
         <input
             :id="fieldId"
@@ -58,12 +58,12 @@ function select() {
             :value="value"
             :checked="checked"
             :disabled="disabled"
-            class="mt-0.5 h-4 w-4 shrink-0 border-kc-border-strong text-kc-accent focus:ring-kc-focus"
+            class="mt-0.5 h-4 w-4 shrink-0 border-kc-field text-kc-accent-strong focus:ring-kc-focus"
             @change="select"
         />
 
         <span>
-            <span class="flex items-center gap-2 text-sm font-bold text-kc-text">
+            <span class="flex items-center gap-2 text-sm font-medium text-kc-text">
                 <slot name="icon" />
                 <slot name="title" />
             </span>

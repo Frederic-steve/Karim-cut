@@ -6,10 +6,14 @@
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
-        <!-- Fonts : Inter (interface) + Fraunces (titres) -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-        <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&family=fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
+        <meta name="description" content="{{ __('ui.app.meta_description') }}">
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F7F5">
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0C0D10">
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+
+        <!-- Polices hebergees localement : Inter (interface), Fraunces (titres) -->
+        <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 
         <!--
             Theme clair / sombre / systeme : la classe `dark` est posee sur <html>

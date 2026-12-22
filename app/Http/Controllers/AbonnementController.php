@@ -8,6 +8,7 @@ use App\Support\Libelle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,8 +24,8 @@ class AbonnementController extends Controller
                 'nom' => $plan['nom'],
                 'prix' => $plan['prix'],
                 'prix_formate' => CurrencyFormatter::format($plan['prix']),
-                'periode' => $plan['periode'],
-                'avantages' => $plan['avantages'],
+                'periode' => Lang::has($periode = "ui.plans.periodes.{$plan['periode']}") ? trans($periode) : $plan['periode'],
+                'avantages' => is_array($avantages = trans("ui.plans.{$key}")) ? $avantages : $plan['avantages'],
             ])
             ->values();
 

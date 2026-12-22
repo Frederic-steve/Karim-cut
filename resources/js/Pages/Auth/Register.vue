@@ -7,7 +7,7 @@ import KcInput from '@/Components/KcInput.vue';
 import KcRadioCard from '@/Components/KcRadioCard.vue';
 import KcSelect from '@/Components/KcSelect.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ArrowRight, Scissors, UserRound } from 'lucide-vue-next';
+import { Scissors, UserRound } from 'lucide-vue-next';
 import { onMounted } from 'vue';
 import { t } from '@/utils/i18n';
 
@@ -36,10 +36,9 @@ onMounted(() => {
     <GuestLayout>
         <Head :title="t('pages.auth.register.page_title')" />
 
-        <div class="auth-reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">{{ t('pages.auth.register.eyebrow') }}</p>
-            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">{{ t('pages.auth.register.title') }}</h2>
-            <p class="mt-3 text-sm leading-6 text-kc-text-muted">{{ t('pages.auth.register.subtitle') }}</p>
+        <div>
+            <h1 class="font-display text-[2rem] font-medium leading-tight text-kc-text sm:text-4xl">{{ t('pages.auth.register.title') }}</h1>
+            <p class="mt-2 text-base leading-7 text-kc-text-muted">{{ t('pages.auth.register.subtitle') }}</p>
         </div>
 
         <KcAlert
@@ -55,12 +54,12 @@ onMounted(() => {
 
         <form class="mt-8 space-y-5" @submit.prevent="submit">
             <fieldset>
-                <legend class="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">{{ t('pages.auth.register.legend') }}</legend>
+                <legend class="mb-3 text-sm font-semibold text-kc-text-subtle">{{ t('pages.auth.register.legend') }}</legend>
 
                 <div class="grid gap-3 sm:grid-cols-2">
                     <KcRadioCard v-model="form.account_type" name="account_type" value="client">
                         <template #icon>
-                            <UserRound class="h-4 w-4 text-kc-accent" aria-hidden="true" />
+                            <UserRound class="h-4 w-4 text-kc-accent-strong" aria-hidden="true" />
                         </template>
                         <template #title>
                             {{ t('pages.auth.register.client_title') }}
@@ -72,7 +71,7 @@ onMounted(() => {
 
                     <KcRadioCard v-model="form.account_type" name="account_type" value="prestataire">
                         <template #icon>
-                            <Scissors class="h-4 w-4 text-kc-accent" aria-hidden="true" />
+                            <Scissors class="h-4 w-4 text-kc-accent-strong" aria-hidden="true" />
                         </template>
                         <template #title>
                             {{ t('pages.auth.register.professional_title') }}
@@ -159,13 +158,12 @@ onMounted(() => {
 
             <KcButton type="submit" variant="primary" size="lg" class="w-full" :loading="form.processing">
                 {{ form.processing ? t('pages.auth.register.submitting') : t('pages.auth.register.submit') }}
-                <ArrowRight class="h-4 w-4" aria-hidden="true" />
             </KcButton>
         </form>
 
         <p class="mt-7 text-center text-sm text-kc-text-muted">
             {{ t('pages.auth.register.has_account') }}
-            <Link :href="route('login')" class="ml-1 font-bold text-kc-accent underline decoration-kc-accent-border underline-offset-4 transition hover:text-kc-text focus:outline-none focus-visible:ring-2 focus-visible:ring-kc-focus">
+            <Link :href="route('login')" class="ml-1 font-semibold text-kc-text underline decoration-kc-accent underline-offset-4 transition hover:text-kc-text">
                 {{ t('pages.auth.register.login_link') }}
             </Link>
         </p>

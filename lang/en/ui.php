@@ -11,6 +11,35 @@ return [
         'name' => 'KARIM CUT',
         'tagline' => 'Cameroon · beauty & style',
         'skip_to_content' => 'Skip to main content',
+        'meta_description' => 'Find and book a hairdresser, barber or beauty professional in Cameroon, at the salon or at home.',
+    ],
+
+    'errors' => [
+        'home' => 'Back to home',
+        '403' => [
+            'title' => 'Access denied',
+            'message' => 'Your account cannot open this page.',
+        ],
+        '404' => [
+            'title' => 'Page not found',
+            'message' => 'The address may be wrong, or the page has moved.',
+        ],
+        '419' => [
+            'title' => 'Your session has expired',
+            'message' => 'For your security, sign in again and retry.',
+        ],
+        '429' => [
+            'title' => 'Too many attempts',
+            'message' => 'Wait a minute before trying again.',
+        ],
+        '500' => [
+            'title' => 'Something went wrong on our side',
+            'message' => 'Try again in a moment. If the problem persists, contact support.',
+        ],
+        '503' => [
+            'title' => 'Maintenance in progress',
+            'message' => 'KARIM CUT will be back shortly. Try again in a few minutes.',
+        ],
     ],
 
     'nav' => [
@@ -50,6 +79,25 @@ return [
         'expand' => 'Expand the menu',
         'collapse_short' => 'Collapse',
         'expand_short' => 'Expand',
+        'groups' => [
+            'activity' => 'Activity',
+            'bookings' => 'My appointments',
+            'salon' => 'Salon',
+            'growth' => 'Client loyalty',
+            'finance' => 'Finance',
+            'network' => 'Network',
+            'platform' => 'Platform',
+        ],
+        'short' => [
+            'home' => 'Home',
+            'search' => 'Search',
+            'bookings' => 'Bookings',
+            'messages' => 'Messages',
+            'planning' => 'Schedule',
+            'professionals' => 'Pros',
+            'payments' => 'Payments',
+            'users' => 'Accounts',
+        ],
     ],
 
     'search' => [
@@ -221,8 +269,8 @@ return [
             'reversement_attente' => ':client paid for “:service” through the platform. A payout of :montant is to be transferred to your Mobile Money account.',
             'abonnement_prolongation' => 'Your “:offre” subscription was extended by the administration (:montant, ending on :echeance).',
             'abonnement_formule' => 'Your subscription was switched to the “:offre” plan by the administration (:montant, ending on :echeance).',
-            'rappel_rendez_vous' => 'Hello :prenom 👋 Friendly reminder: you have an appointment on :date at :salon. Service: :prestation — Price: :prix.:precision',
-            'promotion' => 'Hello :prenom 👋 :salon offers you “:titre”: :remise. :conditions',
+            'rappel_rendez_vous' => 'Hello :prenom, friendly reminder: you have an appointment on :date at :salon. Service: :prestation — Price: :prix.:precision',
+            'promotion' => 'Hello :prenom, :salon offers you “:titre”: :remise. :conditions',
         ],
     ],
 
@@ -529,5 +577,33 @@ return [
         'virement' => 'Bank transfer',
         'carte' => 'Bank card',
         'default' => 'Mobile Money',
+    ],
+
+    // Plan benefits (same order as config/abonnements.php).
+    'plans' => [
+        'free' => [
+            'Professional profile',
+            'Up to 5 services',
+            'Bookings and basic statistics',
+        ],
+        'basic' => [
+            'Unlimited services',
+            'Calendar and client management',
+            'Photo gallery and statistics',
+        ],
+        'pro' => [
+            'All Basic features',
+            'Promotions and advanced tools',
+            'Advanced statistics and greater visibility',
+        ],
+        'premium' => [
+            'All Pro features',
+            'Multi-salon management',
+            'Featured placement and marketing tools',
+        ],
+        'periodes' => [
+            'mois' => 'month',
+            'sans limite' => 'no time limit',
+        ],
     ],
 ];

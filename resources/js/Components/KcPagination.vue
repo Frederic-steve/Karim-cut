@@ -75,7 +75,7 @@ function hrefFor(page) {
 <template>
     <nav v-if="lastPage > 1" class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between" :aria-label="t('pagination.label')">
         <p class="text-xs text-kc-text-subtle">
-            <span v-if="total > 0" class="font-bold text-kc-text">{{ from }}–{{ to }}</span>
+            <span v-if="total > 0" class="font-medium text-kc-text">{{ from }}–{{ to }}</span>
             <span v-if="total > 0">&nbsp;</span>
             {{ t('pagination.summary', { total }) }}
         </p>
@@ -84,7 +84,7 @@ function hrefFor(page) {
             <Link
                 v-if="currentPage > 1"
                 :href="hrefFor(currentPage - 1)"
-                class="inline-flex h-10 items-center gap-1 rounded-lg border border-kc-border-strong bg-kc-surface px-3 text-xs font-bold text-kc-text-body transition hover:bg-kc-surface-2"
+                class="inline-flex h-10 items-center gap-1 rounded-lg border border-kc-border-strong bg-kc-surface px-3 text-xs font-medium text-kc-text-body transition hover:bg-kc-surface-2"
                 rel="prev"
             >
                 <ChevronLeft class="h-4 w-4" aria-hidden="true" />
@@ -93,7 +93,7 @@ function hrefFor(page) {
 
             <span
                 v-else
-                class="inline-flex h-10 cursor-not-allowed items-center gap-1 rounded-lg border border-kc-border bg-kc-surface-2 px-3 text-xs font-bold text-kc-text-faint"
+                class="inline-flex h-10 cursor-not-allowed items-center gap-1 rounded-lg border border-kc-border bg-kc-surface-2 px-3 text-xs font-medium text-kc-text-faint"
                 aria-disabled="true"
             >
                 <ChevronLeft class="h-4 w-4" aria-hidden="true" />
@@ -106,7 +106,7 @@ function hrefFor(page) {
                 <Link
                     v-else
                     :href="hrefFor(page)"
-                    class="inline-flex h-10 min-w-10 items-center justify-center rounded-lg border px-3 text-xs font-bold transition"
+                    class="inline-flex h-10 min-w-10 items-center justify-center rounded-lg border px-3 text-xs font-medium transition"
                     :class="page === currentPage
                         ? 'border-kc-inverse bg-kc-inverse text-kc-inverse-text'
                         : 'border-kc-border-strong bg-kc-surface text-kc-text-body hover:bg-kc-surface-2'"
@@ -120,7 +120,7 @@ function hrefFor(page) {
             <Link
                 v-if="currentPage < lastPage"
                 :href="hrefFor(currentPage + 1)"
-                class="inline-flex h-10 items-center gap-1 rounded-lg border border-kc-border-strong bg-kc-surface px-3 text-xs font-bold text-kc-text-body transition hover:bg-kc-surface-2"
+                class="inline-flex h-10 items-center gap-1 rounded-lg border border-kc-border-strong bg-kc-surface px-3 text-xs font-medium text-kc-text-body transition hover:bg-kc-surface-2"
                 rel="next"
             >
                 {{ t('pagination.next') }}
@@ -129,7 +129,7 @@ function hrefFor(page) {
 
             <span
                 v-else
-                class="inline-flex h-10 cursor-not-allowed items-center gap-1 rounded-lg border border-kc-border bg-kc-surface-2 px-3 text-xs font-bold text-kc-text-faint"
+                class="inline-flex h-10 cursor-not-allowed items-center gap-1 rounded-lg border border-kc-border bg-kc-surface-2 px-3 text-xs font-medium text-kc-text-faint"
                 aria-disabled="true"
             >
                 {{ t('pagination.next') }}

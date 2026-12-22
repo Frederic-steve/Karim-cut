@@ -81,12 +81,12 @@ function filled(star) {
                     role="radio"
                     :aria-checked="modelValue === star ? 'true' : 'false'"
                     :aria-label="tc('rating.stars_one', star)"
-                    class="rounded p-0.5 transition duration-fast hover:scale-110 focus-visible:outline-none"
+                    class="rounded p-0.5 transition duration-fast hover:scale-110"
                     @click="emit('update:modelValue', star)"
                 >
                     <Star
                         class="transition-colors"
-                        :class="[starClasses[size], filled(star) ? 'fill-kc-warning text-kc-warning' : 'fill-kc-surface-4 text-kc-text-faint']"
+                        :class="[starClasses[size], filled(star) ? 'fill-kc-accent text-kc-accent-strong' : 'fill-transparent text-kc-text-faint']"
                         aria-hidden="true"
                     />
                 </button>
@@ -94,13 +94,13 @@ function filled(star) {
                 <Star
                     v-else
                     class="shrink-0"
-                    :class="[starClasses[size], filled(star) ? 'fill-kc-warning text-kc-warning' : 'fill-kc-surface-4 text-kc-text-faint']"
+                    :class="[starClasses[size], filled(star) ? 'fill-kc-accent text-kc-accent-strong' : 'fill-transparent text-kc-text-faint']"
                     aria-hidden="true"
                 />
             </template>
         </div>
 
-        <span v-if="readonly && note" class="text-sm font-bold text-kc-text">{{ noteAffichée }}</span>
+        <span v-if="readonly && note" class="text-sm font-medium text-kc-text">{{ noteAffichée }}</span>
 
         <span v-if="readonly && count !== null" class="text-xs text-kc-text-subtle">
             {{ tc('rating.reviews_one', count) }}

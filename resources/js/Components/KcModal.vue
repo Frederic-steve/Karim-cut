@@ -162,16 +162,16 @@ onBeforeUnmount(() => {
             leave-to-class="opacity-0"
         >
             <div v-if="open" class="fixed inset-0 z-modal overflow-y-auto">
-                <div class="flex min-h-full items-center justify-center p-4">
+                <div class="flex min-h-full items-end justify-center p-0 sm:items-center sm:p-4">
                     <div
-                        class="fixed inset-0 bg-stone-950/55 backdrop-blur-sm"
+                        class="fixed inset-0 bg-black/55"
                         aria-hidden="true"
                         @click="close"
                     />
 
                     <div
                         ref="panel"
-                        class="relative w-full overflow-hidden rounded-xl border border-kc-border bg-kc-surface shadow-premium"
+                        class="relative w-full overflow-hidden rounded-t-2xl border border-kc-border bg-kc-surface shadow-premium animate-fade-up sm:rounded-2xl"
                         :class="sizeClasses[size] ?? sizeClasses.md"
                         role="dialog"
                         aria-modal="true"
@@ -179,7 +179,7 @@ onBeforeUnmount(() => {
                         :aria-describedby="description ? descriptionId : undefined"
                     >
                         <div v-if="title || $slots.title" class="flex items-start justify-between gap-4 border-b border-kc-border px-5 py-4">
-                            <h2 :id="titleId" class="text-base font-black leading-tight text-kc-text">
+                            <h2 :id="titleId" class="text-lg font-semibold leading-snug text-kc-text">
                                 <slot name="title">{{ title }}</slot>
                             </h2>
 
@@ -187,7 +187,7 @@ onBeforeUnmount(() => {
                                 v-if="! hideClose"
                                 ref="closeButton"
                                 type="button"
-                                class="-m-1 rounded-lg p-1.5 text-kc-text-subtle transition hover:bg-kc-surface-3 hover:text-kc-text focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
+                                class="-m-2 rounded-lg p-2.5 text-kc-text-subtle transition hover:bg-kc-surface-3 hover:text-kc-text"
                                 :aria-label="t('common.close')"
                                 @click="close"
                             >
@@ -203,7 +203,7 @@ onBeforeUnmount(() => {
                             <slot />
                         </div>
 
-                        <div v-if="$slots.footer" class="flex flex-wrap items-center justify-end gap-3 border-t border-kc-border bg-kc-surface-2 px-5 py-4">
+                        <div v-if="$slots.footer" class="flex flex-wrap items-center justify-end gap-3 border-t border-kc-border px-5 py-4">
                             <slot name="footer" />
                         </div>
                     </div>

@@ -71,7 +71,6 @@ onUnmounted(() => window.clearInterval(refreshTimer));
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.messagerie.show.eyebrow')"
                 :title="props.commande.interlocuteur"
                 :subtitle="sousTitre"
             >
@@ -80,7 +79,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                         :href="route(backRoute)"
                         :aria-label="t('pages.messagerie.show.back')"
                         :title="t('pages.messagerie.show.back')"
-                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
+                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted transition hover:border-kc-accent-border hover:text-kc-accent-strong"
                     >
                         <ArrowLeft class="h-4 w-4" aria-hidden="true" />
                     </Link>
@@ -89,11 +88,11 @@ onUnmounted(() => window.clearInterval(refreshTimer));
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto flex min-h-[calc(100vh-14rem)] max-w-7xl flex-col px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="mx-auto flex min-h-[calc(100vh-14rem)] max-w-7xl flex-col">
                 <div class="mx-auto flex w-full max-w-4xl flex-1 flex-col">
                     <section
-                        class="flex-1 space-y-5 overflow-y-auto rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm sm:p-6"
+                        class="flex-1 space-y-5 overflow-y-auto rounded-xl border border-kc-border bg-kc-surface p-5 sm:p-6"
                         :aria-label="t('pages.messagerie.show.messages_aria')"
                         role="log"
                         aria-live="polite"
@@ -115,20 +114,20 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                                 class="max-w-[88%] sm:max-w-[75%]"
                                 :class="message.auteur_id === props.authUserId ? 'text-right' : 'text-left'"
                             >
-                                <p class="mb-1.5 text-xs text-kc-text-subtle">
+                                <p class="mb-1.5 text-sm text-kc-text-subtle">
                                     {{ message.auteur }} · {{ message.date }}
                                 </p>
                                 <div
                                     class="whitespace-pre-wrap break-words rounded-lg px-4 py-3 text-left text-sm leading-6"
                                     :class="message.auteur_id === props.authUserId
-                                        ? 'bg-kc-inverse text-kc-inverse-text shadow-sm'
+                                        ? 'bg-kc-inverse text-kc-inverse-text'
                                         : 'border border-kc-border bg-kc-surface-2 text-kc-text-strong'"
                                 >
                                     {{ message.contenu }}
                                 </div>
                                 <p
                                     v-if="message.auteur_id === props.authUserId"
-                                    class="mt-1.5 text-[11px] text-kc-text-subtle"
+                                    class="mt-1.5 text-2xs text-kc-text-subtle"
                                 >
                                     {{ message.lu ? t('pages.messagerie.show.read') : t('pages.messagerie.show.sent') }}
                                 </p>
@@ -146,7 +145,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
                     </KcAlert>
 
                     <form
-                        class="mt-4 rounded-lg border border-kc-border bg-kc-surface p-4 shadow-sm sm:p-5"
+                        class="mt-4 rounded-xl border border-kc-border bg-kc-surface p-4 sm:p-5"
                         @submit.prevent="send"
                     >
                         <KcTextarea

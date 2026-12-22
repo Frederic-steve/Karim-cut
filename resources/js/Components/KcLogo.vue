@@ -1,6 +1,6 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
-import { t } from '@/utils/i18n';
+import KcMonogram from '@/Components/KcMonogram.vue';
 
 defineProps({
     subtitle: {
@@ -11,60 +11,46 @@ defineProps({
         type: String,
         default: null,
     },
-    inverted: {
-        type: Boolean,
-        default: false,
-    },
     size: {
         type: String,
         default: 'md',
         validator: (value) => ['sm', 'md', 'lg'].includes(value),
     },
+    /** Monogramme seul (barre superieure mobile, barre laterale reduite). */
+    compact: {
+        type: Boolean,
+        default: false,
+    },
 });
 
-const badgeClasses = {
-    sm: 'h-9 w-9 text-sm',
-    md: 'h-10 w-10 text-base',
-    lg: 'h-11 w-11 text-lg',
+const markClasses = {
+    sm: 'h-8 w-8',
+    md: 'h-9 w-9',
+    lg: 'h-10 w-10',
 };
 
 const wordmarkClasses = {
-    sm: 'text-xs tracking-[0.13em]',
-    md: 'text-sm tracking-[0.13em]',
-    lg: 'text-base tracking-[0.12em]',
+    sm: 'text-sm',
+    md: 'text-base',
+    lg: 'text-lg',
 };
-
-// Le sous-titre par defunt est la signature de la marque, traduite.
-const defaultSubtitle = t('app.tagline');
 </script>
 
 <template>
     <component
         :is="href ? Link : 'div'"
         :href="href ?? undefined"
-        class="inline-flex w-fit items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
+        :aria-label="href ? 'KARIM CUT' : undefined"
+        class="inline-flex w-fit items-center gap-2.5 rounded-lg"
     >
-        <span
-            class="flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-kc-accent font-black text-kc-accent-contrast shadow-lg shadow-amber-950/20"
-            :class="badgeClasses[size]"
-            aria-hidden="true"
-        >
-            K
-        </span>
+        <KcMonogram :class="markClasses[size]" />
 
-        <span class="leading-none">
-            <span
-                class="block font-black"
-                :class="[wordmarkClasses[size], inverted ? 'text-white' : 'text-kc-text']"
-            >
+        <span v-if="! compact" class="min-w-0 leading-tight">
+            <span class="block whitespace-nowrap font-semibold text-kc-text" :class="wordmarkClasses[size]">
                 KARIM CUT
             </span>
-            <span
-                v-if="subtitle ?? defaultSubtitle"
-                class="mt-1 block text-[9px] uppercase tracking-[0.2em]"
-                :class="inverted ? 'text-white/70' : 'text-kc-text-subtle'"
-            >
-                {{ subtitle ?? defaultSubtitle }}
+            <span v-if="subtitle" class="block truncate text-2xs text-kc-text-subtle">
+                {{ subtitle }}
             </span>
         </span>
     </component>

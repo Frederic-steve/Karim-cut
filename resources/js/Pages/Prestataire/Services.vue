@@ -344,20 +344,19 @@ function focusForm() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.prestataire.services.eyebrow')"
                 :title="t('pages.prestataire.services.title')"
                 :subtitle="t('pages.prestataire.services.subtitle')"
             >
                 <template #actions>
-                    <KcButton :href="route('prestataire.dashboard')" variant="outline" size="lg">
+                    <KcButton :href="route('prestataire.dashboard')" variant="outline">
                         {{ t('pages.prestataire.common.back_dashboard') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
                 <KcCard
                     :title="editingId ? t('pages.prestataire.services.form.edit_title') : t('pages.prestataire.services.form.create_title')"
                     :subtitle="t('pages.prestataire.services.form.subtitle')"
@@ -366,7 +365,7 @@ function focusForm() {
                     <template #header>
                         <div class="flex w-full flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h2 class="text-lg font-black leading-tight text-kc-text">
+                                <h2 class="text-lg font-semibold leading-tight text-kc-text">
                                     {{ editingId ? t('pages.prestataire.services.form.edit_title') : t('pages.prestataire.services.form.create_title') }}
                                 </h2>
                                 <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ t('pages.prestataire.services.form.subtitle') }}</p>
@@ -376,7 +375,7 @@ function focusForm() {
                                 type="button"
                                 :title="t('pages.prestataire.common.cancel_edit')"
                                 :aria-label="t('pages.prestataire.common.cancel_edit')"
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:bg-kc-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted transition hover:bg-kc-surface-2"
                                 @click="resetForm"
                             >
                                 <X class="h-4 w-4" aria-hidden="true" />
@@ -471,7 +470,7 @@ function focusForm() {
 
                         <div class="md:col-span-2 xl:col-span-3">
                             <div class="grid gap-5 sm:grid-cols-[12rem_1fr] sm:items-center">
-                                <div class="aspect-[4/3] overflow-hidden rounded-lg bg-kc-surface-3">
+                                <div class="aspect-[5/2] overflow-hidden rounded-lg bg-kc-surface-3 sm:aspect-[4/3]">
                                     <img v-if="apercuImage" :src="apercuImage" :alt="t('pages.prestataire.services.form.alt_preview')" class="h-full w-full object-cover" />
                                     <img v-else-if="imageExistante && !form.supprimer_image" :src="imageExistante" :alt="t('pages.prestataire.services.form.alt_current')" class="h-full w-full object-cover" />
                                     <div v-else class="flex h-full items-center justify-center text-kc-text-faint">
@@ -487,14 +486,14 @@ function focusForm() {
                                         @change="choisirImage"
                                     />
 
-                                    <p class="mt-2 text-xs text-kc-text-subtle">
+                                    <p class="mt-2 text-sm text-kc-text-subtle">
                                         {{ t('pages.prestataire.services.form.image_help') }}
                                     </p>
 
                                     <button
                                         v-if="imageExistante && !form.supprimer_image"
                                         type="button"
-                                        class="mt-3 text-xs font-bold text-kc-accent underline underline-offset-4 transition hover:text-kc-accent-strong"
+                                        class="mt-3 text-sm font-semibold text-kc-accent-strong underline underline-offset-4 transition hover:text-kc-accent-strong"
                                         @click="retirerImage"
                                     >
                                         {{ t('pages.prestataire.services.form.remove_image') }}
@@ -502,7 +501,7 @@ function focusForm() {
                                     <button
                                         v-else-if="form.supprimer_image"
                                         type="button"
-                                        class="mt-3 text-xs font-bold text-kc-text-muted underline underline-offset-4 transition hover:text-kc-text"
+                                        class="mt-3 text-sm font-semibold text-kc-text-muted underline underline-offset-4 transition hover:text-kc-text"
                                         @click="annulerRetraitImage"
                                     >
                                         {{ t('pages.prestataire.services.form.cancel_remove') }}
@@ -523,14 +522,14 @@ function focusForm() {
                         </div>
                     </form>
 
-                    <p v-if="!props.accepteDomicile" class="mt-4 text-xs text-kc-text-subtle">
+                    <p v-if="!props.accepteDomicile" class="mt-4 text-sm text-kc-text-subtle">
                         {{ t('pages.prestataire.services.domicile_disabled') }}
                     </p>
                 </KcCard>
 
                 <section>
                     <div class="flex flex-wrap items-end justify-between gap-3">
-                        <h2 class="text-lg font-black leading-tight text-kc-text">{{ t('pages.prestataire.services.list_title') }}</h2>
+                        <h2 class="text-lg font-semibold leading-tight text-kc-text">{{ t('pages.prestataire.services.list_title') }}</h2>
                         <KcBadge variant="neutral">{{ totalCatalogue }}</KcBadge>
                     </div>
 
@@ -540,14 +539,14 @@ function focusForm() {
                             <KcTable :caption="t('pages.prestataire.services.table_caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.services.columns.service') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.services.columns.categorie') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.services.columns.duree') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.services.columns.lieu') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.services.columns.price') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.services.columns.variantes') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.services.columns.statut') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.services.columns.actions') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.services.columns.service') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.services.columns.categorie') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.services.columns.duree') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.services.columns.lieu') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.services.columns.price') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.services.columns.variantes') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.services.columns.statut') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-right whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.services.columns.actions') }}</th>
                                     </tr>
                                 </template>
 
@@ -567,7 +566,7 @@ function focusForm() {
                                                 </div>
                                             </div>
                                             <div class="min-w-0">
-                                                <p class="text-sm font-black text-kc-text">{{ service.nom }}</p>
+                                                <p class="text-sm font-semibold text-kc-text">{{ service.nom }}</p>
                                                 <p v-if="service.description" class="mt-1 max-w-sm text-sm leading-6 text-kc-text-muted">
                                                     {{ service.description }}
                                                 </p>
@@ -580,15 +579,15 @@ function focusForm() {
                                     </td>
                                     <td class="px-4 py-4 text-sm text-kc-text-body">{{ t('pages.prestataire.services.duration', { duree: service.duree }) }}</td>
                                     <td class="px-4 py-4">
-                                        <KcBadge :variant="service.type === 'domicile' ? 'amber' : 'rose'">
+                                        <KcBadge :variant="service.type === 'domicile' ? 'gold' : 'neutral'">
                                             {{ typeLabel(service.type) }}
                                         </KcBadge>
                                     </td>
-                                    <td class="px-4 py-4 text-sm font-black text-kc-text">{{ service.prix_formate }}</td>
+                                    <td class="px-4 py-4 text-sm font-semibold text-kc-text whitespace-nowrap">{{ service.prix_formate }}</td>
                                     <td class="px-4 py-4">
                                         <button
                                             type="button"
-                                            class="inline-flex items-center gap-1.5 rounded-lg border border-kc-border-strong bg-kc-surface px-2.5 py-1.5 text-xs font-bold text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
+                                            class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-kc-border-strong bg-kc-surface px-2.5 py-1.5 text-sm font-semibold text-kc-text-muted transition hover:border-kc-accent-border hover:text-kc-accent-strong"
                                             @click="openVariantes(service)"
                                         >
                                             <Layers class="h-3.5 w-3.5" aria-hidden="true" />
@@ -608,7 +607,7 @@ function focusForm() {
                                                 type="button"
                                                 :title="t('pages.prestataire.services.modify_service', { nom: service.nom })"
                                                 :aria-label="t('pages.prestataire.services.modify_service', { nom: service.nom })"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted transition hover:border-kc-accent-border hover:text-kc-accent-strong"
                                                 @click="edit(service)"
                                             >
                                                 <Pencil class="h-4 w-4" aria-hidden="true" />
@@ -618,7 +617,7 @@ function focusForm() {
                                                 :title="t('pages.prestataire.services.delete_service', { nom: service.nom })"
                                                 :aria-label="t('pages.prestataire.services.delete_service', { nom: service.nom })"
                                                 :disabled="deletingId !== null"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20 disabled:opacity-60"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted transition hover:border-kc-accent-border hover:text-kc-accent-strong disabled:opacity-60"
                                                 @click="requestDeletion(service)"
                                             >
                                                 <Trash2 class="h-4 w-4" aria-hidden="true" />
@@ -634,7 +633,7 @@ function focusForm() {
                             <article
                                 v-for="service in catalogue"
                                 :key="service.id"
-                                class="overflow-hidden rounded-lg border border-kc-border bg-kc-surface shadow-sm"
+                                class="overflow-hidden rounded-xl border border-kc-border bg-kc-surface"
                             >
                                 <div class="aspect-[16/10] w-full overflow-hidden bg-kc-surface-3">
                                     <img
@@ -651,8 +650,8 @@ function focusForm() {
 
                                 <div class="p-5">
                                     <div class="flex flex-wrap items-start justify-between gap-3">
-                                        <h3 class="text-base font-black text-kc-text">{{ service.nom }}</h3>
-                                        <span class="text-sm font-black text-kc-text">{{ service.prix_formate }}</span>
+                                        <h3 class="text-base font-semibold text-kc-text">{{ service.nom }}</h3>
+                                        <span class="text-sm font-semibold text-kc-text">{{ service.prix_formate }}</span>
                                     </div>
 
                                     <p v-if="service.description" class="mt-2 text-sm leading-6 text-kc-text-muted">
@@ -660,8 +659,8 @@ function focusForm() {
                                     </p>
 
                                     <div class="mt-3 flex flex-wrap items-center gap-3">
-                                        <span class="text-xs text-kc-text-subtle">{{ t('pages.prestataire.services.duration', { duree: service.duree }) }}</span>
-                                        <KcBadge :variant="service.type === 'domicile' ? 'amber' : 'rose'">
+                                        <span class="text-sm text-kc-text-subtle">{{ t('pages.prestataire.services.duration', { duree: service.duree }) }}</span>
+                                        <KcBadge :variant="service.type === 'domicile' ? 'gold' : 'neutral'">
                                             {{ typeLabel(service.type) }}
                                         </KcBadge>
                                         <KcBadge :variant="service.statut === 'inactif' ? 'stone' : 'emerald'" dot>
@@ -671,7 +670,7 @@ function focusForm() {
                                         </KcBadge>
                                     </div>
 
-                                    <p v-if="service.categorie" class="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <p v-if="service.categorie" class="mt-2 text-sm font-semibold text-kc-text-subtle">
                                         {{ service.categorie }}
                                     </p>
 
@@ -685,7 +684,7 @@ function focusForm() {
                                             {{ t('pages.prestataire.common.modify') }}
                                         </KcButton>
                                         <KcButton
-                                            variant="danger"
+                                            variant="danger-ghost"
                                             size="sm"
                                             :disabled="deletingId !== null"
                                             @click="requestDeletion(service)"
@@ -759,18 +758,18 @@ function focusForm() {
                     >
                         <div class="space-y-6">
                             <!-- Variantes existantes -->
-                            <ul v-if="serviceVariantes?.variantes?.length" class="space-y-3">
+                            <ul v-if="serviceVariantes?.variantes?.length" class="divide-y divide-kc-border">
                                 <li
                                     v-for="variante in serviceVariantes.variantes"
                                     :key="variante.id"
-                                    class="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-kc-border bg-kc-surface-2 p-4"
+                                    class="flex flex-wrap items-start justify-between gap-3 py-4 first:pt-0 last:pb-0"
                                 >
                                     <div class="min-w-0">
-                                        <p class="text-sm font-black text-kc-text">{{ variante.nom }}</p>
+                                        <p class="text-sm font-semibold text-kc-text">{{ variante.nom }}</p>
                                         <p v-if="variante.description" class="mt-1 text-sm leading-6 text-kc-text-muted">
                                             {{ variante.description }}
                                         </p>
-                                        <p class="mt-1 text-xs font-bold text-kc-text-subtle">
+                                        <p class="mt-1 text-sm font-semibold text-kc-text-subtle">
                                             {{ variante.prix_formate }} ·
                                             {{ t('pages.prestataire.services.duration', { duree: variante.duree }) }}
                                         </p>
@@ -787,7 +786,7 @@ function focusForm() {
                                             type="button"
                                             :title="t('pages.prestataire.common.modify')"
                                             :aria-label="t('pages.prestataire.common.modify')"
-                                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
+                                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted transition hover:border-kc-accent-border hover:text-kc-accent-strong"
                                             @click="editVariante(variante)"
                                         >
                                             <Pencil class="h-4 w-4" aria-hidden="true" />
@@ -798,7 +797,7 @@ function focusForm() {
                                             :title="t('pages.prestataire.common.delete')"
                                             :aria-label="t('pages.prestataire.common.delete')"
                                             :disabled="varianteDeletingId !== null"
-                                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20 disabled:opacity-60"
+                                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted transition hover:border-kc-accent-border hover:text-kc-accent-strong disabled:opacity-60"
                                             @click="requestVarianteDeletion(variante)"
                                         >
                                             <Trash2 class="h-4 w-4" aria-hidden="true" />
@@ -829,7 +828,7 @@ function focusForm() {
 
                                 <div class="mt-3 flex flex-wrap items-center gap-3">
                                     <KcButton
-                                        variant="danger"
+                                        variant="danger-ghost"
                                         size="sm"
                                         :loading="varianteDeletingId === varianteSuppression.id"
                                         :disabled="varianteDeletingId !== null"
@@ -853,7 +852,7 @@ function focusForm() {
                                 class="space-y-4 rounded-lg border border-kc-border bg-kc-surface-2 p-5"
                                 @submit.prevent="saveVariante"
                             >
-                                <h3 class="text-base font-black leading-tight text-kc-text">
+                                <h3 class="text-base font-semibold leading-tight text-kc-text">
                                     {{ varianteEditingId
                                         ? t('pages.prestataire.services.variantes.form.edit_title')
                                         : t('pages.prestataire.services.variantes.form.create_title') }}

@@ -84,7 +84,7 @@ function onChange(event) {
             :required="required"
             :aria-invalid="error ? 'true' : undefined"
             :aria-describedby="error || hint ? messageId : undefined"
-            class="block w-full rounded-lg border border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text-muted shadow-sm transition file:mr-3 file:rounded-lg file:border-0 file:bg-kc-surface-3 file:px-3 file:py-2 file:text-sm file:font-bold file:text-kc-text-body hover:file:bg-kc-surface-4 disabled:opacity-50"
+            class="block w-full rounded-lg border border-dashed border-kc-field bg-kc-surface px-3 py-2.5 text-sm text-kc-text-muted transition file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-kc-surface-3 file:px-3 file:py-2 file:text-sm file:font-medium file:text-kc-text-body hover:file:bg-kc-surface-4 disabled:opacity-50"
             @change="onChange"
         />
     </KcField>

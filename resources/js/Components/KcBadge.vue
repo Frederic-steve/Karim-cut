@@ -5,7 +5,7 @@ const props = defineProps({
     variant: {
         type: String,
         default: 'neutral',
-        validator: (value) => ['neutral', 'rose', 'amber', 'emerald', 'stone', 'dark'].includes(value),
+        validator: (value) => ['neutral', 'rose', 'amber', 'emerald', 'stone', 'dark', 'info', 'gold'].includes(value),
     },
     dot: {
         type: Boolean,
@@ -14,12 +14,14 @@ const props = defineProps({
 });
 
 const variantClasses = {
-    neutral: 'border-kc-border bg-kc-surface-2 text-kc-text-body',
-    rose: 'border-kc-danger-border bg-kc-danger-soft text-kc-danger-strong',
-    amber: 'border-kc-warning-border bg-kc-warning-soft text-kc-warning',
-    emerald: 'border-kc-success-border bg-kc-success-soft text-kc-success',
-    stone: 'border-kc-border-strong bg-kc-surface text-kc-text-muted',
-    dark: 'border-kc-inverse bg-kc-inverse text-kc-inverse-text',
+    neutral: 'bg-kc-surface-3 text-kc-text-body',
+    rose: 'bg-kc-danger-soft text-kc-danger-strong',
+    amber: 'bg-kc-warning-soft text-kc-warning-strong',
+    emerald: 'bg-kc-success-soft text-kc-success-strong',
+    stone: 'bg-kc-surface-3 text-kc-text-muted',
+    dark: 'bg-kc-inverse text-kc-inverse-text',
+    info: 'bg-kc-info-soft text-kc-info-strong',
+    gold: 'bg-kc-accent-soft text-kc-accent-strong',
 };
 
 const dotClasses = {
@@ -29,10 +31,12 @@ const dotClasses = {
     emerald: 'bg-kc-success',
     stone: 'bg-kc-text-subtle',
     dark: 'bg-kc-accent',
+    info: 'bg-kc-info',
+    gold: 'bg-kc-accent',
 };
 
 const classes = computed(() => [
-    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em]',
+    'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-2xs font-medium leading-5',
     variantClasses[props.variant] ?? variantClasses.neutral,
 ]);
 </script>

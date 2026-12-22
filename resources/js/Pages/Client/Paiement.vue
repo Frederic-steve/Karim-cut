@@ -88,7 +88,6 @@ function payer() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.client.paiement.eyebrow')"
                 :title="t('pages.client.paiement.title')"
                 :subtitle="t('pages.client.paiement.subtitle')"
             >
@@ -110,8 +109,8 @@ function payer() {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-5xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="mx-auto max-w-5xl space-y-8">
                 <KcAlert variant="info" :title="t('pages.client.paiement.info.title')">
                     <p>
                         {{ t('pages.client.paiement.info.description') }}
@@ -130,27 +129,27 @@ function payer() {
 
                 <template v-else>
                     <!-- Récapitulatif de la commande -->
-                    <section class="rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm">
-                        <h2 class="text-lg font-black text-kc-text">{{ commande.service }}</h2>
+                    <section class="rounded-xl border border-kc-border bg-kc-surface p-6">
+                        <h2 class="text-lg font-semibold text-kc-text">{{ commande.service }}</h2>
                         <p class="mt-1 text-sm text-kc-text-muted">{{ commande.prestataire }}</p>
                         <p class="mt-1 text-sm text-kc-text-subtle">{{ commande.date }}</p>
 
                         <dl class="mt-6 space-y-3 border-t border-kc-border pt-6 text-sm">
                             <div class="flex items-start justify-between gap-4">
                                 <dt class="text-kc-text-muted">{{ t('pages.client.paiement.summary.amount') }}</dt>
-                                <dd class="text-right font-black text-kc-text">{{ montantLabel(props.montant) }}</dd>
+                                <dd class="text-right font-semibold text-kc-text">{{ montantLabel(props.montant) }}</dd>
                             </div>
                             <div class="flex items-start justify-between gap-4">
                                 <dt class="text-kc-text-muted">
                                     {{ t('pages.client.paiement.summary.commission', { rate: props.taux_commission }) }}
                                 </dt>
-                                <dd class="text-right font-bold text-kc-warning">
+                                <dd class="text-right font-semibold text-kc-warning">
                                     − {{ montantLabel(props.commission) }}
                                 </dd>
                             </div>
                             <div class="flex items-start justify-between gap-4 border-t border-kc-border pt-3">
-                                <dt class="font-bold text-kc-text">{{ t('pages.client.paiement.summary.net') }}</dt>
-                                <dd class="text-right font-black text-kc-success">
+                                <dt class="font-semibold text-kc-text">{{ t('pages.client.paiement.summary.net') }}</dt>
+                                <dd class="text-right font-semibold text-kc-success">
                                     {{ montantLabel(props.montant_net) }}
                                 </dd>
                             </div>
@@ -159,8 +158,8 @@ function payer() {
 
                     <form class="space-y-6" @submit.prevent="payer">
                         <!-- Choix du canal -->
-                        <section class="rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm">
-                            <h2 class="text-base font-black text-kc-text">{{ t('pages.client.paiement.steps.payment_method') }}</h2>
+                        <section class="rounded-xl border border-kc-border bg-kc-surface p-6">
+                            <h2 class="text-base font-semibold text-kc-text">{{ t('pages.client.paiement.steps.payment_method') }}</h2>
 
                             <KcSelect
                                 v-model="form.canal"
@@ -177,14 +176,14 @@ function payer() {
                                 v-if="canalChoisi"
                                 class="mt-4 flex items-center gap-3 rounded-lg border border-kc-accent-border bg-kc-accent-soft p-4"
                             >
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-kc-surface text-kc-accent">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-kc-surface text-kc-accent-strong">
                                     <Banknote class="h-5 w-5" aria-hidden="true" />
                                 </span>
                                 <div class="min-w-0">
-                                    <p class="text-xs font-bold uppercase tracking-[0.12em] text-kc-accent">
+                                    <p class="text-sm font-semibold text-kc-accent-strong">
                                         {{ t('pages.client.paiement.fields.transfer_amount', { amount: montantLabel(props.montant) }) }}
                                     </p>
-                                    <p class="mt-1 text-xl font-black tracking-tight text-kc-accent-strong">
+                                    <p class="mt-1 text-xl font-semibold tracking-tight text-kc-accent-strong">
                                         {{ canalChoisi.numero }}
                                     </p>
                                 </div>
@@ -192,8 +191,8 @@ function payer() {
                         </section>
 
                         <!-- Déclaration du règlement -->
-                        <section class="rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm">
-                            <h2 class="text-base font-black text-kc-text">{{ t('pages.client.paiement.steps.declare') }}</h2>
+                        <section class="rounded-xl border border-kc-border bg-kc-surface p-6">
+                            <h2 class="text-base font-semibold text-kc-text">{{ t('pages.client.paiement.steps.declare') }}</h2>
 
                             <KcInput
                                 v-model="form.reference_transaction"

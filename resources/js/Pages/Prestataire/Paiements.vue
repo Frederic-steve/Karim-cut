@@ -110,21 +110,20 @@ function montantLabel(montant) {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.prestataire.paiements.eyebrow')"
                 :title="t('pages.prestataire.paiements.title')"
                 :subtitle="t('pages.prestataire.paiements.subtitle')"
             >
                 <template #actions>
-                    <KcButton :href="route('prestataire.dashboard')" variant="outline" size="lg">
+                    <KcButton :href="route('prestataire.dashboard')" variant="outline">
                         {{ t('pages.prestataire.common.back_dashboard') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+            <div>
+                <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
                     <KcStat
                         v-for="item in statistiques"
                         :key="item.label"
@@ -139,36 +138,36 @@ function montantLabel(montant) {
                     </KcStat>
                 </div>
 
-                <KcCard :title="t('pages.prestataire.paiements.table_title')" :subtitle="t('pages.prestataire.paiements.table_subtitle')" class="mt-10">
+                <KcCard :title="t('pages.prestataire.paiements.table_title')" :subtitle="t('pages.prestataire.paiements.table_subtitle')" class="mt-8">
                     <template v-if="reglements.length">
                         <!-- Version tableau : à partir de md -->
                         <div class="hidden md:block">
                             <KcTable :caption="t('pages.prestataire.paiements.table_caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.client') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.service') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.date') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.moyen') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.amount') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.net') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.reversal') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.status') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.client') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.service') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.date') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.moyen') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.amount') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.net') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.reversal') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.paiements.columns.status') }}</th>
                                     </tr>
                                 </template>
 
                                 <tr v-for="paiement in reglements" :key="paiement.id" class="align-top">
-                                    <td class="px-4 py-4 text-sm font-bold text-kc-text">{{ paiement.client }}</td>
+                                    <td class="px-4 py-4 text-sm font-semibold text-kc-text">{{ paiement.client }}</td>
                                     <td class="px-4 py-4 text-sm leading-6 text-kc-text-muted">{{ paiement.service }}</td>
                                     <td class="px-4 py-4 text-sm text-kc-text-subtle">{{ paiement.date }}</td>
                                     <td class="px-4 py-4 text-sm text-kc-text-muted">{{ paiement.moyen }}</td>
-                                    <td class="px-4 py-4 text-sm font-black text-kc-text">{{ montantLabel(paiement.montant) }}</td>
-                                    <td class="px-4 py-4 text-sm font-bold text-kc-success">{{ montantLabel(paiement.revenu ?? paiement.net) }}</td>
+                                    <td class="px-4 py-4 text-sm font-semibold text-kc-text whitespace-nowrap">{{ montantLabel(paiement.montant) }}</td>
+                                    <td class="px-4 py-4 text-sm font-semibold text-kc-success whitespace-nowrap">{{ montantLabel(paiement.revenu ?? paiement.net) }}</td>
                                     <td class="px-4 py-4">
                                         <KcBadge v-if="paiement.virement_libelle" :variant="paiement.virement_variant" dot>
                                             {{ paiement.virement_libelle }}
                                         </KcBadge>
-                                        <span v-else class="text-xs text-kc-text-faint">—</span>
+                                        <span v-else class="text-sm text-kc-text-faint">—</span>
                                     </td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="statutVariant(paiement.statut)" dot>
@@ -184,10 +183,10 @@ function montantLabel(montant) {
                             <article
                                 v-for="paiement in reglements"
                                 :key="paiement.id"
-                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
+                                class="rounded-xl border border-kc-border bg-kc-surface p-5"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
-                                    <p class="text-base font-black text-kc-text">{{ paiement.client }}</p>
+                                    <p class="text-base font-semibold text-kc-text">{{ paiement.client }}</p>
                                     <KcBadge :variant="statutVariant(paiement.statut)" dot>
                                         {{ statutLabel(paiement.statut) }}
                                     </KcBadge>
@@ -200,12 +199,12 @@ function montantLabel(montant) {
                                     {{ paiement.date }}
                                 </p>
 
-                                <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-label text-kc-text-subtle">
+                                <p class="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-kc-text-subtle">
                                     <Banknote class="h-4 w-4" aria-hidden="true" />
                                     {{ paiement.moyen }}
                                 </p>
 
-                                <p class="mt-3 text-lg font-black text-kc-text">
+                                <p class="mt-3 text-lg font-semibold text-kc-text">
                                     {{ montantLabel(paiement.montant) }}
                                 </p>
 
@@ -213,7 +212,7 @@ function montantLabel(montant) {
                                     {{ t('pages.prestataire.paiements.net_label', { montant: montantLabel(paiement.revenu ?? paiement.net) }) }}
                                 </p>
 
-                                <p v-if="paiement.virement_libelle" class="mt-1 text-xs uppercase tracking-label text-kc-text-subtle">
+                                <p v-if="paiement.virement_libelle" class="mt-1 text-sm text-kc-text-subtle">
                                     {{ t('pages.prestataire.paiements.reversal_label', { libelle: paiement.virement_libelle }) }}
                                 </p>
                             </article>
@@ -236,8 +235,8 @@ function montantLabel(montant) {
                     </KcEmptyState>
                 </KcCard>
 
-                <div class="mt-8 flex items-center gap-3 rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-kc-accent-soft text-kc-accent">
+                <div class="mt-8 flex items-center gap-3 rounded-xl border border-kc-border bg-kc-surface p-5">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-kc-accent-soft text-kc-accent-strong">
                         <ReceiptText class="h-4 w-4" aria-hidden="true" />
                     </span>
                     <p class="text-sm leading-6 text-kc-text-muted">

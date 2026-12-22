@@ -27,10 +27,9 @@ onMounted(() => {
     <GuestLayout>
         <Head :title="t('pages.auth.confirm_password.page_title')" />
 
-        <div class="auth-reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">{{ t('pages.auth.confirm_password.eyebrow') }}</p>
-            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">{{ t('pages.auth.confirm_password.title') }}</h2>
-            <p class="mt-3 text-sm leading-6 text-kc-text-muted">{{ t('pages.auth.confirm_password.subtitle') }}</p>
+        <div>
+            <h1 class="font-display text-[2rem] font-medium leading-tight text-kc-text sm:text-4xl">{{ t('pages.auth.confirm_password.title') }}</h1>
+            <p class="mt-2 text-base leading-7 text-kc-text-muted">{{ t('pages.auth.confirm_password.subtitle') }}</p>
         </div>
 
         <KcAlert

@@ -1,19 +1,21 @@
 <script setup>
 import { computed, inject, onMounted, ref } from 'vue';
+import KcBottomNav from '@/Components/KcBottomNav.vue';
+import KcBreadcrumb from '@/Components/KcBreadcrumb.vue';
 import KcDrawer from '@/Components/KcDrawer.vue';
 import KcGlobalSearch from '@/Components/KcGlobalSearch.vue';
 import KcLanguageSelector from '@/Components/KcLanguageSelector.vue';
 import KcLogo from '@/Components/KcLogo.vue';
+import KcNavList from '@/Components/KcNavList.vue';
 import KcNotificationBell from '@/Components/KcNotificationBell.vue';
 import KcSidebar from '@/Components/KcSidebar.vue';
 import KcThemeToggle from '@/Components/KcThemeToggle.vue';
 import KcToaster from '@/Components/KcToaster.vue';
 import KcUserMenu from '@/Components/KcUserMenu.vue';
 import KcValidationErrors from '@/Components/KcValidationErrors.vue';
-import { Link, usePage } from '@inertiajs/vue3';
-import { Menu } from 'lucide-vue-next';
+import { usePage } from '@inertiajs/vue3';
 import { t } from '@/utils/i18n';
-import { navigationFor } from '@/utils/navigation';
+import { isNavItemActive, navigationFor } from '@/utils/navigation';
 import { roleHomeRoute, roleLabel } from '@/utils/role';
 
 const showingNavigationDrawer = ref(false);
@@ -31,35 +33,32 @@ const navigation = computed(() => navigationFor(role.value));
 const homeRoute = computed(() => roleHomeRoute(role.value));
 const spaceLabel = computed(() => roleLabel(role.value));
 
+/** Pages communes a tous les roles, absentes du menu lateral. */
+const SHARED_PAGES = {
+    'notifications.index': 'notifications.label',
+    'profile.edit': 'user_menu.my_profile',
+};
+
 /**
- * Libelle de la page courante, deduit de l'element de navigation actif.
- *
- * Aucune information n'est inventee : le titre vient de la meme source que
- * le menu, donc il suit la langue active.
+ * Libelle de la page courante, deduit de l'element de navigation actif :
+ * il vient de la meme source que le menu et suit donc la langue active.
  */
 const currentLabel = computed(() => {
-    const active = navigation.value.find((item) => isActive(item));
+    const active = navigation.value.find((item) => isNavItemActive(item, ziggyRoute));
 
-    return active ? t(active.label) : spaceLabel.value;
+    if (active) {
+        return t(active.label);
+    }
+
+    const name = typeof ziggyRoute === 'function' ? ziggyRoute().current() : null;
+
+    return SHARED_PAGES[name] ? t(SHARED_PAGES[name]) : null;
 });
 
-/**
- * L'element de navigation est actif si l'URL courante correspond a l'une
- * des routes declarees dans `active` (la route elle-meme ou ses enfants).
- */
-function isActive(item) {
-    if (typeof ziggyRoute !== 'function') {
-        return false;
-    }
-
-    const router = ziggyRoute();
-
-    if (! router || typeof router.current !== 'function') {
-        return false;
-    }
-
-    return item.active.some((pattern) => router.current(pattern));
-}
+const breadcrumb = computed(() => [
+    { label: spaceLabel.value, href: route(homeRoute.value) },
+    ...(currentLabel.value ? [{ label: currentLabel.value }] : []),
+]);
 
 /**
  * Version reduite de la barre laterale : memorisee dans le navigateur, elle
@@ -88,119 +87,63 @@ function updateSidebarCollapsed(value) {
 
 <template>
     <div class="min-h-screen bg-kc-cream text-kc-text">
+        <a href="#contenu" class="kc-skip-link">{{ t('app.skip_to_content') }}</a>
+
         <!-- Barre laterale (bureau) -->
-        <aside
-            class="fixed inset-y-0 left-0 z-40 hidden transition-[width] duration-base ease-out lg:block"
-            :class="sidebarCollapsed ? 'w-20' : 'w-64'"
-        >
+        <aside class="fixed inset-y-0 left-0 z-40 hidden lg:block" :class="sidebarCollapsed ? 'w-[4.5rem]' : 'w-64'">
             <KcSidebar
                 :items="navigation"
                 :space-label="spaceLabel"
+                :home-href="route(homeRoute)"
                 :collapsed="sidebarCollapsed"
                 @update:collapsed="updateSidebarCollapsed"
             />
         </aside>
 
-        <!-- Enveloppe principale : decalee pour laisser la place a la barre -->
-        <div
-            class="flex min-h-screen flex-col transition-[padding] duration-base ease-out"
-            :class="sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'"
-        >
+        <div class="flex min-h-screen flex-col" :class="sidebarCollapsed ? 'lg:pl-[4.5rem]' : 'lg:pl-64'">
             <!-- Barre superieure -->
-            <header class="sticky top-0 z-30 border-b border-kc-border bg-kc-surface/95 backdrop-blur-sm">
-                <div class="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
-                    <button
-                        type="button"
-                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-body transition hover:bg-kc-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30 lg:hidden"
-                        :aria-expanded="showingNavigationDrawer"
-                        aria-controls="navigation-mobile"
-                        :aria-label="t('nav.open_menu')"
-                        @click="showingNavigationDrawer = true"
-                    >
-                        <Menu class="h-4 w-4" aria-hidden="true" />
-                    </button>
+            <header class="sticky top-0 z-30 border-b border-kc-border bg-kc-cream">
+                <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+                    <KcLogo :href="route(homeRoute)" size="sm" compact class="lg:hidden" />
 
-                    <KcLogo
-                        :href="route(homeRoute)"
-                        size="sm"
-                        class="shrink-0 lg:hidden"
-                    />
+                    <KcBreadcrumb :items="breadcrumb" class="hidden flex-1 sm:block" />
+                    <span class="flex-1 sm:hidden" />
 
-                    <div class="min-w-0 flex-1">
-                        <h1 class="truncate text-sm font-black text-kc-text sm:text-base">
-                            {{ currentLabel }}
-                        </h1>
-                    </div>
+                    <KcGlobalSearch class="mr-1" />
 
-                    <div class="flex shrink-0 items-center gap-2">
-                        <KcGlobalSearch class="hidden md:block" />
-
-                        <KcNotificationBell />
-
+                    <div class="flex shrink-0 items-center">
                         <KcLanguageSelector />
-
                         <KcThemeToggle />
-
+                        <KcNotificationBell />
                         <KcUserMenu :user="user" :role="role" />
                     </div>
                 </div>
             </header>
 
-            <!-- Navigation mobile (panneau lateral) -->
-            <KcDrawer
-                :open="showingNavigationDrawer"
-                :title="t('drawer.navigation')"
-                side="left"
-                hide-from="lg"
-                @close="showingNavigationDrawer = false"
-            >
-                <nav id="navigation-mobile" :aria-label="t('nav.main_mobile')">
-                    <ul class="space-y-1">
-                        <li v-for="item in navigation" :key="item.key">
-                            <Link
-                                :href="route(item.route)"
-                                class="group relative flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
-                                :class="isActive(item)
-                                    ? 'bg-kc-accent-soft text-kc-accent-strong'
-                                    : 'text-kc-text-body hover:bg-kc-surface-2'"
-                                :aria-current="isActive(item) ? 'page' : undefined"
-                                @click="showingNavigationDrawer = false"
-                            >
-                                <span
-                                    v-if="isActive(item)"
-                                    class="absolute inset-y-1.5 left-0 w-1 rounded-full bg-kc-accent"
-                                    aria-hidden="true"
-                                />
-
-                                <component
-                                    :is="item.icon"
-                                    class="h-4 w-4 shrink-0"
-                                    :class="isActive(item) ? 'text-kc-accent' : 'text-kc-text-faint'"
-                                    aria-hidden="true"
-                                />
-
-                                <span class="truncate">{{ t(item.label) }}</span>
-                            </Link>
-                        </li>
-                    </ul>
-                </nav>
-            </KcDrawer>
-
-            <!-- En-tete de page -->
-            <header v-if="$slots.header" class="border-b border-kc-border bg-kc-surface">
-                <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            <main id="contenu" tabindex="-1" class="mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-6 outline-none sm:px-6 lg:px-8 lg:pb-16 lg:pt-8">
+                <div v-if="$slots.header" class="mb-6 lg:mb-8">
                     <slot name="header" />
+                    <div class="kc-comb mt-5 text-kc-border-strong" aria-hidden="true" />
                 </div>
-            </header>
 
-            <!-- Contenu -->
-            <main class="flex-1">
-                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <KcValidationErrors />
-                </div>
+                <KcValidationErrors />
                 <slot />
             </main>
         </div>
+
+        <KcBottomNav :items="navigation" :menu-open="showingNavigationDrawer" @menu="showingNavigationDrawer = true" />
+
+        <KcDrawer
+            :open="showingNavigationDrawer"
+            :title="spaceLabel"
+            side="left"
+            hide-from="lg"
+            @close="showingNavigationDrawer = false"
+        >
+            <nav id="navigation-mobile" :aria-label="t('nav.main_mobile')">
+                <KcNavList :items="navigation" @navigate="showingNavigationDrawer = false" />
+            </nav>
+        </KcDrawer>
 
         <KcToaster />
     </div>

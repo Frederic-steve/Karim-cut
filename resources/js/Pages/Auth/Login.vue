@@ -5,7 +5,7 @@ import KcButton from '@/Components/KcButton.vue';
 import KcCheckbox from '@/Components/KcCheckbox.vue';
 import KcInput from '@/Components/KcInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ArrowRight, LockKeyhole, Mail, ShieldCheck } from 'lucide-vue-next';
+import { LockKeyhole, Mail, ShieldCheck } from 'lucide-vue-next';
 import { onMounted } from 'vue';
 import { t } from '@/utils/i18n';
 
@@ -39,10 +39,9 @@ onMounted(() => {
     <GuestLayout>
         <Head :title="t('pages.auth.login.page_title')" />
 
-        <div class="auth-reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">{{ t('pages.auth.login.eyebrow') }}</p>
-            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">{{ t('pages.auth.login.title') }}</h2>
-            <p class="mt-3 text-sm leading-6 text-kc-text-muted">{{ t('pages.auth.login.subtitle') }}</p>
+        <div>
+            <h1 class="font-display text-[2rem] font-medium leading-tight text-kc-text sm:text-4xl">{{ t('pages.auth.login.title') }}</h1>
+            <p class="mt-2 text-base leading-7 text-kc-text-muted">{{ t('pages.auth.login.subtitle') }}</p>
         </div>
 
         <KcAlert v-if="status" variant="success" :title="t('pages.auth.login.success_title')" class="mt-6">
@@ -96,7 +95,7 @@ onMounted(() => {
                 <div v-if="canResetPassword" class="mt-2 flex justify-end">
                     <Link
                         :href="route('password.request')"
-                        class="text-xs font-bold uppercase tracking-[0.12em] text-kc-accent underline decoration-kc-accent-border underline-offset-4 transition hover:text-kc-text focus:outline-none focus-visible:ring-2 focus-visible:ring-kc-focus"
+                        class="text-sm font-medium text-kc-text underline decoration-kc-accent underline-offset-4 transition hover:text-kc-text"
                     >
                         {{ t('pages.auth.login.forgot_password') }}
                     </Link>
@@ -106,7 +105,7 @@ onMounted(() => {
             <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
                 <KcCheckbox id="remember" v-model="form.remember" name="remember" :label="t('pages.auth.login.remember')" />
 
-                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-kc-text-subtle">
                     <ShieldCheck class="h-4 w-4 text-kc-success" aria-hidden="true" />
                     {{ t('pages.auth.login.secure_access') }}
                 </span>
@@ -114,13 +113,12 @@ onMounted(() => {
 
             <KcButton type="submit" variant="primary" size="lg" class="w-full" :loading="form.processing">
                 {{ form.processing ? t('pages.auth.login.submitting') : t('pages.auth.login.submit') }}
-                <ArrowRight class="h-4 w-4" aria-hidden="true" />
             </KcButton>
         </form>
 
         <p class="mt-8 text-center text-sm text-kc-text-muted">
             {{ t('pages.auth.login.no_account') }}
-            <Link :href="route('register')" class="ml-1 font-bold text-kc-accent underline decoration-kc-accent-border underline-offset-4 transition hover:text-kc-text focus:outline-none focus-visible:ring-2 focus-visible:ring-kc-focus">
+            <Link :href="route('register')" class="ml-1 font-semibold text-kc-text underline decoration-kc-accent underline-offset-4 transition hover:text-kc-text">
                 {{ t('pages.auth.login.create_account') }}
             </Link>
         </p>

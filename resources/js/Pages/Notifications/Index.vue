@@ -64,7 +64,6 @@ function markAsRead(notification) {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="eyebrow"
                 :title="t('pages.notifications.index.title')"
                 :subtitle="t('pages.notifications.index.subtitle')"
             >
@@ -76,8 +75,8 @@ function markAsRead(notification) {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="mx-auto max-w-5xl">
                 <KcAlert
                     v-if="errorMessage"
                     variant="error"
@@ -91,12 +90,12 @@ function markAsRead(notification) {
                     <article
                         v-for="notification in props.notifications.data"
                         :key="notification.id"
-                        class="rounded-lg border bg-kc-surface p-5 shadow-sm transition sm:p-6"
+                        class="rounded-lg border bg-kc-surface p-5 transition sm:p-6"
                         :class="notification.read ? 'border-kc-border' : 'border-kc-accent-border'"
                     >
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div class="min-w-0">
-                                <h2 class="text-sm font-black text-kc-text">{{ notification.title }}</h2>
+                                <h2 class="text-sm font-semibold text-kc-text">{{ notification.title }}</h2>
                                 <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ notification.message }}</p>
                             </div>
                             <KcBadge v-if="!notification.read" variant="rose" dot>
@@ -108,7 +107,7 @@ function markAsRead(notification) {
                         </div>
 
                         <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-kc-border pt-4">
-                            <p class="text-xs text-kc-text-subtle">{{ notification.created_at }}</p>
+                            <p class="text-sm text-kc-text-subtle">{{ notification.created_at }}</p>
 
                             <div class="flex flex-wrap items-center gap-2">
                                 <KcButton
@@ -146,7 +145,7 @@ function markAsRead(notification) {
                             <div class="mt-3 flex flex-wrap items-center gap-2">
                                 <KcButton
                                     type="button"
-                                    variant="danger"
+                                    variant="danger-ghost"
                                     size="sm"
                                     :loading="formFor(notification).processing"
                                     :disabled="formFor(notification).processing"

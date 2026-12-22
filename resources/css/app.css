@@ -3,130 +3,175 @@
 @tailwind utilities;
 
 /*
- * Tokens semantiques du theme.
+ * KARIM-CUT SIGNATURE — jetons du theme.
  *
- * Chaque couleur de l'interface passe par une variable CSS : le theme clair
- * et le theme sombre ne declenchent donc que deux jeux de valeurs, et non une
- * copie de chaque classe utilitaire dans les 75 fichiers .vue.
+ * Toute couleur de l'interface passe par une variable CSS (triplet RVB) :
+ *  - theme clair  « Ivory Luxury »    : ivoire, encre, or patine ;
+ *  - theme sombre « Obsidian Luxury » : obsidienne, champagne.
  *
- * Identite KARIM-CUT : ardoise froide + or premium.
- *  - theme sombre : fond #101114, surfaces #1B1D22, cartes #23262D, or #D4AF37
- *  - theme clair  : fond #F8FAFC, surfaces #FFFFFF, accent or #B8962E
+ * La classe `dark` peut aussi etre posee sur un fragment de page (barre
+ * laterale, pied de page, bandeaux photographiques) : ses descendants passent
+ * alors en obsidienne, quel que soit le theme choisi.
+ *
+ * Les rapports de contraste sont calcules dans DESIGN_SYSTEM_KARIM_CUT.md.
  */
 @layer base {
+    /* Polices variables hebergees localement : aucun appel a un tiers. */
+    @font-face {
+        font-family: 'Inter';
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url('/fonts/inter-latin.woff2') format('woff2');
+    }
+
+    @font-face {
+        font-family: 'Fraunces';
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url('/fonts/fraunces-latin.woff2') format('woff2');
+    }
+
     :root {
         --speed: 220ms;
 
         /* Fonds */
-        --kc-bg: 248 250 252; /* #F8FAFC */
-        --kc-sand: 241 245 249; /* #F1F5F9 */
+        --kc-bg: 247 247 245; /* #F7F7F5 */
+        --kc-sand: 240 241 243; /* #F0F1F3 */
         --kc-surface: 255 255 255; /* #FFFFFF */
-        --kc-surface-2: 248 250 252; /* #F8FAFC */
-        --kc-surface-3: 241 245 249; /* #F1F5F9 */
-        --kc-surface-4: 226 232 240; /* #E2E8F0 */
+        --kc-surface-2: 250 250 248; /* #FAFAF8 */
+        --kc-surface-3: 240 241 243; /* #F0F1F3 */
+        --kc-surface-4: 227 229 233; /* #E3E5E9 */
 
-        /* Bordures */
-        --kc-border: 226 232 240; /* #E2E8F0 */
-        --kc-border-soft: 241 245 249; /* #F1F5F9 */
-        --kc-border-strong: 203 213 225; /* #CBD5E1 */
+        /* Bordures (field : contour des champs, 3,3:1 sur la surface) */
+        --kc-border: 229 231 235; /* #E5E7EB */
+        --kc-border-soft: 238 239 241; /* #EEEFF1 */
+        --kc-border-strong: 211 214 220; /* #D3D6DC */
+        --kc-field: 135 141 153; /* #878D99 */
 
-        /* Textes */
-        --kc-text: 17 24 39; /* #111827 */
-        --kc-text-strong: 30 41 59; /* #1E293B */
-        --kc-text-body: 51 65 85; /* #334155 */
-        --kc-text-muted: 71 85 105; /* #475569 */
-        --kc-text-subtle: 100 116 139; /* #64748B */
-        --kc-text-faint: 148 163 184; /* #94A3B8 */
+        /* Textes : tous au-dessus de 4,5:1 sur chaque fond */
+        --kc-text: 23 23 23; /* #171717 */
+        --kc-text-strong: 34 37 43; /* #22252B */
+        --kc-text-body: 52 56 66; /* #343842 */
+        --kc-text-muted: 82 88 102; /* #525866 */
+        --kc-text-subtle: 91 97 112; /* #5B6170 */
+        --kc-text-faint: 100 106 120; /* #646A78 */
 
-        /* Accent premium (or) */
-        --kc-accent: 184 150 46; /* #B8962E */
-        --kc-accent-strong: 133 106 20; /* #856A14 - version foncee, pour le texte */
-        --kc-accent-soft: 250 246 233; /* #FAF6E9 */
-        --kc-accent-border: 232 217 172; /* #E8D9AC */
-        --kc-accent-contrast: 17 24 39; /* texte pose sur un aplat or */
+        /* Or : l'aplat (accent) et l'or lisible en texte (accent-strong) sont distincts */
+        --kc-accent: 184 138 68; /* #B88A44 */
+        --kc-accent-hover: 169 124 56; /* #A97C38 */
+        --kc-accent-strong: 121 85 31; /* #79551F */
+        --kc-accent-soft: 248 242 231; /* #F8F2E7 */
+        --kc-accent-border: 227 207 168; /* #E3CFA8 */
+        --kc-accent-contrast: 23 23 23; /* #171717 */
 
         /* Succes */
-        --kc-success: 5 150 105; /* #059669 */
-        --kc-success-strong: 4 120 87; /* #047857 */
-        --kc-success-soft: 236 253 245; /* #ECFDF5 */
-        --kc-success-border: 167 243 208; /* #A7F3D0 */
+        --kc-success: 20 118 58; /* #14763A */
+        --kc-success-strong: 22 101 52; /* #166534 */
+        --kc-success-soft: 236 247 240; /* #ECF7F0 */
+        --kc-success-border: 191 227 204; /* #BFE3CC */
 
         /* Alerte */
-        --kc-warning: 180 83 9; /* #B45309 */
-        --kc-warning-strong: 146 64 14; /* #92400E */
-        --kc-warning-soft: 255 251 235; /* #FFFBEB */
-        --kc-warning-border: 253 230 138; /* #FDE68A */
+        --kc-warning: 138 90 18; /* #8A5A12 */
+        --kc-warning-strong: 124 79 14; /* #7C4F0E */
+        --kc-warning-soft: 251 244 226; /* #FBF4E2 */
+        --kc-warning-border: 235 215 164; /* #EBD7A4 */
 
-        /* Erreur (destructive) : distincte de l'accent premium */
-        --kc-danger: 220 38 38; /* #DC2626 */
-        --kc-danger-strong: 185 28 28; /* #B91C1C */
-        --kc-danger-soft: 254 226 226; /* #FEE2E2 */
-        --kc-danger-border: 254 202 202; /* #FECACA */
+        /* Erreur */
+        --kc-danger: 185 28 28; /* #B91C1C */
+        --kc-danger-strong: 153 27 27; /* #991B1B */
+        --kc-danger-soft: 252 238 238; /* #FCEEEE */
+        --kc-danger-border: 242 201 201; /* #F2C9C9 */
+        --kc-danger-solid: 185 28 28; /* aplat : texte blanc a 6,5:1 */
+        --kc-danger-solid-hover: 153 27 27;
+
+        /* Information */
+        --kc-info: 29 78 216; /* #1D4ED8 */
+        --kc-info-strong: 30 64 175; /* #1E40AF */
+        --kc-info-soft: 238 243 254; /* #EEF3FE */
+        --kc-info-border: 201 216 251; /* #C9D8FB */
 
         /* Surfaces inversees */
-        --kc-inverse: 30 41 59; /* #1E293B */
-        --kc-inverse-text: 255 255 255;
-        --kc-inverse-hover: 51 65 85; /* #334155 */
-
-        /* Focus */
-        --kc-focus: 184 150 46; /* #B8962E */
+        --kc-inverse: 23 23 23; /* #171717 */
+        --kc-inverse-text: 255 255 255; /* #FFFFFF */
+        --kc-inverse-hover: 51 54 61; /* #33363D */
+        --kc-focus: 143 103 40; /* #8F6728 */
     }
 
-    /* Theme sombre : memes roles, valeurs inversees. */
     .dark {
-        --kc-bg: 16 17 20; /* #101114 */
-        --kc-sand: 27 29 34; /* #1B1D22 */
-        --kc-surface: 35 38 45; /* #23262D */
-        --kc-surface-2: 27 29 34; /* #1B1D22 */
-        --kc-surface-3: 41 45 54; /* #292D36 */
-        --kc-surface-4: 56 62 73; /* #383E49 */
+        /* Fonds */
+        --kc-bg: 12 13 16; /* #0C0D10 */
+        --kc-sand: 16 18 22; /* #101216 */
+        --kc-surface: 21 23 28; /* #15171C */
+        --kc-surface-2: 26 29 35; /* #1A1D23 */
+        --kc-surface-3: 29 32 39; /* #1D2027 */
+        --kc-surface-4: 37 40 48; /* #252830 */
 
-        --kc-border: 45 50 60; /* #2D323C */
-        --kc-border-soft: 35 38 45; /* #23262D */
-        --kc-border-strong: 71 78 91; /* #474E5B */
+        /* Bordures */
+        --kc-border: 38 42 50; /* #262A32 */
+        --kc-border-soft: 32 35 42; /* #20232A */
+        --kc-border-strong: 48 52 60; /* #30343C */
+        --kc-field: 102 109 123; /* #666D7B */
 
-        --kc-text: 248 250 252; /* #F8FAFC */
-        --kc-text-strong: 241 245 249; /* #F1F5F9 */
-        --kc-text-body: 226 232 240; /* #E2E8F0 */
-        --kc-text-muted: 161 161 170; /* #A1A1AA */
-        --kc-text-subtle: 141 146 157; /* #8D929D */
-        --kc-text-faint: 113 119 129; /* #717781 */
+        /* Textes */
+        --kc-text: 245 245 245; /* #F5F5F5 */
+        --kc-text-strong: 236 237 239; /* #ECEDEF */
+        --kc-text-body: 217 220 226; /* #D9DCE2 */
+        --kc-text-muted: 169 175 186; /* #A9AFBA */
+        --kc-text-subtle: 154 161 173; /* #9AA1AD */
+        --kc-text-faint: 143 150 163; /* #8F96A3 */
 
-        --kc-accent: 212 175 55; /* #D4AF37 */
-        --kc-accent-strong: 234 205 128; /* #EACD80 */
-        --kc-accent-soft: 43 35 12; /* #2B230C */
-        --kc-accent-border: 88 72 26; /* #58481A */
-        --kc-accent-contrast: 16 17 20; /* #101114 */
+        /* Or et champagne */
+        --kc-accent: 214 180 119; /* #D6B477 */
+        --kc-accent-hover: 224 194 140; /* #E0C28C */
+        --kc-accent-strong: 229 210 168; /* #E5D2A8 */
+        --kc-accent-soft: 42 35 23; /* #2A2317 */
+        --kc-accent-border: 87 71 39; /* #574727 */
+        --kc-accent-contrast: 20 17 11; /* #14110B */
 
-        --kc-success: 52 211 153; /* #34D399 */
-        --kc-success-strong: 110 231 183; /* #6EE7B7 */
-        --kc-success-soft: 6 42 32; /* #062A20 */
-        --kc-success-border: 20 78 56; /* #144E38 */
+        /* Succes */
+        --kc-success: 74 222 128; /* #4ADE80 */
+        --kc-success-strong: 134 239 172; /* #86EFAC */
+        --kc-success-soft: 16 38 26; /* #10261A */
+        --kc-success-border: 31 74 48; /* #1F4A30 */
 
+        /* Alerte */
         --kc-warning: 251 191 36; /* #FBBF24 */
         --kc-warning-strong: 252 211 77; /* #FCD34D */
-        --kc-warning-soft: 55 38 6; /* #372606 */
-        --kc-warning-border: 116 76 6; /* #744C06 */
+        --kc-warning-soft: 43 34 12; /* #2B220C */
+        --kc-warning-border: 90 69 19; /* #5A4513 */
 
+        /* Erreur */
         --kc-danger: 248 113 113; /* #F87171 */
         --kc-danger-strong: 252 165 165; /* #FCA5A5 */
-        --kc-danger-soft: 76 22 22; /* #4C1616 */
-        --kc-danger-border: 127 29 29; /* #7F1D1D */
+        --kc-danger-soft: 51 23 25; /* #331719 */
+        --kc-danger-border: 107 42 45; /* #6B2A2D */
+        --kc-danger-solid: 185 28 28; /* aplat : texte blanc a 6,5:1 */
+        --kc-danger-solid-hover: 153 27 27;
 
-        --kc-inverse: 241 245 249; /* #F1F5F9 */
-        --kc-inverse-text: 16 17 20; /* #101114 */
-        --kc-inverse-hover: 226 232 240; /* #E2E8F0 */
+        /* Information */
+        --kc-info: 96 165 250; /* #60A5FA */
+        --kc-info-strong: 147 197 253; /* #93C5FD */
+        --kc-info-soft: 19 33 58; /* #13213A */
+        --kc-info-border: 39 66 111; /* #27426F */
 
-        --kc-focus: 212 175 55; /* #D4AF37 */
+        /* Surfaces inversees */
+        --kc-inverse: 245 245 245; /* #F5F5F5 */
+        --kc-inverse-text: 21 23 28; /* #15171C */
+        --kc-inverse-hover: 217 220 226; /* #D9DCE2 */
+        --kc-focus: 214 180 119; /* #D6B477 */
     }
 
     html {
         -webkit-text-size-adjust: 100%;
         scroll-behavior: smooth;
+        /* Une ancre ne passe jamais sous la barre superieure collante. */
+        scroll-padding-top: 5rem;
     }
 
     /* Les controles natifs (calendrier, curseurs) suivent le theme. */
-    html.dark {
+    .dark {
         color-scheme: dark;
     }
 
@@ -134,10 +179,25 @@
         @apply bg-kc-cream text-kc-text antialiased;
     }
 
-    /* Les titres "display" utilisent la police serif de la marque. */
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+
+    /* Les titres editoriaux utilisent la police a empattements de la marque. */
     .font-display {
         font-family: theme('fontFamily.display');
         font-optical-sizing: auto;
+        letter-spacing: -0.015em;
+        font-feature-settings: 'lnum';
+    }
+
+    /* Les montants et dates d'un tableau s'alignent au chiffre pres. */
+    table,
+    dd,
+    time {
+        font-variant-numeric: tabular-nums;
     }
 
     ::selection {
@@ -145,67 +205,71 @@
     }
 
     /* Un anneau de focus visible et coherent sur tous les elements interactifs. */
-    :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-        @apply outline-none ring-2 ring-kc-focus/50 ring-offset-2 ring-offset-kc-cream;
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+        @apply outline-none ring-2 ring-kc-focus ring-offset-2 ring-offset-kc-cream;
     }
 
-    /* Barres de defilement discretes, aux tons de la marque. */
-    ::-webkit-scrollbar {
-        width: 10px;
-        height: 10px;
-    }
-
-    ::-webkit-scrollbar-track {
-        @apply bg-kc-surface-3;
-    }
-
-    ::-webkit-scrollbar-thumb {
-        @apply rounded-full bg-kc-border-strong;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-        @apply bg-kc-text-subtle;
+    /* Barres de defilement discretes. */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(var(--kc-border-strong)) transparent;
     }
 }
 
 @layer components {
-    /* Lien discret : cible tactile confortable, focus visible. */
+    /* Lien discret, soulignement au survol. */
     .kc-link {
-        @apply rounded transition duration-fast ease-out hover:text-kc-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kc-focus/40;
+        @apply rounded transition-colors duration-fast ease-out hover:text-kc-accent-strong;
     }
 
-    /* Etiquette de sur-titre, utilisee par KcPageHeader et les sections. */
+    /* Sur-titre de section : casse normale, or lisible. */
     .kc-eyebrow {
-        @apply text-xs font-bold uppercase tracking-eyebrow text-kc-accent;
+        @apply text-sm font-medium text-kc-accent-strong;
     }
 
-    /* Libelle de formulaire. */
+    /* Libelle de donnee ou de champ. */
     .kc-label {
-        @apply text-xs font-bold uppercase tracking-label text-kc-text-subtle;
+        @apply text-sm font-medium text-kc-text-muted;
+    }
+
+    /* Aspect commun a tous les champs de saisie. */
+    .kc-control {
+        @apply block min-h-11 w-full rounded-lg border border-kc-field bg-kc-surface px-3.5 py-2.5 text-base text-kc-text outline-none transition-[border-color,box-shadow] duration-fast placeholder:text-kc-text-faint hover:border-kc-text-faint focus:border-kc-focus focus:ring-2 focus:ring-kc-focus/30 disabled:cursor-not-allowed disabled:border-kc-border-strong disabled:bg-kc-surface-3 disabled:text-kc-text-subtle aria-[invalid=true]:border-kc-danger aria-[invalid=true]:focus:ring-kc-danger/25 sm:text-sm;
+    }
+
+    /* Bouton carre de la barre superieure. */
+    .kc-icon-button {
+        @apply inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 text-kc-text-muted transition-colors duration-fast hover:bg-kc-surface-3 hover:text-kc-text aria-expanded:bg-kc-surface-3 aria-expanded:text-kc-text;
+    }
+
+    /* Panneau flottant (menus, notifications). */
+    .kc-popover {
+        @apply absolute right-0 z-dropdown mt-2 overflow-hidden rounded-xl border border-kc-border bg-kc-surface shadow-floating;
+    }
+
+    /*
+     * Motif signature : les dents d'un peigne, une longue pour quatre courtes.
+     * Couleur heritee de `color` ; toujours decoratif (aria-hidden).
+     */
+    .kc-comb {
+        --dent: 1px;
+        height: 14px;
+        background-image:
+            repeating-linear-gradient(90deg, currentColor 0 var(--dent), transparent var(--dent) 40px),
+            repeating-linear-gradient(90deg, currentColor 0 var(--dent), transparent var(--dent) 8px);
+        background-size: 100% 100%, 100% 55%;
+        background-repeat: no-repeat;
     }
 
     /* Squelette de chargement. */
     .kc-skeleton {
-        @apply relative overflow-hidden rounded-lg bg-kc-surface-3/70;
-    }
-
-    .kc-skeleton::after {
-        @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent;
-        content: '';
-        animation: kc-shimmer 1.6s infinite;
-    }
-
-    /* Le balayage du squelette reste lisible sur fond sombre. */
-    .dark .kc-skeleton::after {
-        @apply via-white/20;
+        @apply animate-pulse rounded-lg bg-kc-surface-4;
     }
 }
 
 @layer utilities {
-    @keyframes kc-shimmer {
-        100% {
-            transform: translateX(100%);
-        }
+    .tabular {
+        font-variant-numeric: tabular-nums;
     }
 
     /* Respecte le choix systeme de reduction des animations. */
@@ -222,6 +286,6 @@
 
     /* Lien d'evitement pour la navigation au clavier. */
     .kc-skip-link {
-        @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-toast focus:rounded-lg focus:bg-kc-inverse focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-kc-inverse-text;
+        @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-toast focus:rounded-lg focus:bg-kc-inverse focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-kc-inverse-text;
     }
 }

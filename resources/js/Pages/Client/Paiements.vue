@@ -5,7 +5,6 @@ import { Banknote, CalendarClock, ReceiptText } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { formatCurrency } from '@/utils/currency';
 import KcBadge from '@/Components/KcBadge.vue';
-import KcBreadcrumb from '@/Components/KcBreadcrumb.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
@@ -98,7 +97,6 @@ function montantLabel(montant) {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.client.paiements.eyebrow')"
                 :title="t('pages.client.paiements.title')"
                 :subtitle="t('pages.client.paiements.subtitle')"
             >
@@ -107,54 +105,46 @@ function montantLabel(montant) {
                         {{ t('pages.client.paiements.actions.back') }}
                     </KcButton>
                 </template>
-
-                <KcBreadcrumb
-                    class="mt-4"
-                    :items="[
-                        { label: t('pages.client.paiements.breadcrumb.space'), href: route('client.dashboard') },
-                        { label: t('pages.client.paiements.breadcrumb.payments') },
-                    ]"
-                />
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div>
                 <div v-if="paiements.length">
                     <!-- Version tableau : à partir de md -->
                     <div class="hidden md:block">
                         <KcTable :caption="t('pages.client.paiements.table_caption')">
                             <template #head>
                                 <tr>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">
                                         {{ t('pages.client.paiements.columns.provider') }}
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">
                                         {{ t('pages.client.paiements.columns.service') }}
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">
                                         {{ t('pages.client.paiements.columns.date') }}
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">
                                         {{ t('pages.client.paiements.columns.method') }}
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">
                                         {{ t('pages.client.paiements.columns.channel') }}
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">
                                         {{ t('pages.client.paiements.columns.status') }}
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">
                                         {{ t('pages.client.paiements.columns.amount') }}
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">
                                         {{ t('pages.client.paiements.columns.commission') }}
                                     </th>
                                 </tr>
                             </template>
 
                             <tr v-for="paiement in paiements" :key="paiement.id">
-                                <td class="px-4 py-4 text-sm font-bold text-kc-text">
+                                <td class="px-4 py-4 text-sm font-semibold text-kc-text">
                                     {{ paiement.prestataire }}
                                 </td>
                                 <td class="px-4 py-4 text-sm leading-6 text-kc-text-muted">
@@ -176,10 +166,10 @@ function montantLabel(montant) {
                                         {{ statutLabel(paiement.statut) }}
                                     </KcBadge>
                                 </td>
-                                <td class="px-4 py-4 text-sm font-black text-kc-text">
+                                <td class="px-4 py-4 text-sm font-semibold text-kc-text whitespace-nowrap">
                                     {{ montantLabel(paiement.montant) }}
                                 </td>
-                                <td class="px-4 py-4 text-sm text-kc-text-muted">
+                                <td class="px-4 py-4 text-sm text-kc-text-muted whitespace-nowrap">
                                     {{ montantLabel(paiement.commission) }}
                                 </td>
                             </tr>
@@ -191,10 +181,10 @@ function montantLabel(montant) {
                         <article
                             v-for="paiement in paiements"
                             :key="paiement.id"
-                            class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
+                            class="rounded-xl border border-kc-border bg-kc-surface p-5"
                         >
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h2 class="text-base font-black text-kc-text">{{ paiement.prestataire }}</h2>
+                                <h2 class="text-base font-semibold text-kc-text">{{ paiement.prestataire }}</h2>
                                 <KcBadge :variant="statutVariant(paiement.statut)" dot>
                                     {{ statutLabel(paiement.statut) }}
                                 </KcBadge>
@@ -202,31 +192,31 @@ function montantLabel(montant) {
 
                             <p class="mt-2 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                 <CalendarClock class="h-4 w-4" aria-hidden="true" />
-                                {{ paiement.service }} • {{ paiement.date }}
+                                {{ paiement.service }} · {{ paiement.date }}
                             </p>
 
-                            <p class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                            <p class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-kc-text-subtle">
                                 <Banknote class="h-4 w-4" aria-hidden="true" />
                                 {{ paiement.moyen }}
                             </p>
 
-                            <p class="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                            <p class="mt-1 text-sm font-semibold text-kc-text-subtle">
                                 {{ t('pages.client.paiements.channel_label', { channel: paiement.canal }) }}
                             </p>
 
-                            <p class="mt-3 inline-flex items-center gap-2 text-lg font-black text-kc-text">
+                            <p class="mt-3 inline-flex items-center gap-2 text-lg font-semibold text-kc-text">
                                 <ReceiptText class="h-4 w-4 text-kc-text-subtle" aria-hidden="true" />
                                 {{ montantLabel(paiement.montant) }}
                             </p>
 
-                            <p class="mt-1 text-xs uppercase tracking-[0.12em] text-kc-text-subtle">
+                            <p class="mt-1 text-sm text-kc-text-subtle">
                                 {{ t('pages.client.paiements.commission_label', { amount: montantLabel(paiement.commission) }) }}
                             </p>
                         </article>
                     </div>
 
                     <KcPagination
-                        class="mt-10"
+                        class="mt-8"
                         :paginator="props.paiements"
                     />
                 </div>

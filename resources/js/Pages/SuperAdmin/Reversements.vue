@@ -83,7 +83,6 @@ function marquerVire(virement) {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.superadmin.eyebrow')"
                 :title="t('pages.superadmin.reversements.title')"
                 :subtitle="t('pages.superadmin.reversements.subtitle')"
             >
@@ -92,7 +91,7 @@ function marquerVire(virement) {
                         <LayoutDashboard class="h-4 w-4" aria-hidden="true" />
                         {{ t('pages.superadmin.reversements.action_dashboard') }}
                     </KcButton>
-                    <KcButton variant="primary" :href="route('super-admin.paiements')">
+                    <KcButton variant="outline" :href="route('super-admin.paiements')">
                         <Banknote class="h-4 w-4" aria-hidden="true" />
                         {{ t('pages.superadmin.reversements.action_payments') }}
                     </KcButton>
@@ -100,8 +99,8 @@ function marquerVire(virement) {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
 
                 <KcAlert variant="info" :title="t('pages.superadmin.reversements.alert_title')">
                     <p>
@@ -109,7 +108,7 @@ function marquerVire(virement) {
                     </p>
                 </KcAlert>
 
-                <section class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" :aria-label="t('pages.superadmin.reversements.aria_stats')">
+                <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" :aria-label="t('pages.superadmin.reversements.aria_stats')">
                     <KcStat
                         :label="t('pages.superadmin.reversements.stat_to_transfer')"
                         :value="props.summary.a_virer"
@@ -141,7 +140,7 @@ function marquerVire(virement) {
                 </section>
 
                 <form
-                    class="grid gap-5 rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm lg:grid-cols-[16rem_auto] lg:items-end"
+                    class="grid gap-5 rounded-xl border border-kc-border bg-kc-surface p-6 sm:grid-cols-[16rem_auto] sm:items-end sm:justify-start"
                     @submit.prevent="filtrer"
                 >
                     <KcSelect
@@ -151,7 +150,7 @@ function marquerVire(virement) {
                         :options="statutOptions"
                     />
 
-                    <KcButton type="submit" variant="primary" size="lg">
+                    <KcButton type="submit" variant="outline" size="lg">
                         {{ t('common.filter') }}
                     </KcButton>
                 </form>
@@ -163,14 +162,14 @@ function marquerVire(virement) {
                             <KcTable :caption="t('pages.superadmin.reversements.caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_reference') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_provider') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_net_amount') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_commission') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_destination') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_status') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_date') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_action') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_reference') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_provider') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_net_amount') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_commission') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_destination') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_status') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_date') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-right whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.reversements.col_action') }}</th>
                                     </tr>
                                 </template>
 
@@ -180,17 +179,17 @@ function marquerVire(virement) {
                                     class="align-top transition hover:bg-kc-surface-2"
                                 >
                                     <td class="px-4 py-4">
-                                        <p class="text-sm font-bold text-kc-text">{{ virement.reference }}</p>
-                                        <p class="mt-1 text-xs text-kc-text-subtle">
+                                        <p class="text-sm font-semibold text-kc-text">{{ virement.reference }}</p>
+                                        <p class="mt-1 text-sm text-kc-text-subtle">
                                             {{ t('pages.superadmin.reversements.label_client') }} : {{ virement.client }}
                                         </p>
-                                        <p v-if="virement.reference_transaction" class="mt-1 text-xs text-kc-text-subtle">
+                                        <p v-if="virement.reference_transaction" class="mt-1 text-sm text-kc-text-subtle">
                                             {{ t('pages.superadmin.reversements.label_operator') }} : {{ virement.reference_transaction }}
                                         </p>
                                     </td>
                                     <td class="px-4 py-4 text-sm text-kc-text-body">{{ virement.prestataire }}</td>
-                                    <td class="px-4 py-4 text-sm font-black text-kc-text">{{ virement.montant }}</td>
-                                    <td class="px-4 py-4 text-sm font-bold text-kc-success">{{ virement.commission }}</td>
+                                    <td class="px-4 py-4 text-sm font-semibold text-kc-text whitespace-nowrap">{{ virement.montant }}</td>
+                                    <td class="px-4 py-4 text-sm font-semibold text-kc-success whitespace-nowrap">{{ virement.commission }}</td>
                                     <td class="px-4 py-4">
                                         <!--
                                             Version tableau : le libelle visuel tient dans
@@ -209,7 +208,7 @@ function marquerVire(virement) {
                                         <KcBadge :variant="virement.statut_variant" dot>
                                             {{ virement.statut_libelle }}
                                         </KcBadge>
-                                        <p v-if="virement.date_virement" class="mt-1 text-xs text-kc-text-subtle">
+                                        <p v-if="virement.date_virement" class="mt-1 text-sm text-kc-text-subtle">
                                             {{ t('pages.superadmin.reversements.transferred_on', { date: virement.date_virement }) }}
                                         </p>
                                     </td>
@@ -217,7 +216,8 @@ function marquerVire(virement) {
                                     <td class="px-4 py-4 text-right">
                                         <KcButton
                                             v-if="virement.statut !== 'vire'"
-                                            variant="primary"
+                                            variant="outline"
+                                            class="whitespace-nowrap"
                                             size="sm"
                                             :loading="busyId === virement.id"
                                             :disabled="busyId !== null"
@@ -226,7 +226,7 @@ function marquerVire(virement) {
                                             <CheckCheck class="h-4 w-4" aria-hidden="true" />
                                             {{ t('pages.superadmin.reversements.action_mark_transferred') }}
                                         </KcButton>
-                                        <span v-else class="text-xs font-bold uppercase tracking-label text-kc-success">
+                                        <span v-else class="text-sm font-semibold text-kc-success">
                                             {{ t('pages.superadmin.reversements.reversed_label') }}
                                         </span>
                                     </td>
@@ -239,12 +239,12 @@ function marquerVire(virement) {
                             <article
                                 v-for="virement in virements"
                                 :key="virement.id"
-                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
+                                class="rounded-xl border border-kc-border bg-kc-surface p-5"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-base font-black text-kc-text">{{ virement.reference }}</p>
-                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ virement.prestataire }}</p>
+                                        <p class="text-base font-semibold text-kc-text">{{ virement.reference }}</p>
+                                        <p class="mt-1 text-sm text-kc-text-subtle">{{ virement.prestataire }}</p>
                                     </div>
 
                                     <KcBadge :variant="virement.statut_variant" dot>
@@ -255,11 +255,11 @@ function marquerVire(virement) {
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">{{ t('pages.superadmin.reversements.label_net_amount') }}</dt>
-                                        <dd class="text-right font-black text-kc-text">{{ virement.montant }}</dd>
+                                        <dd class="text-right font-semibold text-kc-text">{{ virement.montant }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">{{ t('pages.superadmin.reversements.label_commission') }}</dt>
-                                        <dd class="text-right font-bold text-kc-success">{{ virement.commission }}</dd>
+                                        <dd class="text-right font-semibold text-kc-success">{{ virement.commission }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">{{ t('pages.superadmin.reversements.label_client') }}</dt>
@@ -282,7 +282,7 @@ function marquerVire(virement) {
 
                                     <KcButton
                                         class="mt-3 w-full"
-                                        variant="primary"
+                                        variant="outline"
                                         :loading="busyId === virement.id"
                                         :disabled="busyId !== null"
                                         @click="marquerVire(virement)"
@@ -292,7 +292,7 @@ function marquerVire(virement) {
                                     </KcButton>
                                 </div>
 
-                                <p v-else class="mt-4 text-xs text-kc-text-subtle">
+                                <p v-else class="mt-4 text-sm text-kc-text-subtle">
                                     {{ t('pages.superadmin.reversements.reversed_on', { date: virement.date_virement }) }}
                                 </p>
                             </article>

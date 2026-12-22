@@ -90,7 +90,7 @@ function onInput(event) {
             :aria-invalid="error ? 'true' : undefined"
             :aria-required="required ? 'true' : undefined"
             :aria-describedby="error || hint ? messageId : undefined"
-            class="block w-full resize-y rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm leading-6 text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10 disabled:cursor-not-allowed disabled:bg-kc-surface-3 disabled:text-kc-text-subtle"
+            class="kc-control"
             @input="onInput"
             @focus="emit('focus', $event)"
             @blur="emit('blur', $event)"

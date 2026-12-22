@@ -6,7 +6,6 @@ import { computed, ref } from 'vue';
 import { formatCurrency } from '@/utils/currency';
 import { pushToast } from '@/utils/toaster';
 import KcBadge from '@/Components/KcBadge.vue';
-import KcBreadcrumb from '@/Components/KcBreadcrumb.vue';
 import KcButton from '@/Components/KcButton.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcInput from '@/Components/KcInput.vue';
@@ -37,7 +36,7 @@ const dateMinimum = computed(() => new Date().toISOString().slice(0, 10));
 const STATUT_VARIANTS = {
     en_attente: 'amber',
     confirmee: 'emerald',
-    terminee: 'emerald',
+    terminee: 'stone',
     refusee: 'rose',
     no_show: 'rose',
     annulee: 'stone',
@@ -183,7 +182,6 @@ function submitReschedule(commande) {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.client.commandes.eyebrow')"
                 :title="t('pages.client.commandes.title')"
                 :subtitle="t('pages.client.commandes.subtitle')"
             >
@@ -196,48 +194,40 @@ function submitReschedule(commande) {
                         {{ t('pages.client.commandes.actions.back') }}
                     </KcButton>
                 </template>
-
-                <KcBreadcrumb
-                    class="mt-4"
-                    :items="[
-                        { label: t('pages.client.commandes.breadcrumb.space'), href: route('client.dashboard') },
-                        { label: t('pages.client.commandes.breadcrumb.orders') },
-                    ]"
-                />
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div>
                 <div v-if="reservations.length">
                     <!-- Version tableau : à partir de md -->
                     <div class="hidden md:block">
                         <KcTable :caption="t('pages.client.commandes.table_caption')">
                             <template #head>
                                 <tr>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">
                                         {{ t('pages.client.commandes.columns.provider') }}
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">
                                         {{ t('pages.client.commandes.columns.service') }}
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">
                                         {{ t('pages.client.commandes.columns.date') }}
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">
                                         {{ t('pages.client.commandes.columns.status') }}
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">
                                         {{ t('pages.client.commandes.columns.amount') }}
                                     </th>
-                                    <th scope="col" class="px-4 py-3 text-right text-xs font-bold uppercase tracking-[0.12em] text-kc-text-subtle">
+                                    <th scope="col" class="px-4 py-3 text-right whitespace-nowrap text-sm font-medium text-kc-text-subtle">
                                         {{ t('pages.client.commandes.columns.actions') }}
                                     </th>
                                 </tr>
                             </template>
 
                             <tr v-for="commande in reservations" :key="commande.id">
-                                <td class="px-4 py-4 text-sm font-bold text-kc-text">
+                                <td class="px-4 py-4 text-sm font-semibold text-kc-text">
                                     {{ commande.prestataire }}
                                 </td>
                                 <td class="px-4 py-4 text-sm leading-6 text-kc-text-muted">
@@ -251,7 +241,7 @@ function submitReschedule(commande) {
                                         {{ statutLabel(commande) }}
                                     </KcBadge>
                                 </td>
-                                <td class="px-4 py-4 text-sm font-black text-kc-text">
+                                <td class="px-4 py-4 text-sm font-semibold text-kc-text whitespace-nowrap">
                                     {{ montantLabel(commande.montant) }}
                                 </td>
                                 <td class="px-4 py-4 text-right">
@@ -299,7 +289,7 @@ function submitReschedule(commande) {
                                                 {{ t('pages.client.commandes.actions.reschedule') }}
                                             </KcButton>
                                             <KcButton
-                                                variant="danger"
+                                                variant="danger-ghost"
                                                 size="sm"
                                                 :disabled="busyId !== null"
                                                 @click="requestCancellation(commande)"
@@ -353,10 +343,10 @@ function submitReschedule(commande) {
                         <article
                             v-for="commande in reservations"
                             :key="commande.id"
-                            class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
+                            class="rounded-xl border border-kc-border bg-kc-surface p-5"
                         >
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h2 class="text-base font-black text-kc-text">{{ commande.prestataire }}</h2>
+                                <h2 class="text-base font-semibold text-kc-text">{{ commande.prestataire }}</h2>
                                 <KcBadge :variant="statutVariant(commande.statut)" dot>
                                     {{ statutLabel(commande) }}
                                 </KcBadge>
@@ -364,10 +354,10 @@ function submitReschedule(commande) {
 
                             <p class="mt-2 inline-flex flex-wrap items-center gap-1.5 text-sm text-kc-text-subtle">
                                 <CalendarClock class="h-4 w-4" aria-hidden="true" />
-                                {{ commande.service }} • {{ commande.date }}
+                                {{ commande.service }} · {{ commande.date }}
                             </p>
 
-                            <p class="mt-3 inline-flex items-center gap-2 text-base font-black text-kc-text">
+                            <p class="mt-3 inline-flex items-center gap-2 text-base font-semibold text-kc-text">
                                 <ReceiptText class="h-4 w-4 text-kc-text-subtle" aria-hidden="true" />
                                 {{ montantLabel(commande.montant) }}
                             </p>
@@ -416,7 +406,7 @@ function submitReschedule(commande) {
                                         {{ t('pages.client.commandes.actions.reschedule') }}
                                     </KcButton>
                                     <KcButton
-                                        variant="danger"
+                                        variant="danger-ghost"
                                         size="sm"
                                         :disabled="busyId !== null"
                                         @click="requestCancellation(commande)"
@@ -465,7 +455,7 @@ function submitReschedule(commande) {
                     </div>
 
                     <KcPagination
-                        class="mt-10"
+                        class="mt-8"
                         :paginator="props.commandes"
                     />
                 </div>

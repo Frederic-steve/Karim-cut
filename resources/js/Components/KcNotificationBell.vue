@@ -99,7 +99,7 @@ onBeforeUnmount(() => {
         <button
             ref="trigger"
             type="button"
-            class="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-kc-border bg-kc-surface text-kc-text-muted transition hover:border-kc-border-strong hover:bg-kc-surface-2 hover:text-kc-text focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
+            class="kc-icon-button relative"
             :aria-expanded="open"
             aria-haspopup="true"
             :aria-label="label"
@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
 
             <span
                 v-if="unread > 0"
-                class="absolute -right-0.5 -top-0.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-kc-accent px-1 text-[10px] text-kc-accent-contrast font-black leading-5 text-white shadow-sm"
+                class="absolute right-0.5 top-0.5 inline-flex min-w-[1.125rem] items-center justify-center rounded-full bg-kc-accent px-1 text-2xs font-semibold leading-[1.125rem] text-kc-accent-contrast"
                 aria-hidden="true"
             >
                 {{ unread > 9 ? '9+' : unread }}
@@ -126,14 +126,14 @@ onBeforeUnmount(() => {
         >
             <div
                 v-if="open"
-                class="absolute right-0 z-dropdown mt-2 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-kc-border bg-kc-surface shadow-floating"
+                class="fixed inset-x-4 top-[4.25rem] z-dropdown overflow-hidden rounded-xl border border-kc-border bg-kc-surface shadow-floating sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[22rem]"
             >
                 <div class="flex items-center justify-between gap-3 border-b border-kc-border px-4 py-3">
-                    <p class="text-sm font-black text-kc-text">{{ t('notifications.label') }}</p>
+                    <p class="text-sm font-semibold text-kc-text">{{ t('notifications.label') }}</p>
 
                     <Link
                         :href="path('notifications.index')"
-                        class="text-xs font-bold text-kc-accent transition hover:text-kc-accent-strong focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
+                        class="text-xs font-medium text-kc-accent-strong transition hover:text-kc-accent-strong"
                         @click="close"
                     >
                         {{ t('notifications.see_all') }}
@@ -158,20 +158,20 @@ onBeforeUnmount(() => {
                                 <Link
                                     v-if="notification.url"
                                     :href="notification.url"
-                                    class="block text-sm font-bold text-kc-text transition hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
+                                    class="block text-sm font-medium text-kc-text transition hover:text-kc-accent-strong"
                                     @click="close"
                                 >
                                     {{ notification.title }}
                                 </Link>
-                                <p v-else class="text-sm font-bold text-kc-text">{{ notification.title }}</p>
+                                <p v-else class="text-sm font-medium text-kc-text">{{ notification.title }}</p>
                                 <p class="mt-0.5 text-xs leading-5 text-kc-text-muted">{{ notification.message }}</p>
-                                <p class="mt-1 text-[11px] text-kc-text-faint">{{ notification.created_at }}</p>
+                                <p class="mt-1 text-2xs text-kc-text-faint">{{ notification.created_at }}</p>
                             </div>
 
                             <button
                                 v-if="!notification.read"
                                 type="button"
-                                class="shrink-0 rounded-lg p-1.5 text-kc-text-faint transition hover:bg-kc-surface hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30 disabled:opacity-60"
+                                class="shrink-0 rounded-lg p-1.5 text-kc-text-faint transition hover:bg-kc-surface hover:text-kc-accent-strong disabled:opacity-60"
                                 :disabled="marking === notification.id"
                                 :aria-label="t('notifications.mark_read', { title: notification.title })"
                                 @click="markAsRead(notification)"
@@ -184,7 +184,7 @@ onBeforeUnmount(() => {
 
                 <div v-else class="flex flex-col items-center gap-2 px-6 py-10 text-center">
                     <BellOff class="h-6 w-6 text-kc-text-faint" aria-hidden="true" />
-                    <p class="text-sm font-bold text-kc-text-body">{{ t('notifications.empty') }}</p>
+                    <p class="text-sm font-medium text-kc-text-body">{{ t('notifications.empty') }}</p>
                     <p class="text-xs text-kc-text-subtle">{{ t('notifications.empty_hint') }}</p>
                 </div>
             </div>

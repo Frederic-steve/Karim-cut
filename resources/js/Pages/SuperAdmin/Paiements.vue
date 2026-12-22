@@ -56,7 +56,6 @@ function search() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.superadmin.eyebrow')"
                 :title="t('pages.superadmin.paiements.title')"
                 :subtitle="t('pages.superadmin.paiements.subtitle')"
             >
@@ -73,10 +72,10 @@ function search() {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
 
-                <section class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" :aria-label="t('pages.superadmin.paiements.aria_stats')">
+                <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" :aria-label="t('pages.superadmin.paiements.aria_stats')">
                     <KcStat
                         :label="t('pages.superadmin.paiements.stat_amount')"
                         :value="props.summary.montant"
@@ -131,7 +130,7 @@ function search() {
                 </section>
 
                 <form
-                    class="grid gap-5 rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm lg:grid-cols-[minmax(0,1fr)_14rem_14rem_auto] lg:items-end"
+                    class="grid gap-5 rounded-xl border border-kc-border bg-kc-surface p-6 lg:grid-cols-[minmax(0,1fr)_14rem_14rem_auto] lg:items-end"
                     @submit.prevent="search"
                 >
                     <KcInput
@@ -163,7 +162,7 @@ function search() {
                         :error="fieldError('moyen')"
                     />
 
-                    <KcButton type="submit" variant="primary" size="lg">
+                    <KcButton type="submit" variant="outline" size="lg">
                         <Search class="h-4 w-4" aria-hidden="true" />
                         {{ t('common.filter') }}
                     </KcButton>
@@ -176,15 +175,15 @@ function search() {
                             <KcTable :caption="t('pages.superadmin.paiements.caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_transaction') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_client') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_canal') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_provider') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_amount') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_commission') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_net') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_status') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_date') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_transaction') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_client') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_canal') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_provider') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_amount') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_commission') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_net') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_status') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.paiements.col_date') }}</th>
                                     </tr>
                                 </template>
 
@@ -194,8 +193,8 @@ function search() {
                                     class="align-top transition hover:bg-kc-surface-2"
                                 >
                                     <td class="px-4 py-4">
-                                        <p class="text-sm font-bold text-kc-text">{{ payment.reference }}</p>
-                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ payment.moyen }}</p>
+                                        <p class="text-sm font-semibold text-kc-text">{{ payment.reference }}</p>
+                                        <p class="mt-1 text-sm text-kc-text-subtle">{{ payment.moyen }}</p>
                                     </td>
                                     <td class="px-4 py-4 text-sm text-kc-text-body">{{ payment.client }}</td>
                                     <td class="px-4 py-4">
@@ -204,9 +203,9 @@ function search() {
                                         </KcBadge>
                                     </td>
                                     <td class="px-4 py-4 text-sm text-kc-text-body">{{ payment.prestataire }}</td>
-                                    <td class="px-4 py-4 text-sm font-bold text-kc-text">{{ payment.montant }}</td>
-                                    <td class="px-4 py-4 text-sm font-bold text-kc-success">{{ payment.commission }}</td>
-                                    <td class="px-4 py-4 text-sm text-kc-text-muted">{{ payment.net }}</td>
+                                    <td class="px-4 py-4 text-sm font-semibold text-kc-text whitespace-nowrap">{{ payment.montant }}</td>
+                                    <td class="px-4 py-4 text-sm font-semibold text-kc-success whitespace-nowrap">{{ payment.commission }}</td>
+                                    <td class="px-4 py-4 text-sm text-kc-text-muted whitespace-nowrap">{{ payment.net }}</td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="payment.statut_variant" dot>
                                             {{ payment.statut_libelle }}
@@ -222,12 +221,12 @@ function search() {
                             <article
                                 v-for="payment in props.paiements.data"
                                 :key="payment.id"
-                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
+                                class="rounded-xl border border-kc-border bg-kc-surface p-5"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-base font-black text-kc-text">{{ payment.reference }}</p>
-                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ payment.client }} · {{ payment.moyen }}</p>
+                                        <p class="text-base font-semibold text-kc-text">{{ payment.reference }}</p>
+                                        <p class="mt-1 text-sm text-kc-text-subtle">{{ payment.client }} · {{ payment.moyen }}</p>
                                     </div>
 
                                     <KcBadge :variant="payment.statut_variant" dot>
@@ -242,11 +241,11 @@ function search() {
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">{{ t('pages.superadmin.paiements.label_amount') }}</dt>
-                                        <dd class="text-right font-black text-kc-text">{{ payment.montant }}</dd>
+                                        <dd class="text-right font-semibold text-kc-text">{{ payment.montant }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">{{ t('pages.superadmin.paiements.label_commission') }}</dt>
-                                        <dd class="text-right font-bold text-kc-success">{{ payment.commission }}</dd>
+                                        <dd class="text-right font-semibold text-kc-success">{{ payment.commission }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">{{ t('pages.superadmin.paiements.label_net') }}</dt>

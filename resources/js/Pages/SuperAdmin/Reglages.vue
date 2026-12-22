@@ -1,7 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
-import { Banknote, Info, LayoutDashboard, Percent, Smartphone } from 'lucide-vue-next';
+import { Banknote, LayoutDashboard, Percent, Smartphone } from 'lucide-vue-next';
 import { computed } from 'vue';
 import KcAlert from '@/Components/KcAlert.vue';
 import KcButton from '@/Components/KcButton.vue';
@@ -62,7 +62,6 @@ function updatePlateforme() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.superadmin.eyebrow')"
                 :title="t('pages.superadmin.reglages.title')"
                 :subtitle="t('pages.superadmin.reglages.subtitle')"
             >
@@ -75,10 +74,10 @@ function updatePlateforme() {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
 
-                <section class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" :aria-label="t('pages.superadmin.reglages.aria_stats')">
+                <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" :aria-label="t('pages.superadmin.reglages.aria_stats')">
                     <KcStat :label="t('pages.superadmin.reglages.stat_amount')" :value="props.resume.montant_encaisse" tone="success">
                         <template #icon>
                             <Banknote class="h-4 w-4" aria-hidden="true" />
@@ -118,7 +117,7 @@ function updatePlateforme() {
                                 type="submit"
                                 variant="primary"
                                 size="lg"
-                                class="mt-5 w-full"
+                                class="mt-5 w-full sm:w-auto"
                                 :loading="commissionForm.processing"
                                 :disabled="commissionForm.processing"
                             >
@@ -174,7 +173,7 @@ function updatePlateforme() {
                                 type="submit"
                                 variant="primary"
                                 size="lg"
-                                class="w-full"
+                                class="w-full sm:w-auto"
                                 :loading="plateformeForm.processing"
                                 :disabled="plateformeForm.processing"
                             >
@@ -187,12 +186,7 @@ function updatePlateforme() {
                 </div>
 
                 <KcAlert variant="info" :title="t('pages.superadmin.reglages.alert_title')">
-                    <p class="flex items-start gap-2">
-                        <Info class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>
-                            {{ t('pages.superadmin.reglages.alert_text') }}
-                        </span>
-                    </p>
+                    {{ t('pages.superadmin.reglages.alert_text') }}
                 </KcAlert>
             </div>
         </div>

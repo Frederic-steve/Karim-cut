@@ -32,8 +32,7 @@ const updatePassword = () => {
 <template>
     <section>
         <header>
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">{{ t('pages.auth.profile.security_eyebrow') }}</p>
-            <h2 class="mt-2 text-xl font-black leading-tight text-kc-text">{{ t('pages.auth.profile.security_title') }}</h2>
+            <h2 class="text-lg font-semibold leading-snug text-kc-text">{{ t('pages.auth.profile.security_title') }}</h2>
             <p class="mt-2 text-sm leading-6 text-kc-text-muted">{{ t('pages.auth.profile.security_subtitle') }}</p>
         </header>
 
@@ -96,7 +95,7 @@ const updatePassword = () => {
                 >
                     <p
                         v-if="form.recentlySuccessful"
-                        class="flex items-center gap-1.5 text-sm font-bold text-kc-success"
+                        class="flex items-center gap-1.5 text-sm font-semibold text-kc-success"
                     >
                         <BadgeCheck class="h-4 w-4" aria-hidden="true" />
                         {{ t('pages.auth.profile.password_updated') }}

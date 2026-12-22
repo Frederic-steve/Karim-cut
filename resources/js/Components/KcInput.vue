@@ -148,7 +148,7 @@ function onInput(event) {
                 :aria-invalid="error ? 'true' : undefined"
                 :aria-required="required ? 'true' : undefined"
                 :aria-describedby="error || hint ? messageId : undefined"
-                class="w-full rounded-lg border-kc-border-strong bg-kc-surface px-4 py-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:ring-4 focus:ring-kc-focus/10 disabled:cursor-not-allowed disabled:bg-kc-surface-3 disabled:text-kc-text-subtle"
+                class="kc-control"
                 :class="$slots.icon ? 'pl-10' : ''"
                 @input="onInput"
             />

@@ -7,7 +7,7 @@ const props = defineProps({
     variant: {
         type: String,
         default: 'primary',
-        validator: (value) => ['primary', 'dark', 'outline', 'ghost', 'danger'].includes(value),
+        validator: (value) => ['primary', 'dark', 'outline', 'ghost', 'danger', 'danger-ghost'].includes(value),
     },
     size: {
         type: String,
@@ -33,24 +33,25 @@ const props = defineProps({
 });
 
 const variantClasses = {
-    primary:
-        'bg-gradient-to-r from-amber-400 to-kc-accent text-kc-accent-contrast shadow-lg shadow-amber-950/10 hover:brightness-105 focus-visible:ring-4 focus-visible:ring-kc-focus/30',
-    dark: 'bg-kc-inverse text-kc-inverse-text shadow-sm hover:bg-kc-inverse-hover focus-visible:ring-4 focus-visible:ring-kc-focus/20',
-    outline:
-        'border border-kc-border-strong bg-kc-surface text-kc-text-body shadow-sm hover:bg-kc-surface-2 focus-visible:ring-4 focus-visible:ring-kc-focus/20',
-    ghost: 'bg-transparent text-kc-text-body hover:bg-kc-surface-3 focus-visible:ring-4 focus-visible:ring-kc-focus/20',
-    danger: 'bg-kc-danger text-white shadow-sm hover:bg-kc-danger-strong focus-visible:ring-4 focus-visible:ring-kc-focus/30',
+    primary: 'bg-kc-accent text-kc-accent-contrast hover:bg-kc-accent-hover',
+    dark: 'bg-kc-inverse text-kc-inverse-text hover:bg-kc-inverse-hover',
+    outline: 'border border-kc-border-strong bg-kc-surface text-kc-text hover:border-kc-field hover:bg-kc-surface-2',
+    ghost: 'bg-transparent text-kc-text-body hover:bg-kc-surface-3 hover:text-kc-text',
+    // Action destructive dans une liste : la confirmation porte l'aplat rouge.
+    'danger-ghost': 'bg-transparent text-kc-danger hover:bg-kc-danger-soft',
+    // Rouge fixe : le texte blanc garde 6,5:1 dans les deux themes.
+    danger: 'bg-kc-danger-solid text-white hover:bg-kc-danger-solid-hover',
 };
 
 const sizeClasses = {
-    sm: 'min-h-9 gap-1.5 px-3 py-2 text-xs',
-    md: 'min-h-11 gap-2 px-4 py-2.5 text-sm',
-    lg: 'min-h-12 gap-2.5 px-5 py-3 text-sm',
+    sm: 'min-h-9 gap-1.5 px-3 py-1.5 text-sm',
+    md: 'min-h-10 gap-2 px-4 py-2 text-sm',
+    lg: 'min-h-11 gap-2 px-5 py-2.5 text-sm',
 };
 
 const classes = computed(() => [
-    'inline-flex items-center justify-center rounded-lg font-bold transition duration-150 ease-out',
-    'focus:outline-none disabled:opacity-60 disabled:pointer-events-none',
+    'inline-flex items-center justify-center rounded-lg text-center font-semibold transition-[background-color,border-color,color,transform] duration-fast ease-out active:translate-y-px',
+    'disabled:pointer-events-none disabled:opacity-55',
     variantClasses[props.variant] ?? variantClasses.primary,
     sizeClasses[props.size] ?? sizeClasses.md,
 ]);
@@ -83,6 +84,7 @@ function handleClick(event) {
         v-else
         :type="type"
         :disabled="isDisabled"
+        :aria-busy="loading ? 'true' : undefined"
         :class="classes"
         @click="handleClick"
     >

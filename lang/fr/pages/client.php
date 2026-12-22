@@ -21,7 +21,7 @@ return [
         'subtitle' => 'Retrouvez vos réservations, vos paiements et les professionnels KARIM CUT près de chez vous.',
         'actions' => [
             'search' => 'Rechercher',
-            'orders' => 'Mes commandes',
+            'orders' => 'Mes réservations',
             'messaging' => 'Messagerie',
             'reviews' => 'Mes avis',
             'payments' => 'Paiements',
@@ -35,8 +35,8 @@ return [
             'empty_description' => 'Vous serez alerté dès qu\'un prestataire répond à une de vos demandes.',
         ],
         'bookings' => [
-            'title' => 'Mes prochaines réservations',
-            'subtitle' => 'Vos rendez-vous à venir',
+            'title' => 'Mes dernières réservations',
+            'subtitle' => 'Vos demandes les plus récentes et leur statut',
             'see_all' => 'Voir tout',
             'empty_title' => 'Aucune réservation',
             'empty_description' => 'Parcourez le réseau KARIM CUT et demandez votre premier rendez-vous.',
@@ -56,12 +56,12 @@ return [
 
     'commandes' => [
         'eyebrow' => 'Espace client',
-        'title' => 'Mes commandes',
+        'title' => 'Mes réservations',
         'subtitle' => 'Suivez chaque prestation demandée : date, montant et état de traitement.',
         'table_caption' => 'Liste de vos réservations',
         'breadcrumb' => [
             'space' => 'Mon espace',
-            'orders' => 'Mes commandes',
+            'orders' => 'Mes réservations',
         ],
         'columns' => [
             'provider' => 'Professionnel',
@@ -183,7 +183,7 @@ return [
         ],
         'breadcrumb' => [
             'space' => 'Mon espace',
-            'orders' => 'Mes commandes',
+            'orders' => 'Mes réservations',
             'payment' => 'Paiement',
         ],
         'actions' => [

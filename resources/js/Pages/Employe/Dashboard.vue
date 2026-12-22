@@ -78,7 +78,6 @@ function libelleAction(statut) {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.employe.dashboard.eyebrow')"
                 :title="greeting"
                 :subtitle="subtitle"
             >
@@ -90,8 +89,8 @@ function libelleAction(statut) {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
                 <div class="grid gap-5 sm:grid-cols-3">
                     <KcStat :label="t('pages.employe.dashboard.stats_today')" :value="props.stats.aujourdhui" tone="brand">
                         <template #icon>
@@ -113,7 +112,7 @@ function libelleAction(statut) {
                 </div>
 
                 <section>
-                    <h2 class="text-lg font-black leading-tight text-kc-text">
+                    <h2 class="text-lg font-semibold leading-tight text-kc-text">
                         {{ t('pages.employe.dashboard.next_appointments') }}
                     </h2>
 
@@ -123,7 +122,7 @@ function libelleAction(statut) {
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
                                         <p class="kc-eyebrow">{{ commande.service }}</p>
-                                        <h3 class="mt-1 font-display text-lg font-black leading-tight text-kc-text">
+                                        <h3 class="mt-1 font-display text-lg font-semibold leading-tight text-kc-text">
                                             {{ commande.client }}
                                         </h3>
                                     </div>
@@ -177,19 +176,19 @@ function libelleAction(statut) {
                 </section>
 
                 <section v-if="termines.length">
-                    <h2 class="text-lg font-black leading-tight text-kc-text">
+                    <h2 class="text-lg font-semibold leading-tight text-kc-text">
                         {{ t('pages.employe.dashboard.recent_services') }}
                     </h2>
 
-                    <ul class="mt-4 divide-y divide-kc-border rounded-lg border border-kc-border bg-kc-surface shadow-card">
+                    <ul class="mt-4 divide-y divide-kc-border rounded-xl border border-kc-border bg-kc-surface">
                         <li
                             v-for="commande in termines"
                             :key="commande.id"
                             class="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
                         >
                             <div>
-                                <p class="text-sm font-black text-kc-text">{{ commande.client }}</p>
-                                <p class="text-xs text-kc-text-subtle">
+                                <p class="text-sm font-semibold text-kc-text">{{ commande.client }}</p>
+                                <p class="text-sm text-kc-text-subtle">
                                     {{ commande.service }} · {{ commande.date_heure }}
                                 </p>
                             </div>

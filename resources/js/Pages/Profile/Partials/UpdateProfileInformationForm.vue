@@ -31,8 +31,7 @@ onMounted(() => {
 <template>
     <section>
         <header>
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">{{ t('pages.auth.profile.information_eyebrow') }}</p>
-            <h2 class="mt-2 text-xl font-black leading-tight text-kc-text">{{ t('pages.auth.profile.information_title') }}</h2>
+            <h2 class="text-lg font-semibold leading-snug text-kc-text">{{ t('pages.auth.profile.information_title') }}</h2>
             <p class="mt-2 text-sm leading-6 text-kc-text-muted">{{ t('pages.auth.profile.information_subtitle') }}</p>
         </header>
 
@@ -80,12 +79,12 @@ onMounted(() => {
                     :href="route('verification.send')"
                     method="post"
                     as="button"
-                    class="font-bold text-kc-accent underline decoration-kc-accent-border underline-offset-4 transition hover:text-kc-text"
+                    class="font-semibold text-kc-accent-strong underline decoration-kc-accent-border underline-offset-4 transition hover:text-kc-text"
                 >
                     {{ t('pages.auth.profile.resend_verification') }}
                 </Link>
 
-                <p v-show="status === 'verification-link-sent'" class="mt-2 flex items-center gap-1.5 font-bold text-kc-success">
+                <p v-show="status === 'verification-link-sent'" class="mt-2 flex items-center gap-1.5 font-semibold text-kc-success">
                     <BadgeCheck class="h-4 w-4" aria-hidden="true" />
                     {{ t('pages.auth.profile.verification_sent') }}
                 </p>
@@ -104,7 +103,7 @@ onMounted(() => {
                 >
                     <p
                         v-if="form.recentlySuccessful"
-                        class="flex items-center gap-1.5 text-sm font-bold text-kc-success"
+                        class="flex items-center gap-1.5 text-sm font-semibold text-kc-success"
                     >
                         <BadgeCheck class="h-4 w-4" aria-hidden="true" />
                         {{ t('pages.auth.profile.saved') }}

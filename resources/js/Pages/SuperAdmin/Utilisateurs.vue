@@ -30,6 +30,7 @@ const pendingStatus = ref(null);
 const ROLE_LABELS = computed(() => ({
     client: t('pages.superadmin.utilisateurs.role_client'),
     prestataire: t('pages.superadmin.utilisateurs.role_prestataire'),
+    employe: t('role_labels.employe'),
     admin: t('pages.superadmin.utilisateurs.role_admin'),
     super_admin: t('pages.superadmin.utilisateurs.role_super_admin'),
 }));
@@ -103,7 +104,6 @@ function confirmStatusChange() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.superadmin.eyebrow')"
                 :title="t('pages.superadmin.utilisateurs.title')"
                 :subtitle="t('pages.superadmin.utilisateurs.subtitle')"
             >
@@ -116,10 +116,10 @@ function confirmStatusChange() {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
 
-                <section class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" :aria-label="t('pages.superadmin.utilisateurs.aria_stats')">
+                <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" :aria-label="t('pages.superadmin.utilisateurs.aria_stats')">
                     <KcStat :label="t('pages.superadmin.utilisateurs.stat_total')" :value="props.summary.total" tone="brand">
                         <template #icon>
                             <Users class="h-4 w-4" aria-hidden="true" />
@@ -146,7 +146,7 @@ function confirmStatusChange() {
                 </section>
 
                 <form
-                    class="grid gap-5 rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm lg:grid-cols-[minmax(0,1fr)_16rem_auto] lg:items-end"
+                    class="grid gap-5 rounded-xl border border-kc-border bg-kc-surface p-6 lg:grid-cols-[minmax(0,1fr)_16rem_auto] lg:items-end"
                     @submit.prevent="search"
                 >
                     <KcInput
@@ -170,7 +170,7 @@ function confirmStatusChange() {
                         :error="fieldError('role')"
                     />
 
-                    <KcButton type="submit" variant="primary" size="lg">
+                    <KcButton type="submit" variant="outline" size="lg">
                         <Search class="h-4 w-4" aria-hidden="true" />
                         {{ t('common.filter') }}
                     </KcButton>
@@ -221,12 +221,12 @@ function confirmStatusChange() {
                             <KcTable :caption="t('pages.superadmin.utilisateurs.caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.utilisateurs.col_account') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.utilisateurs.col_role') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.utilisateurs.col_phone') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.utilisateurs.col_created') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.utilisateurs.col_status') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.utilisateurs.col_action') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.utilisateurs.col_account') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.utilisateurs.col_role') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.utilisateurs.col_phone') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.utilisateurs.col_created') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.utilisateurs.col_status') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-right whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.utilisateurs.col_action') }}</th>
                                     </tr>
                                 </template>
 
@@ -236,8 +236,8 @@ function confirmStatusChange() {
                                     class="align-top transition hover:bg-kc-surface-2"
                                 >
                                     <td class="px-4 py-4">
-                                        <p class="text-sm font-bold text-kc-text">{{ user.prestataire ?? user.name }}</p>
-                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ user.email }}</p>
+                                        <p class="text-sm font-semibold text-kc-text">{{ user.prestataire ?? user.name }}</p>
+                                        <p class="mt-1 text-sm text-kc-text-subtle">{{ user.email }}</p>
                                     </td>
                                     <td class="px-4 py-4 text-sm text-kc-text-body">{{ roleLabel(user.role) }}</td>
                                     <td class="px-4 py-4 text-sm text-kc-text-muted">{{ user.phone ?? '—' }}</td>
@@ -254,7 +254,7 @@ function confirmStatusChange() {
                                             v-if="user.modifiable"
                                             type="button"
                                             size="sm"
-                                            :variant="user.actif ? 'danger' : 'dark'"
+                                            :variant="user.actif ? 'danger-ghost' : 'outline'"
                                             :disabled="busyId !== null"
                                             @click="requestStatusChange(user)"
                                         >
@@ -264,7 +264,7 @@ function confirmStatusChange() {
                                                 ? t('pages.superadmin.utilisateurs.action_suspend')
                                                 : t('pages.superadmin.utilisateurs.action_reactivate') }}
                                         </KcButton>
-                                        <span v-else class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-label text-kc-text-subtle">
+                                        <span v-else class="inline-flex items-center gap-1.5 text-sm font-semibold text-kc-text-subtle">
                                             <ShieldCheck class="h-4 w-4" aria-hidden="true" />
                                             {{ t('pages.superadmin.utilisateurs.protected_label') }}
                                         </span>
@@ -278,12 +278,12 @@ function confirmStatusChange() {
                             <article
                                 v-for="user in props.utilisateurs.data"
                                 :key="user.id"
-                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
+                                class="rounded-xl border border-kc-border bg-kc-surface p-5"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-base font-black text-kc-text">{{ user.prestataire ?? user.name }}</p>
-                                        <p class="mt-1 break-all text-xs text-kc-text-subtle">{{ user.email }}</p>
+                                        <p class="text-base font-semibold text-kc-text">{{ user.prestataire ?? user.name }}</p>
+                                        <p class="mt-1 break-all text-sm text-kc-text-subtle">{{ user.email }}</p>
                                     </div>
 
                                     <KcBadge :variant="user.actif ? 'emerald' : 'rose'" dot>
@@ -313,7 +313,7 @@ function confirmStatusChange() {
                                         v-if="user.modifiable"
                                         type="button"
                                         size="sm"
-                                        :variant="user.actif ? 'danger' : 'dark'"
+                                        :variant="user.actif ? 'danger-ghost' : 'outline'"
                                         :disabled="busyId !== null"
                                         @click="requestStatusChange(user)"
                                     >
@@ -323,7 +323,7 @@ function confirmStatusChange() {
                                             ? t('pages.superadmin.utilisateurs.action_suspend')
                                             : t('pages.superadmin.utilisateurs.action_reactivate') }}
                                     </KcButton>
-                                    <span v-else class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-label text-kc-text-subtle">
+                                    <span v-else class="inline-flex items-center gap-1.5 text-sm font-semibold text-kc-text-subtle">
                                         <ShieldCheck class="h-4 w-4" aria-hidden="true" />
                                         {{ t('pages.superadmin.utilisateurs.protected_label') }}
                                     </span>

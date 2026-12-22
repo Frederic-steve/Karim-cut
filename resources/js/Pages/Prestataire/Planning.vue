@@ -86,26 +86,25 @@ function saveSchedule() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.prestataire.planning.eyebrow')"
                 :title="t('pages.prestataire.planning.title')"
                 :subtitle="t('pages.prestataire.planning.subtitle')"
             >
                 <template #actions>
-                    <KcButton :href="route('prestataire.dashboard')" variant="outline" size="lg">
+                    <KcButton :href="route('prestataire.dashboard')" variant="outline">
                         {{ t('pages.prestataire.common.back_dashboard') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="mx-auto max-w-4xl">
                 <KcTabs v-model="onglet" :tabs="tabs">
                     <template #default="{ active }">
                         <!-- Horaires d'ouverture : le formulaire existant. -->
                         <div v-if="active === 'horaires'">
                             <div class="space-y-6">
-                                <KcAlert variant="warning" :title="t('pages.prestataire.planning.availability.title')">
+                                <KcAlert variant="info" :title="t('pages.prestataire.planning.availability.title')">
                                     {{ t('pages.prestataire.planning.availability.message') }}
                                 </KcAlert>
 
@@ -135,14 +134,14 @@ function saveSchedule() {
                                                 :label="day.jour"
                                             />
 
-                                            <div v-if="day.ouvert" class="flex flex-wrap items-center gap-3">
+                                            <div v-if="day.ouvert" class="flex flex-wrap items-center gap-2 sm:gap-3">
                                                 <!--
                                                     Les deux creneaux sont des champs compacts places sur une
                                                     meme ligne : le composant partage est encapsule dans une
                                                     largeur fixe, son libelle visuel restant reserve aux
                                                     lecteurs d'ecran via `aria-label`.
                                                 -->
-                                                <div class="w-36">
+                                                <div class="min-w-0 flex-1 sm:w-36 sm:flex-none">
                                                     <KcInput
                                                         :id="`ouverture-${day.numero}`"
                                                         v-model="day.heure_debut"
@@ -152,7 +151,7 @@ function saveSchedule() {
                                                     />
                                                 </div>
                                                 <span class="text-sm text-kc-text-subtle">{{ t('date.at') }}</span>
-                                                <div class="w-36">
+                                                <div class="min-w-0 flex-1 sm:w-36 sm:flex-none">
                                                     <KcInput
                                                         :id="`fermeture-${day.numero}`"
                                                         v-model="day.heure_fin"
@@ -163,7 +162,7 @@ function saveSchedule() {
                                                 </div>
                                                 <p
                                                     v-if="form.errors[`horaires.${index}.heure_debut`] || form.errors[`horaires.${index}.heure_fin`]"
-                                                    class="basis-full text-sm text-kc-accent"
+                                                    class="basis-full text-sm text-kc-danger"
                                                 >
                                                     {{ form.errors[`horaires.${index}.heure_debut`] || form.errors[`horaires.${index}.heure_fin`] }}
                                                 </p>
@@ -218,15 +217,15 @@ function saveSchedule() {
                                     >
                                         <div class="flex items-start justify-between gap-3">
                                             <div>
-                                                <p class="text-sm font-black text-kc-text">{{ day.jour }}</p>
-                                                <p class="text-xs text-kc-text-muted">{{ day.date_libelle }}</p>
+                                                <p class="text-sm font-semibold text-kc-text">{{ day.jour }}</p>
+                                                <p class="text-sm text-kc-text-muted">{{ day.date_libelle }}</p>
                                             </div>
                                             <KcBadge v-if="day.aujourdhui" variant="dark">
                                                 {{ t('pages.prestataire.planning.agenda.today') }}
                                             </KcBadge>
                                         </div>
 
-                                        <p class="mt-2 inline-flex items-center gap-1.5 text-xs text-kc-text-subtle">
+                                        <p class="mt-2 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                             <CalendarClock class="h-3.5 w-3.5" aria-hidden="true" />
                                             <template v-if="day.ouvert">
                                                 {{ t('pages.prestataire.planning.agenda.open_from', { debut: day.heure_debut, fin: day.heure_fin }) }}
@@ -240,12 +239,12 @@ function saveSchedule() {
                                             <li
                                                 v-for="rendezVous in day.rendez_vous"
                                                 :key="rendezVous.id"
-                                                class="flex items-start justify-between gap-3 rounded-lg border border-kc-border bg-kc-surface px-3 py-2"
+                                                class="flex items-start justify-between gap-3 rounded-xl border border-kc-border bg-kc-surface px-3 py-2"
                                             >
                                                 <div class="min-w-0">
-                                                    <p class="text-sm font-black text-kc-text">{{ rendezVous.heure }}</p>
-                                                    <p class="truncate text-sm font-bold text-kc-text-body">{{ rendezVous.client }}</p>
-                                                    <p class="text-xs text-kc-text-muted">
+                                                    <p class="text-sm font-semibold text-kc-text">{{ rendezVous.heure }}</p>
+                                                    <p class="truncate text-sm font-semibold text-kc-text-body">{{ rendezVous.client }}</p>
+                                                    <p class="text-sm text-kc-text-muted">
                                                         {{ rendezVous.service }} · {{ lieuLabel(rendezVous.lieu) }}
                                                     </p>
                                                 </div>

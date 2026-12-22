@@ -1,7 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
-import { Banknote, BellRing, CalendarClock, Check, CheckCircle2, MapPin, MessageCircle, Send, UserX, X } from 'lucide-vue-next';
+import { Banknote, BellRing, CalendarClock, CalendarX2, Check, CheckCircle2, MapPin, MessageCircle, Send, UserX, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { t } from '@/utils/i18n';
 import KcBadge from '@/Components/KcBadge.vue';
@@ -29,9 +29,9 @@ const reservations = computed(() => props.commandes?.data ?? []);
 
 const STATUT_VARIANTS = {
     confirmee: 'emerald',
-    terminee: 'emerald',
+    terminee: 'stone',
     refusee: 'rose',
-    annulee: 'rose',
+    annulee: 'stone',
     no_show: 'rose',
     en_attente: 'amber',
 };
@@ -43,11 +43,11 @@ const STATUT_VARIANTS = {
  * l'affichage, la langue active peut donc changer.
  */
 const ACTIONS = {
-    confirmee: { label: 'pages.prestataire.commandes.actions.confirmer', icon: Check, classes: 'bg-kc-inverse text-kc-inverse-text hover:bg-kc-inverse-hover' },
-    refusee: { label: 'pages.prestataire.commandes.actions.refuser', icon: X, classes: 'bg-kc-danger text-white hover:bg-kc-danger-strong' },
-    annulee: { label: 'pages.prestataire.commandes.actions.annuler', icon: X, classes: 'bg-kc-text-subtle text-kc-inverse-text hover:bg-kc-text-muted' },
-    terminee: { label: 'pages.prestataire.commandes.actions.terminee', icon: CheckCircle2, classes: 'bg-kc-success text-white hover:bg-kc-success-strong' },
-    no_show: { label: 'pages.prestataire.commandes.actions.no_show', icon: UserX, classes: 'bg-kc-text-body text-kc-inverse-text hover:bg-kc-text-strong' },
+    confirmee: { label: 'pages.prestataire.commandes.actions.confirmer', icon: Check, classes: 'border-kc-inverse bg-kc-inverse text-kc-inverse-text hover:bg-kc-inverse-hover' },
+    refusee: { label: 'pages.prestataire.commandes.actions.refuser', icon: X, classes: 'border-kc-border-strong bg-kc-surface text-kc-danger hover:border-kc-danger-border hover:bg-kc-danger-soft' },
+    annulee: { label: 'pages.prestataire.commandes.actions.annuler', icon: CalendarX2, classes: 'border-kc-border-strong bg-kc-surface text-kc-text-muted hover:bg-kc-surface-2' },
+    terminee: { label: 'pages.prestataire.commandes.actions.terminee', icon: CheckCircle2, classes: 'border-kc-border-strong bg-kc-surface text-kc-success hover:border-kc-success-border hover:bg-kc-success-soft' },
+    no_show: { label: 'pages.prestataire.commandes.actions.no_show', icon: UserX, classes: 'border-kc-border-strong bg-kc-surface text-kc-text-muted hover:bg-kc-surface-2' },
 };
 
 function actionLabel(action) {
@@ -190,50 +190,49 @@ function confirmRelance() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.prestataire.commandes.eyebrow')"
                 :title="t('pages.prestataire.commandes.title')"
                 :subtitle="t('pages.prestataire.commandes.subtitle')"
             >
                 <template #actions>
-                    <KcButton :href="route('prestataire.dashboard')" variant="outline" size="lg">
+                    <KcButton :href="route('prestataire.dashboard')" variant="outline">
                         {{ t('pages.prestataire.common.back_dashboard') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div>
                 <template v-if="reservations.length">
                     <!-- Version tableau : à partir de md -->
                     <div class="hidden md:block">
                         <KcTable :caption="t('pages.prestataire.commandes.table_caption')">
                             <template #head>
                                 <tr>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.client') }}</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.service') }}</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.appointment') }}</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.lieu') }}</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.amount') }}</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.status') }}</th>
-                                    <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.actions') }}</th>
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.client') }}</th>
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.service') }}</th>
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.appointment') }}</th>
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.lieu') }}</th>
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.amount') }}</th>
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.status') }}</th>
+                                    <th scope="col" class="px-4 py-3 text-right whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.commandes.columns.actions') }}</th>
                                 </tr>
                             </template>
 
                             <tr v-for="commande in reservations" :key="commande.id" class="align-top">
                                 <td class="px-4 py-4">
-                                    <p class="text-sm font-black text-kc-text">{{ commande.client }}</p>
-                                    <p class="mt-1 text-xs text-kc-text-subtle">{{ t('pages.prestataire.commandes.reservation_ref', { id: commande.id }) }}</p>
+                                    <p class="text-sm font-semibold text-kc-text">{{ commande.client }}</p>
+                                    <p class="mt-1 text-sm text-kc-text-subtle">{{ t('pages.prestataire.commandes.reservation_ref', { id: commande.id }) }}</p>
                                 </td>
                                 <td class="px-4 py-4 text-sm leading-6 text-kc-text-muted">{{ commande.service }}</td>
                                 <td class="px-4 py-4 text-sm text-kc-text-body">{{ commande.date ?? '—' }}</td>
                                 <td class="px-4 py-4">
-                                    <p class="text-sm text-kc-text-body">{{ lieuLabel(commande.lieu) }}</p>
-                                    <p v-if="commande.adresse" class="mt-1 max-w-xs text-xs leading-5 text-kc-text-subtle">
+                                    <p class="whitespace-nowrap text-sm text-kc-text-body">{{ lieuLabel(commande.lieu) }}</p>
+                                    <p v-if="commande.adresse" class="mt-1 max-w-xs text-sm text-kc-text-subtle">
                                         {{ commande.adresse }}
                                     </p>
                                 </td>
-                                <td class="px-4 py-4 text-sm font-black text-kc-text">{{ commande.montant }}</td>
+                                <td class="px-4 py-4 text-sm font-semibold text-kc-text whitespace-nowrap">{{ commande.montant }}</td>
                                 <td class="px-4 py-4">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <KcBadge :variant="statutVariant(commande.statut)" dot>
@@ -285,7 +284,7 @@ function confirmRelance() {
                                                 :title="actionLabel(action)"
                                                 :aria-label="actionLabel(action)"
                                                 :disabled="busyId !== null"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg shadow-sm transition focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20 disabled:opacity-60"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border transition disabled:opacity-60"
                                                 :class="ACTIONS[action].classes"
                                                 @click="action === 'refusee' ? requestRefusal(commande) : updateStatus(commande, action)"
                                             >
@@ -303,12 +302,12 @@ function confirmRelance() {
                         <article
                             v-for="commande in reservations"
                             :key="commande.id"
-                            class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
+                            class="rounded-xl border border-kc-border bg-kc-surface p-5"
                         >
                             <div class="flex flex-wrap items-start justify-between gap-3">
                                 <div class="min-w-0">
-                                    <p class="text-base font-black text-kc-text">{{ commande.client }}</p>
-                                    <p class="mt-1 text-xs text-kc-text-subtle">{{ t('pages.prestataire.commandes.reservation_ref', { id: commande.id }) }}</p>
+                                    <p class="text-base font-semibold text-kc-text">{{ commande.client }}</p>
+                                    <p class="mt-1 text-sm text-kc-text-subtle">{{ t('pages.prestataire.commandes.reservation_ref', { id: commande.id }) }}</p>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <KcBadge :variant="statutVariant(commande.statut)" dot>
@@ -322,12 +321,12 @@ function confirmRelance() {
 
                             <p class="mt-3 text-sm leading-6 text-kc-text-muted">{{ commande.service }}</p>
 
-                            <p class="mt-2 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
+                            <p class="mt-2 flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                 <CalendarClock class="h-4 w-4" aria-hidden="true" />
                                 {{ commande.date ?? '—' }}
                             </p>
 
-                            <p class="mt-1 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
+                            <p class="mt-1 flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                 <MapPin class="h-4 w-4" aria-hidden="true" />
                                 {{ lieuLabel(commande.lieu) }}
                             </p>
@@ -336,13 +335,13 @@ function confirmRelance() {
                                 {{ commande.adresse }}
                             </p>
 
-                            <p class="mt-3 text-lg font-black text-kc-text">{{ commande.montant }}</p>
+                            <p class="mt-3 text-lg font-semibold text-kc-text">{{ commande.montant }}</p>
 
                             <div class="mt-4 flex flex-wrap items-center gap-2">
                                 <!-- Encaissement du reglement recu au salon. -->
                                 <KcButton
                                     v-if="commande.payable"
-                                    variant="primary"
+                                    variant="outline"
                                     size="sm"
                                     :disabled="busyId !== null"
                                     @click="requestCashPayment(commande)"
@@ -374,7 +373,7 @@ function confirmRelance() {
 
                                 <template v-for="action in actions(commande)" :key="action">
                                     <KcButton
-                                        :variant="action === 'confirmee' ? 'dark' : (action === 'refusee' ? 'danger' : 'outline')"
+                                        :variant="action === 'confirmee' ? 'dark' : (action === 'refusee' ? 'danger-ghost' : 'outline')"
                                         size="sm"
                                         :loading="busyId === commande.id"
                                         :disabled="busyId !== null"

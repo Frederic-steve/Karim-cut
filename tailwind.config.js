@@ -4,7 +4,8 @@ import forms from '@tailwindcss/forms';
 /**
  * Design System KARIM-CUT.
  *
- * Identite : ardoise froide (slate) + or premium, mode sombre natif.
+ * Identite : ivoire et encre en clair, obsidienne et champagne en sombre ;
+ * l'or est reserve a l'action principale, a l'etat actif et a la signature.
  * Typographie : Inter (interface) + Fraunces (titres display).
  *
  * @type {import('tailwindcss').Config}
@@ -37,12 +38,6 @@ export default {
              */
             colors: {
                 kc: {
-                    // Couleurs de marque (invariables).
-                    ink: '#1E293B',
-                    rose: '#e11d48',
-                    amber: '#f59e0b',
-                    plum: '#a21caf',
-
                     // Or premium : suit le theme (or clair en mode sombre).
                     gold: 'rgb(var(--kc-accent) / <alpha-value>)',
 
@@ -59,6 +54,9 @@ export default {
                     'border-soft': 'rgb(var(--kc-border-soft) / <alpha-value>)',
                     'border-strong': 'rgb(var(--kc-border-strong) / <alpha-value>)',
 
+                    // Contour des champs (contraste 3:1 exige par WCAG 1.4.11).
+                    field: 'rgb(var(--kc-field) / <alpha-value>)',
+
                     // Textes.
                     text: 'rgb(var(--kc-text) / <alpha-value>)',
                     'text-strong': 'rgb(var(--kc-text-strong) / <alpha-value>)',
@@ -67,8 +65,9 @@ export default {
                     'text-subtle': 'rgb(var(--kc-text-subtle) / <alpha-value>)',
                     'text-faint': 'rgb(var(--kc-text-faint) / <alpha-value>)',
 
-                    // Accent principal (rose).
+                    // Accent principal (or).
                     accent: 'rgb(var(--kc-accent) / <alpha-value>)',
+                    'accent-hover': 'rgb(var(--kc-accent-hover) / <alpha-value>)',
                     'accent-strong': 'rgb(var(--kc-accent-strong) / <alpha-value>)',
                     'accent-soft': 'rgb(var(--kc-accent-soft) / <alpha-value>)',
                     'accent-border': 'rgb(var(--kc-accent-border) / <alpha-value>)',
@@ -94,6 +93,15 @@ export default {
                     'danger-soft': 'rgb(var(--kc-danger-soft) / <alpha-value>)',
                     'danger-border': 'rgb(var(--kc-danger-border) / <alpha-value>)',
 
+                    'danger-solid': 'rgb(var(--kc-danger-solid) / <alpha-value>)',
+                    'danger-solid-hover': 'rgb(var(--kc-danger-solid-hover) / <alpha-value>)',
+
+                    // Information neutre.
+                    info: 'rgb(var(--kc-info) / <alpha-value>)',
+                    'info-strong': 'rgb(var(--kc-info-strong) / <alpha-value>)',
+                    'info-soft': 'rgb(var(--kc-info-soft) / <alpha-value>)',
+                    'info-border': 'rgb(var(--kc-info-border) / <alpha-value>)',
+
                     // Surfaces inversees (boutons « fonce », pastilles pleines).
                     inverse: 'rgb(var(--kc-inverse) / <alpha-value>)',
                     'inverse-text': 'rgb(var(--kc-inverse-text) / <alpha-value>)',
@@ -104,13 +112,14 @@ export default {
                 },
             },
 
+            // L'elevation vient d'abord de la bordure : l'ombre reste reservee aux
+            // elements qui flottent vraiment (menus, modales, barres collantes).
             boxShadow: {
-                xs: '0 1px 2px 0 rgb(15 23 42 / 0.05)',
-                card: '0 1px 2px 0 rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12)',
-                raised: '0 12px 32px -16px rgb(15 23 42 / 0.22)',
-                floating: '0 20px 48px -20px rgb(15 23 42 / 0.28)',
-                premium: '0 24px 60px -24px rgba(15, 23, 42, 0.28)',
-                brand: '0 10px 24px -10px rgb(184 150 46 / 0.35)',
+                xs: '0 1px 2px 0 rgb(12 13 16 / 0.04)',
+                card: '0 1px 2px 0 rgb(12 13 16 / 0.04)',
+                raised: '0 4px 16px -6px rgb(12 13 16 / 0.12)',
+                floating: '0 16px 40px -12px rgb(12 13 16 / 0.22)',
+                premium: '0 24px 64px -20px rgb(12 13 16 / 0.35)',
             },
 
             borderRadius: {
@@ -129,12 +138,12 @@ export default {
             },
 
             letterSpacing: {
-                eyebrow: '0.19em',
-                label: '0.12em',
+                eyebrow: '0',
+                label: '0',
             },
 
             fontSize: {
-                '2xs': ['0.6875rem', { lineHeight: '1rem' }],
+                '2xs': ['0.75rem', { lineHeight: '1rem' }],
             },
 
             zIndex: {
@@ -178,9 +187,6 @@ export default {
                 'slide-in-left': 'slide-in-left var(--speed, 280ms) cubic-bezier(0.22, 1, 0.36, 1)',
             },
 
-            screens: {
-                xs: '420px',
-            },
         },
     },
 

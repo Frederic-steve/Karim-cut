@@ -74,7 +74,6 @@ function statIcon(index) {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.admin.eyebrow')"
                 :title="t('pages.admin.dashboard.title')"
                 :subtitle="t('pages.admin.dashboard.subtitle')"
             >
@@ -91,8 +90,8 @@ function statIcon(index) {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div>
                 <section class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" :aria-label="t('pages.admin.dashboard.aria_stats')">
                     <KcStat
                         v-for="(item, index) in props.stats"
@@ -107,37 +106,37 @@ function statIcon(index) {
                     </KcStat>
                 </section>
 
-                <section class="mt-10 grid gap-6 lg:grid-cols-2">
+                <section class="mt-8 grid gap-6 lg:grid-cols-2">
                     <KcCard>
                         <template #header>
-                            <div class="flex w-full flex-wrap items-center justify-between gap-3">
+                            <div class="flex w-full items-start justify-between gap-3">
                                 <div>
-                                    <h2 class="text-lg font-black leading-tight text-kc-text">
+                                    <h2 class="text-lg font-semibold leading-tight text-kc-text">
                                         {{ t('pages.admin.dashboard.validate_title') }}
                                     </h2>
                                     <p class="mt-1 text-sm leading-6 text-kc-text-muted">
                                         {{ t('pages.admin.dashboard.validate_subtitle') }}
                                     </p>
                                 </div>
-                                <KcButton :href="route('admin.prestataires')" variant="ghost" size="sm">
+                                <KcButton :href="route('admin.prestataires')" variant="ghost" size="sm" class="shrink-0 whitespace-nowrap">
                                     {{ t('pages.admin.dashboard.see_all') }}
                                 </KcButton>
                             </div>
                         </template>
 
-                        <div v-if="props.prestataires && props.prestataires.length" class="space-y-3">
+                        <div v-if="props.prestataires && props.prestataires.length" class="divide-y divide-kc-border">
                             <article
                                 v-for="prestataire in props.prestataires"
                                 :key="prestataire.id ?? prestataire.nom"
-                                class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-kc-border p-4 transition hover:border-kc-accent-border"
+                                class="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-0 last:pb-0"
                             >
                                 <div class="flex min-w-0 items-center gap-3">
                                     <KcAvatar :name="prestataire.nom" size="sm" />
 
                                     <div class="min-w-0">
-                                        <p class="truncate text-sm font-bold text-kc-text">{{ prestataire.nom }}</p>
+                                        <p class="truncate text-sm font-semibold text-kc-text">{{ prestataire.nom }}</p>
                                         <p class="mt-1 text-sm leading-6 text-kc-text-subtle">
-                                            {{ prestataire.ville }} • {{ prestataire.type }}
+                                            {{ prestataire.ville }} · {{ prestataire.type }}
                                         </p>
                                     </div>
                                 </div>
@@ -150,7 +149,7 @@ function statIcon(index) {
                                         size="sm"
                                         :label="t('rating.label')"
                                     />
-                                    <p v-else class="text-xs text-kc-text-subtle">
+                                    <p v-else class="text-sm text-kc-text-subtle">
                                         {{ t('pages.admin.dashboard.no_review') }}
                                     </p>
 
@@ -174,9 +173,9 @@ function statIcon(index) {
 
                     <KcCard>
                         <template #header>
-                            <div class="flex w-full flex-wrap items-center justify-between gap-3">
+                            <div class="flex w-full items-start justify-between gap-3">
                                 <div>
-                                    <h2 class="text-lg font-black leading-tight text-kc-text">
+                                    <h2 class="text-lg font-semibold leading-tight text-kc-text">
                                         {{ t('pages.admin.dashboard.recent_title') }}
                                     </h2>
                                     <p class="mt-1 text-sm leading-6 text-kc-text-muted">
@@ -189,24 +188,24 @@ function statIcon(index) {
                             </div>
                         </template>
 
-                        <div v-if="props.recentOrders && props.recentOrders.length" class="space-y-3">
+                        <div v-if="props.recentOrders && props.recentOrders.length" class="divide-y divide-kc-border">
                             <article
                                 v-for="order in props.recentOrders"
                                 :key="order.id ?? order.client + order.service"
-                                class="rounded-lg border border-kc-border p-4 transition hover:border-kc-accent-border"
+                                class="py-4 first:pt-0 last:pb-0"
                             >
                                 <div class="flex flex-wrap items-center justify-between gap-3">
-                                    <p class="text-sm font-bold text-kc-text">{{ order.client }}</p>
+                                    <p class="text-sm font-semibold text-kc-text">{{ order.client }}</p>
                                     <KcBadge :variant="statutVariant(order.statut_brut, 'commande')" dot>
                                         {{ statutLabel(order.statut_brut, 'commande') }}
                                     </KcBadge>
                                 </div>
 
-                                <p class="mt-2 text-sm leading-6 text-kc-text-muted">{{ order.service }} • {{ order.prestataire }}</p>
+                                <p class="mt-2 text-sm leading-6 text-kc-text-muted">{{ order.service }} · {{ order.prestataire }}</p>
 
-                                <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-kc-text-subtle">
+                                <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-kc-text-subtle">
                                     <p v-if="order.date">{{ order.date }}</p>
-                                    <p class="text-sm font-black text-kc-text">{{ montantLabel(order.montant) }}</p>
+                                    <p class="text-sm font-semibold text-kc-text">{{ montantLabel(order.montant) }}</p>
                                 </div>
                             </article>
                         </div>

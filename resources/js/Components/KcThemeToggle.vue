@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { Check, ChevronDown, Monitor, Moon, Sun } from 'lucide-vue-next';
+import { Check, Monitor, Moon, Sun } from 'lucide-vue-next';
 import {
     THEME_DARK,
     THEME_LIGHT,
@@ -17,17 +17,7 @@ import { t } from '@/utils/i18n';
  * Un bouton ouvre un menu de trois options. La preference choisie est
  * memorisee dans le navigateur (`kc-theme`) ; en mode `systeme`, la
  * preference du systeme d'exploitation est suivie en direct.
- *
- * Variante `inverted` : le bouton reste lisible sur une surface toujours
- * sombre (bandeau de l'accueil, pied de page).
  */
-const props = defineProps({
-    inverted: {
-        type: Boolean,
-        default: false,
-    },
-});
-
 const open = ref(false);
 const root = ref(null);
 const trigger = ref(null);
@@ -47,12 +37,6 @@ const currentOption = computed(
 const CurrentIcon = computed(() => currentOption.value.icon);
 
 const currentLabel = computed(() => t(currentOption.value.label));
-
-const triggerClasses = computed(() =>
-    props.inverted
-        ? 'border-white/40 bg-white/10 text-white hover:bg-white/20'
-        : 'border-kc-border-strong bg-kc-surface text-kc-text-muted hover:bg-kc-surface-2 hover:text-kc-text',
-);
 
 const label = computed(() => `${t('theme.label')} : ${currentLabel.value}`);
 
@@ -99,8 +83,7 @@ onBeforeUnmount(() => {
         <button
             ref="trigger"
             type="button"
-            class="inline-flex h-10 items-center gap-1.5 rounded-lg border px-2.5 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
-            :class="triggerClasses"
+            class="kc-icon-button"
             :aria-expanded="open"
             aria-haspopup="true"
             :aria-label="label"
@@ -108,11 +91,6 @@ onBeforeUnmount(() => {
             @click="toggle"
         >
             <component :is="CurrentIcon" class="h-4 w-4 shrink-0" aria-hidden="true" />
-            <ChevronDown
-                class="hidden h-3.5 w-3.5 shrink-0 transition sm:block"
-                :class="open ? 'rotate-180' : ''"
-                aria-hidden="true"
-            />
         </button>
 
         <Transition
@@ -125,7 +103,7 @@ onBeforeUnmount(() => {
         >
             <div
                 v-if="open"
-                class="absolute right-0 z-dropdown mt-2 w-48 overflow-hidden rounded-xl border border-kc-border bg-kc-surface p-1.5 shadow-floating"
+                class="kc-popover w-48 p-1.5"
                 role="menu"
                 :aria-label="label"
             >
@@ -135,7 +113,7 @@ onBeforeUnmount(() => {
                     type="button"
                     role="menuitemradio"
                     :aria-checked="current === option.value ? 'true' : 'false'"
-                    class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-kc-focus/40"
+                    class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-semibold transition"
                     :class="current === option.value
                         ? 'bg-kc-accent-soft text-kc-accent-strong'
                         : 'text-kc-text-body hover:bg-kc-surface-2 hover:text-kc-text'"

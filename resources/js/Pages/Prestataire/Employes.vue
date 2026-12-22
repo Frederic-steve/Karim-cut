@@ -163,20 +163,19 @@ function scrollForm() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.prestataire.employes.eyebrow')"
                 :title="t('pages.prestataire.employes.title')"
                 :subtitle="t('pages.prestataire.employes.subtitle')"
             >
                 <template #actions>
-                    <KcButton :href="route('prestataire.dashboard')" variant="outline" size="lg">
+                    <KcButton :href="route('prestataire.dashboard')" variant="outline">
                         {{ t('pages.prestataire.common.back_dashboard') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
                 <KcCard
                     :title="editingId ? t('pages.prestataire.employes.form.edit_title') : t('pages.prestataire.employes.form.create_title')"
                     :subtitle="t('pages.prestataire.employes.form.subtitle')"
@@ -185,7 +184,7 @@ function scrollForm() {
                     <template #header>
                         <div class="flex w-full flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h2 class="text-lg font-black leading-tight text-kc-text">
+                                <h2 class="text-lg font-semibold leading-tight text-kc-text">
                                     {{ editingId ? t('pages.prestataire.employes.form.edit_title') : t('pages.prestataire.employes.form.create_title') }}
                                 </h2>
                                 <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ t('pages.prestataire.employes.form.subtitle') }}</p>
@@ -195,7 +194,7 @@ function scrollForm() {
                                 type="button"
                                 :title="t('pages.prestataire.common.cancel_edit')"
                                 :aria-label="t('pages.prestataire.common.cancel_edit')"
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:bg-kc-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted transition hover:bg-kc-surface-2"
                                 @click="resetForm"
                             >
                                 <X class="h-4 w-4" aria-hidden="true" />
@@ -269,8 +268,8 @@ function scrollForm() {
                         </div>
 
                         <fieldset class="md:col-span-2 xl:col-span-3">
-                            <legend class="text-sm font-bold text-kc-text">{{ t('pages.prestataire.employes.form.legend_services') }}</legend>
-                            <p class="mt-1 text-xs text-kc-text-subtle">
+                            <legend class="text-sm font-semibold text-kc-text">{{ t('pages.prestataire.employes.form.legend_services') }}</legend>
+                            <p class="mt-1 text-sm text-kc-text-subtle">
                                 {{ t('pages.prestataire.employes.form.hint_services') }}
                             </p>
 
@@ -294,8 +293,8 @@ function scrollForm() {
                         </fieldset>
 
                         <div class="md:col-span-2 xl:col-span-3">
-                            <p class="text-sm font-bold text-kc-text">{{ t('pages.prestataire.employes.form.access_title') }}</p>
-                            <p class="mt-1 text-xs text-kc-text-subtle">
+                            <p class="text-sm font-semibold text-kc-text">{{ t('pages.prestataire.employes.form.access_title') }}</p>
+                            <p class="mt-1 text-sm text-kc-text-subtle">
                                 {{ t('pages.prestataire.employes.form.access_description') }}
                             </p>
 
@@ -352,7 +351,7 @@ function scrollForm() {
 
                 <section>
                     <div class="flex flex-wrap items-end justify-between gap-3">
-                        <h2 class="text-lg font-black leading-tight text-kc-text">{{ t('pages.prestataire.employes.list_title') }}</h2>
+                        <h2 class="text-lg font-semibold leading-tight text-kc-text">{{ t('pages.prestataire.employes.list_title') }}</h2>
                         <KcBadge variant="neutral">{{ totalEmployes }}</KcBadge>
                     </div>
 
@@ -362,11 +361,11 @@ function scrollForm() {
                             <KcTable :caption="t('pages.prestataire.employes.table_caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.employe') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.services') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.acces') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.status') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.actions') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.employe') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.services') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.acces') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.status') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-right whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.prestataire.employes.columns.actions') }}</th>
                                     </tr>
                                 </template>
 
@@ -381,14 +380,14 @@ function scrollForm() {
                                             />
                                             <span
                                                 v-else
-                                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-kc-surface-3 text-xs font-black text-kc-text-muted"
+                                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-kc-surface-3 text-sm font-semibold text-kc-text-muted"
                                                 aria-hidden="true"
                                             >
                                                 {{ employe.nom.slice(0, 2).toUpperCase() }}
                                             </span>
                                             <div>
-                                                <p class="text-sm font-black text-kc-text">{{ employe.nom }}</p>
-                                                <p class="text-xs text-kc-text-subtle">
+                                                <p class="text-sm font-semibold text-kc-text">{{ employe.nom }}</p>
+                                                <p class="text-sm text-kc-text-subtle">
                                                     {{ employe.poste }}<template v-if="employe.telephone"> · {{ employe.telephone }}</template>
                                                 </p>
                                             </div>
@@ -413,7 +412,7 @@ function scrollForm() {
                                                 type="button"
                                                 :title="t('pages.prestataire.employes.modify_employe', { nom: employe.nom })"
                                                 :aria-label="t('pages.prestataire.employes.modify_employe', { nom: employe.nom })"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted transition hover:border-kc-accent-border hover:text-kc-accent-strong"
                                                 @click="edit(employe)"
                                             >
                                                 <Pencil class="h-4 w-4" aria-hidden="true" />
@@ -423,7 +422,7 @@ function scrollForm() {
                                                 :title="t('pages.prestataire.employes.delete_employe', { nom: employe.nom })"
                                                 :aria-label="t('pages.prestataire.employes.delete_employe', { nom: employe.nom })"
                                                 :disabled="deletingId !== null"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20 disabled:opacity-60"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted transition hover:border-kc-accent-border hover:text-kc-accent-strong disabled:opacity-60"
                                                 @click="requestDeletion(employe)"
                                             >
                                                 <Trash2 class="h-4 w-4" aria-hidden="true" />
@@ -439,7 +438,7 @@ function scrollForm() {
                             <article
                                 v-for="employe in catalogue"
                                 :key="employe.id"
-                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
+                                class="rounded-xl border border-kc-border bg-kc-surface p-5"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="flex items-center gap-3">
@@ -450,8 +449,8 @@ function scrollForm() {
                                             class="h-10 w-10 rounded-full object-cover"
                                         />
                                         <div>
-                                            <h3 class="text-base font-black text-kc-text">{{ employe.nom }}</h3>
-                                            <p class="text-xs text-kc-text-subtle">{{ employe.poste }}</p>
+                                            <h3 class="text-base font-semibold text-kc-text">{{ employe.nom }}</h3>
+                                            <p class="text-sm text-kc-text-subtle">{{ employe.poste }}</p>
                                         </div>
                                     </div>
                                     <KcBadge :variant="statutVariant(employe.statut)" dot>
@@ -470,7 +469,7 @@ function scrollForm() {
                                         {{ t('pages.prestataire.common.modify') }}
                                     </KcButton>
                                     <KcButton
-                                        variant="danger"
+                                        variant="danger-ghost"
                                         size="sm"
                                         :disabled="deletingId !== null"
                                         @click="requestDeletion(employe)"

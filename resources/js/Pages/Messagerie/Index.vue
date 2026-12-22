@@ -27,7 +27,6 @@ const listeConversations = computed(() => props.conversations?.data ?? []);
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.messagerie.index.eyebrow')"
                 :title="t('pages.messagerie.index.title')"
                 :subtitle="t('pages.messagerie.index.subtitle')"
             >
@@ -39,9 +38,9 @@ const listeConversations = computed(() => props.conversations?.data ?? []);
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">
+        <div>
+            <div>
+                <p class="text-sm font-semibold text-kc-accent-strong">
                     {{ t('pages.messagerie.index.conversations') }}
                 </p>
 
@@ -60,7 +59,7 @@ const listeConversations = computed(() => props.conversations?.data ?? []);
                         >
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <p class="text-base font-black leading-tight text-kc-text">
+                                    <p class="text-base font-semibold leading-tight text-kc-text">
                                         {{ conversation.interlocuteur }}
                                     </p>
                                     <KcBadge
@@ -71,7 +70,7 @@ const listeConversations = computed(() => props.conversations?.data ?? []);
                                         {{ t('pages.messagerie.index.unread', { count: conversation.non_lus }) }}
                                     </KcBadge>
                                 </div>
-                                <p class="mt-2 text-xs text-kc-text-subtle">
+                                <p class="mt-2 text-sm text-kc-text-subtle">
                                     {{ t('pages.messagerie.commande_ref', { id: conversation.commande_id }) }} · {{ conversation.service }}<span v-if="conversation.date"> · {{ conversation.date }}</span>
                                 </p>
                                 <p class="mt-3 truncate text-sm leading-6 text-kc-text-muted">

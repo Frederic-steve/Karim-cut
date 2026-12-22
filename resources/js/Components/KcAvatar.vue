@@ -5,7 +5,7 @@ import { computed } from 'vue';
  * Avatar.
  *
  * Affiche la photo du professionnel ou, a defaut, ses initiales sur un
- * degrade de marque. Garantit une image de repli coherente partout.
+ * fond or pale. Garantit une image de repli coherente partout.
  */
 const props = defineProps({
     name: {
@@ -24,7 +24,7 @@ const props = defineProps({
 });
 
 const sizeClasses = {
-    xs: 'h-7 w-7 text-[10px]',
+    xs: 'h-7 w-7 text-2xs',
     sm: 'h-9 w-9 text-xs',
     md: 'h-11 w-11 text-sm',
     lg: 'h-14 w-14 text-base',
@@ -48,7 +48,7 @@ const initials = computed(() => {
 
 <template>
     <span
-        class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-amber-300 to-kc-accent font-black text-kc-accent-contrast shadow-sm"
+        class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-kc-accent-soft font-semibold text-kc-accent-strong"
         :class="sizeClasses[size] ?? sizeClasses.md"
     >
         <img

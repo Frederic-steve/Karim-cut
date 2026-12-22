@@ -44,7 +44,7 @@ function clear() {
 <template>
     <form
         role="search"
-        class="relative hidden w-full max-w-xs items-center md:flex"
+        class="relative hidden w-56 items-center md:flex xl:w-72"
         :aria-label="t('search.label')"
         @submit.prevent="submit"
     >
@@ -58,7 +58,7 @@ function clear() {
             v-model="query"
             type="search"
             name="q"
-            class="w-full rounded-lg border border-kc-border-strong bg-kc-surface-2 py-2 pl-9 pr-3 text-sm text-kc-text shadow-sm outline-none transition placeholder:text-kc-text-faint focus:border-kc-accent focus:bg-kc-surface focus:ring-4 focus:ring-kc-focus/10"
+            class="h-10 w-full rounded-lg border border-kc-border-strong bg-kc-surface-2 py-2 pl-9 pr-3 text-sm text-kc-text outline-none transition placeholder:text-kc-text-faint hover:border-kc-field focus:border-kc-focus focus:bg-kc-surface focus:ring-2 focus:ring-kc-focus/30 [&::-webkit-search-cancel-button]:hidden"
             :placeholder="placeholder"
             :aria-label="t('search.label')"
         />
@@ -66,7 +66,7 @@ function clear() {
         <button
             v-if="query"
             type="button"
-            class="absolute right-2 rounded px-2 py-1 text-xs font-bold text-kc-text-subtle transition hover:text-kc-text focus:outline-none focus-visible:ring-2 focus-visible:ring-kc-focus/40"
+            class="absolute right-2 rounded px-2 py-1 text-xs font-medium text-kc-text-subtle transition hover:text-kc-text"
             @click="clear"
         >
             {{ t('common.reset') }}

@@ -348,8 +348,6 @@ confirmation de mot de passe, vérification de l'email.
 | Fonctionnalité | Spec | Remarque |
 | --- | --- | --- |
 | Portefeuille & retraits | §29, §30 | absent (seule la table `paiements` existe) |
-| Catégories de prestations | §6 | absent (`services` sans `category_id`) |
-| Variantes de prestations | §7 | absent |
 | Multi-salons | §27 | absent (relation 1:1 `prestataires_profiles`) |
 | Fidélité / points | §25 | absent |
 | WhatsApp | §39 | absent |
@@ -366,7 +364,14 @@ confirmation de mot de passe, vérification de l'email.
 > `categories` et `service_variants` y figurent encore par erreur : ces deux tables existent
 > depuis le 25/11/2026 (voir §23).
 
-## 16. Interface et expérience utilisateur ✅ (refonte du 17/11/2026)
+## 16. Interface et expérience utilisateur ✅ (refontes du 17/11/2026 et de décembre 2026)
+
+> **Refonte de décembre 2026.** L'identité, la navigation et toutes les pages ont été reprises :
+> palettes Ivory Luxury et Obsidian Luxury, barre latérale groupée, barre du bas sur mobile, cartes
+> photo, pages d'erreur à la marque. Les points ci-dessous qui citent la palette rose et prune ou la
+> navigation horizontale décrivent la version précédente. Références à la racine du dépôt :
+> `DESIGN_SYSTEM_KARIM_CUT.md`, `KARIM_CUT_UI_UX_AUDIT.md`, `KARIM_CUT_CHANGELOG.md` et
+> `KARIM_CUT_TEST_REPORT.md`.
 
 ### Ce qui est en place
 
@@ -640,8 +645,8 @@ une route (vérifié par recherche des imports orphelins).
   réelle est une **variable CSS** (triplet RGB) déclarée une fois pour le thème clair (`:root`) et
   une fois pour le thème sombre (`.dark`) dans `resources/css/app.css`, exposée par
   `tailwind.config.js` en `darkMode: 'class'`. **75 fichiers Vue** ont été repris sur cette base.
-- **Couleurs de marque inchangées** — rose (`rose-600`), ambre (`amber-500`) et prune restent
-  littéraux : elles sont identiques dans les deux thèmes.
+- **Couleurs de marque** — depuis décembre 2026, l'or est un jeton qui suit le thème ; le rose,
+  l'ambre et la prune d'origine ne sont plus utilisés.
 - **Surfaces toujours sombres** — bandeau et pied de page de l'accueil, panneau latéral de l'écran
   de connexion, voiles des tiroirs et des modales, carte de synthèse d'une réservation : ces
   surfaces conservent volontairement leurs couleurs littérales, afin de rester lisibles quel que
@@ -789,12 +794,12 @@ une route (vérifié par recherche des imports orphelins).
 - **Ce que la plateforme encaisse et ce qu'elle doit recouvrer ne se confondent plus** :
   - canal `collecteur` (le client a transféré sur le numéro de la plateforme) → la commission est
     **encaissée**, le net est **préparé en reversement** vers le professionnel (table `virements`) ;
-  - canal `direct` (règlement au salon) → la commission est **due par le professionnel**, elle
-    n'est **pas encaissée**.
+  - canal `direct` (règlement au salon) → **aucune commission** depuis le 12/12/2026
+    (Modèle A, voir §25). Entre le 26/11 et le 12/12/2026, elle était calculée et affichée comme due.
 - **Avant**, les écrans du Super Admin additionnaient la commission de **tous** les paiements : une
   commission due sur un règlement en espèces apparaissait comme de l'argent en banque. Les
   agrégats sont désormais **séparés par canal** sur `/super-admin/paiements` (« Commissions
-  encaissées » / « Commissions à recouvrer ») et sur le tableau de bord Super Admin.
+  encaissées » / « Règlements au salon » depuis le 12/12/2026) et sur le tableau de bord Super Admin.
 - Le **net à reverser** ne compte que le canal `collecteur` : sur un règlement direct, la plateforme
   n'a jamais détenu la somme, elle ne peut donc pas la reverser.
 - **Aucune statistique inventée** : chaque valeur est la somme réelle des lignes de `paiements`,
@@ -802,14 +807,9 @@ une route (vérifié par recherche des imports orphelins).
 
 ### 24.4 Limites assumées
 
-- **Le recouvrement de la commission d'un règlement en espèces n'est pas outillé** : la plateforme
-  **constate** la commission due (elle est calculée et affichée), mais **rien n'est prélevé
-  automatiquement** et **aucune ligne de reversement** n'est créée pour ce canal. Le cahier des
-  charges (spec §19, **Modèle A — paiement au salon**) prévoit que la plateforme ne prenne pas de
-  commission sur ce mode de paiement et que son revenu provienne des **abonnements** des
-  professionnels. **La décision métier** — prélever malgré tout un pourcentage au salon, ou
-  l'abandonner au profit du seul abonnement — **n'est pas tranchée** : elle appartient au
-  responsable, et le code actuel se contente de rendre la distinction visible.
+- **Aucune commission n'est prélevée sur un règlement en espèces.** La question laissée ouverte ici
+  le 26/11/2026 a été tranchée le 12/12/2026 : le cahier des charges (spec §19, **Modèle A —
+  paiement au salon**) est appliqué, le revenu de la plateforme provient des **abonnements** (§25).
 - Le **règlement en espèces reste déclaratif** : le client déclare avoir payé, aucune somme n'est
   comptée ou photographiée.
 - Aucune donnée existante n'a été modifiée : les agrégats ont changé, pas les lignes.

@@ -148,7 +148,6 @@ function saveProfile() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.prestataire.profile.eyebrow')"
                 :title="t('pages.prestataire.profile.title')"
                 :subtitle="t('pages.prestataire.profile.subtitle')"
             >
@@ -156,7 +155,7 @@ function saveProfile() {
                     <Link
                         :href="props.profile.statut_validation === 'valide' ? route('client.prestataire.show', page.props.auth.user.id) : route('prestataire.profil.apercu')"
                         :target="props.profile.statut_validation === 'valide' ? '_blank' : undefined"
-                        class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-kc-border-strong bg-kc-surface px-4 py-2.5 text-sm font-bold text-kc-text-body shadow-sm transition hover:bg-kc-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
+                        class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-kc-border-strong bg-kc-surface px-4 py-2.5 text-sm font-semibold text-kc-text-body transition hover:bg-kc-surface-2"
                     >
                         {{ props.profile.statut_validation === 'valide' ? t('pages.prestataire.profile.view_public') : t('pages.prestataire.profile.preview') }}
                     </Link>
@@ -164,10 +163,10 @@ function saveProfile() {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="mx-auto max-w-5xl space-y-8">
                 <KcAlert
-                    variant="warning"
+                    :variant="props.profile.statut_validation === 'valide' ? 'success' : 'warning'"
                     :title="props.profile.statut_validation === 'valide' ? t('pages.prestataire.profile.published_title') : t('pages.prestataire.profile.pending_title')"
                 >
                     {{ t('pages.prestataire.profile.alert_message') }}
@@ -277,9 +276,9 @@ function saveProfile() {
                     <KcCard>
                         <template #header>
                             <div class="flex items-start gap-3">
-                                <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-kc-accent" aria-hidden="true" />
+                                <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-kc-accent-strong" aria-hidden="true" />
                                 <div>
-                                    <h2 class="text-lg font-black leading-tight text-kc-text">{{ t('pages.prestataire.profile.location.title') }}</h2>
+                                    <h2 class="text-lg font-semibold leading-tight text-kc-text">{{ t('pages.prestataire.profile.location.title') }}</h2>
                                     <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ t('pages.prestataire.profile.location.subtitle') }}</p>
                                 </div>
                             </div>
@@ -326,9 +325,9 @@ function saveProfile() {
                     <KcCard>
                         <template #header>
                             <div class="flex items-start gap-3">
-                                <Camera class="mt-0.5 h-4 w-4 shrink-0 text-kc-accent" aria-hidden="true" />
+                                <Camera class="mt-0.5 h-4 w-4 shrink-0 text-kc-accent-strong" aria-hidden="true" />
                                 <div>
-                                    <h2 class="text-lg font-black leading-tight text-kc-text">{{ t('pages.prestataire.profile.photos.title') }}</h2>
+                                    <h2 class="text-lg font-semibold leading-tight text-kc-text">{{ t('pages.prestataire.profile.photos.title') }}</h2>
                                     <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ t('pages.prestataire.profile.photos.subtitle') }}</p>
                                 </div>
                             </div>
@@ -352,10 +351,10 @@ function saveProfile() {
                                         @change="chooseCoverPhoto"
                                     />
 
-                                    <button v-if="props.profile.photo_vitrine && !form.supprimer_photo_vitrine" type="button" class="mt-3 text-xs font-bold text-kc-accent underline underline-offset-4 transition hover:text-kc-accent-strong" @click="removeCoverPhoto">
+                                    <button v-if="props.profile.photo_vitrine && !form.supprimer_photo_vitrine" type="button" class="mt-3 text-sm font-semibold text-kc-accent-strong underline underline-offset-4 transition hover:text-kc-accent-strong" @click="removeCoverPhoto">
                                         {{ t('pages.prestataire.profile.fields.remove_cover') }}
                                     </button>
-                                    <button v-else-if="form.supprimer_photo_vitrine" type="button" class="mt-3 text-xs font-bold text-kc-text-muted underline underline-offset-4 transition hover:text-kc-text" @click="cancelCoverRemoval">
+                                    <button v-else-if="form.supprimer_photo_vitrine" type="button" class="mt-3 text-sm font-semibold text-kc-text-muted underline underline-offset-4 transition hover:text-kc-text" @click="cancelCoverRemoval">
                                         {{ t('pages.prestataire.profile.fields.cancel_remove') }}
                                     </button>
                                 </div>
@@ -364,16 +363,16 @@ function saveProfile() {
                             <div class="border-t border-kc-border pt-6">
                                 <div class="flex flex-wrap items-center justify-between gap-3">
                                     <div>
-                                        <h3 class="text-sm font-black text-kc-text">{{ t('pages.prestataire.profile.gallery.title') }}</h3>
-                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ t('pages.prestataire.profile.gallery.summary', { count: visiblePhotos.length, remaining: galleryRemaining }) }}</p>
+                                        <h3 class="text-sm font-semibold text-kc-text">{{ t('pages.prestataire.profile.gallery.title') }}</h3>
+                                        <p class="mt-1 text-sm text-kc-text-subtle">{{ t('pages.prestataire.profile.gallery.summary', { count: visiblePhotos.length, remaining: galleryRemaining }) }}</p>
                                     </div>
-                                    <ImagePlus class="h-4 w-4 text-kc-accent" aria-hidden="true" />
+                                    <ImagePlus class="h-4 w-4 text-kc-accent-strong" aria-hidden="true" />
                                 </div>
 
                                 <div v-if="visiblePhotos.length" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                                     <figure v-for="photo in visiblePhotos" :key="photo.path" class="group relative aspect-square overflow-hidden rounded-lg bg-kc-surface-3">
                                         <img :src="photo.url" :alt="t('pages.prestataire.profile.gallery.alt_photo')" class="h-full w-full object-cover" />
-                                        <button type="button" :aria-label="t('pages.prestataire.profile.gallery.remove_label')" :title="t('pages.prestataire.profile.gallery.remove_title')" class="absolute right-2 top-2 rounded-lg bg-kc-surface/90 p-2 text-kc-text-body shadow transition hover:text-kc-accent" @click="removePhoto(photo.path)">
+                                        <button type="button" :aria-label="t('pages.prestataire.profile.gallery.remove_label')" :title="t('pages.prestataire.profile.gallery.remove_title')" class="absolute right-2 top-2 rounded-lg bg-kc-surface/90 p-2 text-kc-text-body shadow transition hover:text-kc-accent-strong" @click="removePhoto(photo.path)">
                                             <Trash2 class="h-4 w-4" aria-hidden="true" />
                                         </button>
                                     </figure>
@@ -391,7 +390,7 @@ function saveProfile() {
                                 </KcEmptyState>
 
                                 <div v-if="form.supprimer_photos.length" class="mt-3 flex flex-wrap gap-2">
-                                    <button v-for="(path, index) in form.supprimer_photos" :key="path" type="button" :aria-label="t('pages.prestataire.profile.gallery.cancel_deletion', { number: index + 1 })" class="inline-flex items-center gap-1 rounded-lg bg-kc-accent-soft px-3 py-1 text-xs font-bold text-kc-accent-strong transition hover:bg-kc-accent-soft" @click="undoRemovePhoto(path)">
+                                    <button v-for="(path, index) in form.supprimer_photos" :key="path" type="button" :aria-label="t('pages.prestataire.profile.gallery.cancel_deletion', { number: index + 1 })" class="inline-flex items-center gap-1 rounded-lg bg-kc-accent-soft px-3 py-1 text-sm font-semibold text-kc-accent-strong transition hover:bg-kc-accent-soft" @click="undoRemovePhoto(path)">
                                         {{ t('pages.prestataire.profile.gallery.marked') }}
                                         <X class="h-4 w-4" aria-hidden="true" />
                                     </button>
@@ -411,15 +410,15 @@ function saveProfile() {
                                         :error="form.errors.photos"
                                         @change="choosePhotos"
                                     />
-                                    <p v-if="form.photos.length" class="mt-2 text-xs text-kc-text-subtle">{{ form.photos.map((photo) => photo.name).join(' · ') }}</p>
-                                    <p v-for="(photo, index) in form.photos" :key="`${photo.name}-${index}`" class="mt-1 text-xs text-kc-accent">{{ form.errors[`photos.${index}`] }}</p>
+                                    <p v-if="form.photos.length" class="mt-2 text-sm text-kc-text-subtle">{{ form.photos.map((photo) => photo.name).join(' · ') }}</p>
+                                    <p v-for="(photo, index) in form.photos" :key="`${photo.name}-${index}`" class="mt-1 text-sm text-kc-accent-strong">{{ form.errors[`photos.${index}`] }}</p>
                                 </div>
                             </div>
                         </div>
                     </KcCard>
 
                     <div class="flex flex-col-reverse justify-between gap-4 sm:flex-row sm:items-center">
-                        <p class="text-xs text-kc-text-subtle">{{ t('pages.prestataire.profile.save_hint') }}</p>
+                        <p class="text-sm text-kc-text-subtle">{{ t('pages.prestataire.profile.save_hint') }}</p>
                         <KcButton type="submit" variant="primary" size="lg" :loading="form.processing" :disabled="form.processing">
                             <Save v-if="!form.processing" class="h-4 w-4" aria-hidden="true" />
                             {{ form.processing ? t('pages.prestataire.common.saving') : t('pages.prestataire.profile.save') }}

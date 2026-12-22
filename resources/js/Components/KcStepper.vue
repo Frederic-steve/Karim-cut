@@ -36,18 +36,18 @@ function state(index) {
 </script>
 
 <template>
-    <ol class="flex items-center gap-2 sm:gap-3" :aria-label="t('stepper.label')">
+    <ol class="flex items-center gap-4 sm:gap-3" :aria-label="t('stepper.label')">
         <li
             v-for="(step, index) in steps"
             :key="step.label"
-            class="flex min-w-0 flex-1 items-center gap-2"
+            class="flex min-w-0 items-center gap-2 sm:flex-1"
             :aria-current="state(index) === 'current' ? 'step' : undefined"
         >
             <span
-                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition duration-base"
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-medium transition duration-base"
                 :class="{
                     'border-kc-accent bg-kc-accent text-kc-accent-contrast': state(index) === 'current',
-                    'border-kc-success bg-kc-success text-white': state(index) === 'done',
+                    'border-kc-inverse bg-kc-inverse text-kc-inverse-text': state(index) === 'done',
                     'border-kc-border-strong bg-kc-surface text-kc-text-faint': state(index) === 'todo',
                 }"
             >
@@ -56,8 +56,11 @@ function state(index) {
             </span>
 
             <span
-                class="hidden min-w-0 truncate text-xs font-bold sm:block"
-                :class="state(index) === 'todo' ? 'text-kc-text-faint' : 'text-kc-text'"
+                class="min-w-0 truncate text-xs font-medium"
+                :class="[
+                    state(index) === 'todo' ? 'text-kc-text-faint' : 'text-kc-text',
+                    state(index) === 'current' ? '' : 'hidden sm:block',
+                ]"
             >
                 {{ step.label }}
             </span>

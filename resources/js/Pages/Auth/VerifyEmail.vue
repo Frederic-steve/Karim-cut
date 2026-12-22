@@ -28,10 +28,9 @@ const verificationLinkSent = computed(
     <GuestLayout>
         <Head :title="t('pages.auth.verify_email.page_title')" />
 
-        <div class="auth-reveal">
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">{{ t('pages.auth.verify_email.eyebrow') }}</p>
-            <h2 class="mt-3 text-3xl font-black leading-tight text-kc-text sm:text-4xl">{{ t('pages.auth.verify_email.title') }}</h2>
-            <p class="mt-3 text-sm leading-6 text-kc-text-muted">{{ t('pages.auth.verify_email.subtitle') }}</p>
+        <div>
+            <h1 class="font-display text-[2rem] font-medium leading-tight text-kc-text sm:text-4xl">{{ t('pages.auth.verify_email.title') }}</h1>
+            <p class="mt-2 text-base leading-7 text-kc-text-muted">{{ t('pages.auth.verify_email.subtitle') }}</p>
         </div>
 
         <KcAlert v-if="verificationLinkSent" variant="success" :title="t('pages.auth.verify_email.success_title')" class="mt-6">
@@ -55,7 +54,7 @@ const verificationLinkSent = computed(
                 {{ form.processing ? t('pages.auth.verify_email.submitting') : t('pages.auth.verify_email.submit') }}
             </KcButton>
 
-            <p class="flex items-center gap-2 text-xs text-kc-text-subtle">
+            <p class="flex items-center gap-2 text-sm text-kc-text-subtle">
                 <MailCheck class="h-4 w-4" aria-hidden="true" />
                 {{ t('pages.auth.verify_email.hint') }}
             </p>
@@ -65,7 +64,7 @@ const verificationLinkSent = computed(
                     :href="route('logout')"
                     method="post"
                     as="button"
-                    class="text-sm font-bold text-kc-text-muted underline decoration-kc-border-strong underline-offset-4 transition hover:text-kc-text focus:outline-none focus-visible:ring-2 focus-visible:ring-kc-focus"
+                    class="text-sm font-semibold text-kc-text-muted underline decoration-kc-border-strong underline-offset-4 transition hover:text-kc-text"
                 >
                     {{ t('pages.auth.verify_email.logout') }}
                 </Link>

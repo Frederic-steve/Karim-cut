@@ -147,3 +147,23 @@ export function moyenPaiementLabel(moyen) {
 export function canalPaiementLabel(canal) {
     return canal === 'collecteur' ? t('status.canal.collecteur') : t('status.canal.direct');
 }
+
+/**
+ * Libelle du metier tel qu'affiche au public.
+ *
+ * Certaines pages recoivent la cle (« salon_beaute »), d'autres le libelle
+ * deja traduit par le serveur : la cle est traduite, le libelle est conserve.
+ *
+ * @param {string|null} type
+ * @returns {string}
+ */
+export function metierLabel(type) {
+    if (! type) {
+        return t('type_professionnel.default');
+    }
+
+    const cle = `type_professionnel.${type}`;
+    const libelle = t(cle);
+
+    return libelle === cle ? type : libelle;
+}

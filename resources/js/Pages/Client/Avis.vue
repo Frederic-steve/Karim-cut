@@ -97,7 +97,6 @@ function publish(commande) {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.client.avis.eyebrow')"
                 :title="t('pages.client.avis.headline')"
                 :subtitle="t('pages.client.avis.subtitle')"
             >
@@ -109,8 +108,8 @@ function publish(commande) {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div>
                 <KcAlert
                     v-if="globalError"
                     variant="error"
@@ -120,23 +119,23 @@ function publish(commande) {
                     {{ globalError }}
                 </KcAlert>
 
-                <div class="grid gap-6 lg:grid-cols-2">
+                <div class="grid items-start gap-6 lg:grid-cols-2">
                     <KcCard
                         :title="t('pages.client.avis.pending.title')"
                         :subtitle="t('pages.client.avis.pending.subtitle')"
                     >
-                        <div v-if="commandesAReviewer.length" class="space-y-4">
+                        <div v-if="commandesAReviewer.length" class="divide-y divide-kc-border">
                             <article
                                 v-for="commande in commandesAReviewer"
                                 :key="commande.id"
-                                class="rounded-lg border border-kc-border p-5"
+                                class="py-5 first:pt-0 last:pb-0"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-sm font-black text-kc-text">{{ commande.prestataire }}</p>
+                                        <p class="text-sm font-semibold text-kc-text">{{ commande.prestataire }}</p>
                                         <p class="mt-1 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                             <CalendarClock class="h-4 w-4" aria-hidden="true" />
-                                            {{ commande.service }} • {{ commande.date }}
+                                            {{ commande.service }} · {{ commande.date }}
                                         </p>
                                     </div>
                                 </div>
@@ -161,7 +160,7 @@ function publish(commande) {
                                         >
                                             {{ firstError(formFor(commande).errors, 'note') }}
                                         </p>
-                                        <p v-else class="mt-2 text-xs text-kc-text-subtle">
+                                        <p v-else class="mt-2 text-sm text-kc-text-subtle">
                                             {{ t('pages.client.avis.rating_hint') }}
                                         </p>
                                     </fieldset>
@@ -180,7 +179,7 @@ function publish(commande) {
                                         type="submit"
                                         variant="primary"
                                         size="lg"
-                                        class="w-full"
+                                        class="w-full sm:w-auto"
                                         :loading="formFor(commande).processing"
                                         :disabled="formFor(commande).processing"
                                     >
@@ -189,11 +188,10 @@ function publish(commande) {
                                     </KcButton>
                                 </form>
 
-                                <div v-else class="mt-4">
-                                    <KcAlert variant="info" :title="t('pages.client.avis.published.title')">
-                                        {{ t('pages.client.avis.published.description') }}
-                                    </KcAlert>
-                                </div>
+                                <p v-else class="mt-3 inline-flex items-start gap-2 text-sm text-kc-text-muted">
+                                    <CircleCheck class="mt-0.5 h-4 w-4 shrink-0 text-kc-success" aria-hidden="true" />
+                                    {{ t('pages.client.avis.published.description') }}
+                                </p>
                             </article>
                         </div>
 
@@ -219,14 +217,14 @@ function publish(commande) {
                         :title="t('pages.client.avis.history.title')"
                         :subtitle="t('pages.client.avis.history.subtitle')"
                     >
-                        <div v-if="avisPublies.length" class="space-y-4">
+                        <div v-if="avisPublies.length" class="divide-y divide-kc-border">
                             <article
                                 v-for="review in avisPublies"
                                 :key="review.id"
-                                class="rounded-lg border border-kc-border p-5"
+                                class="py-5 first:pt-0 last:pb-0"
                             >
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <p class="text-sm font-black text-kc-text">{{ review.prestataire }}</p>
+                                    <p class="text-sm font-semibold text-kc-text">{{ review.prestataire }}</p>
                                     <KcRating
                                         v-if="noteNumerique(review.note) !== null"
                                         :note="noteNumerique(review.note)"
@@ -238,7 +236,7 @@ function publish(commande) {
                                 <p class="mt-2 text-sm leading-6 text-kc-text-muted">
                                     {{ review.commentaire || t('pages.client.avis.history.no_comment') }}
                                 </p>
-                                <p class="mt-2 inline-flex items-center gap-1.5 text-xs text-kc-text-subtle">
+                                <p class="mt-2 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
                                     <CircleCheck class="h-4 w-4" aria-hidden="true" />
                                     {{ review.date }}
                                 </p>

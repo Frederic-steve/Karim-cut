@@ -3,14 +3,12 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import KcButton from '@/Components/KcButton.vue';
-import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcModal from '@/Components/KcModal.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcPagination from '@/Components/KcPagination.vue';
-import KcRating from '@/Components/KcRating.vue';
-import { Heart, MapPin, Scissors, Trash2 } from 'lucide-vue-next';
-import { noteNumerique } from '@/utils/note';
+import KcSalonCard from '@/Components/KcSalonCard.vue';
+import { Heart } from 'lucide-vue-next';
 import { t } from '@/utils/i18n';
 
 const props = defineProps({
@@ -38,10 +36,9 @@ function annulerRetrait() {
 /**
  * Retire un professionnel des favoris.
  *
- * Le serveur renvoie la liste a jour (redirection vers la page courante) :
- * la carte disparait donc du rechargement d'Inertia. En cas d'echec
- * (session expiree, erreur reseau), la page est rechargee pour rester
- * fidele a la base.
+ * Le serveur redirige vers la liste a jour : la carte disparait avec la
+ * reponse. En cas d'echec, la modale se ferme et la liste reste celle de la
+ * base.
  */
 function retirer(id) {
     if (retraitEnCours.value !== null) {
@@ -50,14 +47,13 @@ function retirer(id) {
 
     retraitEnCours.value = id;
 
-    router.delete(route('client.favoris.destroy', id), { preserveScroll: true })
-        .catch(() => {
-            window.location.reload();
-        })
-        .finally(() => {
+    router.delete(route('client.favoris.destroy', id), {
+        preserveScroll: true,
+        onFinish: () => {
             retraitEnCours.value = null;
             retraitEnAttente.value = null;
-        });
+        },
+    });
 }
 
 function confirmerRetrait() {
@@ -67,10 +63,6 @@ function confirmerRetrait() {
 
     retirer(retraitEnAttente.value.prestataire.id);
 }
-
-function noteFavori(favori) {
-    return noteNumerique(favori?.prestataire?.note);
-}
 </script>
 
 <template>
@@ -79,7 +71,6 @@ function noteFavori(favori) {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.client.favoris.eyebrow')"
                 :title="t('pages.client.favoris.title')"
                 :subtitle="t('pages.client.favoris.subtitle')"
             >
@@ -91,73 +82,26 @@ function noteFavori(favori) {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div>
                 <div v-if="favorisList.length" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                    <KcCard v-for="favori in favorisList" :key="favori.id" :padded="false">
-                        <div class="flex items-start gap-4 p-5">
-                            <img
-                                v-if="favori.prestataire.photo"
-                                :src="favori.prestataire.photo"
-                                :alt="t('pages.client.favoris.salon_alt', { name: favori.prestataire.nom })"
-                                class="h-20 w-20 shrink-0 rounded-lg border border-kc-border object-cover"
-                            />
-                            <div
-                                v-else
-                                class="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-kc-border bg-kc-surface-3 text-kc-text-faint"
-                                aria-hidden="true"
-                            >
-                                <Scissors class="h-6 w-6" />
+                    <KcSalonCard heading-tag="h2" v-for="favori in favorisList" :key="favori.id" :prestataire="favori.prestataire" bookable>
+                        <template #footer>
+                            <div class="mt-4 flex items-center justify-between gap-3 border-t border-kc-border pt-3">
+                                <p class="text-sm text-kc-text-subtle">{{ t('pages.client.favoris.added_on', { date: favori.ajoute_le }) }}</p>
+                                <KcButton
+                                    variant="ghost"
+                                    size="sm"
+                                    class="relative -mr-2"
+                                    :disabled="retraitEnCours === favori.id"
+                                    :aria-label="t('pages.client.favoris.actions.remove_label')"
+                                    @click="demanderRetrait(favori)"
+                                >
+                                    {{ t('pages.client.favoris.actions.remove') }}
+                                </KcButton>
                             </div>
-
-                            <div class="min-w-0 flex-1">
-                                <p class="kc-eyebrow">{{ favori.prestataire.type_professionnel || t('pages.client.favoris.type_fallback') }}</p>
-                                <h2 class="mt-1 font-display text-lg font-black leading-tight text-kc-text">
-                                    <KcButton
-                                        variant="link"
-                                        size="sm"
-                                        :href="route('client.prestataire.show', favori.prestataire.id)"
-                                        class="!px-0 !text-left font-display !text-lg !font-black !text-kc-text"
-                                    >
-                                        {{ favori.prestataire.nom }}
-                                    </KcButton>
-                                </h2>
-
-                                <p class="mt-1 inline-flex items-center gap-1.5 text-sm text-kc-text-subtle">
-                                    <MapPin class="h-4 w-4" aria-hidden="true" />
-                                    {{ favori.prestataire.ville }}<span v-if="favori.prestataire.quartier"> • {{ favori.prestataire.quartier }}</span>
-                                </p>
-
-                                <div class="mt-2">
-                                    <KcRating
-                                        v-if="noteFavori(favori) !== null"
-                                        :note="noteFavori(favori)"
-                                        :count="favori.prestataire.nombre_avis ?? null"
-                                        size="sm"
-                                    />
-                                    <span v-else class="text-xs text-kc-text-subtle">{{ t('pages.client.favoris.no_review') }}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center justify-between gap-3 border-t border-kc-border px-5 py-4">
-                            <p class="inline-flex items-center gap-1.5 text-xs text-kc-text-subtle">
-                                <Heart class="h-3.5 w-3.5 fill-kc-danger text-kc-danger" aria-hidden="true" />
-                                {{ t('pages.client.favoris.added_on', { date: favori.ajoute_le }) }}
-                            </p>
-                            <KcButton
-                                variant="ghost"
-                                size="sm"
-                                type="button"
-                                :disabled="retraitEnCours === favori.id"
-                                :aria-label="t('pages.client.favoris.actions.remove_label')"
-                                @click="demanderRetrait(favori)"
-                            >
-                                <Trash2 class="h-4 w-4" aria-hidden="true" />
-                                {{ t('pages.client.favoris.actions.remove') }}
-                            </KcButton>
-                        </div>
-                    </KcCard>
+                        </template>
+                    </KcSalonCard>
                 </div>
 
                 <KcEmptyState
@@ -177,7 +121,7 @@ function noteFavori(favori) {
 
                 <KcPagination
                     v-if="favorisList.length"
-                    class="mt-10"
+                    class="mt-8"
                     :paginator="props.favoris"
                 />
 

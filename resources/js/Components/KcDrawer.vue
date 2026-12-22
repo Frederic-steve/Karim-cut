@@ -86,19 +86,19 @@ onBeforeUnmount(() => {
             leave-from-class="opacity-100"
             leave-to-class="opacity-0"
         >
-            <div v-if="open" class="fixed inset-0 z-modal" :class="hideClasses[props.hideFrom]" role="dialog" aria-modal="true">
-                <div class="absolute inset-0 bg-stone-950/45 backdrop-blur-sm" @click="close" />
+            <div v-if="open" class="fixed inset-0 z-modal" :class="hideClasses[props.hideFrom]" role="dialog" aria-modal="true" :aria-label="title ?? undefined">
+                <div class="absolute inset-0 bg-black/50" @click="close" />
 
                 <div
                     class="absolute inset-y-0 flex w-[86%] max-w-sm flex-col bg-kc-surface shadow-floating"
-                    :class="side === 'left' ? 'left-0 animate-slide-in-left' : 'right-0 animate-fade-in-down'"
+                    :class="side === 'left' ? 'left-0 animate-slide-in-left' : 'right-0 animate-fade-in'"
                 >
                     <div class="flex items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
-                        <p class="text-base font-black text-kc-text">{{ title }}</p>
+                        <p class="text-base font-semibold text-kc-text">{{ title }}</p>
 
                         <button
                             type="button"
-                            class="rounded-lg p-2 text-kc-text-subtle transition hover:bg-kc-surface-3 hover:text-kc-text"
+                            class="rounded-lg p-2.5 text-kc-text-subtle transition hover:bg-kc-surface-3 hover:text-kc-text"
                             :aria-label="t('drawer.close')"
                             @click="close"
                         >

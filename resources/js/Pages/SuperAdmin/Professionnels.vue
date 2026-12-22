@@ -51,7 +51,6 @@ function search() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.superadmin.eyebrow')"
                 :title="t('pages.superadmin.professionnels.title')"
                 :subtitle="t('pages.superadmin.professionnels.subtitle')"
             >
@@ -64,10 +63,10 @@ function search() {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
 
-                <section class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" :aria-label="t('pages.superadmin.professionnels.aria_stats')">
+                <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" :aria-label="t('pages.superadmin.professionnels.aria_stats')">
                     <KcStat :label="t('pages.superadmin.professionnels.stat_total')" :value="props.summary.total" tone="brand">
                         <template #icon>
                             <Store class="h-4 w-4" aria-hidden="true" />
@@ -94,7 +93,7 @@ function search() {
                 </section>
 
                 <form
-                    class="grid gap-5 rounded-lg border border-kc-border bg-kc-surface p-6 shadow-sm lg:grid-cols-[minmax(0,1fr)_16rem_auto] lg:items-end"
+                    class="grid gap-5 rounded-xl border border-kc-border bg-kc-surface p-6 lg:grid-cols-[minmax(0,1fr)_16rem_auto] lg:items-end"
                     @submit.prevent="search"
                 >
                     <KcInput
@@ -118,7 +117,7 @@ function search() {
                         :error="fieldError('statut')"
                     />
 
-                    <KcButton type="submit" variant="primary" size="lg">
+                    <KcButton type="submit" variant="outline" size="lg">
                         <Search class="h-4 w-4" aria-hidden="true" />
                         {{ t('common.filter') }}
                     </KcButton>
@@ -131,13 +130,13 @@ function search() {
                             <KcTable :caption="t('pages.superadmin.professionnels.caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_professional') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_job') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_city') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_services') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_registered') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('common.status') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_profile') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_professional') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_job') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_city') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_services') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_registered') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('common.status') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-right whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.professionnels.col_profile') }}</th>
                                     </tr>
                                 </template>
 
@@ -147,8 +146,8 @@ function search() {
                                     class="align-top transition hover:bg-kc-surface-2"
                                 >
                                     <td class="px-4 py-4">
-                                        <p class="text-sm font-bold text-kc-text">{{ provider.nom }}</p>
-                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ provider.email }}</p>
+                                        <p class="text-sm font-semibold text-kc-text">{{ provider.nom }}</p>
+                                        <p class="mt-1 text-sm text-kc-text-subtle">{{ provider.email }}</p>
                                     </td>
                                     <td class="px-4 py-4 text-sm text-kc-text-body">{{ provider.metier }}</td>
                                     <td class="px-4 py-4 text-sm text-kc-text-muted">{{ provider.ville ?? '—' }}</td>
@@ -163,7 +162,7 @@ function search() {
                                         <KcButton
                                             type="button"
                                             size="sm"
-                                            variant="dark"
+                                            variant="outline"
                                             :href="route('super-admin.professionnels.show', provider.id)"
                                         >
                                             <Eye class="h-4 w-4" aria-hidden="true" />
@@ -179,12 +178,12 @@ function search() {
                             <article
                                 v-for="provider in props.professionnels.data"
                                 :key="provider.id"
-                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
+                                class="rounded-xl border border-kc-border bg-kc-surface p-5"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-base font-black text-kc-text">{{ provider.nom }}</p>
-                                        <p class="mt-1 break-all text-xs text-kc-text-subtle">{{ provider.email }}</p>
+                                        <p class="text-base font-semibold text-kc-text">{{ provider.nom }}</p>
+                                        <p class="mt-1 break-all text-sm text-kc-text-subtle">{{ provider.email }}</p>
                                     </div>
 
                                     <KcBadge :variant="statutVariant(provider.statut, 'validation')" dot>
@@ -215,7 +214,7 @@ function search() {
                                     <KcButton
                                         type="button"
                                         size="sm"
-                                        variant="dark"
+                                        variant="outline"
                                         class="w-full"
                                         :href="route('super-admin.professionnels.show', provider.id)"
                                     >

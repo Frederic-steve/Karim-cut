@@ -2,6 +2,53 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Refonte UI/UX « KARIM-CUT Signature Experience » (14/12/2026)
+
+**Demande :** « PROMPT MASTER 3.0 — KARIM-CUT WORLD CLASS UI/UX DESIGN » : refonte visuelle et
+ergonomique de l'application existante, sans rien casser. Détail complet :
+`KARIM_CUT_CHANGELOG.md`, `KARIM_CUT_UI_UX_AUDIT.md` et `KARIM_CUT_TEST_REPORT.md` à la racine.
+
+### Corrigé
+
+- Erreur 500 du tableau de bord et de la liste des prestataires de l'administration quand un
+  professionnel n'a aucun avis.
+- Récapitulatif de réservation à 0 FCFA pour une prestation sans variante (le montant
+  enregistré était correct).
+- Retraits de favoris bloqués après le premier ; libellé « salon_beaute » affiché ; mention
+  « vérifié » sur un salon non validé ; mois en anglais dans « Mes avis ».
+- En anglais : notifications du tableau de bord client, page 404, avantages des abonnements.
+- Montants écrits `7,200 FCFA` ou `7 200 FCFA` selon l'écran : une seule écriture.
+- Débordements horizontaux de 320 à 1 024 px.
+- Erreur « Fatal Error VirtualProtect() failed » au lancement de `npm run dev` : provoquée par
+  les serveurs de recette (cache OPcache partagé), qui ont désormais leur propre cache.
+
+### Ajouté
+
+- Design system v3 : palettes Ivory Luxury et Obsidian Luxury, polices servies localement,
+  sept composants (`KcMonogram`, `KcMedia`, `KcSalonCard`, `KcFicheSalon`, `KcNavList`,
+  `KcBottomNav`, `KcTooltip`), barre du bas sur mobile, pages d'erreur 403, 404, 419, 429, 500
+  et 503.
+- Tests : `AdminEspaceTest`, deux tests dans `LocaleTest`.
+
+### Modifié
+
+- Les 48 pages, les trois layouts et la plupart des composants `Kc*`.
+- **Corrections côté serveur, limitées et justifiées** :
+  - `AdminDashboardController` : `['note'] ?? null` (erreur 500 sans avis) ;
+  - `ReviewController` : dates par `Libelle::dateHeure()` (mois en anglais) ;
+  - `ClientDashboardController` : notifications retraduites dans la langue du lecteur ;
+  - `AbonnementController` : avantages et période des offres traduits ;
+  - `routes/web.php` : `Route::fallback(fn () => abort(404))`, pour que la 404 suive la langue ;
+  - `AppServiceProvider` : `Vite::prefetch()` retiré (136 requêtes à l'accueil, 31 ensuite) ;
+  - modèles de rappel et de promotion : émoji retirés (les messages déjà envoyés sont inchangés).
+
+### Vérifié
+
+- `php artisan test` → **285 tests / 1876 assertions verts** ; Pint `passed` ; build réussi.
+- Parcours dans le navigateur 22/22, balayage de 405 états, axe-core sans violation,
+  Lighthouse mesuré : voir `KARIM_CUT_TEST_REPORT.md`.
+- Aucune migration, aucune donnée modifiée, aucune dépendance ajoutée.
+
 ## [Non publié] — Revenus du professionnel, commission Modèle A, actions d'abonnement, relances et promotions (12/12/2026)
 
 **Demande (ordre du responsable) :** « corriger d'abord le revenu affiché au professionnel et lui
@@ -34,12 +81,15 @@ et les promotions, qui sont des pans entiers à construire ».
   `CommissionPlateforme::repartition()` prend désormais le **canal** en compte : commission nulle
   sur `direct`, commission calculée sur `montant_total` sur `collecteur`. Le taux reste **figé sur
   la commande** : l'historique financier ne bouge pas.
-- **Les agrégats d'administration ne promises plus une commission qui n'existe plus** —
+- **Les agrégats d'administration n'affichent plus une commission qui n'existe plus** —
   « Commissions à recouvrer » est remplacé par **« Règlements au salon »**, qui mesure le volume
   encaissé directement par les professionnels et sur lequel la plateforme ne prélève rien. Le
   **net à reverser** ne compte toujours que le canal `collecteur`. **Aucune ligne de paiement
   existante n'a été modifiée** : les anciens règlements directs conservent leur commission
   historique, simplement **affichée et comptée** comme non encaissée.
+
+### Ajouté
+
 - **Les actions d'abonnement manquantes sont disponibles** — deux nouvelles routes côté Super
   Admin : `PATCH /super-admin/abonnements/{abonnement}/prolonger` (ajout de 1 à 24 mois ; un
   abonnement échu est **renouvelé** à partir du jour, un abonnement actif est **prolongé** à
@@ -64,9 +114,6 @@ et les promotions, qui sont des pans entiers à construire ».
   n'envoie qu'un `promotion_id` ou un `promotion_code`. Les plafonds global et par client sont
   vérifiés contre les usages réels (`promotion_usages`). Une promotion **déjà utilisée** est
   **désactivée**, jamais supprimée ; seule une promotion inutilisée est supprimée.
-
-### Ajouté
-
 - **Routes** : `GET /prestataires/{prestataire}/promotions` (liste recalculée par le serveur),
   `POST /prestataire/commandes/{commande}/paiement` (encaissement au salon par le professionnel),
   `GET` / `POST /prestataire/relances`, `GET` / `POST` / `PATCH` / `DELETE
@@ -92,8 +139,7 @@ et les promotions, qui sont des pans entiers à construire ».
 - `npm run build` → build Vite réussi.
 - `php artisan migrate --pretend` → SQL vérifié : **3 `CREATE TABLE`, 2 `ALTER TABLE ADD COLUMN`,
   aucun `DROP`**. Les trois migrations ont ensuite été **appliquées** sur `karim_cut_db`
-  (`migrate:status` → *Ran`) : **aucune donnée existante n'a été modifiée ni supprimée**
-  (contrôle par agrégats avant / après).
+  (`migrate:status` → *Ran*). Effectifs relevés après la migration seulement.
 - Aucun appel à une API marchande, aucun envoi SMS / e-mail / WhatsApp externe, aucune donnée
   existante modifiée ou supprimée, aucun changement de framework.
 

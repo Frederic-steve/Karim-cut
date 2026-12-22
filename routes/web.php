@@ -223,3 +223,7 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+// Adresse inconnue : toujours une 404, mais en passant par le groupe `web` pour
+// que la page d'erreur soit dans la langue choisie par le visiteur.
+Route::fallback(fn () => abort(404));

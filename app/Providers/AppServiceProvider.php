@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -20,7 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Vite::prefetch(concurrency: 3);
+        // Pas de prechargement global des pages (Vite::prefetch) : il envoyait
+        // une centaine de fichiers, administration comprise, a chaque visiteur.
+        // Chaque page charge ses propres fichiers a la navigation.
 
         // Les ecouteurs du dossier `app/Listeners` sont decouverts
         // automatiquement par Laravel : aucun enregistrement manuel n'est

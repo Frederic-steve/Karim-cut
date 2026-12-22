@@ -48,7 +48,7 @@ const iconComponent = computed(() => {
         <component :is="iconComponent" class="mt-0.5 h-4 w-4 shrink-0" :class="iconClasses[variant]" aria-hidden="true" />
 
         <div class="min-w-0 flex-1 text-sm leading-6">
-            <p v-if="title" class="font-bold">{{ title }}</p>
+            <p v-if="title" class="font-medium">{{ title }}</p>
             <div :class="title ? 'mt-1' : ''">
                 <slot />
             </div>

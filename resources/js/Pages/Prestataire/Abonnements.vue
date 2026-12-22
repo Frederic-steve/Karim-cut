@@ -1,7 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
-import { BadgeCheck, Check, Clock3, CreditCard, History, ShieldCheck } from 'lucide-vue-next';
+import { BadgeCheck, Check, Clock3, CreditCard, ShieldCheck } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { t } from '@/utils/i18n';
 import KcAlert from '@/Components/KcAlert.vue';
@@ -87,20 +87,19 @@ function subscribe() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.prestataire.abonnements.eyebrow')"
                 :title="t('pages.prestataire.abonnements.title')"
                 :subtitle="t('pages.prestataire.abonnements.subtitle')"
             >
                 <template #actions>
-                    <KcButton :href="route('prestataire.dashboard')" variant="outline" size="lg">
+                    <KcButton :href="route('prestataire.dashboard')" variant="outline">
                         {{ t('pages.prestataire.common.back_dashboard') }}
                     </KcButton>
                 </template>
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
                 <KcCard
                     v-if="props.current"
                     :title="t('pages.prestataire.abonnements.current.title')"
@@ -111,13 +110,13 @@ function subscribe() {
                             <Clock3 v-if="props.current.statut === 'en_attente'" class="mt-0.5 h-4 w-4 shrink-0 text-kc-warning" aria-hidden="true" />
                             <BadgeCheck v-else class="mt-0.5 h-4 w-4 shrink-0 text-kc-success" aria-hidden="true" />
                             <div>
-                                <p class="text-sm font-black text-kc-text">{{ props.current.nom }} · {{ props.current.statut_label }}</p>
+                                <p class="text-sm font-semibold text-kc-text">{{ props.current.nom }} · {{ props.current.statut_label }}</p>
                                 <p class="mt-1 text-sm leading-6 text-kc-text-muted">
                                     {{ props.current.montant }}<span v-if="props.current.reference"> · {{ t('pages.prestataire.abonnements.current.reference', { reference: props.current.reference }) }}</span>
                                 </p>
                             </div>
                         </div>
-                        <KcBadge :variant="props.current.statut === 'en_attente' ? 'amber' : 'emerald'" dot>
+                        <KcBadge class="self-start" :variant="props.current.statut === 'en_attente' ? 'amber' : 'emerald'" dot>
                             {{ props.current.statut_label }}
                         </KcBadge>
                     </div>
@@ -126,8 +125,7 @@ function subscribe() {
                 <section :aria-label="t('pages.prestataire.abonnements.plans.eyebrow')">
                     <div class="flex flex-wrap items-end justify-between gap-3">
                         <div>
-                            <p class="kc-eyebrow">{{ t('pages.prestataire.abonnements.plans.eyebrow') }}</p>
-                            <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">
+                            <h2 class="font-display text-xl font-semibold leading-tight text-kc-text">
                                 {{ t('pages.prestataire.abonnements.plans.title') }}
                             </h2>
                         </div>
@@ -153,17 +151,17 @@ function subscribe() {
                             :padded="false"
                         >
                             <template #header>
-                                <div class="flex items-start justify-between gap-3">
-                                    <div>
-                                        <p class="kc-label">{{ plan.nom }}</p>
-                                        <p class="mt-2 font-display text-2xl font-black text-kc-text">
-                                            {{ plan.prix_formate }}
-                                        </p>
-                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ plan.periode }}</p>
-                                    </div>
+                                <div class="w-full">
+                                <div class="flex min-h-6 flex-wrap items-center justify-between gap-2">
+                                    <p class="text-base font-semibold text-kc-text">{{ plan.nom }}</p>
                                     <KcBadge v-if="isCurrentPlan(plan.code)" variant="dark" dot>
                                         {{ t('pages.prestataire.abonnements.plans.current_badge') }}
                                     </KcBadge>
+                                </div>
+                                <p class="tabular mt-3 whitespace-nowrap text-2xl font-semibold tracking-tight text-kc-text">
+                                    {{ plan.prix_formate }}
+                                </p>
+                                <p class="mt-1 text-sm text-kc-text-subtle">{{ plan.periode }}</p>
                                 </div>
                             </template>
 
@@ -260,25 +258,21 @@ function subscribe() {
                     </KcCard>
 
                     <aside class="self-start rounded-lg border border-kc-warning-border bg-kc-warning-soft p-5 text-sm leading-6 text-kc-text-body">
-                        <h2 class="flex items-center gap-2 text-sm font-black text-kc-text">
+                        <h2 class="flex items-center gap-2 text-sm font-semibold text-kc-text">
                             <ShieldCheck class="h-4 w-4" aria-hidden="true" />
                             {{ t('pages.prestataire.abonnements.payment.secure_title') }}
                         </h2>
                         <p class="mt-2">
                             {{ t('pages.prestataire.abonnements.payment.secure_message') }}
                         </p>
-                        <p class="mt-3 text-xs text-kc-text-muted">{{ t('pages.prestataire.abonnements.payment.pin_warning') }}</p>
+                        <p class="mt-3 text-sm text-kc-text-muted">{{ t('pages.prestataire.abonnements.payment.pin_warning') }}</p>
                     </aside>
                 </section>
 
                 <section v-if="props.history && props.history.length">
                     <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
                         <div>
-                            <p class="kc-eyebrow">
-                                <History class="h-4 w-4" aria-hidden="true" />
-                                {{ t('pages.prestataire.abonnements.history.eyebrow') }}
-                            </p>
-                            <h2 class="mt-2 font-display text-xl font-black leading-tight text-kc-text">{{ t('pages.prestataire.abonnements.history.title') }}</h2>
+                            <h2 class="font-display text-xl font-semibold leading-tight text-kc-text">{{ t('pages.prestataire.abonnements.history.title') }}</h2>
                         </div>
                         <KcBadge variant="neutral">
                             <CreditCard class="h-3 w-3" aria-hidden="true" />
@@ -286,18 +280,18 @@ function subscribe() {
                         </KcBadge>
                     </div>
 
-                    <div class="divide-y divide-kc-border rounded-lg border border-kc-border bg-kc-surface px-5 shadow-sm">
+                    <div class="divide-y divide-kc-border rounded-xl border border-kc-border bg-kc-surface px-5">
                         <div
                             v-for="item in props.history"
                             :key="item.id"
                             class="flex flex-wrap items-center justify-between gap-3 py-4 text-sm"
                         >
                             <div>
-                                <span class="font-bold text-kc-text">{{ item.nom }}</span>
+                                <span class="font-semibold text-kc-text">{{ item.nom }}</span>
                                 <span class="ml-3 text-kc-text-subtle">{{ item.created_at }}</span>
                             </div>
                             <div class="flex items-center gap-4">
-                                <span class="font-bold text-kc-text-strong">{{ item.montant }}</span>
+                                <span class="font-semibold text-kc-text-strong">{{ item.montant }}</span>
                                 <span class="text-kc-text-muted">{{ item.statut_label }}</span>
                             </div>
                         </div>

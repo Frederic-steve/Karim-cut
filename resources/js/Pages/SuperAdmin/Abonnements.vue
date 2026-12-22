@@ -240,7 +240,6 @@ function confirmFormule() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.superadmin.eyebrow')"
                 :title="t('pages.superadmin.abonnements.title')"
                 :subtitle="t('pages.superadmin.abonnements.subtitle')"
             >
@@ -253,8 +252,8 @@ function confirmFormule() {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
 
                 <section class="grid gap-5 sm:grid-cols-3" :aria-label="t('pages.superadmin.abonnements.aria_stats')">
                     <KcStat :label="t('pages.superadmin.abonnements.stat_pending')" :value="props.summary.pending" tone="warning">
@@ -278,8 +277,7 @@ function confirmFormule() {
 
                 <section :aria-label="t('pages.superadmin.abonnements.aria_formules')" class="space-y-4">
                     <div>
-                        <p class="kc-eyebrow">{{ t('pages.superadmin.abonnements.eyebrow_formules') }}</p>
-                        <h2 class="mt-2 text-lg font-black leading-tight text-kc-text">
+                        <h2 class="text-lg font-semibold leading-tight text-kc-text">
                             {{ t('pages.superadmin.abonnements.formules_title') }}
                         </h2>
                         <p class="mt-1 text-sm leading-6 text-kc-text-muted">
@@ -287,14 +285,14 @@ function confirmFormule() {
                         </p>
                     </div>
 
-                    <div v-if="repartition.length" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                    <div v-if="repartition.length" class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                         <KcCard
                             v-for="formule in repartition"
                             :key="formule.nom"
                             :featured="formule.actifs > 0"
                         >
                             <div class="flex flex-wrap items-start justify-between gap-3">
-                                <h3 class="text-base font-black leading-tight text-kc-text">{{ formule.nom }}</h3>
+                                <h3 class="text-base font-semibold leading-tight text-kc-text">{{ formule.nom }}</h3>
 
                                 <KcBadge :variant="statutVariant(formuleStatut(formule), 'abonnement')" dot>
                                     {{ statutLabel(formuleStatut(formule), 'abonnement') }}
@@ -305,7 +303,7 @@ function confirmFormule() {
                                 {{ tc('pages.superadmin.abonnements.formule_total', formule.total) }}
                             </p>
 
-                            <p class="mt-1 text-xs text-kc-text-subtle">
+                            <p class="mt-1 text-sm text-kc-text-subtle">
                                 {{ tc('pages.superadmin.abonnements.formule_actifs', formule.actifs) }} ·
                                 {{ tc('pages.superadmin.abonnements.formule_en_attente', formule.en_attente) }}
                             </p>
@@ -325,8 +323,7 @@ function confirmFormule() {
 
                 <section :aria-label="t('pages.superadmin.abonnements.aria_demandes')">
                     <div class="mb-4">
-                        <p class="kc-eyebrow">{{ t('pages.superadmin.abonnements.moderation_eyebrow') }}</p>
-                        <h2 class="mt-2 text-lg font-black leading-tight text-kc-text">
+                        <h2 class="text-lg font-semibold leading-tight text-kc-text">
                             {{ t('pages.superadmin.abonnements.moderation_title') }}
                         </h2>
                         <p class="mt-1 text-sm leading-6 text-kc-text-muted">
@@ -348,7 +345,7 @@ function confirmFormule() {
                         </p>
                         <div class="mt-3 flex flex-wrap items-center gap-3">
                             <KcButton
-                                variant="danger"
+                                variant="danger-ghost"
                                 size="sm"
                                 :loading="busyId === pendingRefusal.id"
                                 :disabled="busyId !== null"
@@ -373,13 +370,13 @@ function confirmFormule() {
                             <KcTable :caption="t('pages.superadmin.abonnements.caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_provider') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_formule') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_payment_ref') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_amount') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_status') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_request') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_action') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_provider') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_formule') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_payment_ref') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_amount') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_status') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_request') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-right whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.abonnements.col_action') }}</th>
                                     </tr>
                                 </template>
 
@@ -389,15 +386,15 @@ function confirmFormule() {
                                     class="align-top transition hover:bg-kc-surface-2"
                                 >
                                     <td class="px-4 py-4">
-                                        <p class="text-sm font-bold text-kc-text">{{ item.prestataire }}</p>
-                                        <p class="mt-1 text-xs text-kc-text-subtle">{{ item.email }}</p>
+                                        <p class="text-sm font-semibold text-kc-text">{{ item.prestataire }}</p>
+                                        <p class="mt-1 text-sm text-kc-text-subtle">{{ item.email }}</p>
                                     </td>
-                                    <td class="px-4 py-4 text-sm font-bold text-kc-text-strong">{{ item.offre }}</td>
+                                    <td class="px-4 py-4 text-sm font-semibold text-kc-text-strong">{{ item.offre }}</td>
                                     <td class="px-4 py-4">
                                         <p class="text-sm capitalize text-kc-text-body">{{ item.moyen_paiement }}</p>
-                                        <p class="mt-1 break-all text-xs text-kc-text-subtle">{{ item.reference }}</p>
+                                        <p class="mt-1 break-all text-sm text-kc-text-subtle">{{ item.reference }}</p>
                                     </td>
-                                    <td class="px-4 py-4 text-sm font-black text-kc-text">{{ montantLabel(item.montant) }}</td>
+                                    <td class="px-4 py-4 text-sm font-semibold text-kc-text whitespace-nowrap">{{ montantLabel(item.montant) }}</td>
                                     <td class="px-4 py-4">
                                         <KcBadge :variant="statutVariant(item.statut, 'abonnement')" dot>
                                             {{ statutLabel(item.statut, 'abonnement') }}
@@ -420,7 +417,7 @@ function confirmFormule() {
                                                 </KcButton>
                                                 <KcButton
                                                     type="button"
-                                                    variant="danger"
+                                                    variant="danger-ghost"
                                                     size="sm"
                                                     :disabled="busyId !== null"
                                                     @click="requestRefusal(item)"
@@ -458,7 +455,7 @@ function confirmFormule() {
 
                                             <span
                                                 v-if="!item.modifiable && !item.prolongeable && !item.formule_modifiable"
-                                                class="text-xs font-bold uppercase tracking-label text-kc-text-subtle"
+                                                class="text-sm font-semibold text-kc-text-subtle"
                                             >—</span>
                                         </div>
                                     </td>
@@ -471,12 +468,12 @@ function confirmFormule() {
                             <article
                                 v-for="item in props.abonnements.data"
                                 :key="item.id"
-                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
+                                class="rounded-xl border border-kc-border bg-kc-surface p-5"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-base font-black text-kc-text">{{ item.prestataire }}</p>
-                                        <p class="mt-1 break-all text-xs text-kc-text-subtle">{{ item.email }}</p>
+                                        <p class="text-base font-semibold text-kc-text">{{ item.prestataire }}</p>
+                                        <p class="mt-1 break-all text-sm text-kc-text-subtle">{{ item.email }}</p>
                                     </div>
 
                                     <KcBadge :variant="statutVariant(item.statut, 'abonnement')" dot>
@@ -487,7 +484,7 @@ function confirmFormule() {
                                 <dl class="mt-4 space-y-2 text-sm leading-6">
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">{{ t('pages.superadmin.abonnements.label_formule') }}</dt>
-                                        <dd class="text-right font-bold text-kc-text-strong">{{ item.offre }}</dd>
+                                        <dd class="text-right font-semibold text-kc-text-strong">{{ item.offre }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">{{ t('pages.superadmin.abonnements.label_payment') }}</dt>
@@ -499,7 +496,7 @@ function confirmFormule() {
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">{{ t('pages.superadmin.abonnements.label_amount') }}</dt>
-                                        <dd class="text-right font-black text-kc-text">{{ montantLabel(item.montant) }}</dd>
+                                        <dd class="text-right font-semibold text-kc-text">{{ montantLabel(item.montant) }}</dd>
                                     </div>
                                     <div class="flex items-start justify-between gap-3">
                                         <dt class="kc-label">{{ t('pages.superadmin.abonnements.label_request') }}</dt>
@@ -522,7 +519,7 @@ function confirmFormule() {
                                         </KcButton>
                                         <KcButton
                                             type="button"
-                                            variant="danger"
+                                            variant="danger-ghost"
                                             size="sm"
                                             :disabled="busyId !== null"
                                             @click="requestRefusal(item)"

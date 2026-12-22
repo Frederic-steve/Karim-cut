@@ -7,70 +7,43 @@ import { t } from '@/utils/i18n';
 </script>
 
 <template>
-    <div class="min-h-screen bg-kc-cream text-kc-text">
-        <div class="grid min-h-screen lg:grid-cols-[1.02fr_0.98fr]">
-            <aside class="relative isolate flex min-h-[340px] overflow-hidden bg-kc-ink text-white lg:min-h-screen">
-                <div
-                    class="auth-photo absolute inset-0 bg-cover bg-center"
-                    style="background-image: url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&amp;fit=crop&amp;w=1800&amp;q=85')"
-                ></div>
-                <div class="absolute inset-0 bg-gradient-to-t from-[#201916] via-[#201916]/65 to-[#201916]/20"></div>
+    <div class="grid min-h-screen bg-kc-cream text-kc-text lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <div class="flex min-h-screen flex-col">
+            <header class="flex h-16 items-center justify-between gap-3 px-4 sm:px-8 lg:h-20">
+                <KcLogo :href="route('home')" :subtitle="t('guest.tagline')" />
 
-                <div class="relative z-10 flex w-full flex-col justify-between px-7 py-7 sm:px-10 sm:py-9 lg:px-14 lg:py-12">
-                    <KcLogo href="/" inverted size="lg" :subtitle="t('guest.tagline')" />
-
-                    <div class="auth-reveal max-w-xl pb-2 lg:pb-8">
-                        <p class="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-amber-200">
-                            {{ t('guest.eyebrow') }}
-                        </p>
-                        <h1 class="max-w-lg text-3xl font-black leading-tight text-white sm:text-4xl lg:text-5xl">
-                            {{ t('guest.headline') }}
-                        </h1>
-                        <p class="mt-5 max-w-md text-sm leading-6 text-stone-200 sm:text-base sm:leading-7">
-                            {{ t('guest.description') }}
-                        </p>
-                        <div class="mt-8 flex items-center gap-3 border-t border-white/20 pt-5 text-xs font-medium text-stone-200 sm:text-sm">
-                            <span class="h-2 w-2 rounded-full bg-gradient-to-r from-amber-300 to-amber-500"></span>
-                            <span>{{ t('guest.badge') }}</span>
-                        </div>
-                    </div>
-
-                    <p class="hidden text-xs text-stone-400 lg:block">© {{ new Date().getFullYear() }} KARIM CUT</p>
-                </div>
-            </aside>
-
-            <main class="relative flex min-h-[calc(100vh-340px)] items-center justify-center px-6 py-12 sm:px-10 lg:min-h-screen lg:px-14 lg:py-16">
-                <div class="absolute right-5 top-5 flex items-center gap-2">
+                <div class="flex items-center">
                     <KcLanguageSelector />
                     <KcThemeToggle />
                 </div>
+            </header>
 
+            <main class="flex flex-1 items-center justify-center px-4 py-8 sm:px-8">
                 <div class="w-full max-w-md">
                     <slot />
                 </div>
             </main>
         </div>
 
+        <!-- Panneau editorial : la photo n'est chargee qu'a partir de `lg`. -->
+        <aside class="dark relative hidden overflow-hidden bg-kc-cream text-kc-text lg:block">
+            <picture>
+                <source media="(min-width: 1024px)" srcset="/images/marque/salon-1920.webp" type="image/webp" />
+                <img src="data:," alt="" class="absolute inset-0 h-full w-full object-cover" />
+            </picture>
+            <div class="absolute inset-0 bg-black/55" />
+
+            <div class="absolute inset-x-0 bottom-0 p-12 xl:p-16">
+                <div class="kc-comb mb-8 w-64 text-kc-accent-strong" aria-hidden="true" />
+                <p class="max-w-lg font-display text-4xl font-medium leading-[1.12] xl:text-5xl">
+                    {{ t('guest.headline') }}
+                </p>
+                <p class="mt-5 max-w-md text-base leading-7 text-kc-text-body">
+                    {{ t('guest.description') }}
+                </p>
+            </div>
+        </aside>
+
         <KcToaster />
     </div>
 </template>
-
-<style>
-.auth-photo {
-    animation: auth-photo-enter 1s ease-out both;
-}
-
-.auth-reveal {
-    animation: auth-reveal 650ms 120ms ease-out both;
-}
-
-@keyframes auth-photo-enter {
-    from { transform: scale(1.04); }
-    to { transform: scale(1); }
-}
-
-@keyframes auth-reveal {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-</style>

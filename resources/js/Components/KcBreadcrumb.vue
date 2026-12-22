@@ -31,7 +31,7 @@ defineProps({
                     {{ item.label }}
                 </Link>
 
-                <span v-else class="font-bold text-kc-text" :aria-current="index === items.length - 1 ? 'page' : undefined">
+                <span v-else class="font-medium text-kc-text" :aria-current="index === items.length - 1 ? 'page' : undefined">
                     {{ item.label }}
                 </span>
             </li>

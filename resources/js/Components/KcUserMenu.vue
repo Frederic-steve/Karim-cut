@@ -85,20 +85,20 @@ onBeforeUnmount(() => {
         <button
             ref="trigger"
             type="button"
-            class="flex items-center gap-2 rounded-full border border-kc-border bg-kc-surface py-1 pl-1 pr-2 transition hover:border-kc-border-strong hover:bg-kc-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
+            class="kc-icon-button !px-1 sm:!pr-2"
             :aria-expanded="open"
             aria-haspopup="true"
-            :aria-label="t('user_menu.aria_label', { name: user?.name ?? 'utilisateur' })"
+            :aria-label="t('user_menu.aria_label', { name: user?.name ?? '' })"
             @click="toggle"
         >
             <span
-                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-kc-accent text-xs font-black text-kc-accent-contrast"
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-kc-accent-soft text-sm font-semibold text-kc-accent-strong"
                 aria-hidden="true"
             >
                 {{ initial }}
             </span>
 
-            <span class="hidden max-w-[10rem] truncate text-sm font-bold text-kc-text-strong sm:block">
+            <span class="hidden max-w-[10rem] truncate text-sm font-medium text-kc-text-strong lg:block">
                 {{ user?.name }}
             </span>
 
@@ -119,21 +119,21 @@ onBeforeUnmount(() => {
         >
             <div
                 v-if="open"
-                class="absolute right-0 z-dropdown mt-2 w-72 overflow-hidden rounded-xl border border-kc-border bg-kc-surface shadow-floating"
+                class="kc-popover w-72 max-w-[calc(100vw-2rem)]"
             >
-                <div class="flex items-start gap-3 border-b border-kc-border bg-kc-surface-2 px-4 py-4">
+                <div class="flex items-start gap-3 border-b border-kc-border px-4 py-4">
                     <span
-                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-kc-accent text-sm font-black text-kc-accent-contrast"
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-kc-accent-soft text-sm font-semibold text-kc-accent-strong"
                         aria-hidden="true"
                     >
                         {{ initial }}
                     </span>
 
                     <span class="min-w-0 flex-1">
-                        <span class="block truncate text-sm font-black text-kc-text">{{ user?.name }}</span>
+                        <span class="block truncate text-sm font-semibold text-kc-text">{{ user?.name }}</span>
                         <span class="mt-0.5 block truncate text-xs text-kc-text-subtle">{{ user?.email }}</span>
                         <span class="mt-2 block">
-                            <KcBadge :variant="badge.variant" dot>{{ badge.label }}</KcBadge>
+                            <KcBadge :variant="badge.variant" >{{ badge.label }}</KcBadge>
                         </span>
                     </span>
                 </div>
@@ -141,7 +141,7 @@ onBeforeUnmount(() => {
                 <div class="p-2">
                     <Link
                         :href="path(homeRoute)"
-                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-kc-text-body transition hover:bg-kc-surface-2 hover:text-kc-text focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
+                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-kc-text-body transition hover:bg-kc-surface-2 hover:text-kc-text"
                         @click="close"
                     >
                         <LayoutDashboard class="h-4 w-4 shrink-0 text-kc-text-faint" aria-hidden="true" />
@@ -150,7 +150,7 @@ onBeforeUnmount(() => {
 
                     <Link
                         :href="path('profile.edit')"
-                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-kc-text-body transition hover:bg-kc-surface-2 hover:text-kc-text focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
+                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-kc-text-body transition hover:bg-kc-surface-2 hover:text-kc-text"
                         @click="close"
                     >
                         <UserRound class="h-4 w-4 shrink-0 text-kc-text-faint" aria-hidden="true" />
@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
                         :href="path('logout')"
                         method="post"
                         as="button"
-                        class="mt-1 flex w-full items-center gap-3 rounded-lg border-t border-kc-border-soft px-3 py-2.5 text-left text-sm font-medium text-kc-accent transition hover:bg-kc-accent-soft focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/30"
+                        class="mt-1 flex w-full items-center gap-3 rounded-lg border-t border-kc-border-soft px-3 py-2.5 text-left text-sm font-medium text-kc-danger transition hover:bg-kc-danger-soft"
                     >
                         <LogOut class="h-4 w-4 shrink-0" aria-hidden="true" />
                         {{ t('user_menu.logout') }}

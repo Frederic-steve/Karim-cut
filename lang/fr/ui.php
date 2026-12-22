@@ -16,6 +16,35 @@ return [
         'name' => 'KARIM CUT',
         'tagline' => 'Cameroun · beauté & style',
         'skip_to_content' => 'Aller au contenu principal',
+        'meta_description' => 'Trouvez et réservez un coiffeur, un barbier ou un professionnel de la beauté au Cameroun, en salon ou à domicile.',
+    ],
+
+    'errors' => [
+        'home' => 'Retour à l’accueil',
+        '403' => [
+            'title' => 'Accès refusé',
+            'message' => 'Votre compte ne permet pas d’ouvrir cette page.',
+        ],
+        '404' => [
+            'title' => 'Page introuvable',
+            'message' => 'L’adresse est peut-être erronée, ou la page a été déplacée.',
+        ],
+        '419' => [
+            'title' => 'Votre session a expiré',
+            'message' => 'Par sécurité, reconnectez-vous puis recommencez.',
+        ],
+        '429' => [
+            'title' => 'Trop de tentatives',
+            'message' => 'Patientez une minute avant de réessayer.',
+        ],
+        '500' => [
+            'title' => 'Un problème est survenu de notre côté',
+            'message' => 'Réessayez dans un instant. Si le problème persiste, contactez le support.',
+        ],
+        '503' => [
+            'title' => 'Maintenance en cours',
+            'message' => 'KARIM CUT revient très vite. Réessayez dans quelques minutes.',
+        ],
     ],
 
     'nav' => [
@@ -55,6 +84,25 @@ return [
         'expand' => 'Déployer le menu',
         'collapse_short' => 'Réduire',
         'expand_short' => 'Déployer',
+        'groups' => [
+            'activity' => 'Activité',
+            'bookings' => 'Mes rendez-vous',
+            'salon' => 'Salon',
+            'growth' => 'Fidélisation',
+            'finance' => 'Finances',
+            'network' => 'Réseau',
+            'platform' => 'Plateforme',
+        ],
+        'short' => [
+            'home' => 'Accueil',
+            'search' => 'Rechercher',
+            'bookings' => 'Réservations',
+            'messages' => 'Messages',
+            'planning' => 'Planning',
+            'professionals' => 'Pros',
+            'payments' => 'Paiements',
+            'users' => 'Comptes',
+        ],
     ],
 
     'search' => [
@@ -226,8 +274,8 @@ return [
             'reversement_attente' => ':client a réglé « :service » via la plateforme. Un reversement de :montant est à virer sur votre compte Mobile Money.',
             'abonnement_prolongation' => 'Votre abonnement « :offre » a été prolongé par l’administration (:montant, échéance le :echeance).',
             'abonnement_formule' => 'Votre abonnement a été basculé sur la formule « :offre » par l’administration (:montant, échéance le :echeance).',
-            'rappel_rendez_vous' => 'Bonjour :prenom 👋 Petit rappel : vous avez un rendez-vous le :date chez :salon. Prestation : :prestation — Prix : :prix.:precision',
-            'promotion' => 'Bonjour :prenom 👋 :salon vous propose « :titre » : :remise. :conditions',
+            'rappel_rendez_vous' => 'Bonjour :prenom, petit rappel : vous avez un rendez-vous le :date chez :salon. Prestation : :prestation — Prix : :prix.:precision',
+            'promotion' => 'Bonjour :prenom, :salon vous propose « :titre » : :remise. :conditions',
         ],
     ],
 
@@ -536,5 +584,33 @@ return [
         'virement' => 'Virement bancaire',
         'carte' => 'Carte bancaire',
         'default' => 'Mobile Money',
+    ],
+
+    // Avantages des offres (meme ordre que config/abonnements.php).
+    'plans' => [
+        'free' => [
+            'Profil professionnel',
+            'Jusqu’à 5 prestations',
+            'Réservations et statistiques de base',
+        ],
+        'basic' => [
+            'Prestations illimitées',
+            'Calendrier et gestion des clients',
+            'Galerie photo et statistiques',
+        ],
+        'pro' => [
+            'Toutes les fonctionnalités Basic',
+            'Promotions et outils avancés',
+            'Statistiques avancées et visibilité renforcée',
+        ],
+        'premium' => [
+            'Toutes les fonctionnalités Pro',
+            'Gestion multi-salons',
+            'Mise en avant et outils marketing',
+        ],
+        'periodes' => [
+            'mois' => 'mois',
+            'sans limite' => 'sans limite',
+        ],
     ],
 ];

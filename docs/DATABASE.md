@@ -55,9 +55,9 @@ défaut) et les colonnes ajoutées par les migrations ultérieures restent hors 
 > `commandes` (`promotion_id`, `remise`), **aucun `DROP`, aucune donnée existante touchée**.
 > Le SQL a été vérifié par `php artisan migrate --pretend` (voir §1), puis les trois migrations ont
 > été appliquées le 12/12/2026 sur `karim_cut_db` par `php artisan migrate --force`
-> (`migrate:status` → *Ran*) : **aucune donnée existante n'a été modifiée ni supprimée**
-> (contrôle par agrégats : 10 utilisateurs, 3 commandes, 2 paiements, 1 abonnement, 7 prestations
-> avant et après ; les 3 tables neuves sont vides, comme attendu).
+> (`migrate:status` → *Ran*). Le SQL ne contient que des ajouts. Effectifs relevés **après** la
+> migration : 10 utilisateurs, 3 commandes, 2 paiements, 1 abonnement, 7 prestations ; les 3 tables
+> neuves sont vides. Aucun relevé n'avait été fait avant : ces chiffres ne sont pas une comparaison.
 
 ## 1. Tables applicatives
 

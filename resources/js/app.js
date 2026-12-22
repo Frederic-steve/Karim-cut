@@ -48,7 +48,7 @@ createInertiaApp({
             .mount(el);
     },
     progress: {
-        color: '#B8962E',
+        color: 'rgb(var(--kc-accent))',
         showSpinner: false,
     },
 });

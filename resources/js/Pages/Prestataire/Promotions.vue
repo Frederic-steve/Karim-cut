@@ -4,6 +4,7 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { Percent, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { soumettreFormulaire } from '@/utils/formulaire.js';
+import { formatCurrency } from '@/utils/currency';
 import { t } from '@/utils/i18n';
 import { pushToast } from '@/utils/toaster';
 import KcBadge from '@/Components/KcBadge.vue';
@@ -235,12 +236,11 @@ function supprimer() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.prestataire.promotions.eyebrow')"
                 :title="t('pages.prestataire.promotions.title')"
                 :subtitle="t('pages.prestataire.promotions.subtitle')"
             >
                 <template #actions>
-                    <KcButton variant="primary" size="lg" @click="creer">
+                    <KcButton variant="primary" @click="creer">
                         <Plus class="h-4 w-4" aria-hidden="true" />
                         {{ t('pages.prestataire.promotions.action_create') }}
                     </KcButton>
@@ -248,10 +248,10 @@ function supprimer() {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
 
-                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                     <KcStat
                         :label="t('pages.prestataire.promotions.stats_actives')"
                         :value="statistiques.actives ?? 0"
@@ -267,8 +267,7 @@ function supprimer() {
                     />
                     <KcStat
                         :label="t('pages.prestataire.promotions.stats_remise')"
-                        :value="statistiques.remise_accordee ?? 0"
-                        tone="warning"
+                        :value="formatCurrency(statistiques.remise_accordee ?? 0)"
                     />
                 </div>
 
@@ -276,16 +275,16 @@ function supprimer() {
                     :title="t('pages.prestataire.promotions.list_title')"
                     :subtitle="t('pages.prestataire.promotions.list_subtitle')"
                 >
-                    <ul v-if="catalogue.length" class="space-y-4">
+                    <ul v-if="catalogue.length" class="divide-y divide-kc-border">
                         <li
                             v-for="promotion in catalogue"
                             :key="promotion.id"
-                            class="rounded-lg border border-kc-border bg-kc-surface-2 p-4 sm:p-5"
+                            class="py-4 first:pt-0 last:pb-0"
                         >
                             <div class="flex flex-wrap items-start justify-between gap-4">
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <h3 class="text-sm font-black text-kc-text">{{ promotion.titre }}</h3>
+                                        <h3 class="text-sm font-semibold text-kc-text">{{ promotion.titre }}</h3>
                                         <KcBadge :variant="promotion.actif ? 'emerald' : 'stone'" dot>
                                             {{ promotion.actif
                                                 ? t('pages.prestataire.promotions.badge_active')
@@ -293,7 +292,7 @@ function supprimer() {
                                         </KcBadge>
                                     </div>
 
-                                    <p class="mt-1 text-xs font-bold uppercase tracking-label text-kc-accent-strong">
+                                    <p class="mt-1 text-sm font-semibold text-kc-accent-strong">
                                         {{ t(`libelles.promotion_type_${promotion.type}`) }} · {{ promotion.remise }}
                                     </p>
 
@@ -305,7 +304,7 @@ function supprimer() {
                                         {{ promotion.conditions }}
                                     </p>
 
-                                    <p class="mt-2 text-xs text-kc-text-subtle">
+                                    <p class="mt-2 text-sm text-kc-text-subtle">
                                         {{ t('pages.prestataire.promotions.usage_label', { count: promotion.utilisations }) }}
                                         ·
                                         {{ t('pages.prestataire.promotions.clients_label', { count: promotion.clients }) }}
@@ -313,8 +312,8 @@ function supprimer() {
                                         {{ t('pages.prestataire.promotions.remise_accordee', { montant: promotion.remise_accordee }) }}
                                     </p>
 
-                                    <p v-if="promotion.code" class="mt-2 text-xs font-bold text-kc-text-muted">
-                                        {{ t('pages.prestataire.promotions.label_code') }} : {{ promotion.code }}
+                                    <p v-if="promotion.code" class="mt-2 text-sm font-semibold text-kc-text-muted">
+                                        {{ t('pages.prestataire.promotions.code_display') }} : {{ promotion.code }}
                                     </p>
                                 </div>
 
@@ -323,7 +322,7 @@ function supprimer() {
                                         <Pencil class="h-4 w-4" aria-hidden="true" />
                                         {{ t('pages.prestataire.promotions.action_edit') }}
                                     </KcButton>
-                                    <KcButton variant="danger" size="sm" @click="suppression = promotion">
+                                    <KcButton variant="danger-ghost" size="sm" @click="suppression = promotion">
                                         <Trash2 class="h-4 w-4" aria-hidden="true" />
                                         {{ t('pages.prestataire.promotions.action_delete') }}
                                     </KcButton>
@@ -348,8 +347,8 @@ function supprimer() {
                     </KcEmptyState>
                 </KcCard>
 
-                <div class="flex items-start gap-3 rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-kc-accent-soft text-kc-accent">
+                <div class="flex items-start gap-3 rounded-xl border border-kc-border bg-kc-surface p-5">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-kc-accent-soft text-kc-accent-strong">
                         <Percent class="h-4 w-4" aria-hidden="true" />
                     </span>
                     <p class="text-sm leading-6 text-kc-text-muted">
@@ -443,7 +442,7 @@ function supprimer() {
                         v-model="form.date_debut"
                         name="date_debut"
                         type="date"
-                        :label="t('pages.prestataire.promotions.label_period')"
+                        :label="t('pages.prestataire.promotions.label_date_start')"
                         :hint="t('pages.prestataire.promotions.hint_period')"
                         :error="form.errors.date_debut"
                         :required="besoinPeriode"
@@ -452,7 +451,7 @@ function supprimer() {
                         v-model="form.date_fin"
                         name="date_fin"
                         type="date"
-                        :label="t('pages.prestataire.promotions.label_period')"
+                        :label="t('pages.prestataire.promotions.label_date_end')"
                         :hint="t('pages.prestataire.promotions.hint_period')"
                         :error="form.errors.date_fin"
                         :required="besoinPeriode"
@@ -464,7 +463,7 @@ function supprimer() {
                         v-model="form.heure_debut"
                         name="heure_debut"
                         type="time"
-                        :label="t('pages.prestataire.promotions.label_hours')"
+                        :label="t('pages.prestataire.promotions.label_hour_start')"
                         :hint="t('pages.prestataire.promotions.hint_hours')"
                         :error="form.errors.heure_debut"
                         :required="besoinHeures"
@@ -473,7 +472,7 @@ function supprimer() {
                         v-model="form.heure_fin"
                         name="heure_fin"
                         type="time"
-                        :label="t('pages.prestataire.promotions.label_hours')"
+                        :label="t('pages.prestataire.promotions.label_hour_end')"
                         :hint="t('pages.prestataire.promotions.hint_hours')"
                         :error="form.errors.heure_fin"
                         :required="besoinHeures"
@@ -481,10 +480,10 @@ function supprimer() {
                 </div>
 
                 <fieldset>
-                    <legend class="text-sm font-bold text-kc-text">
+                    <legend class="text-sm font-semibold text-kc-text">
                         {{ t('pages.prestataire.promotions.label_days') }}
                     </legend>
-                    <p class="mt-1 text-xs text-kc-text-subtle">
+                    <p class="mt-1 text-sm text-kc-text-subtle">
                         {{ t('pages.prestataire.promotions.hint_days') }}
                     </p>
                     <div class="mt-3 flex flex-wrap gap-2">
@@ -492,7 +491,7 @@ function supprimer() {
                             v-for="jour in JOURS"
                             :key="jour.value"
                             type="button"
-                            class="rounded-full border px-3 py-1.5 text-xs font-bold transition"
+                            class="rounded-full border px-3 py-1.5 text-sm font-semibold transition"
                             :class="form.jours.includes(jour.value)
                                 ? 'border-kc-accent bg-kc-accent-soft text-kc-accent-strong'
                                 : 'border-kc-border bg-kc-surface text-kc-text-muted'"
@@ -502,7 +501,7 @@ function supprimer() {
                             {{ t(`pages.prestataire.promotions.${jour.cle}`) }}
                         </button>
                     </div>
-                    <p v-if="form.errors.jours" class="mt-2 text-xs font-semibold text-kc-danger">
+                    <p v-if="form.errors.jours" class="mt-2 text-sm font-semibold text-kc-danger">
                         {{ form.errors.jours }}
                     </p>
                 </fieldset>

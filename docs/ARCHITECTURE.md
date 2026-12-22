@@ -139,7 +139,9 @@ Laravel 12 (routes/web.php)
   `DeleteUserForm.vue`). `Components/Modal.vue` a été **supprimé le 25/11/2026** : il n'était
   importé nulle part et `KcModal` le remplace dans tous les usages (build Vite revérifié).
 
-### 4.1 Design System KARIM-CUT (v2)
+### 4.1 Design System KARIM-CUT (v3, décembre 2026)
+
+> Référence complète : `DESIGN_SYSTEM_KARIM_CUT.md` à la racine du dépôt.
 
 L'interface est bâtie sur un **Design System** explicite plutôt que sur des styles page par page.
 Le socle est dans `tailwind.config.js` (tokens) + `resources/js/Components/Kc*.vue` (composants) ;
@@ -149,34 +151,35 @@ Le socle est dans `tailwind.config.js` (tokens) + `resources/js/Components/Kc*.v
 
 | Famille | Tokens |
 | --- | --- |
-| Couleurs | `kc-cream` (#fbfaf7, fond), `kc-ink` (#241d19, texte), `kc-rose` (accent), `kc-amber` (étoiles), `kc-sand` (bandes alternées), `kc-plum` |
-| Typographie | `font-display` (Fraunces, titres), `font-sans` (Figtree, interface), `tracking-eyebrow`, `tracking-label`, `text-2xs` |
-| Ombres | `shadow-xs`, `shadow-card`, `shadow-raised`, `shadow-floating`, `shadow-premium`, `shadow-brand` |
+| Couleurs | Palette `kc-*` adossée aux variables `--kc-*` (fonds, textes, bordures, or, états) ; aucune couleur littérale de marque |
+| Typographie | `font-display` (Fraunces, titres), `font-sans` (Inter, interface), `text-2xs` ; les deux polices sont servies depuis `public/fonts/` |
+| Ombres | `shadow-xs`, `shadow-card`, `shadow-raised`, `shadow-floating`, `shadow-premium` |
 | Rayons | `rounded-lg` (standard), `rounded-2xl`, `rounded-4xl` (mise en avant) |
 | Transitions | `duration-fast` (120 ms), `duration-base` (180 ms), `duration-slow` (280 ms), `ease-brand`, `ease-out` |
 | Z-index | `z-nav` (30), `z-dropdown` (50), `z-modal` (60), `z-toast` (70) |
 | Animations | `animate-fade-in`, `animate-fade-up`, `animate-fade-in-down`, `animate-scale-in`, `animate-slide-in-left` |
 
 **Utilitaires CSS** (`resources/css/app.css`) : `.kc-link`, `.kc-eyebrow`, `.kc-label`,
-`.kc-skeleton`, `.kc-skip-link` + une règle globale `prefers-reduced-motion` qui neutralise les
+`.kc-control`, `.kc-icon-button`, `.kc-popover`, `.kc-comb`, `.kc-skeleton`, `.kc-skip-link` + une règle globale `prefers-reduced-motion` qui neutralise les
 animations pour les utilisateurs qui le demandent.
 
 **Composants** (`resources/js/Components/Kc*.vue`) :
 
 | Catégorie | Composants |
 | --- | --- |
+| Navigation | `KcSidebar`, `KcNavList`, `KcBottomNav`, `KcGlobalSearch`, `KcTooltip` |
+| Catalogue | `KcMedia`, `KcSalonCard`, `KcCartePrestation`, `KcFicheSalon` |
 | Structure | `KcCard`, `KcPageHeader`, `KcStat`, `KcEmptyState`, `KcBreadcrumb`, `KcTabs`, `KcStepper` |
 | Données | `KcTable`, `KcPagination`, `KcRating`, `KcAvatar`, `KcBadge`, `KcProgress`, `KcSkeleton` |
 | Formulaires | `KcField`, `KcInput`, `KcSelect`, `KcTextarea`, `KcCheckbox`, `KcSwitch` |
-| Actions | `KcButton`, `KcDrawer`, `KcAlert`, `KcToast`, `KcToaster`, `KcLogo` |
+| Actions | `KcButton`, `KcDrawer`, `KcAlert`, `KcToast`, `KcToaster`, `KcLogo`, `KcMonogram` |
 | Barre supérieure | `KcNotificationBell` (cloche + compteur de non-lus), `KcUserMenu` (avatar, rôle, profil, déconnexion) |
 | Retours globaux | `KcValidationErrors` (récapitulatif des erreurs 422) |
 
-**Barre supérieure** (`AuthenticatedLayout`, `PublicLayout`) : la navigation est **horizontale en haut**
-à partir de `xl`, la cloche de notifications et le menu profil sont **en haut à droite** sur toutes
-les tailles d'écran. En dessous de `xl`, la navigation passe dans le `KcDrawer` latéral
-(`hide-from="xl"`). La cloche et le menu profil se ferment au clic extérieur et à la touche `Échap`,
-et rendent le focus au bouton déclencheur.
+**Navigation** : dans l'espace connecté, barre latérale groupée et réductible à partir de `lg`
+(1 024 px) ; en dessous, barre du bas (`KcBottomNav`) et panneau `KcDrawer` pour les autres
+entrées. Recherche, notifications, langue, thème et profil sont dans la barre supérieure. Les menus
+se ferment au clic extérieur et à la touche `Échap`, et rendent le focus au bouton déclencheur.
 
 Règles d'usage :
 
@@ -217,8 +220,9 @@ chaque surface ne cite qu'un jeton.
 `inverse-text` / `inverse-hover` (surfaces pleines inversées : un bouton « sombre » devient clair en
 thème sombre au lieu de disparaître), `focus` (anneau de focus).
 
-Les **couleurs de marque** (`kc-ink`, `kc-rose`, `kc-amber`, `kc-plum`) restent **littérales** :
-elles sont identiques dans les deux thèmes, par choix graphique.
+Depuis la refonte de décembre 2026, les couleurs de marque sont elles aussi des jetons : l'or
+(`accent`) change de valeur avec le thème. Le contour des champs (`field`) et l'aplat destructif
+(`danger-solid`) ont leur propre jeton.
 
 ⚠️ **Attention** : la palette `kc` ne comporte **pas** de clé `bg`. Les classes `bg-kc-bg` et
 `ring-offset-kc-bg` ne sont pas générées : le fond de page s'écrit `bg-kc-cream` (valeur
@@ -228,11 +232,8 @@ elles sont identiques dans les deux thèmes, par choix graphique.
 **avant le premier rendu** (script inline lisant `localStorage['kc-theme']`, avec repli sur
 `prefers-color-scheme`). `resources/js/app.js` se contente ensuite de relire l'état du DOM.
 
-**Surfaces toujours sombres** : le bandeau photographique et le pied de page de l'accueil, le
-panneau latéral de l'écran de connexion, les voiles des tiroirs et des modales et la carte de
-synthèse d'une réservation conservent **volontairement** des couleurs littérales
-(`bg-stone-950`, `text-white`, `border-white/20`) : ces surfaces restent sombres quel que soit le
-thème, et y inverser leur palette les rendrait illisibles.
+**Surfaces toujours sombres** : poser la classe `dark` sur un fragment le passe en palette
+obsidienne, quel que soit le thème de la page.
 
 ### 4.1.2 Internationalisation FR / EN (24/11/2026)
 
@@ -276,8 +277,8 @@ d'origine.
 
 **Règles.**
 
-- La **devise reste le franc CFA** dans les deux langues (`App\Support\CurrencyFormatter`), seul
-  le séparateur de milliers suit la locale.
+- La **devise reste le franc CFA** dans les deux langues, écrite de la même façon par le serveur
+  (`App\Support\CurrencyFormatter`) et par le navigateur (`currency.js`) : « 7 200 FCFA ».
 - Les **données saisies par les utilisateurs** (nom de salon, avis, message de messagerie) ne sont
   **jamais** traduites : seuls les libellés le sont.
 - La **parité des clés** entre `lang/fr` et `lang/en` est vérifiée par `tests/Feature/LocaleTest.php`
@@ -326,8 +327,8 @@ tourné** : il n'y a donc pas de fenêtre d'erreur visible entre deux exécution
 ## 5. Base de données
 
 - 33 migrations (5 d'entre elles ont été **vides** et ont été reconstituées, voir `docs/PROGRESS.md`) ;
-  les trois dernières, du 12/12/2026, sont **strictement additives** (deux tables neuves —
-  `relances`, `promotions` + `promotion_usages` — et deux colonnes sur `commandes` :
+  les trois dernières, du 12/12/2026, sont **strictement additives** (trois tables neuves —
+  `relances`, `promotions`, `promotion_usages` — et deux colonnes sur `commandes` :
   `promotion_id` et `remise`). Leur SQL a été vérifié par `php artisan migrate --pretend`, puis
   appliquées le 12/12/2026 sur la base de développement (`migrate:status` → *Ran*) : aucune donnée
   existante n'a été modifiée ni supprimée.
@@ -508,5 +509,5 @@ variante retenue (`service_variant_id` + `nom_variante`).
 appliqué une promotion : c'est elle qui permet de vérifier les plafonds et de mesurer l'effet
 réel d'une promotion. La commande fige `promotion_id` et `remise` ; son **montant total** tient
 déjà compte de la remise, recalculée par le serveur au moment de la réservation. `relances`
-archive le **message réellement adresse** au client : `prestataire_id` et `client_id` y sont
+archive le **message réellement adressé** au client : `prestataire_id` et `client_id` y sont
 dénormalisés pour que l'historique ne dépende pas de l'état courant de la commande.

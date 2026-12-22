@@ -38,8 +38,7 @@ const closeModal = () => {
 <template>
     <section class="space-y-6">
         <header>
-            <p class="text-xs font-bold uppercase tracking-[0.19em] text-kc-accent">{{ t('pages.auth.profile.danger_eyebrow') }}</p>
-            <h2 class="mt-2 text-xl font-black leading-tight text-kc-text">{{ t('pages.auth.profile.danger_title') }}</h2>
+            <h2 class="text-lg font-semibold leading-snug text-kc-text">{{ t('pages.auth.profile.danger_title') }}</h2>
             <p class="mt-2 text-sm leading-6 text-kc-text-muted">{{ t('pages.auth.profile.danger_subtitle') }}</p>
         </header>
 
@@ -65,7 +64,7 @@ const closeModal = () => {
         >
             <template #title>
                 <span class="flex items-start gap-3">
-                    <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-kc-accent" aria-hidden="true" />
+                    <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0 text-kc-accent-strong" aria-hidden="true" />
                     {{ t('pages.auth.profile.delete_modal_title') }}
                 </span>
             </template>

@@ -131,7 +131,6 @@ function confirmDeletion() {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.superadmin.eyebrow')"
                 :title="t('pages.superadmin.categories.title')"
                 :subtitle="t('pages.superadmin.categories.subtitle')"
             >
@@ -144,8 +143,8 @@ function confirmDeletion() {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
 
                 <KcCard
                     :title="t('pages.superadmin.categories.form.create_title')"
@@ -215,16 +214,16 @@ function confirmDeletion() {
                             <KcTable :caption="t('pages.superadmin.categories.caption')">
                                 <template #head>
                                     <tr>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.categories.columns.category') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.categories.columns.services') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.categories.columns.status') }}</th>
-                                        <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.superadmin.categories.columns.actions') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.categories.columns.category') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.categories.columns.services') }}</th>
+                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.categories.columns.status') }}</th>
+                                        <th scope="col" class="px-4 py-3 text-right whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.categories.columns.actions') }}</th>
                                     </tr>
                                 </template>
 
                                 <tr v-for="categorie in props.categories" :key="categorie.id" class="align-top transition hover:bg-kc-surface-2">
                                     <td class="px-4 py-4">
-                                        <p class="text-sm font-black text-kc-text">{{ categorie.nom }}</p>
+                                        <p class="text-sm font-semibold text-kc-text">{{ categorie.nom }}</p>
                                         <p v-if="categorie.description" class="mt-1 max-w-md text-sm leading-6 text-kc-text-muted">
                                             {{ categorie.description }}
                                         </p>
@@ -243,7 +242,7 @@ function confirmDeletion() {
                                                 type="button"
                                                 :title="t('pages.superadmin.categories.action_edit')"
                                                 :aria-label="t('pages.superadmin.categories.action_edit')"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted transition hover:border-kc-accent-border hover:text-kc-accent-strong"
                                                 @click="openEdition(categorie)"
                                             >
                                                 <Pencil class="h-4 w-4" aria-hidden="true" />
@@ -253,7 +252,7 @@ function confirmDeletion() {
                                                 :title="t('pages.superadmin.categories.action_delete')"
                                                 :aria-label="t('pages.superadmin.categories.action_delete')"
                                                 :disabled="deletingId !== null"
-                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted shadow-sm transition hover:border-kc-accent-border hover:text-kc-accent focus:outline-none focus-visible:ring-4 focus-visible:ring-kc-focus/20 disabled:opacity-60"
+                                                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-kc-border-strong bg-kc-surface text-kc-text-muted transition hover:border-kc-accent-border hover:text-kc-accent-strong disabled:opacity-60"
                                                 @click="requestDeletion(categorie)"
                                             >
                                                 <Trash2 class="h-4 w-4" aria-hidden="true" />
@@ -269,11 +268,11 @@ function confirmDeletion() {
                             <article
                                 v-for="categorie in props.categories"
                                 :key="categorie.id"
-                                class="rounded-lg border border-kc-border bg-kc-surface p-5 shadow-sm"
+                                class="rounded-xl border border-kc-border bg-kc-surface p-5"
                             >
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="text-base font-black text-kc-text">{{ categorie.nom }}</p>
+                                        <p class="text-base font-semibold text-kc-text">{{ categorie.nom }}</p>
                                         <p v-if="categorie.description" class="mt-1 text-sm leading-6 text-kc-text-muted">
                                             {{ categorie.description }}
                                         </p>
@@ -294,7 +293,7 @@ function confirmDeletion() {
                                         {{ t('pages.superadmin.categories.action_edit') }}
                                     </KcButton>
                                     <KcButton
-                                        variant="danger"
+                                        variant="danger-ghost"
                                         size="sm"
                                         :disabled="deletingId !== null"
                                         @click="requestDeletion(categorie)"

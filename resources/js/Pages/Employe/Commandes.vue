@@ -67,7 +67,6 @@ function libelleAction(statut) {
     <AuthenticatedLayout>
         <template #header>
             <KcPageHeader
-                :eyebrow="t('pages.employe.orders.eyebrow')"
                 :title="t('pages.employe.orders.title')"
                 :subtitle="t('pages.employe.orders.subtitle')"
             >
@@ -79,25 +78,25 @@ function libelleAction(statut) {
             </KcPageHeader>
         </template>
 
-        <div class="min-h-screen bg-kc-cream">
-            <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div>
+            <div class="space-y-8">
                 <template v-if="reservations.length">
                     <div class="hidden md:block">
                         <KcTable :caption="t('pages.employe.orders.table_caption')">
                             <template #head>
                                 <tr>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.employe.orders.column_client') }}</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.employe.orders.column_service') }}</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.employe.orders.column_date') }}</th>
-                                    <th scope="col" class="px-4 py-3 text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.employe.orders.column_status') }}</th>
-                                    <th scope="col" class="px-4 py-3 text-right text-2xs font-bold uppercase tracking-label text-kc-text-subtle">{{ t('pages.employe.orders.column_actions') }}</th>
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.employe.orders.column_client') }}</th>
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.employe.orders.column_service') }}</th>
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.employe.orders.column_date') }}</th>
+                                    <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.employe.orders.column_status') }}</th>
+                                    <th scope="col" class="px-4 py-3 text-right whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.employe.orders.column_actions') }}</th>
                                 </tr>
                             </template>
 
                             <tr v-for="commande in reservations" :key="commande.id" class="align-top">
                                 <td class="px-4 py-4">
-                                    <p class="text-sm font-black text-kc-text">{{ commande.client }}</p>
-                                    <p v-if="commande.client_telephone" class="text-xs text-kc-text-subtle">
+                                    <p class="text-sm font-semibold text-kc-text">{{ commande.client }}</p>
+                                    <p v-if="commande.client_telephone" class="text-sm text-kc-text-subtle">
                                         {{ commande.client_telephone }}
                                     </p>
                                 </td>
@@ -124,7 +123,7 @@ function libelleAction(statut) {
                                             {{ libelleAction(action) }}
                                         </KcButton>
                                     </div>
-                                    <span v-else class="text-xs text-kc-text-faint">—</span>
+                                    <span v-else class="block text-right text-sm text-kc-text-faint">—</span>
                                 </td>
                             </tr>
                         </KcTable>
@@ -134,8 +133,8 @@ function libelleAction(statut) {
                         <KcCard v-for="commande in reservations" :key="commande.id">
                             <div class="flex items-start justify-between gap-3">
                                 <div>
-                                    <p class="text-sm font-black text-kc-text">{{ commande.client }}</p>
-                                    <p class="text-xs text-kc-text-subtle">{{ commande.service }}</p>
+                                    <p class="text-sm font-semibold text-kc-text">{{ commande.client }}</p>
+                                    <p class="text-sm text-kc-text-subtle">{{ commande.service }}</p>
                                 </div>
 
                                 <KcBadge :variant="statutVariant(commande.statut)" dot>

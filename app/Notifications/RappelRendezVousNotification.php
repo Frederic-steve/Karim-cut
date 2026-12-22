@@ -42,7 +42,7 @@ class RappelRendezVousNotification extends KcNotification
             'message' => Libelle::notifFr(
                 'message.rappel_rendez_vous',
                 $params,
-                'Bonjour '.$this->prenom.' 👋 Petit rappel : vous avez un rendez-vous le '
+                'Bonjour '.$this->prenom.', petit rappel : vous avez un rendez-vous le '
                     .$this->date.' chez '.$this->salon.'. Prestation : '.$this->prestation
                     .' — Prix : '.$this->prix.'.'.$this->precision
             ),

@@ -171,7 +171,7 @@ class PrestataireRelanceController extends Controller
         $message = trim(Libelle::notifFr(
             'message.rappel_rendez_vous',
             $params,
-            'Bonjour '.$params['prenom'].' 👋 Petit rappel : vous avez un rendez-vous le '
+            'Bonjour '.$params['prenom'].', petit rappel : vous avez un rendez-vous le '
                 .$params['date'].' chez '.$params['salon'].'. Prestation : '
                 .$params['prestation'].' — Prix : '.$params['prix'].'.'
         ));
