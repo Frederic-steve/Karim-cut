@@ -396,6 +396,12 @@ return [
     ],
 
     'toast' => [
+        'titles' => [
+            'success' => 'Done',
+            'error' => 'Action failed',
+            'warning' => 'Warning',
+            'info' => 'Information',
+        ],
         'close' => 'Close the notification',
     ],
 

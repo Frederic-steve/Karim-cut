@@ -137,6 +137,15 @@ peigne et le monogramme : jamais d'image cassée ni de photo qui ferait croire a
 À partir de 768 px, `KcTable` (défilement interne accessible au clavier, légende obligatoire) ; en
 dessous, la même information en cartes.
 
+### 5.5 Notifications éphémères
+
+`KcToaster` affiche les retours d'action **en haut à droite, sous la barre supérieure** (pleine
+largeur sur mobile). Chaque message est une carte pleine avec un liseré de couleur, une icône,
+un titre (« Opération réussie », « Action impossible ») et le texte. Il disparaît après 6 s
+(8 s pour une alerte, 10 s pour une erreur) ; le compte à rebours s'arrête au survol ou au
+focus. Quatre messages au plus, le plus récent en haut, sans doublon. Une erreur est annoncée
+aux lecteurs d'écran avec `role="alert"`.
+
 ## 6. Navigation et adaptation
 
 | Largeur | Navigation de l'espace connecté |

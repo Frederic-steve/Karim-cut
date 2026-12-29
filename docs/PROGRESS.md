@@ -7,6 +7,29 @@
 
 ## Dernière intervention
 
+**Date : 30/12/2026**
+**Type :** **Notifications d'action en haut à droite et envoi des e-mails par Gmail.**
+**Demande :** « configurer l'envoi des e-mails avec Gmail ; les notifications lorsqu'on effectue
+une action sont en bas à droite et pas bien visibles : mettez-les en haut à droite ».
+
+### Tâches terminées — notifications et Gmail
+
+- **Notifications d'action en haut à droite** (`KcToaster`, `KcToast`, `utils/toaster.js`) :
+  sous la barre supérieure au lieu du coin inférieur droit ; carte pleine avec liseré de
+  couleur, icône et titre ; 6 s, 8 s pour une alerte, 10 s pour une erreur ; pause au survol et au
+  focus ; quatre messages au plus, sans doublon.
+- **Envoi par Gmail préparé** dans `.env` (`MAIL_MAILER=smtp`, `smtp.gmail.com`, port 587) ;
+  ancienne configuration sauvegardée dans `.env.backup` (ignoré par Git). L'adresse Gmail et le
+  mot de passe d'application restent à saisir par le responsable ; sans eux, Gmail ferme la
+  connexion (constaté avec `karimcut:tester-email`).
+
+### Point à valider par le responsable — Gmail
+
+- Saisir `MAIL_USERNAME`, `MAIL_PASSWORD` (mot de passe d'application) et `MAIL_FROM_ADDRESS`
+  dans `.env`, puis `php artisan config:clear` et `php artisan karimcut:tester-email`.
+
+## Intervention précédente — Vérification de l'adresse e-mail (29/12/2026)
+
 **Date : 29/12/2026**
 **Type :** **Vérification de l'adresse e-mail.**
 **Demande :** « faites une bonne mise à jour de l'implémentation de la vérification de l'adresse

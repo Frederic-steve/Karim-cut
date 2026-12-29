@@ -3,6 +3,12 @@ import { CheckCircle2, CircleAlert, Info, TriangleAlert, X } from 'lucide-vue-ne
 import { computed } from 'vue';
 import { t } from '@/utils/i18n';
 
+/**
+ * Notification ephemere : carte pleine, lisere de couleur, titre et message.
+ *
+ * Le titre par defaut suit la variante (« Succes », « Erreur »...) : le
+ * message reste lisible d'un coup d'oeil, meme sans lire tout le texte.
+ */
 const props = defineProps({
     variant: {
         type: String,
@@ -28,41 +34,44 @@ const icons = {
     error: CircleAlert,
 };
 
-const toneClasses = {
-    info: 'border-kc-border bg-kc-surface text-kc-text',
-    success: 'border-kc-success-border bg-kc-success-soft text-kc-success-strong',
-    warning: 'border-kc-warning-border bg-kc-warning-soft text-kc-warning-strong',
-    error: 'border-kc-danger-border bg-kc-danger-soft text-kc-danger-strong',
+const barClasses = {
+    info: 'bg-kc-info',
+    success: 'bg-kc-success',
+    warning: 'bg-kc-warning',
+    error: 'bg-kc-danger',
 };
 
 const iconClasses = {
-    info: 'text-kc-text-subtle',
-    success: 'text-kc-success',
-    warning: 'text-kc-warning',
-    error: 'text-kc-danger',
+    info: 'bg-kc-info-soft text-kc-info',
+    success: 'bg-kc-success-soft text-kc-success',
+    warning: 'bg-kc-warning-soft text-kc-warning',
+    error: 'bg-kc-danger-soft text-kc-danger',
 };
 
 const icon = computed(() => icons[props.variant] ?? Info);
+const titre = computed(() => props.title ?? t(`toast.titles.${props.variant}`));
 </script>
 
 <template>
     <div
-        class="pointer-events-auto flex w-full items-start gap-3 rounded-lg border p-4 shadow-floating animate-scale-in"
-        :class="toneClasses[variant] ?? toneClasses.info"
-        role="status"
-        aria-live="polite"
+        class="pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-xl border border-kc-border bg-kc-surface py-3.5 pl-5 pr-3 shadow-floating"
+        :role="variant === 'error' ? 'alert' : 'status'"
     >
-        <component :is="icon" class="mt-0.5 h-5 w-5 shrink-0" :class="iconClasses[variant]" aria-hidden="true" />
+        <span class="absolute inset-y-0 left-0 w-1" :class="barClasses[variant] ?? barClasses.info" aria-hidden="true" />
 
-        <div class="min-w-0 flex-1">
-            <p v-if="title" class="text-sm font-medium">{{ title }}</p>
-            <p class="text-sm leading-6"><slot /></p>
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full" :class="iconClasses[variant] ?? iconClasses.info">
+            <component :is="icon" class="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
+        </span>
+
+        <div class="min-w-0 flex-1 pt-0.5">
+            <p class="text-sm font-semibold text-kc-text">{{ titre }}</p>
+            <p class="mt-0.5 text-sm leading-6 text-kc-text-body"><slot /></p>
         </div>
 
         <button
             v-if="dismissible"
             type="button"
-            class="-m-1 rounded p-1 text-current opacity-60 transition hover:opacity-100 focus-visible:opacity-100"
+            class="kc-icon-button -mr-1 -mt-1 h-8 min-w-8 px-1.5"
             :aria-label="t('toast.close')"
             @click="$emit('close')"
         >

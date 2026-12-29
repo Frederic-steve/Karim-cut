@@ -2,6 +2,25 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Notifications en haut à droite et envoi par Gmail (30/12/2026)
+
+### Modifié
+
+- **Notifications d'action en haut à droite** (`KcToaster`, `KcToast`, `utils/toaster.js`) :
+  sous la barre supérieure au lieu du coin inférieur droit ; carte pleine avec liseré de
+  couleur, icône et titre ; 6 s, 8 s pour une alerte, 10 s pour une erreur ; pause au survol et au
+  focus ; quatre messages au plus, sans doublon.
+- **Envoi par Gmail préparé** dans `.env` (`MAIL_MAILER=smtp`, `smtp.gmail.com`, port 587) ;
+  ancienne configuration sauvegardée dans `.env.backup` (ignoré par Git). L'adresse Gmail et le
+  mot de passe d'application restent à saisir par le responsable ; sans eux, Gmail ferme la
+  connexion (constaté avec `karimcut:tester-email`).
+
+### Vérifié
+
+- Navigateur : notification affichée à 80 px du haut et 20 px du bord droit à 1 440 px, et sous
+  la barre supérieure à 390 px (thème sombre).
+- `karimcut:tester-email` : `smtp.gmail.com:587` joignable ; connexion fermée faute d'identifiants.
+
 ## [Non publié] — Vérification de l'adresse e-mail (29/12/2026)
 
 **Demande :** « faites une bonne mise à jour de l'implémentation de la vérification de l'adresse
