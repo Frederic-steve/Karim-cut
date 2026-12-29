@@ -99,6 +99,12 @@ return [
     ],
 
     'verify_email' => [
+        'sent_to' => 'The link was sent to :email.',
+        'wrong_address' => 'Not the right address?',
+        'change_address' => 'Change my address',
+        'expire_hint' => 'The link is valid for :minutes minutes. Resending is limited to 6 requests per minute.',
+        'dev_title' => 'Development mode: no email is sent',
+        'dev_message' => 'Sending is set to “:mailer”: messages are written to storage/logs/laravel.log. To receive them, configure an SMTP server in the .env file (MAIL_MAILER=smtp).',
         'page_title' => 'Email verification',
         'eyebrow' => 'Account verification',
         'title' => 'Confirm your email address.',

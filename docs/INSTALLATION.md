@@ -129,6 +129,41 @@ php artisan tinker --execute="echo count(App\Support\CollecteurPlateforme::canau
 manuellement** par le Super Admin depuis `/super-admin/reversements` : les API marchandes
 MTN / Orange Money ne sont pas connectées. Voir `docs/FEATURES.md` §20.
 
+### 2.8 bis Envoi des e-mails (vérification d'adresse, notifications)
+
+Par défaut, `MAIL_MAILER=log` : **aucun e-mail ne part**, chaque message est écrit dans
+`storage/logs/laravel.log`. C'est pourquoi l'e-mail de vérification n'arrive pas. En
+développement, la page « Vérifiez votre adresse » l'indique par un encadré.
+
+Pour recevoir réellement les e-mails, renseigner un serveur SMTP dans `.env` (exemple avec un
+compte Gmail et un **mot de passe d'application**, jamais le mot de passe du compte) :
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=null
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=adresse@gmail.com
+MAIL_PASSWORD=mot-de-passe-d-application
+MAIL_FROM_ADDRESS=adresse@gmail.com
+MAIL_FROM_NAME="KARIM CUT"
+```
+
+Autres services possibles : Brevo, Mailgun, Amazon SES, ou l'hébergeur du domaine. Pour tester
+sans envoyer de vrais e-mails, Mailpit (`MAIL_HOST=127.0.0.1`, `MAIL_PORT=1025`) intercepte les
+messages dans une interface web locale.
+
+Puis vider le cache de configuration et tester l'envoi :
+
+```bash
+php artisan config:clear
+php artisan karimcut:tester-email votre-adresse@exemple.com
+```
+
+La commande affiche le mode d'envoi et le serveur utilisés (jamais l'identifiant ni le mot de
+passe) et l'erreur exacte en cas d'échec. Le lien de vérification est valable 60 minutes
+(`config/auth.php`, `verification.expire`) ; il se renvoie depuis la page de vérification.
+
 ### 2.9 Mode sombre / clair (aucune configuration)
 
 Le thème clair / sombre est **livré et fonctionnel sans réglage** : ni migration, ni variable

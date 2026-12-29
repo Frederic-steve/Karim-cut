@@ -33,11 +33,18 @@ class ProfileController extends Controller
     {
         $request->user()->fill($request->validated());
 
-        if ($request->user()->isDirty('email')) {
+        $nouvelleAdresse = $request->user()->isDirty('email');
+
+        if ($nouvelleAdresse) {
             $request->user()->email_verified_at = null;
         }
 
         $request->user()->save();
+
+        // La nouvelle adresse doit etre confirmee : le lien part tout de suite.
+        if ($nouvelleAdresse) {
+            $request->user()->envoyerEmailVerification();
+        }
 
         return Redirect::route('profile.edit');
     }

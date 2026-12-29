@@ -288,6 +288,8 @@ return [
      * pas reecrits.
      */
     'messages' => [
+        'email_verifie' => 'Votre adresse e-mail est confirmée. Bienvenue sur KARIM CUT !',
+        'email_verification_echec' => 'L’e-mail de vérification n’a pas pu être envoyé. Réessayez dans quelques minutes ; si le problème persiste, contactez l’équipe KARIM CUT.',
         'abonnement_offre_gratuite' => 'Votre offre gratuite est activée.',
         'abonnement_demande_enregistree' => 'Votre demande est enregistrée et sera activée après vérification du paiement.',
         'abonnement_active' => 'L’abonnement est activé pour un mois.',
@@ -617,5 +619,16 @@ return [
             'mois' => 'mois',
             'sans limite' => 'sans limite',
         ],
+    ],
+
+    // E-mail de verification de l'adresse.
+    'verification_email' => [
+        'subject' => 'Confirmez votre adresse e-mail — KARIM CUT',
+        'greeting' => 'Bienvenue sur KARIM CUT',
+        'intro' => 'Pour activer votre compte, confirmez que cette adresse e-mail est bien la vôtre.',
+        'action' => 'Confirmer mon adresse',
+        'expire' => 'Ce lien est valable :minutes minutes. Passé ce délai, demandez-en un nouveau depuis la page de vérification.',
+        'ignore' => 'Si vous n’avez pas créé de compte KARIM CUT, ignorez simplement ce message.',
+        'salutation' => 'L’équipe KARIM CUT',
     ],
 ];

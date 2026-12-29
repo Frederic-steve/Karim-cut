@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Notifications\VerificationAdresseEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -171,13 +171,29 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function sendEmailVerificationNotification(): void
     {
+        $this->envoyerEmailVerification();
+    }
+
+    /**
+     * Envoie l'e-mail de verification et dit s'il est parti.
+     *
+     * L'echec est journalise sans etre remonte : l'appelant decide du message
+     * a montrer (le renvoi depuis la page de verification affiche une erreur
+     * au lieu d'annoncer un envoi qui n'a pas eu lieu).
+     */
+    public function envoyerEmailVerification(): bool
+    {
         try {
-            $this->notify(new VerifyEmail);
+            $this->notify(new VerificationAdresseEmail);
+
+            return true;
         } catch (Throwable $exception) {
             Log::warning('E-mail de verification non delivree', [
                 'user_id' => $this->id,
                 'erreur' => $exception->getMessage(),
             ]);
+
+            return false;
         }
     }
 }

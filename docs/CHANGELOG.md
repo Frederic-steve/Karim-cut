@@ -2,6 +2,36 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Vérification de l'adresse e-mail (29/12/2026)
+
+**Demande :** « faites une bonne mise à jour de l'implémentation de la vérification de l'adresse
+e-mail ; je ne reçois pas d'e-mail de vérification, ni de lien ».
+**Cause :** `MAIL_MAILER=log` dans `.env` : les e-mails sont écrits dans
+`storage/logs/laravel.log` (24 liens de vérification y figuraient), jamais envoyés. Aucun
+serveur SMTP n'est configuré.
+
+### Corrigé
+
+- Le renvoi du lien annonçait « lien envoyé » même quand l'envoi échouait.
+- Un changement d'adresse dans le profil ne renvoyait pas de lien de vérification.
+- L'e-mail de vérification était le modèle anglais de Laravel.
+
+### Ajouté
+
+- **E-mail de vérification à la marque** : `App\Notifications\VerificationAdresseEmail`, en
+  français ou en anglais selon la langue active, avec la durée de validité du lien ; textes du
+  gabarit Laravel traduits (`lang/fr.json`).
+- **Renvoi honnête** : `User::envoyerEmailVerification()` dit si l'envoi a réussi ; en cas
+  d'échec, la page affiche une erreur au lieu de « lien envoyé ».
+- **Page de vérification** : adresse destinataire, lien « Modifier mon adresse », durée de
+  validité, et en développement un encadré signalant que les e-mails ne partent pas.
+- **Changement d'adresse** dans le profil : un nouveau lien part aussitôt.
+- **Confirmation** : message de réussite après le clic sur le lien.
+- **Diagnostic** : commande `php artisan karimcut:tester-email adresse` (mode d'envoi, serveur,
+  erreur exacte ; jamais d'identifiant).
+- **Documentation** : configuration SMTP dans `docs/INSTALLATION.md` §2.8 bis.
+- **Tests** : `VerificationAdresseEmailTest` (10 tests).
+
 ## [Non publié] — Abonnements, paiement Mobile Money préparé, aperçu de la fiche et tableaux de bord (29/12/2026)
 
 **Demande :** (1) paiement de l'abonnement par MTN ou Orange Money avec activation automatique

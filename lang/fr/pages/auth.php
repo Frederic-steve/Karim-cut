@@ -100,6 +100,12 @@ return [
     ],
 
     'verify_email' => [
+        'sent_to' => 'Le lien a été envoyé à :email.',
+        'wrong_address' => 'Ce n’est pas la bonne adresse ?',
+        'change_address' => 'Modifier mon adresse',
+        'expire_hint' => 'Le lien est valable :minutes minutes. Le renvoi est limité à 6 demandes par minute.',
+        'dev_title' => 'Mode développement : aucun e-mail n’est envoyé',
+        'dev_message' => 'L’envoi est réglé sur « :mailer » : les messages sont écrits dans storage/logs/laravel.log. Pour les recevoir, configurez un serveur SMTP dans le fichier .env (MAIL_MAILER=smtp).',
         'page_title' => 'Vérification de l\'adresse e-mail',
         'eyebrow' => 'Vérification du compte',
         'title' => 'Confirmez votre adresse e-mail.',

@@ -94,6 +94,13 @@ alors que les routes de vérification existaient et que `ProfileController` test
 Les comptes existants sont déjà vérifiés (`email_verified_at` renseigné par la factory et le
 seeder) ; les comptes créés par l'inscription devront désormais confirmer leur adresse.
 
+**Mise à jour du 29/12/2026.** Le lien reste un lien **signé** et **limité dans le temps**
+(60 minutes), avec 6 tentatives par minute au plus. Le renvoi n'annonce plus un envoi qui a
+échoué : l'erreur est affichée et journalisée. Un changement d'adresse dans le profil remet la
+vérification à zéro **et** renvoie un lien. Le diagnostic de configuration n'est montré qu'en
+environnement local, sans aucun identifiant ; la commande `karimcut:tester-email` n'affiche
+jamais ni l'identifiant ni le mot de passe SMTP.
+
 ### 2.6 Le profil prestataire n'est jamais créé à l'inscription — ✅ CORRIGÉ
 
 `app/Http/Controllers/Auth/RegisteredUserController.php:46-60` :
