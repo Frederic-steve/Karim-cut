@@ -44,8 +44,9 @@ tant qu'aucun compte marchand n'est fourni ; prix Essentiel 3 000, Pro 5 000, Pr
 ### Vérifié
 
 - `php artisan test` → **295 tests verts** ; Pint `passed`.
-- Migration `paiements_abonnement` vérifiée sur la base de recette SQLite ; **non appliquée** sur
-  `karim_cut_db`.
+- Migration `paiements_abonnement` vérifiée par `migrate --pretend` (un `CREATE TABLE`, aucun
+  `DROP`), puis **appliquée** sur `karim_cut_db` le 29/12/2026 : effectifs identiques avant et
+  après.
 
 ## [Non publié] — Refonte UI/UX « KARIM-CUT Signature Experience » (14/12/2026)
 

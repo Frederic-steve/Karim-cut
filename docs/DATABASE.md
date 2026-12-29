@@ -457,10 +457,12 @@ ligne existante modifiée ni supprimée.
 > la réservation) : ces deux colonnes expliquent *pourquoi* il est inférieur au prix du
 > catalogue, sans jamais le recalculer à la lecture.
 
-### `paiements_abonnement` — ⏳ créée le 22/12/2026, **pas encore appliquée** sur `karim_cut_db`
+### `paiements_abonnement` — ✅ créée le 22/12/2026, appliquée sur `karim_cut_db` le 29/12/2026
 
 Migration `2026_12_22_090000_create_paiements_abonnement_table.php` — **table neuve**, aucune
-ligne existante modifiée. Suivi des paiements automatiques d'abonnement par Mobile Money ; elle
+ligne existante modifiée. Appliquée le 29/12/2026 sur accord du responsable : effectifs relevés
+**avant et après** identiques (10 utilisateurs, 3 abonnements, 3 commandes, 2 paiements,
+7 prestations) ; la table neuve est vide. Suivi des paiements automatiques d'abonnement par Mobile Money ; elle
 reste vide tant que le paiement automatique n'est pas activé (voir `docs/FEATURES.md` §30).
 
 | Colonne | Type | Null | Défaut / contrainte |

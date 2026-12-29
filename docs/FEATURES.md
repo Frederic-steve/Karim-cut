@@ -1130,7 +1130,6 @@ Le professionnel choisit parmi sept types de promotion :
 2. Écrire la classe de passerelle du fournisseur choisi et la déclarer dans
    `config/mobile_money.php` (`passerelles`).
 3. Renseigner `MOBILE_MONEY_ACTIF=true`, `MOBILE_MONEY_FOURNISSEUR` et les clés dans `.env`.
-4. Appliquer la migration `paiements_abonnement` sur la base.
 
 ### 30.4 Limites assumées
 

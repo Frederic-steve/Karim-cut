@@ -17,8 +17,8 @@ tous les tableaux de bord.
 **Décisions du responsable (22/12/2026) :** paiement automatique **préparé mais désactivé**
 tant qu'aucun compte marchand n'est fourni ; prix Essentiel 3 000, Pro 5 000, Premium
 10 000 FCFA.
-**Aucune donnée modifiée.** Une migration additive est créée mais **pas appliquée** sur
-`karim_cut_db` (accord du responsable requis).
+**Aucune donnée modifiée.** La migration additive `paiements_abonnement` a été **appliquée** sur
+`karim_cut_db` le 29/12/2026, sur accord du responsable (effectifs identiques avant et après).
 
 ### Tâches terminées — abonnements, aperçu, tableaux de bord
 
@@ -52,8 +52,6 @@ tant qu'aucun compte marchand n'est fourni ; prix Essentiel 3 000, Pro 5 000, Pr
 
 ### Point à valider par le responsable
 
-- Appliquer la migration `2026_12_22_090000_create_paiements_abonnement_table` sur
-  `karim_cut_db` (table neuve, aucune donnée touchée).
 - Choisir l'agrégateur Mobile Money et ouvrir le compte marchand pour activer le paiement
   automatique.
 
