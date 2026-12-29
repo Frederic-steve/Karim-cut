@@ -953,6 +953,24 @@ une route (vérifié par recherche des imports orphelins).
   commerciale **gratuite** de la plateforme, elle ne génère pas de ligne de paiement.
 - La limite de 24 mois par prolongation est posée par le serveur.
 
+### 27.5 Prix et durée des formules (22/12/2026)
+
+| Formule | Prix | Durée |
+| --- | --- | --- |
+| Découverte | Gratuit | Sans limite |
+| Essentiel | 3 000 FCFA | 1 mois |
+| Pro | 5 000 FCFA | 1 mois |
+| Premium | 10 000 FCFA | 1 mois |
+
+- Prix fixés dans `config/abonnements.php` le 22/12/2026, à la demande du responsable
+  (auparavant 5 000, 10 000 et 20 000 FCFA). Les abonnements existants gardent le prix déjà payé.
+- Une formule payante dure **un mois à partir de son activation** ; la date de fin est enregistrée
+  dans `abonnements.fin`. La tâche planifiée `karimcut:expire-abonnements` (chaque jour à 00:15)
+  passe les formules échues en « expiré » ; le professionnel retrouve alors les quotas de l'offre
+  Découverte. Le Super Admin peut prolonger (§27.1) ou changer de formule (§27.2).
+- L'échéance et les jours restants sont affichés au professionnel (page Abonnement, tableau de
+  bord) et au Super Admin (colonne « Période »).
+
 ## 28. Relances de rendez-vous (12/12/2026) ✅ (vague 4a)
 
 > Quatrième étape de la commande du responsable : « les relances et les promotions, qui sont des
@@ -1077,3 +1095,45 @@ Le professionnel choisit parmi sept types de promotion :
   fidélité : il n'existe pas de système de points (spec §25, absent).
 - Les règles sont évaluées à la **réservation** : une promotion créée après une réservation
   ne s'applique pas rétroactivement à cette réservation.
+
+## 30. Paiement d'abonnement par Mobile Money (22/12/2026) ⏳ préparé, désactivé
+
+> Demande : « lorsqu'il choisit MTN, on lui demande son numéro ; il lance le paiement, qui se
+> verse sur le compte du Super Admin, et son abonnement s'active automatiquement après réception
+> du paiement ».
+
+### 30.1 Ce qui fonctionne aujourd'hui (parcours manuel, amélioré)
+
+- La page Abonnement affiche les **numéros Mobile Money de la plateforme** (réglages du Super
+  Admin) et le montant exact à envoyer, puis demande la référence du transfert.
+- Le Super Admin vérifie la réception et active la formule (même règle qu'avant).
+
+### 30.2 Ce qui est prêt, désactivé par défaut
+
+- Choix de l'opérateur (MTN MoMo, Orange Money) et saisie du numéro (9 chiffres camerounais) ;
+  la plateforme demande le paiement au fournisseur, qui envoie une invite sur le téléphone.
+- L'abonnement est activé **uniquement** à la réception de la confirmation du fournisseur
+  (`POST /paiements/mobile-money/notification`), jamais sur la parole du navigateur. Le montant
+  vient du serveur, la confirmation est signée et traitée une seule fois. Le professionnel est
+  prévenu par notification.
+- Si le fournisseur refuse la demande, elle est retirée et le professionnel peut recommencer.
+- Code : `App\Contracts\PasserelleMobileMoney`, `App\Support\MobileMoney\MobileMoney`,
+  `PaiementAbonnementController`, `App\Support\ActivationAbonnement` (règle d'activation
+  partagée avec la validation du Super Admin), table `paiements_abonnement`, 10 tests
+  (`PaiementAbonnementTest`).
+
+### 30.3 Pour l'activer
+
+1. Ouvrir un compte marchand chez un agrégateur (MTN MoMo API, Orange Money Web Payment, CinetPay,
+   Campay, Notch Pay…). L'argent arrive sur le **compte marchand**, pas sur un numéro personnel ;
+   l'agrégateur le reverse ensuite selon son contrat.
+2. Écrire la classe de passerelle du fournisseur choisi et la déclarer dans
+   `config/mobile_money.php` (`passerelles`).
+3. Renseigner `MOBILE_MONEY_ACTIF=true`, `MOBILE_MONEY_FOURNISSEUR` et les clés dans `.env`.
+4. Appliquer la migration `paiements_abonnement` sur la base.
+
+### 30.4 Limites assumées
+
+- Aucune passerelle réelle n'est livrée : aucun fournisseur n'a été choisi.
+- Une demande restée sans confirmation garde l'abonnement « en attente » ; le Super Admin peut
+  la refuser.

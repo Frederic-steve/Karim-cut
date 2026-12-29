@@ -14,7 +14,7 @@ return [
         ],
         'basic' => [
             'nom' => 'Essentiel',
-            'prix' => 5000,
+            'prix' => 3000,
             'periode' => 'mois',
             'avantages' => [
                 'Prestations illimitées',
@@ -24,7 +24,7 @@ return [
         ],
         'pro' => [
             'nom' => 'Pro',
-            'prix' => 10000,
+            'prix' => 5000,
             'periode' => 'mois',
             'avantages' => [
                 'Toutes les fonctionnalités Basic',
@@ -34,7 +34,7 @@ return [
         ],
         'premium' => [
             'nom' => 'Premium',
-            'prix' => 20000,
+            'prix' => 10000,
             'periode' => 'mois',
             'avantages' => [
                 'Toutes les fonctionnalités Pro',

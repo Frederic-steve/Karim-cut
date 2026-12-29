@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Abonnement;
 use App\Models\Categorie;
 use App\Models\Commande;
 use App\Models\Relance;
@@ -71,12 +72,38 @@ class PrestataireDashboardController extends Controller
                 'heure' => $commande->date_rendez_vous?->format('d/m H:i'),
                 'statut' => $commande->statut === 'confirmee' ? Libelle::libelle('confirme') : Libelle::libelle('en_attente'),
             ])->all(),
+            // Formule en cours, pour afficher son echeance sur le tableau de bord.
+            'abonnement' => $this->abonnementEnCours($user),
             'services' => $user->services()->latest()->limit(5)->get()->map(fn (Service $service) => [
                 'nom' => $service->nom_service,
                 'prix' => CurrencyFormatter::format($service->prix),
                 'type' => $service->type_service === 'domicile' ? Libelle::libelle('a_domicile') : Libelle::libelle('au_salon'),
             ])->all(),
         ]);
+    }
+
+    /**
+     * Formule active (non echue) du professionnel, ou null.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function abonnementEnCours(User $user): ?array
+    {
+        $abonnement = $user->abonnements()
+            ->where('statut', Abonnement::STATUT_ACTIF)
+            ->where(fn ($query) => $query->whereNull('fin')->orWhere('fin', '>', now()))
+            ->latest('debut')
+            ->first();
+
+        if (! $abonnement) {
+            return null;
+        }
+
+        return [
+            'nom' => config("abonnements.plans.{$abonnement->offre}.nom", $abonnement->offre),
+            'fin' => $abonnement->fin?->format('d/m/Y'),
+            'jours_restants' => $abonnement->fin ? (int) ceil(now()->diffInHours($abonnement->fin) / 24) : null,
+        ];
     }
 
     public function planning(): Response

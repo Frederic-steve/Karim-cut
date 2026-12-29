@@ -1,13 +1,14 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import {
     ArrowRight,
     Banknote,
+    BadgeCheck,
     ClipboardList,
     Eye,
     HandCoins,
-    LayoutDashboard,
     Percent,
     Settings,
     Sparkles,
@@ -18,11 +19,9 @@ import {
 import { formatCurrency } from '@/utils/currency';
 import KcBadge from '@/Components/KcBadge.vue';
 import KcButton from '@/Components/KcButton.vue';
-import KcCard from '@/Components/KcCard.vue';
 import KcEmptyState from '@/Components/KcEmptyState.vue';
 import KcPageHeader from '@/Components/KcPageHeader.vue';
 import KcStat from '@/Components/KcStat.vue';
-import KcTable from '@/Components/KcTable.vue';
 import { t } from '@/utils/i18n';
 import { statutLabel, statutVariant, typeProfessionnelLabel } from '@/utils/statut';
 
@@ -33,6 +32,7 @@ const props = defineProps({
     pendingProviders: Array,
     recentBookings: Array,
     reglages: Object,
+    pendingSubscriptions: { type: Number, default: 0 },
 });
 
 /**
@@ -59,12 +59,39 @@ function montantLabel(montant) {
     return Number.isFinite(valeur) ? formatCurrency(valeur) : String(montant);
 }
 
+/** Icones des indicateurs, dans l'ordre envoye par le serveur (decoratives). */
+const icones = [Users, Store, UserCog, ClipboardList, Banknote, Percent, HandCoins];
+
 /**
- * Icone d'illustration associee a une statistique (decorative).
+ * Le serveur envoie l'activite (4 indicateurs) puis les finances du mois (3).
  */
-function statIcon(index) {
-    return [Users, Store, UserCog, ClipboardList, Banknote, Percent, HandCoins][index] ?? Users;
-}
+const groupes = computed(() => {
+    const stats = (props.stats ?? []).map((item, index) => ({ ...item, icone: icones[index] ?? Users }));
+
+    return [
+        // « En attente de validation » figure deja dans « A traiter ».
+        { cle: 'activite', titre: t('pages.superadmin.dashboard.group_activity'), stats: [stats[0], stats[1], stats[3]].filter(Boolean) },
+        { cle: 'finances', titre: t('pages.superadmin.dashboard.group_finance'), stats: stats.slice(4) },
+    ].filter((groupe) => groupe.stats.length);
+});
+
+/** Decisions en attente, avec un lien direct vers l'ecran qui les traite. */
+const taches = computed(() => [
+    {
+        cle: 'profils',
+        label: t('pages.superadmin.dashboard.todo_profiles'),
+        nombre: Number(props.stats?.[2]?.value ?? 0),
+        href: route('super-admin.professionnels.index'),
+        icone: UserCog,
+    },
+    {
+        cle: 'abonnements',
+        label: t('pages.superadmin.dashboard.todo_subscriptions'),
+        nombre: props.pendingSubscriptions,
+        href: route('super-admin.abonnements'),
+        icone: BadgeCheck,
+    },
+]);
 </script>
 
 <template>
@@ -93,323 +120,168 @@ function statIcon(index) {
             </KcPageHeader>
         </template>
 
-        <div>
-            <div class="space-y-8">
+        <div class="space-y-10">
+            <!-- 1. A traiter : ce qui attend une decision de l'administration. -->
+            <section aria-labelledby="sa-todo">
+                <h2 id="sa-todo" class="text-sm font-medium text-kc-text-muted">{{ t('pages.superadmin.dashboard.todo_title') }}</h2>
+                <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                    <Link
+                        v-for="tache in taches"
+                        :key="tache.cle"
+                        :href="tache.href"
+                        class="group flex items-center justify-between gap-4 rounded-xl border bg-kc-surface p-4 transition-colors duration-fast hover:border-kc-field sm:p-5"
+                        :class="tache.nombre > 0 ? 'border-kc-warning-border' : 'border-kc-border'"
+                    >
+                        <span class="flex items-center gap-3">
+                            <span class="flex h-10 w-10 items-center justify-center rounded-lg" :class="tache.nombre > 0 ? 'bg-kc-warning-soft text-kc-warning' : 'bg-kc-surface-3 text-kc-text-muted'">
+                                <component :is="tache.icone" class="h-5 w-5" aria-hidden="true" />
+                            </span>
+                            <span class="text-sm font-medium text-kc-text">{{ tache.label }}</span>
+                        </span>
+                        <span class="flex items-center gap-2">
+                            <span class="tabular text-2xl font-semibold" :class="tache.nombre > 0 ? 'text-kc-text' : 'text-kc-text-subtle'">{{ tache.nombre }}</span>
+                            <ArrowRight class="h-4 w-4 text-kc-text-subtle transition-transform duration-fast group-hover:translate-x-0.5" aria-hidden="true" />
+                        </span>
+                    </Link>
+                </div>
+            </section>
 
-                <!-- 1. Indicateurs -->
-                <section :aria-label="t('pages.superadmin.dashboard.aria_stats')" class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <!-- 2. Indicateurs regroupes : activite, puis finances du mois. -->
+            <section v-for="groupe in groupes" :key="groupe.cle" :aria-labelledby="`sa-${groupe.cle}`">
+                <h2 :id="`sa-${groupe.cle}`" class="text-sm font-medium text-kc-text-muted">{{ groupe.titre }}</h2>
+                <div class="mt-3 grid grid-cols-2 gap-3 sm:gap-4" :class="groupe.stats.length === 4 ? 'lg:grid-cols-4' : 'sm:grid-cols-3'">
                     <KcStat
-                        v-for="(item, index) in props.stats"
+                        v-for="item in groupe.stats"
                         :key="item.label"
                         :label="item.label"
                         :value="item.value"
                         :tone="item.tone ?? 'brand'"
                     >
                         <template #icon>
-                            <component :is="statIcon(index)" class="h-4 w-4" aria-hidden="true" />
+                            <component :is="item.icone" class="h-4 w-4" aria-hidden="true" />
                         </template>
                     </KcStat>
-                </section>
+                </div>
+            </section>
 
-                <!-- 2. Action requise + finances -->
-                <section class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-                    <div class="min-w-0">
-                        <div class="mb-4">
-                            <h2 class="text-lg font-semibold leading-tight text-kc-text">
-                                {{ t('pages.superadmin.dashboard.pending_title') }}
-                            </h2>
-                            <p class="mt-1 text-sm leading-6 text-kc-text-muted">
-                                {{ t('pages.superadmin.dashboard.pending_subtitle') }}
-                            </p>
-                        </div>
-
-                        <template v-if="props.pendingProviders && props.pendingProviders.length">
-                            <div class="space-y-3">
-                                <article
-                                    v-for="provider in props.pendingProviders"
-                                    :key="provider.id"
-                                    class="rounded-xl border border-kc-border bg-kc-surface p-4 transition hover:border-kc-accent-border"
-                                >
-                                    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                                        <div class="min-w-0">
-                                            <p class="truncate text-sm font-semibold text-kc-text">{{ provider.nom }}</p>
-                                            <p class="mt-1 text-sm text-kc-text-subtle">
-                                                {{ typeProfessionnelLabel(provider.metier_brut) }} ·
-                                                {{ provider.ville ?? t('pages.superadmin.dashboard.city_unknown') }}
-                                            </p>
-                                            <p class="mt-1 break-all text-sm text-kc-text-subtle">{{ provider.email }}</p>
-                                        </div>
-
-                                        <KcButton
-                                            type="button"
-                                            variant="dark"
-                                            size="sm"
-                                            :href="route('super-admin.professionnels.show', provider.id)"
-                                        >
-                                            <Eye class="h-4 w-4" aria-hidden="true" />
-                                            {{ t('pages.superadmin.dashboard.action_view_profile') }}
-                                        </KcButton>
-                                    </div>
-                                </article>
-                            </div>
-                        </template>
-
-                        <KcEmptyState
-                            v-else
-                            :title="t('pages.superadmin.dashboard.empty_pending_title')"
-                            :description="t('pages.superadmin.dashboard.empty_pending_description')"
-                        >
-                            <template #icon>
-                                <UserCog class="h-4 w-4" aria-hidden="true" />
-                            </template>
-                        </KcEmptyState>
-
-                        <div class="mt-5">
-                            <KcButton variant="ghost" :href="route('super-admin.professionnels.index')">
-                                {{ t('pages.superadmin.dashboard.action_all_professionals') }}
-                                <ArrowRight class="h-4 w-4" aria-hidden="true" />
-                            </KcButton>
-                        </div>
-                    </div>
-
-                    <div class="grid items-start gap-6 sm:grid-cols-2">
-                        <KcCard
-                            :title="t('pages.superadmin.dashboard.commission_title')"
-                            :subtitle="t('pages.superadmin.dashboard.commission_subtitle')"
-                        >
-                            <p class="tabular text-3xl font-semibold leading-none tracking-tight text-kc-text">
-                                {{ props.commissionRate }}<span class="text-xl"> %</span>
-                            </p>
-
-                            <p class="mt-3 text-sm leading-6 text-kc-text-muted">
-                                {{ t('pages.superadmin.dashboard.commission_hint') }}
-                            </p>
-
-                            <KcButton variant="outline" size="sm" class="mt-4" :href="route('super-admin.reglages')">
-                                <Percent class="h-4 w-4" aria-hidden="true" />
-                                {{ t('pages.superadmin.dashboard.action_edit_rate') }}
-                            </KcButton>
-                        </KcCard>
-
-                        <KcCard
-                            :title="t('pages.superadmin.dashboard.collect_title')"
-                            :subtitle="t('pages.superadmin.dashboard.collect_subtitle')"
-                        >
-                            <dl class="space-y-3 text-sm leading-6">
-                                <div class="flex items-start justify-between gap-3">
-                                    <dt class="kc-label">Orange Money</dt>
-                                    <dd class="text-right font-semibold text-kc-text">
-                                        {{ props.reglages?.numero_orange_money ?? t('pages.superadmin.dashboard.not_configured') }}
-                                    </dd>
-                                </div>
-                                <div class="flex items-start justify-between gap-3">
-                                    <dt class="kc-label">MTN MoMo</dt>
-                                    <dd class="text-right font-semibold text-kc-text">
-                                        {{ props.reglages?.numero_mtn_momo ?? t('pages.superadmin.dashboard.not_configured') }}
-                                    </dd>
-                                </div>
-                            </dl>
-
-                            <KcButton variant="outline" size="sm" class="mt-4" :href="route('super-admin.reglages')">
-                                <Settings class="h-4 w-4" aria-hidden="true" />
-                                {{ t('pages.superadmin.dashboard.action_open_settings') }}
-                            </KcButton>
-                        </KcCard>
-                    </div>
-                </section>
-
-                <!-- 3. Transactions -->
-                <section>
-                    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <!-- 3. Profils a verifier + reglages financiers. -->
+            <section class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+                <div class="rounded-xl border border-kc-border bg-kc-surface">
+                    <div class="flex items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
                         <div>
-                            <h2 class="text-lg font-semibold leading-tight text-kc-text">
-                                {{ t('pages.superadmin.dashboard.transactions_title') }}
-                            </h2>
-                            <p class="mt-1 text-sm leading-6 text-kc-text-muted">
-                                {{ t('pages.superadmin.dashboard.transactions_subtitle') }}
-                            </p>
+                            <h2 class="text-base font-semibold text-kc-text">{{ t('pages.superadmin.dashboard.pending_title') }}</h2>
+                            <p class="mt-0.5 text-sm text-kc-text-muted">{{ t('pages.superadmin.dashboard.pending_subtitle') }}</p>
                         </div>
-
-                        <KcButton variant="ghost" size="sm" :href="route('super-admin.paiements')">
-                            {{ t('pages.superadmin.dashboard.action_all_payments') }}
-                            <ArrowRight class="h-4 w-4" aria-hidden="true" />
+                        <KcButton variant="ghost" size="sm" class="shrink-0 whitespace-nowrap" :href="route('super-admin.professionnels.index')">
+                            {{ t('pages.superadmin.dashboard.action_all_professionals') }}
                         </KcButton>
                     </div>
 
-                    <template v-if="props.recentPayments && props.recentPayments.length">
-                        <!-- Version tableau : à partir de md -->
-                        <div class="hidden md:block">
-                            <KcTable :caption="t('pages.superadmin.dashboard.caption_payments')">
-                                <template #head>
-                                    <tr>
-                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.dashboard.col_transaction') }}</th>
-                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.dashboard.col_provider') }}</th>
-                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.dashboard.col_amount') }}</th>
-                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.dashboard.col_commission') }}</th>
-                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.dashboard.col_date') }}</th>
-                                    </tr>
-                                </template>
-
-                                <tr
-                                    v-for="payment in props.recentPayments"
-                                    :key="payment.id"
-                                    class="align-top transition hover:bg-kc-surface-2"
-                                >
-                                    <td class="px-4 py-4">
-                                        <p class="text-sm font-semibold text-kc-text">{{ payment.reference }}</p>
-                                        <p class="mt-1 text-sm text-kc-text-subtle">{{ payment.client }} · {{ payment.moyen }}</p>
-                                    </td>
-                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ payment.prestataire }}</td>
-                                    <td class="px-4 py-4 text-sm font-semibold text-kc-text whitespace-nowrap">{{ montantLabel(payment.montant) }}</td>
-                                    <td class="px-4 py-4 text-sm font-semibold text-kc-success whitespace-nowrap">{{ montantLabel(payment.commission) }}</td>
-                                    <td class="px-4 py-4 text-sm text-kc-text-subtle">{{ payment.date }}</td>
-                                </tr>
-                            </KcTable>
-                        </div>
-
-                        <!-- Version carte : mobile -->
-                        <div class="space-y-4 md:hidden">
-                            <article
-                                v-for="payment in props.recentPayments"
-                                :key="payment.id"
-                                class="rounded-xl border border-kc-border bg-kc-surface p-5"
-                            >
-                                <p class="text-base font-semibold text-kc-text">{{ payment.reference }}</p>
-                                <p class="mt-1 text-sm text-kc-text-subtle">{{ payment.client }} · {{ payment.moyen }}</p>
-
-                                <dl class="mt-4 space-y-2 text-sm leading-6">
-                                    <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">{{ t('pages.superadmin.dashboard.col_provider') }}</dt>
-                                        <dd class="text-right text-kc-text-body">{{ payment.prestataire }}</dd>
-                                    </div>
-                                    <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">{{ t('pages.superadmin.dashboard.col_amount') }}</dt>
-                                        <dd class="text-right font-semibold text-kc-text">{{ montantLabel(payment.montant) }}</dd>
-                                    </div>
-                                    <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">{{ t('pages.superadmin.dashboard.col_commission') }}</dt>
-                                        <dd class="text-right font-semibold text-kc-success">{{ montantLabel(payment.commission) }}</dd>
-                                    </div>
-                                    <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">{{ t('pages.superadmin.dashboard.col_date') }}</dt>
-                                        <dd class="text-right text-kc-text-subtle">{{ payment.date }}</dd>
-                                    </div>
-                                </dl>
-                            </article>
-                        </div>
-                    </template>
-
+                    <ul v-if="props.pendingProviders && props.pendingProviders.length" class="divide-y divide-kc-border">
+                        <li v-for="provider in props.pendingProviders.slice(0, 5)" :key="provider.id" class="flex items-center justify-between gap-4 px-5 py-3.5">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-semibold text-kc-text">{{ provider.nom }}</p>
+                                <p class="mt-0.5 truncate text-sm text-kc-text-subtle">
+                                    {{ typeProfessionnelLabel(provider.metier_brut) }} · {{ provider.ville ?? t('pages.superadmin.dashboard.city_unknown') }}
+                                </p>
+                            </div>
+                            <KcButton variant="outline" size="sm" class="shrink-0" :href="route('super-admin.professionnels.show', provider.id)">
+                                <Eye class="h-4 w-4" aria-hidden="true" />
+                                {{ t('pages.superadmin.dashboard.action_view_profile') }}
+                            </KcButton>
+                        </li>
+                    </ul>
                     <KcEmptyState
                         v-else
+                        class="m-5"
+                        :title="t('pages.superadmin.dashboard.empty_pending_title')"
+                        :description="t('pages.superadmin.dashboard.empty_pending_description')"
+                    >
+                        <template #icon><UserCog class="h-4 w-4" aria-hidden="true" /></template>
+                    </KcEmptyState>
+                </div>
+
+                <div class="self-start rounded-xl border border-kc-border bg-kc-surface p-5">
+                    <h2 class="text-base font-semibold text-kc-text">{{ t('pages.superadmin.dashboard.settings_title') }}</h2>
+                    <dl class="mt-4 divide-y divide-kc-border text-sm">
+                        <div class="flex items-baseline justify-between gap-3 pb-3">
+                            <dt class="text-kc-text-muted">{{ t('pages.superadmin.dashboard.commission_title') }}</dt>
+                            <dd class="tabular text-xl font-semibold text-kc-text">{{ props.commissionRate }} %</dd>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-3 py-3">
+                            <dt class="text-kc-text-muted">Orange Money</dt>
+                            <dd class="tabular font-semibold text-kc-text">{{ props.reglages?.numero_orange_money ?? t('pages.superadmin.dashboard.not_configured') }}</dd>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-3 pt-3">
+                            <dt class="text-kc-text-muted">MTN MoMo</dt>
+                            <dd class="tabular font-semibold text-kc-text">{{ props.reglages?.numero_mtn_momo ?? t('pages.superadmin.dashboard.not_configured') }}</dd>
+                        </div>
+                    </dl>
+                    <p class="mt-4 text-sm leading-6 text-kc-text-muted">{{ t('pages.superadmin.dashboard.commission_hint') }}</p>
+                    <KcButton variant="outline" size="sm" class="mt-4" :href="route('super-admin.reglages')">
+                        <Settings class="h-4 w-4" aria-hidden="true" />
+                        {{ t('pages.superadmin.dashboard.action_open_settings') }}
+                    </KcButton>
+                </div>
+            </section>
+
+            <!-- 4. Derniers paiements et dernieres reservations, en listes courtes. -->
+            <section class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+                <div class="rounded-xl border border-kc-border bg-kc-surface">
+                    <div class="flex items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
+                        <h2 class="text-base font-semibold text-kc-text">{{ t('pages.superadmin.dashboard.transactions_title') }}</h2>
+                        <KcButton variant="ghost" size="sm" class="shrink-0 whitespace-nowrap" :href="route('super-admin.paiements')">
+                            {{ t('pages.superadmin.dashboard.action_all_payments') }}
+                        </KcButton>
+                    </div>
+                    <ul v-if="props.recentPayments && props.recentPayments.length" class="divide-y divide-kc-border">
+                        <li v-for="payment in props.recentPayments.slice(0, 5)" :key="payment.id" class="flex items-start justify-between gap-4 px-5 py-3.5">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-semibold text-kc-text">{{ payment.prestataire }}</p>
+                                <p class="mt-0.5 truncate text-sm text-kc-text-subtle">{{ payment.client }} · {{ payment.moyen }} · {{ payment.date }}</p>
+                            </div>
+                            <div class="shrink-0 text-right">
+                                <p class="tabular whitespace-nowrap text-sm font-semibold text-kc-text">{{ montantLabel(payment.montant) }}</p>
+                                <p class="tabular mt-0.5 whitespace-nowrap text-sm text-kc-text-subtle">{{ t('pages.superadmin.dashboard.col_commission') }} {{ montantLabel(payment.commission) }}</p>
+                            </div>
+                        </li>
+                    </ul>
+                    <KcEmptyState
+                        v-else
+                        class="m-5"
                         :title="t('pages.superadmin.dashboard.empty_payments_title')"
                         :description="t('pages.superadmin.dashboard.empty_payments_description')"
                     >
-                        <template #icon>
-                            <Banknote class="h-4 w-4" aria-hidden="true" />
-                        </template>
+                        <template #icon><Banknote class="h-4 w-4" aria-hidden="true" /></template>
                     </KcEmptyState>
-                </section>
+                </div>
 
-                <!-- 4. Activité -->
-                <section>
-                    <div class="mb-4">
-                        <h2 class="text-lg font-semibold leading-tight text-kc-text">
-                            {{ t('pages.superadmin.dashboard.activity_title') }}
-                        </h2>
-                        <p class="mt-1 text-sm leading-6 text-kc-text-muted">
-                            {{ t('pages.superadmin.dashboard.activity_subtitle') }}
-                        </p>
+                <div class="rounded-xl border border-kc-border bg-kc-surface">
+                    <div class="flex items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
+                        <h2 class="text-base font-semibold text-kc-text">{{ t('pages.superadmin.dashboard.activity_title') }}</h2>
                     </div>
-
-                    <template v-if="props.recentBookings && props.recentBookings.length">
-                        <!-- Version tableau : à partir de md -->
-                        <div class="hidden md:block">
-                            <KcTable :caption="t('pages.superadmin.dashboard.caption_bookings')">
-                                <template #head>
-                                    <tr>
-                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.dashboard.col_client_provider') }}</th>
-                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.dashboard.col_service') }}</th>
-                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.dashboard.col_place_date') }}</th>
-                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.dashboard.col_amount') }}</th>
-                                        <th scope="col" class="px-4 py-3 whitespace-nowrap text-sm font-medium text-kc-text-subtle">{{ t('pages.superadmin.dashboard.col_status') }}</th>
-                                    </tr>
-                                </template>
-
-                                <tr
-                                    v-for="booking in props.recentBookings"
-                                    :key="booking.id"
-                                    class="align-top transition hover:bg-kc-surface-2"
-                                >
-                                    <td class="px-4 py-4">
-                                        <p class="text-sm font-semibold text-kc-text">{{ booking.client }}</p>
-                                        <p class="mt-1 text-sm text-kc-text-subtle">{{ booking.prestataire }}</p>
-                                    </td>
-                                    <td class="px-4 py-4 text-sm text-kc-text-body">{{ booking.service }}</td>
-                                    <td class="px-4 py-4">
-                                        <p class="text-sm capitalize text-kc-text-body">{{ booking.lieu }}</p>
-                                        <p class="mt-1 text-sm text-kc-text-subtle">{{ booking.date }}</p>
-                                    </td>
-                                    <td class="px-4 py-4 text-sm font-semibold text-kc-text whitespace-nowrap">{{ montantLabel(booking.montant) }}</td>
-                                    <td class="px-4 py-4">
-                                        <KcBadge :variant="statutVariant(booking.statut, 'commande')" dot>
-                                            {{ statutLabel(booking.statut, 'commande') }}
-                                        </KcBadge>
-                                    </td>
-                                </tr>
-                            </KcTable>
-                        </div>
-
-                        <!-- Version carte : mobile -->
-                        <div class="space-y-4 md:hidden">
-                            <article
-                                v-for="booking in props.recentBookings"
-                                :key="booking.id"
-                                class="rounded-xl border border-kc-border bg-kc-surface p-5"
-                            >
-                                <div class="flex flex-wrap items-start justify-between gap-3">
-                                    <div class="min-w-0">
-                                        <p class="text-base font-semibold text-kc-text">{{ booking.client }}</p>
-                                        <p class="mt-1 text-sm text-kc-text-subtle">{{ booking.prestataire }}</p>
-                                    </div>
-
-                                    <KcBadge :variant="statutVariant(booking.statut, 'commande')" dot>
-                                        {{ statutLabel(booking.statut, 'commande') }}
-                                    </KcBadge>
-                                </div>
-
-                                <dl class="mt-4 space-y-2 text-sm leading-6">
-                                    <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">{{ t('pages.superadmin.dashboard.col_service') }}</dt>
-                                        <dd class="text-right text-kc-text-body">{{ booking.service }}</dd>
-                                    </div>
-                                    <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">{{ t('pages.superadmin.dashboard.col_place') }}</dt>
-                                        <dd class="text-right text-kc-text-body">{{ booking.lieu }}</dd>
-                                    </div>
-                                    <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">{{ t('pages.superadmin.dashboard.col_date') }}</dt>
-                                        <dd class="text-right text-kc-text-subtle">{{ booking.date }}</dd>
-                                    </div>
-                                    <div class="flex items-start justify-between gap-3">
-                                        <dt class="kc-label">{{ t('pages.superadmin.dashboard.col_amount') }}</dt>
-                                        <dd class="text-right font-semibold text-kc-text">{{ montantLabel(booking.montant) }}</dd>
-                                    </div>
-                                </dl>
-                            </article>
-                        </div>
-                    </template>
-
+                    <ul v-if="props.recentBookings && props.recentBookings.length" class="divide-y divide-kc-border">
+                        <li v-for="booking in props.recentBookings.slice(0, 5)" :key="booking.id" class="flex items-start justify-between gap-4 px-5 py-3.5">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-semibold text-kc-text">{{ booking.service }} · {{ booking.prestataire }}</p>
+                                <p class="mt-0.5 truncate text-sm text-kc-text-subtle">{{ booking.client }} · {{ booking.lieu }} · {{ booking.date }}</p>
+                            </div>
+                            <div class="flex shrink-0 flex-col items-end gap-1">
+                                <span class="tabular whitespace-nowrap text-sm font-semibold text-kc-text">{{ montantLabel(booking.montant) }}</span>
+                                <KcBadge :variant="statutVariant(booking.statut, 'commande')" dot>{{ statutLabel(booking.statut, 'commande') }}</KcBadge>
+                            </div>
+                        </li>
+                    </ul>
                     <KcEmptyState
                         v-else
+                        class="m-5"
                         :title="t('pages.superadmin.dashboard.empty_bookings_title')"
                         :description="t('pages.superadmin.dashboard.empty_bookings_description')"
                     >
-                        <template #icon>
-                            <Sparkles class="h-4 w-4" aria-hidden="true" />
-                        </template>
+                        <template #icon><Sparkles class="h-4 w-4" aria-hidden="true" /></template>
                     </KcEmptyState>
-                </section>
-            </div>
+                </div>
+            </section>
         </div>
     </AuthenticatedLayout>
 </template>

@@ -92,7 +92,7 @@ function statIcon(index) {
 
         <div>
             <div>
-                <section class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" :aria-label="t('pages.admin.dashboard.aria_stats')">
+                <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3" :aria-label="t('pages.admin.dashboard.aria_stats')">
                     <KcStat
                         v-for="(item, index) in props.stats"
                         :key="item.label"
@@ -182,7 +182,7 @@ function statIcon(index) {
                                         {{ t('pages.admin.dashboard.recent_subtitle') }}
                                     </p>
                                 </div>
-                                <KcButton :href="route('admin.commandes')" variant="ghost" size="sm">
+                                <KcButton :href="route('admin.commandes')" variant="ghost" size="sm" class="shrink-0 whitespace-nowrap">
                                     {{ t('pages.admin.dashboard.see_everything') }}
                                 </KcButton>
                             </div>
@@ -194,18 +194,17 @@ function statIcon(index) {
                                 :key="order.id ?? order.client + order.service"
                                 class="py-4 first:pt-0 last:pb-0"
                             >
-                                <div class="flex flex-wrap items-center justify-between gap-3">
-                                    <p class="text-sm font-semibold text-kc-text">{{ order.client }}</p>
-                                    <KcBadge :variant="statutVariant(order.statut_brut, 'commande')" dot>
-                                        {{ statutLabel(order.statut_brut, 'commande') }}
-                                    </KcBadge>
-                                </div>
-
-                                <p class="mt-2 text-sm leading-6 text-kc-text-muted">{{ order.service }} · {{ order.prestataire }}</p>
-
-                                <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-kc-text-subtle">
-                                    <p v-if="order.date">{{ order.date }}</p>
-                                    <p class="text-sm font-semibold text-kc-text">{{ montantLabel(order.montant) }}</p>
+                                <div class="flex items-start justify-between gap-4">
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-semibold text-kc-text">{{ order.service }} · {{ order.prestataire }}</p>
+                                        <p class="mt-0.5 text-sm text-kc-text-subtle">{{ order.client }}<template v-if="order.date"> · {{ order.date }}</template></p>
+                                    </div>
+                                    <div class="flex shrink-0 flex-col items-end gap-1">
+                                        <span class="tabular whitespace-nowrap text-sm font-semibold text-kc-text">{{ montantLabel(order.montant) }}</span>
+                                        <KcBadge :variant="statutVariant(order.statut_brut, 'commande')" dot>
+                                            {{ statutLabel(order.statut_brut, 'commande') }}
+                                        </KcBadge>
+                                    </div>
                                 </div>
                             </article>
                         </div>

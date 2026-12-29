@@ -7,6 +7,7 @@ import KcMedia from '@/Components/KcMedia.vue';
 import KcRating from '@/Components/KcRating.vue';
 import { t } from '@/utils/i18n';
 import { noteNumerique } from '@/utils/note';
+import { formatCurrency } from '@/utils/currency';
 import { metierLabel } from '@/utils/statut';
 
 /**
@@ -35,6 +36,13 @@ const mosaique = computed(() => (photos.value.length >= 3 ? photos.value.slice(0
 const galerie = computed(() => photos.value.slice(mosaique.value.length));
 const enMosaique = computed(() => mosaique.value.length === 3);
 
+/** Prix d'appel : la prestation la moins chere. */
+const prixMinimum = computed(() => {
+    const prix = services.value.map((service) => Number(service.prix)).filter((valeur) => Number.isFinite(valeur) && valeur > 0);
+
+    return prix.length ? formatCurrency(Math.min(...prix)) : null;
+});
+
 const adresse = computed(() => [props.prestataire.adresse_salon, props.prestataire.quartier, props.prestataire.ville].filter(Boolean).join(', '));
 
 function compteur(nombre, famille) {
@@ -55,11 +63,11 @@ function photoAlt(index) {
 
 function cadrePhoto(index) {
     if (! enMosaique.value) {
-        return 'aspect-[16/10] sm:aspect-[5/2] [&_img]:object-[center_30%]';
+        return 'aspect-[16/10] sm:aspect-auto sm:h-72 lg:h-[22rem] [&_img]:object-[center_30%]';
     }
 
     return index === 0
-        ? 'col-span-2 aspect-[16/10] sm:col-span-1 sm:row-span-2 sm:aspect-auto sm:min-h-[26rem]'
+        ? 'col-span-2 aspect-[16/10] sm:col-span-1 sm:row-span-2 sm:aspect-auto sm:min-h-[22rem]'
         : 'aspect-[4/3] sm:aspect-auto';
 }
 </script>
@@ -103,48 +111,78 @@ function cadrePhoto(index) {
             />
         </div>
 
-        <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
-            <!-- Coordonnees et reservation : en tete sur telephone, collantes sur grand ecran. -->
-            <aside class="lg:order-2">
-                <div class="rounded-xl border border-kc-border bg-kc-surface p-5 lg:sticky lg:top-24">
-                    <dl class="space-y-3.5 text-sm text-kc-text-body">
-                        <div v-if="adresse" class="flex gap-3">
-                            <dt>
-                                <MapPin class="mt-0.5 h-4 w-4 text-kc-accent-strong" aria-hidden="true" />
-                                <span class="sr-only">{{ t('pages.client.prestataire.labels.address') }}</span>
-                            </dt>
-                            <dd class="leading-5">{{ adresse }}</dd>
-                        </div>
-                        <div v-if="prestataire.telephone_salon" class="flex gap-3">
-                            <dt>
-                                <Phone class="mt-0.5 h-4 w-4 text-kc-accent-strong" aria-hidden="true" />
-                                <span class="sr-only">{{ t('pages.client.prestataire.labels.phone') }}</span>
-                            </dt>
-                            <dd>
-                                <a :href="`tel:${prestataire.telephone_salon}`" class="font-medium text-kc-text underline decoration-kc-accent underline-offset-4">
-                                    {{ prestataire.telephone_salon }}
-                                </a>
-                            </dd>
-                        </div>
-                        <div v-if="prestataire.accepte_domicile" class="flex gap-3">
-                            <dt>
-                                <Home class="mt-0.5 h-4 w-4 text-kc-accent-strong" aria-hidden="true" />
-                                <span class="sr-only">{{ t('pages.client.prestataire.labels.home_service') }}</span>
-                            </dt>
-                            <dd class="leading-5">{{ t('pages.client.prestataire.home_available') }}</dd>
-                        </div>
-                    </dl>
+        <!-- Raccourcis vers les sections de la fiche. -->
+        <nav class="mt-6 flex gap-1 overflow-x-auto border-b border-kc-border" :aria-label="t('pages.client.prestataire.nav_label')">
+            <a href="#fiche-prestations" class="whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-kc-text-muted hover:border-kc-accent hover:text-kc-text">
+                {{ t('pages.client.prestataire.nav_services') }} <span class="tabular text-kc-text-subtle">{{ services.length }}</span>
+            </a>
+            <a v-if="galerie.length" href="#fiche-photos" class="whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-kc-text-muted hover:border-kc-accent hover:text-kc-text">
+                {{ t('pages.client.prestataire.nav_photos') }} <span class="tabular text-kc-text-subtle">{{ galerie.length }}</span>
+            </a>
+            <a href="#fiche-avis" class="whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-kc-text-muted hover:border-kc-accent hover:text-kc-text">
+                {{ t('pages.client.prestataire.nav_reviews') }} <span class="tabular text-kc-text-subtle">{{ avis.length }}</span>
+            </a>
+        </nav>
 
-                    <div v-if="$slots.booking" class="mt-5 grid gap-2">
+        <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
+            <!-- Infos pratiques et reservation : en tete sur telephone, collantes sur grand ecran. -->
+            <aside class="lg:order-2">
+                <div class="divide-y divide-kc-border rounded-xl border border-kc-border bg-kc-surface lg:sticky lg:top-24">
+                    <div v-if="prixMinimum || note !== null" class="grid grid-cols-2 gap-4 p-5">
+                        <div v-if="prixMinimum">
+                            <p class="text-sm text-kc-text-muted">{{ t('pages.client.prestataire.from_price') }}</p>
+                            <p class="tabular mt-1 whitespace-nowrap text-lg font-semibold text-kc-text">{{ prixMinimum }}</p>
+                        </div>
+                        <div v-if="note !== null">
+                            <p class="text-sm text-kc-text-muted">{{ t('pages.client.prestataire.labels.global_rating') }}</p>
+                            <p class="tabular mt-1 text-lg font-semibold text-kc-text">{{ prestataire.note }}<span class="text-sm font-normal text-kc-text-subtle"> / 5</span></p>
+                        </div>
+                    </div>
+
+                    <div class="p-5">
+                        <h2 class="text-base font-semibold text-kc-text">{{ t('pages.client.prestataire.info_title') }}</h2>
+                        <dl class="mt-4 space-y-4 text-sm">
+                            <div v-if="adresse" class="flex gap-3">
+                                <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-kc-accent-strong" aria-hidden="true" />
+                                <div>
+                                    <dt class="text-kc-text-muted">{{ t('pages.client.prestataire.labels.address') }}</dt>
+                                    <dd class="mt-0.5 leading-5 text-kc-text">{{ adresse }}</dd>
+                                </div>
+                            </div>
+                            <div v-if="prestataire.telephone_salon" class="flex gap-3">
+                                <Phone class="mt-0.5 h-4 w-4 shrink-0 text-kc-accent-strong" aria-hidden="true" />
+                                <div>
+                                    <dt class="text-kc-text-muted">{{ t('pages.client.prestataire.labels.phone') }}</dt>
+                                    <dd class="mt-0.5">
+                                        <a :href="`tel:${prestataire.telephone_salon}`" class="tabular font-medium text-kc-text underline decoration-kc-accent underline-offset-4">
+                                            {{ prestataire.telephone_salon }}
+                                        </a>
+                                    </dd>
+                                </div>
+                            </div>
+                            <div v-if="prestataire.accepte_domicile" class="flex gap-3">
+                                <Home class="mt-0.5 h-4 w-4 shrink-0 text-kc-accent-strong" aria-hidden="true" />
+                                <div>
+                                    <dt class="text-kc-text-muted">{{ t('pages.client.prestataire.labels.home_service') }}</dt>
+                                    <dd class="mt-0.5 leading-5 text-kc-text">{{ t('pages.client.prestataire.home_available') }}</dd>
+                                </div>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div v-if="$slots.booking" class="grid gap-2 p-5">
                         <slot name="booking" />
                     </div>
                 </div>
             </aside>
 
             <div class="min-w-0 space-y-12">
-                <p v-if="prestataire.bio" class="max-w-prose whitespace-pre-line text-base leading-7 text-kc-text-body">{{ prestataire.bio }}</p>
+                <section v-if="prestataire.bio">
+                    <h2 class="font-display text-2xl font-medium text-kc-text">{{ t('pages.client.prestataire.about_title') }}</h2>
+                    <p class="mt-3 max-w-prose whitespace-pre-line text-base leading-7 text-kc-text-body">{{ prestataire.bio }}</p>
+                </section>
 
-                <section>
+                <section id="fiche-prestations" class="scroll-mt-24">
                     <div class="flex items-baseline justify-between gap-3">
                         <h2 class="font-display text-2xl font-medium text-kc-text">{{ t('pages.client.prestataire.services_title') }}</h2>
                         <span class="shrink-0 text-sm text-kc-text-subtle">{{ compteur(services.length, 'services') }}</span>
@@ -175,7 +213,7 @@ function cadrePhoto(index) {
                     </KcEmptyState>
                 </section>
 
-                <section v-if="galerie.length">
+                <section v-if="galerie.length" id="fiche-photos" class="scroll-mt-24">
                     <h2 class="font-display text-2xl font-medium text-kc-text">{{ t('pages.client.prestataire.gallery_title') }}</h2>
                     <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
                         <KcMedia
@@ -183,12 +221,12 @@ function cadrePhoto(index) {
                             :key="photo"
                             :src="photo"
                             :alt="photoAlt(index + mosaique.length)"
-                            class="aspect-square rounded-xl"
+                            class="aspect-[4/3] rounded-xl"
                         />
                     </div>
                 </section>
 
-                <section>
+                <section id="fiche-avis" class="scroll-mt-24">
                     <div class="flex items-baseline justify-between gap-3">
                         <h2 class="font-display text-2xl font-medium text-kc-text">{{ t('pages.client.prestataire.reviews_title') }}</h2>
                         <span class="shrink-0 text-sm text-kc-text-subtle">{{ compteur(avis.length, 'reviews') }}</span>

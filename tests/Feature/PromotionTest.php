@@ -319,7 +319,9 @@ class PromotionTest extends TestCase
             'client_id' => $client->id,
             'prestataire_id' => $prestataire->id,
             'statut' => Commande::STATUT_TERMINEE,
-            'date_rendez_vous' => now()->subYear()->startOfYear()->toDateString(),
+            // Six mois d'ecart avec le jour reserve : jamais un jour anniversaire,
+            // quelle que soit la date d'execution du test.
+            'date_rendez_vous' => now()->addDays(3)->subYear()->subMonths(6)->toDateString(),
         ]);
 
         $this->reserver($client, $prestataire, $service, now()->addDays(3)->toDateString(), [

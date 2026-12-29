@@ -11,6 +11,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessagerieController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PaiementAbonnementController;
 use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\PrestataireDashboardController;
 use App\Http\Controllers\PrestataireProfileController;
@@ -158,6 +159,10 @@ Route::middleware(['auth', 'role:prestataire'])->prefix('prestataire')->name('pr
     Route::post('/abonnements', [AbonnementController::class, 'store'])
         ->middleware('throttle:5,1')
         ->name('abonnements.store');
+    // Paiement automatique Mobile Money (404 tant qu'aucun compte marchand n'est branche).
+    Route::post('/abonnements/paiement', [PaiementAbonnementController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('abonnements.paiement');
     // Employes du salon (spec §8).
     Route::get('/employes', [EmployeController::class, 'index'])->name('employes');
     Route::post('/employes', [EmployeController::class, 'store'])->name('employes.store');
@@ -221,6 +226,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+// Confirmation de paiement envoyee par le fournisseur Mobile Money (serveur a
+// serveur, sans session : authentifiee par la signature de la passerelle).
+Route::post('/paiements/mobile-money/notification', [PaiementAbonnementController::class, 'notification'])
+    ->middleware('throttle:60,1')
+    ->name('mobile-money.notification');
 
 require __DIR__.'/auth.php';
 

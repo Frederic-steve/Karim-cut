@@ -129,7 +129,7 @@ class SuperAdminAbonnementTest extends TestCase
         $subscription->refresh();
 
         $this->assertSame('premium', $subscription->offre);
-        $this->assertSame(20000, (int) $subscription->montant);
+        $this->assertSame(10000, (int) $subscription->montant);
         $this->assertSame('actif', $subscription->statut);
         $this->assertSame(now()->format('Y-m-d'), $subscription->debut->format('Y-m-d'));
         $this->assertSame(now()->addMonth()->format('Y-m-d'), $subscription->fin->format('Y-m-d'));

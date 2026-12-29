@@ -150,16 +150,18 @@ function montantLabel(montant) {
                                 :key="commande.id"
                                 class="py-3.5 first:pt-0 last:pb-0"
                             >
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <p class="text-sm font-semibold text-kc-text">{{ commande.prestataire }}</p>
-                                    <KcBadge :variant="commandeStatutVariant(commande.statut)" dot>
-                                        {{ commandeStatutLabel(commande.statut) }}
-                                    </KcBadge>
+                                <div class="flex items-start justify-between gap-4">
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-semibold text-kc-text">{{ commande.prestataire }}</p>
+                                        <p class="mt-0.5 text-sm text-kc-text-subtle">{{ commande.service }} · {{ commande.date }}</p>
+                                    </div>
+                                    <div class="flex shrink-0 flex-col items-end gap-1">
+                                        <span class="tabular whitespace-nowrap text-sm font-semibold text-kc-text">{{ montantLabel(commande.montant) }}</span>
+                                        <KcBadge :variant="commandeStatutVariant(commande.statut)" dot>
+                                            {{ commandeStatutLabel(commande.statut) }}
+                                        </KcBadge>
+                                    </div>
                                 </div>
-                                <p class="mt-1 flex flex-wrap items-baseline justify-between gap-x-4 text-sm leading-6 text-kc-text-muted">
-                                    <span>{{ commande.service }} · {{ commande.date }}</span>
-                                    <span class="tabular font-semibold text-kc-text">{{ montantLabel(commande.montant) }}</span>
-                                </p>
                             </article>
                         </div>
 
@@ -200,8 +202,8 @@ function montantLabel(montant) {
                                 class="py-3.5 first:pt-0 last:pb-0"
                             >
                                 <p class="text-sm font-semibold text-kc-text">{{ notification.title }}</p>
-                                <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ notification.message }}</p>
-                                <p class="mt-2 text-sm text-kc-text-subtle">{{ notification.created_at }}</p>
+                                <p class="mt-1 line-clamp-2 text-sm leading-6 text-kc-text-muted">{{ notification.message }}</p>
+                                <p class="mt-1 text-sm text-kc-text-subtle">{{ notification.created_at }}</p>
                             </article>
                         </div>
 
@@ -216,7 +218,7 @@ function montantLabel(montant) {
                         </KcEmptyState>
                     </KcCard>
 
-                    <section class="lg:col-span-2 lg:mt-4">
+                    <section class="lg:col-span-2 lg:mt-4 border-t border-kc-border pt-8">
                         <h2 class="font-display text-2xl font-medium text-kc-text">{{ t('pages.client.dashboard.providers.title') }}</h2>
                         <p class="mt-1 text-sm text-kc-text-muted">{{ t('pages.client.dashboard.providers.subtitle') }}</p>
 

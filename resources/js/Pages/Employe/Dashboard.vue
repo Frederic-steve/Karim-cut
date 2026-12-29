@@ -91,7 +91,7 @@ function libelleAction(statut) {
 
         <div>
             <div class="space-y-8">
-                <div class="grid gap-5 sm:grid-cols-3">
+                <div class="grid grid-cols-3 gap-3 sm:gap-4">
                     <KcStat :label="t('pages.employe.dashboard.stats_today')" :value="props.stats.aujourdhui" tone="brand">
                         <template #icon>
                             <CalendarDays class="h-4 w-4" aria-hidden="true" />
@@ -111,13 +111,14 @@ function libelleAction(statut) {
                     </KcStat>
                 </div>
 
+                <div class="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
                 <section>
                     <h2 class="text-lg font-semibold leading-tight text-kc-text">
                         {{ t('pages.employe.dashboard.next_appointments') }}
                     </h2>
 
                     <template v-if="rendezVous.length">
-                        <div class="mt-4 grid gap-4 lg:grid-cols-2">
+                        <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-1">
                             <KcCard v-for="commande in rendezVous" :key="commande.id">
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
@@ -199,6 +200,7 @@ function libelleAction(statut) {
                         </li>
                     </ul>
                 </section>
+                </div>
             </div>
         </div>
     </AuthenticatedLayout>

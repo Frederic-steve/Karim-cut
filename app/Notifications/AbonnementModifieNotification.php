@@ -23,6 +23,11 @@ class AbonnementModifieNotification extends KcNotification
      */
     public const TYPE_FORMULE = 'formule';
 
+    /**
+     * Activation apres un paiement automatique confirme.
+     */
+    public const TYPE_PAIEMENT = 'paiement';
+
     public function __construct(
         public string $type,
         public string $offre,
@@ -33,9 +38,11 @@ class AbonnementModifieNotification extends KcNotification
 
     protected function payload(): array
     {
-        $cle = $this->type === self::TYPE_FORMULE
-            ? 'abonnement_formule'
-            : 'abonnement_prolongation';
+        $cle = match ($this->type) {
+            self::TYPE_FORMULE => 'abonnement_formule',
+            self::TYPE_PAIEMENT => 'abonnement_paiement',
+            default => 'abonnement_prolongation',
+        };
 
         $params = [
             'offre' => $this->offre,

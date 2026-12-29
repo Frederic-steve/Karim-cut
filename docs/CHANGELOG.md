@@ -2,6 +2,51 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Abonnements, paiement Mobile Money préparé, aperçu de la fiche et tableaux de bord (29/12/2026)
+
+**Demande :** (1) paiement de l'abonnement par MTN ou Orange Money avec activation automatique
+à la réception ; (2) aperçu de la fiche du professionnel réorganisé ; (3) fonctionnement des
+abonnements côté Super Admin, échéances, prix 3 000 / 5 000 / 10 000 FCFA ; réorganisation de
+tous les tableaux de bord.
+**Décisions du responsable (22/12/2026) :** paiement automatique **préparé mais désactivé**
+tant qu'aucun compte marchand n'est fourni ; prix Essentiel 3 000, Pro 5 000, Premium
+10 000 FCFA.
+
+### Ajouté
+
+- **Prix** : `config/abonnements.php` (Essentiel 3 000, Pro 5 000, Premium 10 000 FCFA) ; les
+  abonnements existants gardent le prix déjà payé.
+- **Paiement automatique (désactivé)** : contrat `PasserelleMobileMoney`, `MobileMoney`,
+  `PaiementAbonnementController` (demande + confirmation signée et idempotente),
+  `PaiementAbonnement`, migration `paiements_abonnement`, `config/mobile_money.php`, routes
+  `prestataire.abonnements.paiement` et `mobile-money.notification` (exclue du CSRF, signée).
+  Détail : `docs/FEATURES.md` §30.
+- **Activation partagée** : `App\Support\ActivationAbonnement`, utilisée par la validation du
+  Super Admin et par la confirmation de paiement (même règle : un mois à partir de l'activation).
+- **Page Abonnement du professionnel** : numéros Mobile Money de la plateforme affichés, étapes
+  numérotées, récapitulatif, échéance et jours restants.
+- **Abonnements du Super Admin** : prix et durée de chaque formule, effectifs calculés sur tous
+  les abonnements (et non plus sur la seule page affichée), colonne « Période » avec les jours
+  restants.
+- **Aperçu de la fiche** : bilan de la fiche (six éléments vérifiés sur les données réelles),
+  fiche présentée dans un cadre « Ce que voient vos clients » ; fiche restructurée (couverture
+  moins haute, navigation par sections, infos pratiques titrées, prix d'appel et note).
+- **Tableaux de bord** : Super Admin (« À traiter », indicateurs groupés, listes courtes),
+  professionnel (agenda, carte « Mon abonnement », raccourcis), client, employé et
+  administration (listes alignées, grilles mobiles).
+
+### Corrigé
+
+- Les effectifs des formules de l'écran Abonnements du Super Admin ne comptaient que la page
+  affichée du tableau.
+- `PromotionTest` : test de l'offre anniversaire dépendant de la date d'exécution.
+
+### Vérifié
+
+- `php artisan test` → **295 tests verts** ; Pint `passed`.
+- Migration `paiements_abonnement` vérifiée sur la base de recette SQLite ; **non appliquée** sur
+  `karim_cut_db`.
+
 ## [Non publié] — Refonte UI/UX « KARIM-CUT Signature Experience » (14/12/2026)
 
 **Demande :** « PROMPT MASTER 3.0 — KARIM-CUT WORLD CLASS UI/UX DESIGN » : refonte visuelle et

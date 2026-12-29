@@ -28,7 +28,7 @@ class AbonnementTest extends TestCase
         $this->assertDatabaseHas('abonnements', [
             'prestataire_id' => $provider->id,
             'offre' => 'pro',
-            'montant' => 10000,
+            'montant' => 5000,
             'statut' => 'en_attente',
             'reference_paiement' => 'OM-123456',
             'debut' => null,

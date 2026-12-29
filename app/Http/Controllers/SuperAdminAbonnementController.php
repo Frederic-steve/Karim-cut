@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Abonnement;
 use App\Notifications\AbonnementModifieNotification;
+use App\Support\ActivationAbonnement;
 use App\Support\CurrencyFormatter;
 use App\Support\Libelle;
 use App\Support\Notificateur;
@@ -47,6 +48,18 @@ class SuperAdminAbonnementController extends Controller
                     'nom' => $formule['nom'],
                     'prix' => $formule['prix'],
                     'prix_formate' => CurrencyFormatter::format($formule['prix']),
+                    // Duree d'une periode : un mois pour les offres payantes,
+                    // sans limite pour l'offre gratuite.
+                    'payante' => (int) $formule['prix'] > 0,
+                    // Effectifs calcules sur tous les abonnements, pas sur la
+                    // seule page affichee.
+                    'actifs' => Abonnement::query()->where('offre', $code)
+                        ->where('statut', Abonnement::STATUT_ACTIF)
+                        ->where(fn ($active) => $active->whereNull('fin')->orWhere('fin', '>', now()))
+                        ->count(),
+                    'en_attente' => Abonnement::query()->where('offre', $code)
+                        ->where('statut', Abonnement::STATUT_EN_ATTENTE)
+                        ->count(),
                 ])
                 ->values()
                 ->all(),
@@ -74,11 +87,14 @@ class SuperAdminAbonnementController extends Controller
                 'offre_code' => $abonnement->offre,
                 'montant' => CurrencyFormatter::format($abonnement->montant),
                 'statut' => $abonnement->statut,
-                'moyen_paiement' => str_replace('_', ' ', $abonnement->moyen_paiement ?? '—'),
+                'moyen_paiement' => $abonnement->moyen_paiement ? Libelle::moyenPaiement($abonnement->moyen_paiement) : '—',
                 'reference' => $abonnement->reference_paiement ?? '—',
                 'date' => $abonnement->created_at?->format('d/m/Y H:i'),
                 'debut' => $abonnement->debut?->format('d/m/Y'),
                 'fin' => $abonnement->fin?->format('d/m/Y'),
+                'jours_restants' => $abonnement->statut === Abonnement::STATUT_ACTIF && $abonnement->fin?->isFuture()
+                    ? (int) ceil(now()->diffInHours($abonnement->fin) / 24)
+                    : null,
                 'modifiable' => $abonnement->statut === Abonnement::STATUT_EN_ATTENTE,
                 // La prolongation et le changement de formule ne portent que
                 // sur un abonnement deja arbitre : une demande en attente
@@ -105,20 +121,17 @@ class SuperAdminAbonnementController extends Controller
             abort_unless($abonnement->statut === Abonnement::STATUT_EN_ATTENTE, 409);
 
             if ($validated['statut'] === 'actif') {
-                Abonnement::query()
-                    ->where('prestataire_id', $abonnement->prestataire_id)
-                    ->where('statut', Abonnement::STATUT_ACTIF)
-                    ->update(['statut' => Abonnement::STATUT_EXPIRE, 'fin' => now()]);
+                // Meme regle que la confirmation d'un paiement automatique.
+                ActivationAbonnement::activer($abonnement, Auth::id());
+
+                return;
             }
 
-            $startsAt = $validated['statut'] === 'actif' ? now() : null;
-            $endsAt = $startsAt && $abonnement->offre !== 'free' ? $startsAt->copy()->addMonth() : null;
-
             $abonnement->update([
-                'statut' => $validated['statut'],
+                'statut' => Abonnement::STATUT_REFUSE,
                 'valide_par' => Auth::id(),
-                'debut' => $startsAt,
-                'fin' => $endsAt,
+                'debut' => null,
+                'fin' => null,
             ]);
         });
 

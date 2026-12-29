@@ -339,6 +339,13 @@ return [
     ],
 
     'prestataire' => [
+        'about_title' => 'About',
+        'info_title' => 'Practical information',
+        'from_price' => 'From',
+        'nav_label' => 'Profile sections',
+        'nav_services' => 'Services',
+        'nav_photos' => 'Photos',
+        'nav_reviews' => 'Reviews',
         'title' => 'Profile of :name',
         'services_none' => 'No service',
         'services_one' => '1 service',

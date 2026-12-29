@@ -391,6 +391,19 @@ le champ `_token` était vide → **réponse 419 Token Mismatch**. Les deux fonc
 
 À vérifier en production : `SESSION_SECURE_COOKIE=true` + HTTPS.
 
+✅ **22/12/2026** — une seule route est exclue de la vérification CSRF :
+`POST /paiements/mobile-money/notification`. Elle reçoit les confirmations envoyées par le
+serveur du fournisseur Mobile Money, qui n'a pas de session. Elle est protégée autrement :
+
+- elle répond **404** tant que le paiement automatique n'est pas activé ;
+- la **signature** de chaque confirmation est vérifiée par la passerelle ; une confirmation non
+  authentique est refusée (**403**) ;
+- le **montant reçu** doit être égal au prix enregistré, sinon rien n'est activé et l'écart est
+  journalisé ;
+- le traitement est **idempotent** (paiement relu sous verrou) : une confirmation reçue deux fois
+  n'active l'abonnement qu'une fois ;
+- débit limité à 60 requêtes par minute.
+
 ## 6. XSS
 
 - Inertia sérialise les props en JSON avec échappement ; Blade échappe par défaut (`{{ }}`).

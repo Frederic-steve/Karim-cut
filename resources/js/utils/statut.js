@@ -1,4 +1,4 @@
-import { t } from '@/utils/i18n';
+import { t, has } from '@/utils/i18n';
 
 /**
  * Libelles et variantes de badge des statuts.
@@ -162,8 +162,8 @@ export function metierLabel(type) {
         return t('type_professionnel.default');
     }
 
+    // Le serveur envoie parfois le libelle deja traduit : il est alors rendu tel quel.
     const cle = `type_professionnel.${type}`;
-    const libelle = t(cle);
 
-    return libelle === cle ? type : libelle;
+    return has(cle) ? t(cle) : type;
 }

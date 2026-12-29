@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Abonnement;
+use App\Models\PaiementAbonnement;
+use App\Support\CollecteurPlateforme;
 use App\Support\CurrencyFormatter;
 use App\Support\Libelle;
+use App\Support\MobileMoney\MobileMoney;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +34,14 @@ class AbonnementController extends Controller
 
         return Inertia::render('Prestataire/Abonnements', [
             'plans' => $plans,
+            // Paiement automatique : propose seulement si un compte marchand est branche.
+            'paiementAutomatique' => MobileMoney::disponible(),
+            'operateurs' => collect(config('mobile_money.operateurs'))
+                ->map(fn (string $operateur) => ['value' => $operateur, 'label' => Libelle::moyenPaiement($operateur)])
+                ->all(),
+            // Parcours manuel : numeros de la plateforme vers lesquels transferer.
+            'canauxPlateforme' => CollecteurPlateforme::canaux(),
+            'paiementEnCours' => MobileMoney::disponible() ? $this->paiementEnCours($user) : null,
             'current' => $this->formatSubscription(
                 $user->abonnements()
                     ->where(fn ($query) => $query
@@ -99,6 +110,27 @@ class AbonnementController extends Controller
         });
     }
 
+    /**
+     * Dernier paiement automatique encore en attente de confirmation.
+     *
+     * @return array<string, string>|null
+     */
+    private function paiementEnCours($user): ?array
+    {
+        $paiement = PaiementAbonnement::query()
+            ->where('prestataire_id', $user->id)
+            ->where('statut', PaiementAbonnement::STATUT_EN_ATTENTE)
+            ->latest()
+            ->first();
+
+        return $paiement ? [
+            'operateur' => Libelle::moyenPaiement($paiement->operateur),
+            'numero' => $paiement->numero_masque,
+            'montant' => CurrencyFormatter::format($paiement->montant),
+            'depuis' => Libelle::dateHeure($paiement->created_at),
+        ] : null;
+    }
+
     private function formatSubscription(?Abonnement $abonnement): ?array
     {
         if (! $abonnement) {
@@ -123,6 +155,10 @@ class AbonnementController extends Controller
             'reference' => $abonnement->reference_paiement,
             'debut' => $abonnement->debut?->format('d/m/Y'),
             'fin' => $abonnement->fin?->format('d/m/Y'),
+            // Jours restants d'une formule active, pour l'affichage de l'echeance.
+            'jours_restants' => $abonnement->statut === Abonnement::STATUT_ACTIF && $abonnement->fin && $abonnement->fin->isFuture()
+                ? (int) ceil(now()->diffInHours($abonnement->fin) / 24)
+                : null,
             'created_at' => $abonnement->created_at?->format('d/m/Y'),
         ];
     }

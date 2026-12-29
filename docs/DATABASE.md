@@ -457,6 +457,29 @@ ligne existante modifiée ni supprimée.
 > la réservation) : ces deux colonnes expliquent *pourquoi* il est inférieur au prix du
 > catalogue, sans jamais le recalculer à la lecture.
 
+### `paiements_abonnement` — ⏳ créée le 22/12/2026, **pas encore appliquée** sur `karim_cut_db`
+
+Migration `2026_12_22_090000_create_paiements_abonnement_table.php` — **table neuve**, aucune
+ligne existante modifiée. Suivi des paiements automatiques d'abonnement par Mobile Money ; elle
+reste vide tant que le paiement automatique n'est pas activé (voir `docs/FEATURES.md` §30).
+
+| Colonne | Type | Null | Défaut / contrainte |
+| --- | --- | --- | --- |
+| id | bigint unsigned | non | clé primaire |
+| abonnement_id | bigint unsigned FK→abonnements | non | ON DELETE CASCADE |
+| prestataire_id | bigint unsigned FK→users | non | ON DELETE CASCADE |
+| operateur | varchar(20) | non | `mtn_momo` ou `orange_money` |
+| numero_masque | varchar(20) | non | seuls les deux derniers chiffres sont lisibles |
+| montant | int unsigned | non | prix de la formule, fixé par le serveur |
+| reference | uuid | non | unique, transmise au fournisseur |
+| reference_fournisseur | varchar(120) | oui | indexée |
+| statut | varchar(20) | non | `en_attente` (indexé), `reussi`, `echoue` |
+| confirme_le | timestamp | oui | — |
+| created_at / updated_at | timestamp | oui | — |
+
+> Le numéro complet du professionnel n'est **jamais** enregistré : il n'est transmis qu'au
+> fournisseur, au moment de la demande.
+
 ## 2. Tables framework
 
 `password_reset_tokens`, `sessions` (user_id indexé **sans** FK), `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `telescope_entries`, `telescope_entries_tags`, `telescope_monitoring`, `migrations`.

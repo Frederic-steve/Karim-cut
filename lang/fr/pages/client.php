@@ -343,6 +343,13 @@ return [
     ],
 
     'prestataire' => [
+        'about_title' => 'À propos',
+        'info_title' => 'Infos pratiques',
+        'from_price' => 'À partir de',
+        'nav_label' => 'Sections de la fiche',
+        'nav_services' => 'Prestations',
+        'nav_photos' => 'Photos',
+        'nav_reviews' => 'Avis',
         'title' => 'Fiche de :name',
         'services_none' => 'Aucune prestation',
         'services_one' => '1 prestation',

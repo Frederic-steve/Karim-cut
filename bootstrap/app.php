@@ -51,6 +51,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // trompeuse.
         $middleware->append(VerifierEnvoiMultipart::class);
 
+        // La confirmation Mobile Money vient du serveur du fournisseur, sans
+        // jeton CSRF : elle est authentifiee par sa signature.
+        $middleware->validateCsrfTokens(except: ['paiements/mobile-money/notification']);
+
         $middleware->web(append: [
             SetLocale::class,
             HandleInertiaRequests::class,

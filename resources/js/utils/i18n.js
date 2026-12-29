@@ -112,6 +112,16 @@ export function t(key, replacements = {}) {
 }
 
 /**
+ * La cle existe-t-elle dans le dictionnaire ? (sans avertissement)
+ *
+ * @param {string} key
+ * @returns {boolean}
+ */
+export function has(key) {
+    return resolve(key) !== null;
+}
+
+/**
  * Variante plurielle.
  *
  * Le separateur `|` selectionne la forme, comme en PHP : la premiere

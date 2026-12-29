@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Abonnement;
 use App\Models\Commande;
 use App\Models\Paiement;
 use App\Models\PrestataireProfile;
@@ -48,6 +49,8 @@ class SuperAdminDashboardController extends Controller
                 ['label' => Libelle::libelle('reglements_au_salon_ce_mois'), 'value' => CurrencyFormatter::format((clone $directCeMois)->sum('montant')), 'tone' => 'neutral'],
             ],
             // Le taux est lu comme un nombre : la colonne du reglage est un texte.
+            // Demandes d'abonnement a valider (parcours manuel).
+            'pendingSubscriptions' => Abonnement::query()->where('statut', Abonnement::STATUT_EN_ATTENTE)->count(),
             'commissionRate' => ReglagesPlateforme::commission(),
             // Reglages financiers de la plateforme (commission, numeros collecteurs).
             'reglages' => ReglagesPlateforme::tous(),
