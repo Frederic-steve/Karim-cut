@@ -191,7 +191,7 @@ function searchInCategory(libelle) {
                 </KcButton>
             </div>
 
-            <ul v-if="prestataires.length" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            <ul v-if="prestataires.length" class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
                 <li v-for="prestataire in prestataires" :key="prestataire.id">
                     <KcSalonCard :prestataire="prestataire" :bookable="isClient" />
                 </li>
@@ -214,7 +214,7 @@ function searchInCategory(libelle) {
         <section v-if="prestations.length" class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8 lg:pt-24">
             <h2 class="font-display text-3xl font-medium leading-tight text-kc-text sm:text-4xl">{{ t('pages.home.prestations.title') }}</h2>
 
-            <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            <ul class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
                 <li v-for="prestation in prestations" :key="prestation.id">
                     <Link :href="route('client.prestataire.show', prestation.prestataire_id)" class="block h-full rounded-xl">
                         <KcCartePrestation
@@ -255,7 +255,7 @@ function searchInCategory(libelle) {
         <section v-if="temoignages.length" class="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8 lg:pt-20">
             <h2 class="font-display text-3xl font-medium leading-tight text-kc-text sm:text-4xl">{{ t('pages.home.testimonials.title') }}</h2>
 
-            <ul class="mt-8 grid gap-8 md:grid-cols-3">
+            <ul class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
                 <li v-for="temoignage in temoignages" :key="temoignage.id" class="flex flex-col border-t border-kc-border-strong pt-5">
                     <KcRating :note="temoignage.note" readonly size="sm" />
                     <blockquote class="mt-3 flex-1 font-display text-xl leading-8 text-kc-text">« {{ temoignage.commentaire }} »</blockquote>

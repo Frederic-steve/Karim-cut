@@ -122,7 +122,7 @@ function statutVariant(statut) {
             <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
                 <!-- Agenda des prochains rendez-vous : la date d'abord. -->
                 <section class="rounded-xl border border-kc-border bg-kc-surface" aria-labelledby="pd-agenda">
-                    <div class="flex items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
                         <div>
                             <h2 id="pd-agenda" class="text-base font-semibold text-kc-text">{{ t('pages.prestataire.dashboard.upcoming.title') }}</h2>
                             <p class="mt-0.5 text-sm text-kc-text-muted">{{ t('pages.prestataire.dashboard.upcoming.subtitle') }}</p>
@@ -200,7 +200,7 @@ function statutVariant(statut) {
                     </nav>
 
                     <section class="rounded-xl border border-kc-border bg-kc-surface" aria-labelledby="pd-prestations">
-                        <div class="flex items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
                             <h2 id="pd-prestations" class="text-base font-semibold text-kc-text">{{ t('pages.prestataire.dashboard.services.title') }}</h2>
                             <KcButton variant="ghost" size="sm" class="shrink-0" :href="route('prestataire.services')">
                                 {{ t('pages.prestataire.dashboard.action_services') }}

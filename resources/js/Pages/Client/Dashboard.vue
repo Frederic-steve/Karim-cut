@@ -133,7 +133,7 @@ function montantLabel(montant) {
                 <div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
                     <KcCard>
                         <template #header>
-                            <div class="flex w-full items-start justify-between gap-3">
+                            <div class="flex w-full flex-wrap items-start justify-between gap-3">
                                 <div>
                                     <h2 class="text-lg font-semibold leading-tight text-kc-text">{{ t('pages.client.dashboard.bookings.title') }}</h2>
                                     <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ t('pages.client.dashboard.bookings.subtitle') }}</p>
@@ -184,7 +184,7 @@ function montantLabel(montant) {
 
                     <KcCard>
                         <template #header>
-                            <div class="flex w-full items-start justify-between gap-3">
+                            <div class="flex w-full flex-wrap items-start justify-between gap-3">
                                 <div>
                                     <h2 class="text-lg font-semibold leading-tight text-kc-text">{{ t('pages.client.dashboard.notifications.title') }}</h2>
                                     <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ t('pages.client.dashboard.notifications.subtitle') }}</p>
@@ -222,7 +222,7 @@ function montantLabel(montant) {
                         <h2 class="font-display text-2xl font-medium text-kc-text">{{ t('pages.client.dashboard.providers.title') }}</h2>
                         <p class="mt-1 text-sm text-kc-text-muted">{{ t('pages.client.dashboard.providers.subtitle') }}</p>
 
-                        <ul v-if="props.prestataires && props.prestataires.length" class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        <ul v-if="props.prestataires && props.prestataires.length" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             <li v-for="prestataire in props.prestataires" :key="prestataire.id">
                                 <KcSalonCard :prestataire="prestataire" :bookable="isClient" />
                             </li>

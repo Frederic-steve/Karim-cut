@@ -118,7 +118,7 @@ function libelleAction(statut) {
                     </h2>
 
                     <template v-if="rendezVous.length">
-                        <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-1">
+                        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-1">
                             <KcCard v-for="commande in rendezVous" :key="commande.id">
                                 <div class="flex items-start justify-between gap-3">
                                     <div>

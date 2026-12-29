@@ -185,7 +185,7 @@ function fieldError(field) {
                 </KcButton>
             </div>
 
-            <ul v-if="hasResults" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            <ul v-if="hasResults" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
                 <li v-for="prestataire in results" :key="prestataire.id">
                     <KcSalonCard heading-tag="h2" :prestataire="prestataire" :bookable="isClient" />
                 </li>

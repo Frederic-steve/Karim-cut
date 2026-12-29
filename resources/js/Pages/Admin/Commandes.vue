@@ -71,7 +71,7 @@ function montantLabel(montant) {
 
         <div>
             <div>
-                <section class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" :aria-label="t('pages.admin.commandes.aria_stats')">
+                <section class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" :aria-label="t('pages.admin.commandes.aria_stats')">
                     <KcStat
                         v-for="item in props.summary"
                         :key="item.label"

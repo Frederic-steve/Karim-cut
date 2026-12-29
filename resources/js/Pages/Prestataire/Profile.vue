@@ -191,7 +191,7 @@ function saveProfile() {
                         :tone="completedSteps === completionSteps.length ? 'success' : 'brand'"
                     />
 
-                    <ul class="mt-5 grid gap-2 sm:grid-cols-2">
+                    <ul class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <li
                             v-for="step in completionSteps"
                             :key="step.label"
@@ -207,7 +207,7 @@ function saveProfile() {
 
                 <form class="space-y-9" enctype="multipart/form-data" @submit.prevent="saveProfile">
                     <KcCard :title="t('pages.prestataire.profile.identification.title')" :subtitle="t('pages.prestataire.profile.identification.subtitle')">
-                        <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                             <KcInput
                                 id="nom_salon"
                                 v-model="form.nom_salon"
@@ -284,7 +284,7 @@ function saveProfile() {
                             </div>
                         </template>
 
-                        <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                             <KcInput
                                 id="ville"
                                 v-model="form.ville"
@@ -334,7 +334,7 @@ function saveProfile() {
                         </template>
 
                         <div class="space-y-6">
-                            <div class="grid gap-5 sm:grid-cols-[12rem_1fr] sm:items-center">
+                            <div class="grid grid-cols-1 gap-5 sm:grid-cols-[12rem_1fr] sm:items-center">
                                 <div class="aspect-[4/3] overflow-hidden rounded-lg bg-kc-surface-3">
                                     <img v-if="coverPreviewUrl" :src="coverPreviewUrl" :alt="t('pages.prestataire.profile.fields.alt_cover_preview')" class="h-full w-full object-cover" />
                                     <img v-else-if="props.profile.photo_vitrine && !form.supprimer_photo_vitrine" :src="props.profile.photo_vitrine" :alt="t('pages.prestataire.profile.fields.alt_cover')" class="h-full w-full object-cover" />

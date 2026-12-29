@@ -151,7 +151,7 @@ function confirmDeletion() {
                     :subtitle="t('pages.superadmin.categories.subtitle')"
                     featured
                 >
-                    <form class="grid gap-5 md:grid-cols-2 xl:grid-cols-4" @submit.prevent="create">
+                    <form class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4" @submit.prevent="create">
                         <KcInput
                             id="categorie-nom"
                             v-model="createForm.nom"
@@ -326,7 +326,7 @@ function confirmDeletion() {
             size="lg"
             @close="cancelEdition"
         >
-            <form id="formulaire-categorie" class="grid gap-5 md:grid-cols-2" @submit.prevent="update">
+            <form id="formulaire-categorie" class="grid grid-cols-1 gap-5 md:grid-cols-2" @submit.prevent="update">
                 <KcInput
                     id="edition-categorie-nom"
                     v-model="editForm.nom"

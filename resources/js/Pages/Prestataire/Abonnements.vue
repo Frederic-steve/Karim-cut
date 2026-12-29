@@ -180,7 +180,7 @@ function refresh() {
                     <p class="text-sm text-kc-text-muted">{{ t('pages.prestataire.abonnements.plans.only_one') }}</p>
                 </div>
 
-                <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" role="radiogroup" :aria-label="t('pages.prestataire.abonnements.plans.title')">
+                <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" role="radiogroup" :aria-label="t('pages.prestataire.abonnements.plans.title')">
                     <button
                         v-for="plan in props.plans"
                         :key="plan.code"
@@ -270,7 +270,7 @@ function refresh() {
 
                         <fieldset>
                             <legend class="kc-label">{{ t('pages.prestataire.abonnements.payment.label_operateur') }}</legend>
-                            <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                            <div class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <KcRadioCard
                                     v-for="operateur in props.operateurs"
                                     :key="operateur.value"
@@ -315,7 +315,7 @@ function refresh() {
                                     <p class="font-semibold text-kc-text">{{ t('pages.prestataire.abonnements.payment.manual_step1', { montant: selectedPlan?.prix_formate }) }}</p>
                                     <p class="mt-1 text-sm leading-6 text-kc-text-muted">{{ t('pages.prestataire.abonnements.payment.manual_step1_help') }}</p>
 
-                                    <div v-if="props.canauxPlateforme.length" class="mt-3 grid gap-3 sm:grid-cols-2">
+                                    <div v-if="props.canauxPlateforme.length" class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                                         <KcRadioCard
                                             v-for="canal in props.canauxPlateforme"
                                             :key="canal.value"

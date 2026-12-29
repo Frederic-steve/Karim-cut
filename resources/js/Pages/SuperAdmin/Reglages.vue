@@ -99,7 +99,7 @@ function updatePlateforme() {
                     <KcStat :label="t('pages.superadmin.reglages.stat_transactions')" :value="props.resume.transactions" tone="neutral" />
                 </section>
 
-                <div class="grid gap-8 lg:grid-cols-2">
+                <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
                     <KcCard :title="t('pages.superadmin.reglages.commission_title')" :subtitle="t('pages.superadmin.reglages.commission_subtitle')">
                         <form @submit.prevent="updateCommission">
                             <KcInput

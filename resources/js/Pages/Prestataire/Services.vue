@@ -383,7 +383,7 @@ function focusForm() {
                         </div>
                     </template>
 
-                    <form id="formulaire-prestation" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" enctype="multipart/form-data" @submit.prevent="save">
+                    <form id="formulaire-prestation" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" enctype="multipart/form-data" @submit.prevent="save">
                         <KcInput
                             id="nom_service"
                             v-model="form.nom_service"
@@ -469,7 +469,7 @@ function focusForm() {
                         />
 
                         <div class="md:col-span-2 xl:col-span-3">
-                            <div class="grid gap-5 sm:grid-cols-[12rem_1fr] sm:items-center">
+                            <div class="grid grid-cols-1 gap-5 sm:grid-cols-[12rem_1fr] sm:items-center">
                                 <div class="aspect-[5/2] overflow-hidden rounded-lg bg-kc-surface-3 sm:aspect-[4/3]">
                                     <img v-if="apercuImage" :src="apercuImage" :alt="t('pages.prestataire.services.form.alt_preview')" class="h-full w-full object-cover" />
                                     <img v-else-if="imageExistante && !form.supprimer_image" :src="imageExistante" :alt="t('pages.prestataire.services.form.alt_current')" class="h-full w-full object-cover" />
@@ -858,7 +858,7 @@ function focusForm() {
                                         : t('pages.prestataire.services.variantes.form.create_title') }}
                                 </h3>
 
-                                <div class="grid gap-4 sm:grid-cols-2">
+                                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <KcInput
                                         id="variante_nom"
                                         v-model="varianteForm.nom"

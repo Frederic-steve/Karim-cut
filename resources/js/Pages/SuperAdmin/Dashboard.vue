@@ -124,7 +124,7 @@ const taches = computed(() => [
             <!-- 1. A traiter : ce qui attend une decision de l'administration. -->
             <section aria-labelledby="sa-todo">
                 <h2 id="sa-todo" class="text-sm font-medium text-kc-text-muted">{{ t('pages.superadmin.dashboard.todo_title') }}</h2>
-                <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <Link
                         v-for="tache in taches"
                         :key="tache.cle"
@@ -167,7 +167,7 @@ const taches = computed(() => [
             <!-- 3. Profils a verifier + reglages financiers. -->
             <section class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
                 <div class="rounded-xl border border-kc-border bg-kc-surface">
-                    <div class="flex items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
                         <div>
                             <h2 class="text-base font-semibold text-kc-text">{{ t('pages.superadmin.dashboard.pending_title') }}</h2>
                             <p class="mt-0.5 text-sm text-kc-text-muted">{{ t('pages.superadmin.dashboard.pending_subtitle') }}</p>
@@ -228,7 +228,7 @@ const taches = computed(() => [
             <!-- 4. Derniers paiements et dernieres reservations, en listes courtes. -->
             <section class="grid grid-cols-1 gap-6 xl:grid-cols-2">
                 <div class="rounded-xl border border-kc-border bg-kc-surface">
-                    <div class="flex items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
                         <h2 class="text-base font-semibold text-kc-text">{{ t('pages.superadmin.dashboard.transactions_title') }}</h2>
                         <KcButton variant="ghost" size="sm" class="shrink-0 whitespace-nowrap" :href="route('super-admin.paiements')">
                             {{ t('pages.superadmin.dashboard.action_all_payments') }}
@@ -257,7 +257,7 @@ const taches = computed(() => [
                 </div>
 
                 <div class="rounded-xl border border-kc-border bg-kc-surface">
-                    <div class="flex items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-kc-border px-5 py-4">
                         <h2 class="text-base font-semibold text-kc-text">{{ t('pages.superadmin.dashboard.activity_title') }}</h2>
                     </div>
                     <ul v-if="props.recentBookings && props.recentBookings.length" class="divide-y divide-kc-border">

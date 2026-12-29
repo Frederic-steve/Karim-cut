@@ -403,7 +403,7 @@ function supprimer() {
                     maxlength="1000"
                 />
 
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <KcInput
                         v-model="form.valeur"
                         name="valeur"
@@ -437,7 +437,7 @@ function supprimer() {
                     :required="besoinService"
                 />
 
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <KcInput
                         v-model="form.date_debut"
                         name="date_debut"
@@ -458,7 +458,7 @@ function supprimer() {
                     />
                 </div>
 
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <KcInput
                         v-model="form.heure_debut"
                         name="heure_debut"
@@ -506,7 +506,7 @@ function supprimer() {
                     </p>
                 </fieldset>
 
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <KcInput
                         v-model="form.max_utilisations"
                         name="max_utilisations"

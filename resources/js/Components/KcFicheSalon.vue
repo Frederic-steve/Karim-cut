@@ -124,7 +124,7 @@ function cadrePhoto(index) {
             </a>
         </nav>
 
-        <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
+        <div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
             <!-- Infos pratiques et reservation : en tete sur telephone, collantes sur grand ecran. -->
             <aside class="lg:order-2">
                 <div class="divide-y divide-kc-border rounded-xl border border-kc-border bg-kc-surface lg:sticky lg:top-24">
@@ -142,30 +142,30 @@ function cadrePhoto(index) {
                     <div class="p-5">
                         <h2 class="text-base font-semibold text-kc-text">{{ t('pages.client.prestataire.info_title') }}</h2>
                         <dl class="mt-4 space-y-4 text-sm">
-                            <div v-if="adresse" class="flex gap-3">
-                                <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-kc-accent-strong" aria-hidden="true" />
-                                <div>
-                                    <dt class="text-kc-text-muted">{{ t('pages.client.prestataire.labels.address') }}</dt>
-                                    <dd class="mt-0.5 leading-5 text-kc-text">{{ adresse }}</dd>
-                                </div>
+                            <div v-if="adresse">
+                                <dt class="flex items-center gap-2 text-kc-text-muted">
+                                    <MapPin class="h-4 w-4 shrink-0 text-kc-accent-strong" aria-hidden="true" />
+                                    {{ t('pages.client.prestataire.labels.address') }}
+                                </dt>
+                                <dd class="mt-0.5 pl-6 leading-5 text-kc-text">{{ adresse }}</dd>
                             </div>
-                            <div v-if="prestataire.telephone_salon" class="flex gap-3">
-                                <Phone class="mt-0.5 h-4 w-4 shrink-0 text-kc-accent-strong" aria-hidden="true" />
-                                <div>
-                                    <dt class="text-kc-text-muted">{{ t('pages.client.prestataire.labels.phone') }}</dt>
-                                    <dd class="mt-0.5">
+                            <div v-if="prestataire.telephone_salon">
+                                <dt class="flex items-center gap-2 text-kc-text-muted">
+                                    <Phone class="h-4 w-4 shrink-0 text-kc-accent-strong" aria-hidden="true" />
+                                    {{ t('pages.client.prestataire.labels.phone') }}
+                                </dt>
+                                <dd class="mt-0.5 pl-6">
                                         <a :href="`tel:${prestataire.telephone_salon}`" class="tabular font-medium text-kc-text underline decoration-kc-accent underline-offset-4">
                                             {{ prestataire.telephone_salon }}
                                         </a>
                                     </dd>
-                                </div>
                             </div>
-                            <div v-if="prestataire.accepte_domicile" class="flex gap-3">
-                                <Home class="mt-0.5 h-4 w-4 shrink-0 text-kc-accent-strong" aria-hidden="true" />
-                                <div>
-                                    <dt class="text-kc-text-muted">{{ t('pages.client.prestataire.labels.home_service') }}</dt>
-                                    <dd class="mt-0.5 leading-5 text-kc-text">{{ t('pages.client.prestataire.home_available') }}</dd>
-                                </div>
+                            <div v-if="prestataire.accepte_domicile">
+                                <dt class="flex items-center gap-2 text-kc-text-muted">
+                                    <Home class="h-4 w-4 shrink-0 text-kc-accent-strong" aria-hidden="true" />
+                                    {{ t('pages.client.prestataire.labels.home_service') }}
+                                </dt>
+                                <dd class="mt-0.5 pl-6 leading-5 text-kc-text">{{ t('pages.client.prestataire.home_available') }}</dd>
                             </div>
                         </dl>
                     </div>
@@ -188,7 +188,7 @@ function cadrePhoto(index) {
                         <span class="shrink-0 text-sm text-kc-text-subtle">{{ compteur(services.length, 'services') }}</span>
                     </div>
 
-                    <div v-if="services.length" class="mt-5 grid gap-4 sm:grid-cols-2">
+                    <div v-if="services.length" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <KcCartePrestation
                             v-for="service in services"
                             :key="service.id"

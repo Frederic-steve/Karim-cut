@@ -106,10 +106,10 @@ function statIcon(index) {
                     </KcStat>
                 </section>
 
-                <section class="mt-8 grid gap-6 lg:grid-cols-2">
+                <section class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <KcCard>
                         <template #header>
-                            <div class="flex w-full items-start justify-between gap-3">
+                            <div class="flex w-full flex-wrap items-start justify-between gap-3">
                                 <div>
                                     <h2 class="text-lg font-semibold leading-tight text-kc-text">
                                         {{ t('pages.admin.dashboard.validate_title') }}
@@ -173,7 +173,7 @@ function statIcon(index) {
 
                     <KcCard>
                         <template #header>
-                            <div class="flex w-full items-start justify-between gap-3">
+                            <div class="flex w-full flex-wrap items-start justify-between gap-3">
                                 <div>
                                     <h2 class="text-lg font-semibold leading-tight text-kc-text">
                                         {{ t('pages.admin.dashboard.recent_title') }}

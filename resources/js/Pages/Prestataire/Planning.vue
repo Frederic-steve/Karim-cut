@@ -209,7 +209,7 @@ function saveSchedule() {
                                     </template>
                                 </KcEmptyState>
 
-                                <div v-else class="grid gap-4 md:grid-cols-2">
+                                <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2">
                                     <article
                                         v-for="day in joursAvecRendezVous"
                                         :key="day.date"

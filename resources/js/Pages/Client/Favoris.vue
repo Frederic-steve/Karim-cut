@@ -84,7 +84,7 @@ function confirmerRetrait() {
 
         <div>
             <div>
-                <div v-if="favorisList.length" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                <div v-if="favorisList.length" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                     <KcSalonCard heading-tag="h2" v-for="favori in favorisList" :key="favori.id" :prestataire="favori.prestataire" bookable>
                         <template #footer>
                             <div class="mt-4 flex items-center justify-between gap-3 border-t border-kc-border pt-3">

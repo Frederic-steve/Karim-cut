@@ -204,7 +204,7 @@ function confirmRefusal() {
                     </div>
                 </KcAlert>
 
-                <div class="grid gap-10 lg:grid-cols-[minmax(0,1.65fr)_minmax(18rem,0.85fr)]">
+                <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.65fr)_minmax(18rem,0.85fr)]">
                     <!-- Colonne principale : le dossier complet -->
                     <div class="min-w-0 space-y-8">
 

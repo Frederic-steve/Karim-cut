@@ -216,7 +216,7 @@ function confirmFormule() {
         <div>
             <div class="space-y-8">
 
-                <section class="grid gap-5 sm:grid-cols-3" :aria-label="t('pages.superadmin.abonnements.aria_stats')">
+                <section class="grid grid-cols-1 gap-5 sm:grid-cols-3" :aria-label="t('pages.superadmin.abonnements.aria_stats')">
                     <KcStat :label="t('pages.superadmin.abonnements.stat_pending')" :value="props.summary.pending" tone="warning">
                         <template #icon>
                             <Sparkles class="h-4 w-4" aria-hidden="true" />

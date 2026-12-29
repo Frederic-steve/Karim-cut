@@ -56,7 +56,7 @@ onMounted(() => {
             <fieldset>
                 <legend class="mb-3 text-sm font-semibold text-kc-text-subtle">{{ t('pages.auth.register.legend') }}</legend>
 
-                <div class="grid gap-3 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <KcRadioCard v-model="form.account_type" name="account_type" value="client">
                         <template #icon>
                             <UserRound class="h-4 w-4 text-kc-accent-strong" aria-hidden="true" />

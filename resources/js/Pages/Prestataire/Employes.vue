@@ -202,7 +202,7 @@ function scrollForm() {
                         </div>
                     </template>
 
-                    <form id="formulaire-employe" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" enctype="multipart/form-data" @submit.prevent="save">
+                    <form id="formulaire-employe" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" enctype="multipart/form-data" @submit.prevent="save">
                         <KcInput
                             id="nom"
                             v-model="form.nom"
@@ -273,7 +273,7 @@ function scrollForm() {
                                 {{ t('pages.prestataire.employes.form.hint_services') }}
                             </p>
 
-                            <div v-if="prestations.length" class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                            <div v-if="prestations.length" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                                 <KcCheckbox
                                     v-for="service in prestations"
                                     :key="service.id"
@@ -298,7 +298,7 @@ function scrollForm() {
                                 {{ t('pages.prestataire.employes.form.access_description') }}
                             </p>
 
-                            <div class="mt-3 grid gap-5 md:grid-cols-3">
+                            <div class="mt-3 grid grid-cols-1 gap-5 md:grid-cols-3">
                                 <KcInput
                                     id="email"
                                     v-model="form.email"
