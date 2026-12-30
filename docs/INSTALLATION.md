@@ -153,6 +153,10 @@ Autres services possibles : Brevo, Mailgun, Amazon SES, ou l'hébergeur du domai
 sans envoyer de vrais e-mails, Mailpit (`MAIL_HOST=127.0.0.1`, `MAIL_PORT=1025`) intercepte les
 messages dans une interface web locale.
 
+Le mot de passe d'application Gmail (16 lettres) s'affiche en quatre groupes : le coller **sans
+les espaces**, sinon `.env` devient illisible et l'application s'arrête. Il n'est proposé que si la
+validation en deux étapes est activée avec une autre méthode qu'une clé d'accès seule.
+
 Puis vider le cache de configuration et tester l'envoi :
 
 ```bash

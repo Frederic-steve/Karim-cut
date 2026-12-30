@@ -23,10 +23,16 @@ une action sont en bas à droite et pas bien visibles : mettez-les en haut à dr
   mot de passe d'application restent à saisir par le responsable ; sans eux, Gmail ferme la
   connexion (constaté avec `karimcut:tester-email`).
 
-### Point à valider par le responsable — Gmail
+### Envoi Gmail — validé le 30/12/2026
 
-- Saisir `MAIL_USERNAME`, `MAIL_PASSWORD` (mot de passe d'application) et `MAIL_FROM_ADDRESS`
-  dans `.env`, puis `php artisan config:clear` et `php artisan karimcut:tester-email`.
+- Identifiants saisis par le responsable dans `.env` (non versionné). Premier essai refusé par
+  Gmail (code 535 : mot de passe du compte au lieu d'un mot de passe d'application) ; second
+  essai bloqué parce que le mot de passe d'application contenait les espaces affichés par
+  Google (`.env` illisible, application arrêtée) ; espaces retirés.
+- `php artisan karimcut:tester-email` : message remis à Gmail, **reçu par le responsable**.
+- ⚠️ Le message d'erreur du lecteur `.env` a affiché le mot de passe d'application en clair
+  pendant la session : il est recommandé de le révoquer et d'en créer un nouveau.
+- Rappel : coller le mot de passe d'application **sans espaces** dans `MAIL_PASSWORD`.
 
 ## Intervention précédente — Vérification de l'adresse e-mail (29/12/2026)
 
