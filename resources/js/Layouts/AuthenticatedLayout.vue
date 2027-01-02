@@ -11,6 +11,7 @@ import KcNotificationBell from '@/Components/KcNotificationBell.vue';
 import KcSidebar from '@/Components/KcSidebar.vue';
 import KcThemeToggle from '@/Components/KcThemeToggle.vue';
 import KcToaster from '@/Components/KcToaster.vue';
+import KcAppelAudio from '@/Components/Messagerie/KcAppelAudio.vue';
 import KcUserMenu from '@/Components/KcUserMenu.vue';
 import KcValidationErrors from '@/Components/KcValidationErrors.vue';
 import { usePage } from '@inertiajs/vue3';
@@ -146,5 +147,7 @@ function updateSidebarCollapsed(value) {
         </KcDrawer>
 
         <KcToaster />
+        <!-- Appels audio : un appel entrant s'affiche sur toutes les pages. -->
+        <KcAppelAudio />
     </div>
 </template>

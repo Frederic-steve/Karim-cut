@@ -168,6 +168,29 @@ La commande affiche le mode d'envoi et le serveur utilisés (jamais l'identifian
 passe) et l'erreur exacte en cas d'échec. Le lien de vérification est valable 60 minutes
 (`config/auth.php`, `verification.expire`) ; il se renvoie depuis la page de vérification.
 
+### 2.10 Messagerie en temps réel et appels audio
+
+1. Dépendances (déjà dans `composer.json` et `package.json`) : `laravel/reverb`,
+   `laravel-echo`, `pusher-js`. Après un `git pull` : `composer install` et `npm install`.
+2. Migrations : `php artisan migrate` (messagerie, appels, jetons de l'API).
+3. `.env` : `BROADCAST_CONNECTION=reverb` et les variables `REVERB_*` / `VITE_REVERB_*` (voir
+   `.env.example` ; `REVERB_APP_KEY` et `REVERB_APP_SECRET` sont des chaînes aléatoires). Après
+   toute modification des `VITE_*`, recompiler : `npm run build`.
+4. Lancer, en plus de `npm run dev` : le serveur temps réel `php artisan reverb:start` et le
+   planificateur `php artisan schedule:work` (nettoyage des appels abandonnés, expiration des
+   abonnements). En production : un service (Supervisor) pour chacun.
+5. Fichiers : `upload_max_filesize` et `post_max_size` de `php.ini` doivent dépasser la taille
+   maximale d'une vidéo (30 Mo par défaut ; XAMPP : 40 Mo).
+6. Micro (vocaux, appels) : les navigateurs ne l'autorisent qu'en **HTTPS** ou sur
+   `localhost`/`127.0.0.1`. En production, servir le site et Reverb en HTTPS/WSS.
+7. Appels sur réseaux mobiles : installer un serveur **TURN**, par exemple coturn sur un VPS
+   (`apt install coturn`, activer `lt-cred-mech`, un utilisateur et un mot de passe, ports
+   3478 UDP/TCP et 49152-65535 UDP ouverts), puis renseigner `WEBRTC_TURN_URLS`
+   (`turn:turn.exemple.com:3478`), `WEBRTC_TURN_USERNAME`, `WEBRTC_TURN_CREDENTIAL`. Sans TURN,
+   les appels fonctionnent sur un même réseau et sur la plupart des connexions fixes.
+8. Diagnostic des appels : dans la console du navigateur,
+   `localStorage.setItem('kc-debug-appel', '1')`, puis recharger la page.
+
 ### 2.9 Mode sombre / clair (aucune configuration)
 
 Le thème clair / sombre est **livré et fonctionnel sans réglage** : ni migration, ni variable

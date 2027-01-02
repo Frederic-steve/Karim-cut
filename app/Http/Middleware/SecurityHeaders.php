@@ -30,7 +30,7 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=(), camera=(), payment=()');
+        $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=(self), camera=(), payment=()');
         $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy());
 
         if ($request->isSecure()) {
@@ -77,6 +77,13 @@ class SecurityHeaders
             )).' '.implode(' ', $origines);
         }
 
+        // Temps reel : uniquement le serveur Reverb configure.
+        $reverb = $this->origineReverb();
+
+        if ($reverb !== null) {
+            $connectSrc .= ' '.$reverb;
+        }
+
         $directives = [
             "default-src 'self'",
             "base-uri 'self'",
@@ -88,11 +95,35 @@ class SecurityHeaders
             "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
             "font-src 'self' https://fonts.bunny.net data:",
             "img-src 'self' data: blob: https://images.unsplash.com",
+            // Apercu des photos, videos et vocaux avant envoi.
+            "media-src 'self' blob:",
             'script-src '.$scriptSrc,
             'connect-src '.$connectSrc,
         ];
 
         return implode('; ', $directives);
+    }
+
+    /**
+     * Origine WebSocket du serveur Reverb (messagerie en temps reel), ou null.
+     */
+    private function origineReverb(): ?string
+    {
+        if (config('broadcasting.default') !== 'reverb') {
+            return null;
+        }
+
+        $options = config('broadcasting.connections.reverb.options', []);
+        $hote = $options['host'] ?? null;
+
+        if (! $hote) {
+            return null;
+        }
+
+        $securise = ($options['scheme'] ?? 'https') === 'https';
+        $port = $options['port'] ?? ($securise ? 443 : 80);
+
+        return ($securise ? 'wss://' : 'ws://').$hote.':'.$port;
     }
 
     /**

@@ -226,6 +226,7 @@ return [
      */
     'notif' => [
         'titre' => [
+            'appel_manque' => 'Missed call',
             'generique' => 'Notification',
             'paiement_collecteur' => 'Payment received via the collector',
             'message' => 'New message',
@@ -251,6 +252,7 @@ return [
             'promotion' => 'New promotion',
         ],
         'message' => [
+            'appel_manque' => ':appelant tried to call you.',
             'paiement_collecteur' => ':client paid :montant for :prestataire. A payout of :montant_net is to be transferred.',
             'message' => ':auteur wrote to you: “:extrait”',
             'avis' => ':client left a :note/5 rating: :message',
@@ -629,5 +631,32 @@ return [
         'expire' => 'This link is valid for :minutes minutes. After that, request a new one from the verification page.',
         'ignore' => 'If you did not create a KARIM CUT account, simply ignore this message.',
         'salutation' => 'The KARIM CUT team',
+    ],
+
+    // Messaging (server-generated texts).
+    'messagerie' => [
+        'extrait' => [
+            'image' => 'Photo',
+            'video' => 'Video',
+            'audio' => 'Voice message',
+        ],
+        'erreurs' => [
+            'vide' => 'Write a message or attach a file.',
+            'un_type' => 'Send photos, video and voice messages separately.',
+            'image_invalide' => 'One of the images is unreadable or is not an image.',
+            'video_trop_longue' => 'The video is longer than :secondes seconds.',
+            'audio_trop_long' => 'The voice message is longer than :secondes seconds.',
+            'modification_expiree' => 'A message can only be edited for :minutes minutes.',
+        ],
+        'appels' => [
+            'occupe' => 'The other person is already on a call. Try again in a moment.',
+            'plus_disponible' => 'This call is no longer available.',
+            'termine' => 'The call has ended.',
+        ],
+    ],
+
+    // API de l'application mobile.
+    'api' => [
+        'email_non_verifie' => 'Please confirm your email address first (link received at sign-up) before signing in to the app.',
     ],
 ];

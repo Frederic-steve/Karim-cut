@@ -284,6 +284,20 @@ d'origine.
 - La **parité des clés** entre `lang/fr` et `lang/en` est vérifiée par `tests/Feature/LocaleTest.php`
   (mêmes fichiers des deux côtés, mêmes clés dans chaque fichier).
 
+### 4.1.3 Messagerie en temps réel (02/01/2027)
+
+| Couche | Emplacement | Rôle |
+| --- | --- | --- |
+| Service | `app/Support/Messagerie/Messagerie.php` | Format des messages et conversations, envoi (fichiers, anti-doublon), lecture |
+| Diffusion | `app/Support/Messagerie/Diffusion.php`, `app/Events/DiffusionMessagerie.php` | Événements Reverb immédiats ; une panne de Reverb n'interrompt pas l'action |
+| Contrôleurs | `MessagerieApiController`, `AppelController`, `Api/ConnexionController` | JSON partagé par le site et Android |
+| Routes | `routes/messagerie.php` inclus par `routes/web.php` (`/messagerie/api`, session) et `routes/api.php` (`/api/v1/messagerie`, Sanctum) | Un seul jeu de routes |
+| Canaux | `routes/channels.php` | `conversation.{id}`, `utilisateur.{id}`, présence `en-ligne.{id}` |
+| Front | `Pages/Messagerie/Index.vue`, `Components/Messagerie/*`, `utils/temps-reel.js`, `utils/messagerie.js`, `utils/appel.js` | Interface, Echo, WebRTC |
+
+Les pages Inertia `client.messagerie` et `prestataire.messagerie.show` sont conservées : elles
+ouvrent la même interface, qui charge ensuite ses données en JSON.
+
 ### 4.2 Support applicatif
 
 | Classe | Rôle |

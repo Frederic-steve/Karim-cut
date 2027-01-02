@@ -411,6 +411,23 @@ serveur du fournisseur Mobile Money, qui n'a pas de session. Elle est protégée
   n'active l'abonnement qu'une fois ;
 - débit limité à 60 requêtes par minute.
 
+### 5 bis. Messagerie et appels (02/01/2027)
+
+- Toute opération passe par `MessagePolicy` (participants de la réservation) ; modification
+  réservée à l'auteur et limitée dans le temps ; appels : seuls les deux participants agissent
+  sur l'appel et sa signalisation.
+- Fichiers : type réel (`mimetypes`, finfo) **et** extension contrôlés, taille limitée, image
+  relue par `getimagesize`, nom aléatoire et extension déduite du contenu, disque privé,
+  servis avec `X-Content-Type-Options: nosniff` aux seuls participants (403 sinon).
+- Canaux temps réel privés, autorisés côté serveur (`routes/channels.php`), site et API.
+- API Android : jetons Sanctum révocables, limitation de débit sur la connexion, l'envoi, la
+  modification et les appels ; compte actif et e-mail vérifié exigés.
+- `Permissions-Policy` : le micro passe de `()` à `(self)` (le site lui-même seulement), la CSP
+  ajoute `media-src 'self' blob:` et le seul serveur Reverb configuré dans `connect-src`.
+- `TrimStrings` ne s'applique pas aux champs `donnees.sdp` et `donnees.candidate` de la
+  signalisation WebRTC (un retour à la ligne final y est obligatoire).
+- Notification du navigateur sans le contenu du message.
+
 ## 6. XSS
 
 - Inertia sérialise les props en JSON avec échappement ; Blade échappe par défaut (`{{ }}`).

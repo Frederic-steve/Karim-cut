@@ -37,6 +37,8 @@ Env::disablePutenv();
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        channels: __DIR__.'/../routes/channels.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -54,6 +56,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // La confirmation Mobile Money vient du serveur du fournisseur, sans
         // jeton CSRF : elle est authentifiee par sa signature.
         $middleware->validateCsrfTokens(except: ['paiements/mobile-money/notification']);
+
+        // Signalisation WebRTC : une description SDP doit garder son retour a la
+        // ligne final, que TrimStrings retirerait (l'appel echouerait).
+        $middleware->trimStrings(except: ['donnees.sdp', 'donnees.candidate']);
 
         $middleware->web(append: [
             SetLocale::class,

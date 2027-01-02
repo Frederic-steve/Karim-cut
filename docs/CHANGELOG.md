@@ -2,6 +2,46 @@
 
 Format inspiré de Keep a Changelog. Les versions sont datées.
 
+## [Non publié] — Messagerie en temps réel, médias et appels audio (02/01/2027)
+
+**Demande :** « mise à jour complète de la messagerie du site web, expérience proche de
+WhatsApp Web », partagée avec l'application Android : interface à deux colonnes, coches
+d'envoi et de lecture, modification, photos, vidéos, vocaux, appels audio réels, temps réel,
+notifications, sécurité des fichiers, API.
+**Décisions du responsable :** Laravel Reverb pour le temps réel ; API REST Sanctum pour
+Android ; STUN public et TURN configurable pour les appels.
+
+### Ajouté
+
+- **Audit** : conversation par réservation (table `messages`), page rechargée toutes les 8 s,
+  aucune diffusion (`BROADCAST_CONNECTION=log`), aucune API, pas de fichiers, pas de
+  modification ; micro interdit par `Permissions-Policy`.
+- **Dépendances ajoutées (accord du responsable)** : `laravel/reverb`, `laravel-echo`,
+  `pusher-js` ; Sanctum (déjà présent) activé pour l'API.
+- **Base** : migration additive (colonnes de `messages`, tables `message_pieces_jointes`,
+  `conversations_epinglees`, `appels`) et jetons Sanctum.
+- **Serveur** : service `Messagerie`, `MessagerieApiController`, `AppelController`,
+  `Api/ConnexionController`, `routes/messagerie.php`, `routes/api.php`, `routes/channels.php`,
+  `config/messagerie.php`, commande `karimcut:nettoyer-appels`, notification d'appel manqué.
+- **Interface** : page à deux colonnes, bulles, saisie (photos, vidéo, vocal), visionneuse,
+  lecteur vocal, écran d'appel global.
+- **Sécurité** : voir `docs/SECURITY.md` §5 bis (CSP, micro, fichiers, canaux, API).
+- **Tests** : `MessagerieTempsReelTest` (20 tests) ; scénario réel à deux navigateurs, 25
+  contrôles sur 25 (voir Vérifications).
+
+### Corrigé
+
+- Vulnérabilités des dépendances : 91 avis PHP et 7 vulnérabilités JavaScript, toutes corrigées
+  par des mises à jour compatibles.
+- `Permissions-Policy` interdisait le micro sur tout le site.
+
+### Modifié
+
+- `config/database.php` : `busy_timeout` et `journal_mode` de SQLite réglables par
+  `DB_BUSY_TIMEOUT` et `DB_JOURNAL_MODE` (valeur par défaut inchangée : `null`).
+- La page `Messagerie/Show.vue` est remplacée par l'interface à deux colonnes de
+  `Messagerie/Index.vue` (mêmes adresses).
+
 ## [Non publié] — Notifications en haut à droite et envoi par Gmail (30/12/2026)
 
 ### Modifié

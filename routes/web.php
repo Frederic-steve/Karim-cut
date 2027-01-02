@@ -227,6 +227,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+// Messagerie en JSON (page Vue) : memes routes que l'API Android.
+Route::middleware(['auth'])->prefix('messagerie/api')->name('messagerie.')->group(base_path('routes/messagerie.php'));
+
 // Confirmation de paiement envoyee par le fournisseur Mobile Money (serveur a
 // serveur, sans session : authentifiee par la signature de la passerelle).
 Route::post('/paiements/mobile-money/notification', [PaiementAbonnementController::class, 'notification'])

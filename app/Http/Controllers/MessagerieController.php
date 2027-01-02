@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Commande;
 use App\Models\Message;
 use App\Models\User;
-use App\Notifications\NewMessageNotification;
 use App\Support\Libelle;
+use App\Support\Messagerie\Messagerie;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,7 +30,7 @@ class MessagerieController extends Controller
         return $this->inboxFor('prestataire');
     }
 
-    private function inboxFor(string $role): Response
+    private function inboxFor(string $role, ?Commande $ouverte = null): Response
     {
         /** @var User $user */
         $user = Auth::user();
@@ -65,6 +65,17 @@ class MessagerieController extends Controller
         return Inertia::render('Messagerie/Index', [
             'conversations' => $conversations,
             'role' => $role,
+            // Interface a deux colonnes : la liste et la conversation ouverte
+            // sont chargees en JSON (routes/messagerie.php), sans rechargement.
+            'commandeOuverte' => $ouverte?->id,
+            'moi' => ['id' => $user->id, 'nom' => $user->name],
+            'limites' => [
+                'texte_max' => (int) config('messagerie.texte_max'),
+                'modification_minutes' => (int) config('messagerie.modification_minutes'),
+                'images' => config('messagerie.images'),
+                'video' => config('messagerie.video'),
+                'audio' => config('messagerie.audio'),
+            ],
         ]);
     }
 
@@ -75,31 +86,11 @@ class MessagerieController extends Controller
         // La conversation est reservee au client et au professionnel concernes.
         $this->authorize('view', [Message::class, $commande]);
 
-        $commande->messages()
-            ->where('user_id', '!=', $user->id)
-            ->whereNull('lu_le')
-            ->update(['lu_le' => now()]);
+        // Ouvrir la conversation, c'est la lire : les messages recus passent
+        // en « lu » (deux coches chez l'expediteur).
+        Messagerie::marquerLus($commande, $user);
 
-        return Inertia::render('Messagerie/Show', [
-            'commande' => [
-                'id' => $commande->id,
-                'service' => $commande->nom_service,
-                'date' => $commande->date_rendez_vous?->format('d/m/Y H:i'),
-                'interlocuteur' => $user->id === $commande->client_id
-                    ? ($commande->prestataire?->prestataireProfile?->nom_salon ?? $commande->prestataire?->name ?? 'Prestataire')
-                    : ($commande->client?->name ?? 'Client'),
-                'isPrestataire' => $user->id === $commande->prestataire_id,
-            ],
-            'authUserId' => $user->id,
-            'messages' => $commande->messages()->with('auteur:id,name')->oldest()->get()->map(fn (Message $message) => [
-                'id' => $message->id,
-                'auteur_id' => $message->user_id,
-                'auteur' => $message->auteur?->name ?? Libelle::libelle('compte_supprime'),
-                'contenu' => $message->contenu,
-                'date' => $message->created_at?->format('d/m/Y H:i'),
-                'lu' => $message->lu_le !== null,
-            ])->all(),
-        ]);
+        return $this->inboxFor($user->id === $commande->client_id ? 'client' : 'prestataire', $commande);
     }
 
     public function store(Request $request, Commande $commande): RedirectResponse
@@ -114,22 +105,9 @@ class MessagerieController extends Controller
             'contenu' => ['required', 'string', 'max:3000'],
         ]);
 
-        $message = $commande->messages()->create([
-            'user_id' => $user->id,
-            'contenu' => trim($validated['contenu']),
-        ]);
-
-        // L'interlocuteur est prévenu, quel que soit le sens de l'échange :
-        // un message du client notifie le professionnel, un message du
-        // professionnel notifie le client.
-        $estClient = $user->id === $commande->client_id;
-        $destinataire = $estClient ? $commande->prestataire : $commande->client;
-
-        $destinataire?->notify(new NewMessageNotification(
-            auteurName: (string) $user->name,
-            contenu: (string) $message->contenu,
-            url: route($estClient ? 'prestataire.messagerie.show' : 'client.messagerie.show', $commande->id),
-        ));
+        // Meme service que la messagerie en temps reel : notification de
+        // l'interlocuteur et diffusion aux clients connectes.
+        Messagerie::envoyer($commande, $user, $validated['contenu']);
 
         return back()->with(
             'success',

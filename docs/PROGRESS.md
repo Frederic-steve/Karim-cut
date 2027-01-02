@@ -7,6 +7,55 @@
 
 ## Dernière intervention
 
+**Date : 02/01/2027**
+**Type :** **Messagerie en temps réel, médias et appels audio ; mise à jour de sécurité des
+dépendances.**
+**Demande :** « mise à jour complète de la messagerie du site web, expérience proche de
+WhatsApp Web », partagée avec l'application Android : interface à deux colonnes, coches
+d'envoi et de lecture, modification, photos, vidéos, vocaux, appels audio réels, temps réel,
+notifications, sécurité des fichiers, API.
+**Décisions du responsable :** Laravel Reverb pour le temps réel ; API REST Sanctum pour
+Android ; STUN public et TURN configurable pour les appels.
+
+### Tâches terminées — messagerie
+
+- **Audit** : conversation par réservation (table `messages`), page rechargée toutes les 8 s,
+  aucune diffusion (`BROADCAST_CONNECTION=log`), aucune API, pas de fichiers, pas de
+  modification ; micro interdit par `Permissions-Policy`.
+- **Dépendances ajoutées (accord du responsable)** : `laravel/reverb`, `laravel-echo`,
+  `pusher-js` ; Sanctum (déjà présent) activé pour l'API.
+- **Base** : migration additive (colonnes de `messages`, tables `message_pieces_jointes`,
+  `conversations_epinglees`, `appels`) et jetons Sanctum.
+- **Serveur** : service `Messagerie`, `MessagerieApiController`, `AppelController`,
+  `Api/ConnexionController`, `routes/messagerie.php`, `routes/api.php`, `routes/channels.php`,
+  `config/messagerie.php`, commande `karimcut:nettoyer-appels`, notification d'appel manqué.
+- **Interface** : page à deux colonnes, bulles, saisie (photos, vidéo, vocal), visionneuse,
+  lecteur vocal, écran d'appel global.
+- **Sécurité** : voir `docs/SECURITY.md` §5 bis (CSP, micro, fichiers, canaux, API).
+- **Tests** : `MessagerieTempsReelTest` (20 tests) ; scénario réel à deux navigateurs, 25
+  contrôles sur 25 (voir Vérifications).
+- **Dépendances** : `composer update` (62 paquets dans leurs versions compatibles, Laravel
+  12.69 → 12.78) et `npm audit fix` : **0 vulnérabilité** PHP et JavaScript (91 avis et 7
+  vulnérabilités auparavant).
+
+### Vérifications — messagerie
+
+- Suite complète : voir le rapport de la session ; Pint conforme ; build réussi.
+- Navigateur (deux utilisateurs, Reverb réel, micro simulé) : réception sans rechargement
+  (0,6 à 2,6 s), une coche, deux coches, modification vue immédiatement, photo, vidéo, vocal,
+  appel WebRTC établi, micro coupé, fin d'appel, journal d'appel, persistance, intrus refusé
+  (403), console sans erreur.
+- API Android (curl, jeton) : connexion, conversations, envoi, fichier, autorisation de canal,
+  révocation.
+
+### Point à valider par le responsable — messagerie
+
+- ✅ Migrations appliquées sur `karim_cut_db` le 02/01/2027 (effectifs identiques avant et après).
+- Lancer `php artisan reverb:start` et `php artisan schedule:work` ; en production, HTTPS et
+  serveur TURN (`docs/INSTALLATION.md` §2.10).
+
+## Intervention précédente — Notifications en haut à droite et Gmail (30/12/2026)
+
 **Date : 30/12/2026**
 **Type :** **Notifications d'action en haut à droite et envoi des e-mails par Gmail.**
 **Demande :** « configurer l'envoi des e-mails avec Gmail ; les notifications lorsqu'on effectue

@@ -14,3 +14,9 @@ Schedule::command('karimcut:expire-abonnements')
     ->dailyAt('00:15')
     ->name('karim-cut:expire-abonnements')
     ->withoutOverlapping();
+
+// Appels audio abandonnes (sonnerie sans reponse, coupure reseau).
+Schedule::command('karimcut:nettoyer-appels')
+    ->everyMinute()
+    ->name('karim-cut:nettoyer-appels')
+    ->withoutOverlapping();

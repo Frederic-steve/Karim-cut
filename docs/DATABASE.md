@@ -176,7 +176,9 @@ Cycle de statut (spec §15) : `en_attente` → `confirmee` → `terminee` (ou `n
 
 ### `messages`
 
-`id`, `commande_id` FK CASCADE, `user_id` FK CASCADE, `contenu` text, `lu_le` timestamp nullable, timestamps, index `(commande_id, created_at)`.
+`id`, `commande_id` FK CASCADE, `user_id` FK CASCADE, `type` (texte, image, video, audio), `contenu` text **nullable** (un vocal n'a pas de texte), `lu_le` timestamp nullable, `modifie_le` timestamp nullable, `client_uuid` uuid nullable (anti-doublon, unique avec `user_id`), timestamps, index `(commande_id, created_at)`.
+
+Migration `2026_12_30_090000_add_media_and_edition_to_messages_table.php` (02/01/2027) : colonnes ajoutées et `contenu` rendu facultatif ; tables `message_pieces_jointes` (message, type, chemin privé, mime, taille, durée, largeur, hauteur, nom d'origine), `conversations_epinglees` (utilisateur, commande, unique) et `appels` (commande, appelant, appelé, statut, décroché le, terminé le, durée). Migration `2026_12_30_052051_create_personal_access_tokens_table.php` : jetons Sanctum de l'API Android. **Appliquées sur `karim_cut_db` le 02/01/2027** sur accord du responsable, après `migrate --pretend` (aucun `DROP`) : effectifs identiques avant et après (10 utilisateurs, 3 commandes, 4 messages, 2 paiements, 3 abonnements, 7 prestations) ; les 4 messages existants ont reçu le type `texte`.
 
 ### `disponibilites`
 

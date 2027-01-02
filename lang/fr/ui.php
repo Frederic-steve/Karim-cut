@@ -231,6 +231,7 @@ return [
      */
     'notif' => [
         'titre' => [
+            'appel_manque' => 'Appel manqué',
             'generique' => 'Notification',
             'paiement_collecteur' => 'Paiement reçu via le collecteur',
             'message' => 'Nouveau message',
@@ -256,6 +257,7 @@ return [
             'promotion' => 'Nouvelle promotion',
         ],
         'message' => [
+            'appel_manque' => ':appelant a essayé de vous appeler.',
             'paiement_collecteur' => ':client a réglé :montant pour :prestataire. Un reversement de :montant_net est à virer.',
             'message' => ':auteur vous a écrit : « :extrait »',
             'avis' => ':client a laissé une note de :note/5 : :message',
@@ -636,5 +638,32 @@ return [
         'expire' => 'Ce lien est valable :minutes minutes. Passé ce délai, demandez-en un nouveau depuis la page de vérification.',
         'ignore' => 'Si vous n’avez pas créé de compte KARIM CUT, ignorez simplement ce message.',
         'salutation' => 'L’équipe KARIM CUT',
+    ],
+
+    // Messagerie (textes produits par le serveur).
+    'messagerie' => [
+        'extrait' => [
+            'image' => 'Photo',
+            'video' => 'Vidéo',
+            'audio' => 'Message vocal',
+        ],
+        'erreurs' => [
+            'vide' => 'Écrivez un message ou joignez un fichier.',
+            'un_type' => 'Envoyez les photos, la vidéo et le message vocal séparément.',
+            'image_invalide' => 'Une des images est illisible ou n’est pas une image.',
+            'video_trop_longue' => 'La vidéo dépasse :secondes secondes.',
+            'audio_trop_long' => 'Le message vocal dépasse :secondes secondes.',
+            'modification_expiree' => 'Un message ne peut être modifié que pendant :minutes minutes.',
+        ],
+        'appels' => [
+            'occupe' => 'Votre interlocuteur est déjà en ligne. Réessayez dans un instant.',
+            'plus_disponible' => 'Cet appel n’est plus disponible.',
+            'termine' => 'L’appel est terminé.',
+        ],
+    ],
+
+    // API de l'application mobile.
+    'api' => [
+        'email_non_verifie' => 'Confirmez d’abord votre adresse e-mail (lien reçu à l’inscription) avant de vous connecter à l’application.',
     ],
 ];

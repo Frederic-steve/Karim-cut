@@ -215,14 +215,111 @@ confirmation de mot de passe, vérification de l'email.
 - ✅ **Corrigé le 18/11/2026 (chantier 2)** — les listes d'avis sont **paginées** (10 par page) et
   les commandes évaluables sont paginées à part (5 par page, paramètre `avis_page`).
 
-## 10. Messagerie (spec — messagerie liée aux commandes) ✅
+## 10. Messagerie en temps réel (refonte du 02/01/2027) ✅
 
-- Fil de discussion rattaché à une commande, pour le client et le prestataire concernés.
-- Compteur de messages non lus, marquage « lu », lecture par les participants uniquement.
-- ⚠️ Le fil se rafraîchit toutes les 8 s par `router.reload` inconditionnel (`Messagerie/Show.vue:24-28`) :
-  aucun garde `document.hidden`, aucune pause pendant la saisie d'un message.
-- ⚠️ Le `limit(1)` placé dans un eager load (`MessagerieController.php:35`) n'est pas garanti par parent
-  sur MySQL → risque de n'afficher qu'un seul message pour toutes les conversations.
+Une conversation par réservation, entre son client et son professionnel. Le site web et
+l'application Android utilisent **le même backend** (`App\Support\Messagerie\Messagerie`,
+`MessagerieApiController`, `AppelController`) et les mêmes données.
+
+### 10.1 Interface (`Pages/Messagerie/Index.vue`)
+
+- Deux colonnes inspirées de WhatsApp Web : conversations à gauche (photo, nom, prestation,
+  dernier message, heure, non lus, épinglage, recherche), fil à droite (en-tête avec présence
+  « En ligne », séparateurs de date, bulles différenciées, zone de saisie). Sur téléphone, la
+  conversation s'ouvre en plein écran avec un bouton de retour.
+- Historique par pages de 30, chargé en remontant ; défilement automatique seulement si
+  l'utilisateur est en bas (sinon bouton « nouveaux messages »).
+- Envoi optimiste avec anti-doublon (`client_uuid`), barre de progression des fichiers,
+  état d'échec et bouton « Réessayer ».
+
+### 10.2 Coches d'envoi et de lecture
+
+- Horloge : envoi en cours ; une coche : accepté par le serveur ; deux coches bleues : lu
+  (`messages.lu_le`, heure de lecture dans le libellé accessible).
+- Un message n'est marqué lu que lorsque la conversation est **affichée et la page visible**
+  (`POST …/lu`), jamais à la simple connexion ni à l'affichage de la liste.
+
+### 10.3 Modification
+
+- Menu de la bulle → « Modifier » → zone de texte, « Enregistrer » / « Annuler » (Entrée,
+  Échap) ; mention « Modifié » (`messages.modifie_le`).
+- Seul l'auteur, seulement un message texte, pendant `MESSAGERIE_MODIFICATION_MINUTES`
+  (15 par défaut) : contrôlé par le serveur (`Message::modifiablePar()`).
+
+### 10.4 Photos, vidéos, messages vocaux
+
+| Type | Formats acceptés | Limites (configurables, `config/messagerie.php`) |
+| --- | --- | --- |
+| Photos | JPEG, PNG, WebP | 6 par envoi, 8 Mo chacune |
+| Vidéo | MP4, WebM, MOV | 30 Mo, 3 min |
+| Vocal | WebM/Opus, Ogg, MP4/AAC, MP3 | 10 Mo, 5 min |
+
+- Aperçu et retrait avant envoi ; visionneuse plein écran (zoom, précédente/suivante,
+  téléchargement) ; lecteur vidéo intégré, chargé seulement quand il devient visible ; lecteur
+  vocal avec progression et durée.
+- Vocal enregistré dans le navigateur (`MediaRecorder`) sur appui explicite, pré-écoute,
+  annulation ; message clair si le navigateur ou le micro ne le permettent pas.
+- Fichiers sur le disque **privé** (`storage/app/private/messagerie/{commande}`), nom
+  aléatoire, extension déduite du type réel ; servis par `GET …/pieces/{id}` aux seuls
+  participants (lecture partielle pour l'audio et la vidéo).
+
+### 10.5 Appels audio (WebRTC)
+
+- Bouton d'appel dans l'en-tête ; écran d'appel sur toutes les pages (`KcAppelAudio`) :
+  appel sortant, appel entrant avec sonnerie, décrocher, refuser, raccrocher, couper le micro,
+  durée, reconnexion automatique pendant 15 s après une coupure.
+- Laravel authentifie, autorise, garde l'état (`appels` : sonne, en_cours, termine, refuse,
+  manque) et relaie la signalisation (offre, réponse, candidats ICE) sur le canal privé de
+  l'interlocuteur ; le son passe directement entre les deux appareils.
+- Appels manqués : notification de l'appelé et trace dans le fil. Nettoyage des appels
+  abandonnés : `karimcut:nettoyer-appels` (chaque minute, via le planificateur).
+- STUN public par défaut ; TURN configurable (voir `docs/INSTALLATION.md` §2.10).
+
+### 10.6 Temps réel et notifications
+
+- Laravel Reverb : canaux privés `conversation.{commande}` (messages, modifications,
+  lectures), `utilisateur.{id}` (activité, appels) et présence `en-ligne.{commande}`,
+  autorisés dans `routes/channels.php`. Sans Reverb, la page s'actualise toutes les 5 s et
+  les appels sont désactivés.
+- Notification interne (cloche) pour chaque message ; notification du navigateur si
+  l'utilisateur l'autorise, **sans le contenu du message** (« Vous avez reçu un message de … »).
+
+### 10.7 API pour l'application Android (`routes/api.php`, préfixe `/api/v1`)
+
+Authentification : `POST /api/v1/connexion` (`email`, `password`, `appareil`) renvoie un
+`jeton` Sanctum, à envoyer ensuite en `Authorization: Bearer <jeton>`. Compte actif et adresse
+e-mail vérifiée exigés. `POST /api/v1/deconnexion` révoque le jeton ; `GET /api/v1/moi`.
+
+| Méthode | Chemin (`/api/v1/messagerie…`) | Rôle |
+| --- | --- | --- |
+| GET | `/limites` | Formats et tailles acceptés |
+| GET | `/conversations?q=` | Conversations (épinglées d'abord) |
+| GET | `/conversations/{commande}/messages?avant={id}` | Historique par pages de 30, appels |
+| POST | `/conversations/{commande}/messages` | Envoi (multipart : `contenu`, `images[]`, `video`, `audio`, `duree`, `client_uuid`) |
+| PATCH | `/messages/{message}` | Modification (`contenu`) |
+| POST | `/conversations/{commande}/lu` | Marquer comme lus les messages reçus |
+| POST | `/conversations/{commande}/epingle` | Épingler (`epinglee` : booléen) |
+| GET | `/pieces/{piece}` | Fichier (`?telecharger=1` pour l'enregistrer) |
+| GET | `/appels/configuration` | Serveurs STUN/TURN |
+| GET | `/appels/en-cours` | Appel en cours ou entrant |
+| POST | `/conversations/{commande}/appels` | Lancer un appel (409 si occupé) |
+| POST | `/appels/{appel}/accepter` · `/refuser` · `/raccrocher` | États de l'appel |
+| POST | `/appels/{appel}/signal` | Signalisation (`type` : offre, reponse, candidat ; `donnees`) |
+
+Temps réel pour Android : client Pusher vers Reverb (`REVERB_HOST`, `REVERB_PORT`,
+`REVERB_APP_KEY`), autorisation des canaux privés par `POST /api/v1/broadcasting/auth` avec le
+jeton. Événements : `message.envoye`, `message.modifie`, `messages.lus`,
+`conversation.activite`, `appel.entrant`, `appel.accepte`, `appel.signal`, `appel.termine`.
+Les dates sont en ISO 8601.
+
+### 10.8 Limites assumées
+
+- Aucune application Android n'est présente dans le dépôt : l'API est prête et testée (jeton,
+  messages, fichiers, canaux), l'interopérabilité réelle reste à vérifier avec l'application.
+- Durée des vidéos et des vocaux : mesurée par le client (aucun outil d'analyse vidéo sur le
+  serveur) ; la taille et le type réel sont, eux, contrôlés par le serveur.
+- Pas de suppression de message ni de miniature générée côté serveur.
+- Appels : sans serveur TURN, certains réseaux (4G, box restrictives) ne se connecteront pas.
 
 ## 11. Notifications (spec §16) ⚠️
 
